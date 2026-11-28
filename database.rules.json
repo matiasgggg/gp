@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "$tab": {
+          ".validate": "newData.hasChildren(['n', 'c', 'r', 't'])",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 18" },
+          "c": { ".validate": "newData.isNumber()" },
+          "r": { ".validate": "newData.isNumber()" },
+          "s": { "$i": { ".validate": "newData.isNumber()" } },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "t": {
+      "$track": {
+        "sessions": {
+          "$sid": {
+            ".read": "auth != null",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.hasChildren(['best', 'nick', 'c', 'at']) && newData.child('best').isNumber() && newData.child('best').val() > 12 && newData.child('best').val() < 600 && newData.child('nick').isString() && newData.child('nick').val().length <= 18 && newData.child('c').isNumber() && newData.child('at').val() === now"
+            }
+          }
+        },
+        "records": {
+          ".read": "auth != null",
+          ".indexOn": ["pb"],
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['pb', 'nick', 'c', 'at']) && newData.child('pb').isNumber() && newData.child('pb').val() > 12 && newData.child('nick').isString() && newData.child('nick').val().length <= 18 && newData.child('c').isNumber() && newData.child('at').val() === now"
+          }
+        }
+      }
+    }
+  }
+}
