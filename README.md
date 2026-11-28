@@ -1,6 +1,6 @@
 # Gran Premio de Rosario
 
-Juego de carreras multijugador para el navegador: hasta 10 pilotos a la vez, sesiones de 5 minutos que se repiten solas y ranking compartido.
+Juego de carreras multijugador para el navegador: hasta 10 pilotos a la vez, sesiones de 5 minutos que se repiten solas, ranking compartido y récord histórico permanente. Cada piloto recibe un color de auto distinto automáticamente.
 
 ## Archivos
 
@@ -24,5 +24,6 @@ Si falta la configuración o la conexión falla, el juego avisa en la pantalla d
 
 ## Mantenimiento
 
-- Los tiempos se guardan en `t/2/sessions/<sesión>/<jugador>` y los récords personales en `t/2/records/<jugador>`. Se pueden borrar desde la consola de Firebase (pestaña Datos).
+- Los tiempos se guardan en `t/3/sessions/<sesión>/<jugador>` y los récords personales en `t/3/records/<jugador>`; el mejor de todos es el récord histórico que se ve arriba del ranking y no se borra entre sesiones. Se pueden borrar desde la consola de Firebase (pestaña Datos).
+- El número después de `t/` es la versión del trazado: cuando cambia la pista, los tiempos viejos quedan guardados pero el juego ya no los muestra.
 - El consumo se ve en Realtime Database, pestaña Uso.

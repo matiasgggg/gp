@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..900;1,50..125,300..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..900;1,50..125,300..900&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: light;
@@ -51,6 +51,10 @@ button, input { font-family: inherit; }
 .rank .t { text-align: right; font-size: 17px; line-height: 1; }
 .rank .gap { display: block; font-size: 11px; color: var(--hud-ink-2); font-style: normal; font-weight: 500; margin-top: 2px; }
 .rank .empty { color: var(--hud-ink-2); font-size: 13px; line-height: 1.45; margin: 2px 2px 4px; }
+.rank .rec-top { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 10px; margin: -2px -2px 12px; padding: 8px 10px 9px; border-radius: 10px; background: linear-gradient(100deg, rgba(233, 169, 35, 0.32), rgba(233, 169, 35, 0.08)); border: 1px solid rgba(233, 169, 35, 0.45); }
+.rank .rec-lbl { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: #f4c24a; letter-spacing: 0.02em; }
+.rank .rec-who { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank .rec-t { font-size: 24px; line-height: 1; color: #ffd36b; }
 .rank .rec { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hud-line); display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--hud-ink-2); gap: 8px; }
 .rank .rec b { color: var(--gold); font-size: 15px; }
 .rank .rec span:last-child { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -119,6 +123,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .hud-btns { display: flex; gap: 6px; }
 .hbtn { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hbtn:hover { background: rgba(20, 32, 52, 0.8); }
+.hbtn.vol { cursor: default; }
+.hbtn.vol input { width: 96px; accent-color: var(--red); cursor: pointer; }
 .hbtn kbd { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: var(--hud-ink); height: 20px; min-width: 20px; font-size: 11px; }
 .toasts { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 70px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { background: var(--hud); color: var(--hud-ink); border: 1px solid var(--hud-line); border-radius: 10px; padding: 7px 14px; font-size: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: tin .25s ease-out; }
@@ -170,10 +176,14 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
   <aside class="rank" id="rank" aria-live="polite">
+    <div class="rec-top" id="rankRec">
+      <span class="rec-lbl">Récord histórico</span>
+      <span class="rec-who" id="recWho">Todavía sin récord</span>
+      <b class="num rec-t" id="recTime"></b>
+    </div>
     <h2><span>Ranking de la sesión</span><small id="rankMeta"></small></h2>
     <ol id="rankList"></ol>
     <p class="empty hidden" id="rankEmpty">Todavía no hay tiempos. Salí a pista y marcá el primero.</p>
-    <div class="rec" id="rankRec"><span>Récord de la pista</span><span id="recVal">Sin récord todavía</span></div>
   </aside>
 
   <section class="lobby" id="lobby" aria-labelledby="ttl">
@@ -183,8 +193,6 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Conectando con la pista…</span><span class="clock num" id="statusClock"></span></div>
     <label class="f" for="nick">Tu nombre de piloto</label>
     <input class="field" id="nick" maxlength="18" autocomplete="nickname" spellcheck="false">
-    <span class="f" id="colorLbl" style="display:block;font-size:13px;font-weight:600;margin:0 0 6px">Color del auto</span>
-    <div class="swatches" id="swatches" role="group" aria-labelledby="colorLbl"></div>
     <button class="go" id="goBtn">Salir a pista</button>
     <p class="note hidden" id="lobbyNote"></p>
     <div class="keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span></div>
@@ -200,9 +208,9 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     </div>
     <div class="lapflash hidden" id="lapflash"><div class="big num" id="lfBig"></div><div class="sub" id="lfSub"></div></div>
     <div class="hud-bl">
+      <label class="hbtn vol" for="vol"><span>Volumen</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volumen del sonido"></label>
       <div class="hud-btns">
         <button class="hbtn" id="restartBtn" title="Reiniciar la vuelta">Reiniciar <kbd>Enter</kbd></button>
-        <button class="hbtn" id="muteBtn" aria-pressed="false">Sonido sí</button>
         <button class="hbtn" id="exitBtn">Salir</button>
       </div>
     </div>
@@ -241,14 +249,14 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 <script>
 "use strict";
 // ===================== Core: track geometry, physics, timing =====================
-const TRACK_SEGS = [["S",190.861],["R",90,17.6],["S",116.613],["R",90,18],["S",113.151],["R",45,32],["S",26.901],["L",45,24],["S",18.743],["R",90,16],["S",23.995],["L",60,17.6],["S",27.558],["R",120,19.2],["S",20.46],["R",30,32],["S",15]];
+const TRACK_SEGS = [["S",280],["R",90,34],["S",185.826],["R",90,32],["S",141.688],["R",45,60],["S",40],["L",45,48],["S",30],["R",90,30],["S",34],["L",60,34],["S",40],["R",120,32],["S",30],["R",30,60],["S",20]];
 const ROAD_HALF = 6.0;      // asphalt half width (m)
 const KERB_OUT = 7.2;       // kerb outer edge
 const WALL = 9.4;           // barrier inner face offset
 const CAR_HALF_W = 1.0;
 const SESSION_MS = 5 * 60 * 1000;
 const MAX_RACERS = 10;
-const TRACK_VERSION = 2;    // bump when the layout changes so old lap times are ignored
+const TRACK_VERSION = 3;    // bump when the layout changes so old lap times are ignored
 const N_CP = 3;             // sectors per lap (F1 style: 2 splits + lap)
 
 function turtlePts(segs, step) {
@@ -309,8 +317,8 @@ function buildTrack(THREE) {
   const kerb = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (Math.abs(K[i]) > 1 / 60) for (let q = -6; q <= 6; q++) kerb[(i + q + n) % n] = 1;
   const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve };
-  track.sLine = 120;                 // start/finish line distance along track
-  track.sSpawn = n * ds - 52;        // spawn point: after the final hairpin, ~170 m run-up
+  track.sLine = 150;                 // start/finish line distance along track
+  track.sSpawn = n * ds - 81;        // spawn point: right after the last hairpin, ~230 m run-up
   return track;
 }
 
@@ -575,6 +583,29 @@ function trackWall(tr, side, profile, vScale) {
   g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
+// Sponsor boards: brand names in plain lettering with each brand's colours (not the official logos)
+const BRANDS = {
+  donweb: { bg: '#1747c9', fg: '#ffffff', txt: 'DonWeb', font: 'italic 800 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.58 },
+  globant: { bg: '#2b2d2f', fg: '#bfd730', txt: 'globant', font: '700 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.6, spacing: -1 },
+  lv: { bg: '#5a3a22', fg: '#e6d3a3', txt: 'LOUIS VUITTON', font: '600 {s}px "Cormorant Garamond", Georgia, "Times New Roman", serif', size: 0.4, spacing: 5, rules: true },
+  tag: { bg: '#000000', fg: '#ffffff', txt: 'TAG Heuer', font: 'italic 700 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.5, bicolor: ['#007d52', '#d3001c'] },
+};
+function paintBrand(g, x0, w, h, key) {
+  const B = BRANDS[key];
+  g.save(); g.beginPath(); g.rect(x0, 0, w, h); g.clip();
+  g.fillStyle = B.bg; g.fillRect(x0, 0, w, h);
+  if (B.rules) { g.fillStyle = B.fg; g.globalAlpha = 0.55; g.fillRect(x0 + w * 0.12, h * 0.17, w * 0.76, 2); g.fillRect(x0 + w * 0.12, h * 0.81, w * 0.76, 2); g.globalAlpha = 1; }
+  if (B.bicolor) for (const sx of [x0 + 14, x0 + w - 26]) { g.fillStyle = B.bicolor[0]; g.fillRect(sx, h * 0.22, 12, h * 0.28); g.fillStyle = B.bicolor[1]; g.fillRect(sx, h * 0.5, 12, h * 0.28); }
+  let size = Math.round(h * B.size);
+  g.font = B.font.replace('{s}', size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = B.fg;
+  if ('letterSpacing' in g) g.letterSpacing = (B.spacing || 0) + 'px';
+  while (g.measureText(B.txt).width > w * 0.8 && size > 10) { size -= 2; g.font = B.font.replace('{s}', size); }
+  g.fillText(B.txt, x0 + w / 2, h * 0.53);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.restore();
+  g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x0 + w - 3, 0, 3, h);
+}
+
 function buildWorld(scene, tr, renderer) {
   const R = rng(20261224);
   const W = { lights: [], cpPosts: [], anim: [] };
@@ -669,19 +700,8 @@ function buildWorld(scene, tr, renderer) {
 
   // ---------- barriers with sponsor boards and Christmas lights ----------
   const bc = makeCanvas(2048, 128), b2 = bc.getContext('2d');
-  const panels = [
-    { bg: '#1747c9', fg: '#ffffff', txt: 'DonWeb' },
-    { bg: '#f4f6f8', fg: '#1e6b47', txt: 'Felices fiestas', stripes: true },
-    { bg: '#1e6b47', fg: '#f4c24a', txt: 'Gran Premio de Rosario' },
-    { bg: '#d7262e', fg: '#ffffff', txt: 'DonWeb' },
-  ];
-  panels.forEach((p, k) => {
-    const x0 = k * 512; b2.fillStyle = p.bg; b2.fillRect(x0, 0, 512, 128);
-    if (p.stripes) { b2.save(); b2.beginPath(); b2.rect(x0, 0, 512, 128); b2.clip(); b2.fillStyle = '#d7262e'; for (let s = -128; s < 512; s += 36) { b2.beginPath(); b2.moveTo(x0 + s, 128); b2.lineTo(x0 + s + 14, 128); b2.lineTo(x0 + s + 14 + 20, 108); b2.lineTo(x0 + s + 20, 108); b2.fill(); b2.beginPath(); b2.moveTo(x0 + s, 20); b2.lineTo(x0 + s + 14, 20); b2.lineTo(x0 + s + 34, 0); b2.lineTo(x0 + s + 20, 0); b2.fill(); } b2.restore(); }
-    b2.fillStyle = p.fg; b2.font = `italic 800 ${p.txt.length > 12 ? 50 : 72}px Saira, "Arial Narrow", Arial, sans-serif`;
-    b2.textAlign = 'center'; b2.textBaseline = 'middle'; b2.fillText(p.txt, x0 + 256, 66);
-    b2.fillStyle = 'rgba(0,0,0,0.25)'; b2.fillRect(x0 + 509, 0, 3, 128);
-  });
+  const panels = ['donweb', 'globant', 'lv', 'tag'];
+  panels.forEach((p, k) => paintBrand(b2, k * 512, 512, 128, p));
   W.boardCanvas = bc; W.boardPanels = panels;
   const boardTex = texFrom(bc, 1, 1, aniso);
   W.boardTex = boardTex;
@@ -716,7 +736,7 @@ function buildWorld(scene, tr, renderer) {
   const isBlocked = (x, z, pad) => blocked.some(b => x > b[0] - pad && x < b[1] + pad && z > b[2] - pad && z < b[3] + pad);
 
   // ---------- grandstand (outside the main straight) ----------
-  const iA = Math.round(20 / tr.ds), iB = Math.round(170 / tr.ds);
+  const iA = Math.round(25 / tr.ds), iB = Math.round(245 / tr.ds);
   const gx0 = tr.P[iA * 2], gx1 = tr.P[iB * 2], gz = tr.P[iA * 2 + 1];
   const standLen = gx1 - gx0, tiers = 8, tierD = 1.5, tierH = 0.85, standZ = gz - 14;
   const standShape = new THREE.Shape(); standShape.moveTo(0, 0);
@@ -734,11 +754,8 @@ function buildWorld(scene, tr, renderer) {
   const colGeo = new THREE.CylinderGeometry(0.22, 0.22, tiers * tierH + 5.4, 10);
   for (let x = gx0; x <= gx1 + 0.1; x += standLen / 6) { const c = new THREE.Mesh(colGeo, roofMat); c.position.set(x, (tiers * tierH + 5.4) / 2, standZ - tiers * tierD - 0.6); scene.add(c); }
   // roof fascia sign
-  const fc = makeCanvas(2048, 128), f2 = fc.getContext('2d');
-  f2.fillStyle = '#1747c9'; f2.fillRect(0, 0, 2048, 128);
-  f2.font = 'italic 800 78px Saira, "Arial Narrow", Arial, sans-serif'; f2.textBaseline = 'middle'; f2.fillStyle = '#fff';
-  for (let k = 0; k < 3; k++) { f2.textAlign = 'center'; f2.fillText(k === 1 ? 'Gran Premio de Rosario' : 'DonWeb', 340 + k * 684, 66); }
-  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(standLen + 4, 1.6), new THREE.MeshStandardMaterial({ map: texFrom(fc, 1, 1, aniso), roughness: 0.6 }));
+  // roof fascia: the same four sponsor panels, repeated at their real proportions (4:1)
+  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(standLen + 4, 1.6), new THREE.MeshStandardMaterial({ map: texFrom(bc, (standLen + 4) / 25.6, 1, aniso), roughness: 0.6 }));
   fascia.position.set((gx0 + gx1) / 2, tiers * tierH + 4.3, standZ + 3.25); fascia.rotation.x = 0; scene.add(fascia);
   // crowd
   const crowdGeo = new THREE.BoxGeometry(0.46, 0.75, 0.34); crowdGeo.translate(0, 0.375, 0);
@@ -772,7 +789,7 @@ function buildWorld(scene, tr, renderer) {
   const lid = new THREE.Mesh(new THREE.BoxGeometry(pLen + 1.5, 0.6, 13.5), wallM); lid.position.y = 7.1; pit.add(lid);
   const doorM = new THREE.MeshStandardMaterial({ color: 0x2b313a, roughness: 0.6 });
   for (let k = 0; k < 12; k++) { const dd = new THREE.Mesh(new THREE.BoxGeometry(pLen / 12 - 1.4, 3.2, 0.1), doorM); dd.position.set(-pLen / 2 + (k + 0.5) * pLen / 12, 1.6, -6.02); pit.add(dd); }
-  const pitSign = new THREE.Mesh(new THREE.PlaneGeometry(pLen * 0.55, 2.2), new THREE.MeshStandardMaterial({ map: texFrom(fc, 0.33, 1, aniso), roughness: 0.6 }));
+  const pitSign = new THREE.Mesh(new THREE.PlaneGeometry(pLen * 0.55, 2.2), new THREE.MeshStandardMaterial({ map: texFrom(bc, pLen * 0.55 / 35.2, 1, aniso), roughness: 0.6 }));
   pitSign.position.set(0, 8.6, -5.2); pitSign.rotation.y = Math.PI; pit.add(pitSign);
   pit.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
   pit.position.set(px, 0, pz + 6); scene.add(pit);
@@ -832,14 +849,14 @@ function buildWorld(scene, tr, renderer) {
   const treeGeo = mergeGeos(treeParts);
   // giant tree: the infield spot farthest from the track
   let bestG = null, bestD = 0;
-  for (let x = -40; x < 200; x += 4) for (let z = 10; z < 150; z += 4) { if (!insideLoop(x, z) || isBlocked(x, z, 6)) continue; const d = W.distToTrack(x, z); if (d > bestD) { bestD = d; bestG = [x, z]; } }
+  for (let x = -60; x < 300; x += 4) for (let z = 10; z < 240; z += 4) { if (!insideLoop(x, z) || isBlocked(x, z, 6)) continue; const d = W.distToTrack(x, z); if (d > bestD) { bestD = d; bestG = [x, z]; } }
   W.giant = bestG;
   if (bestG) blocked.push([bestG[0] - 16, bestG[0] + 16, bestG[1] - 16, bestG[1] + 16]);
   const treePos = [];
   let tries = 0;
-  while (treePos.length < 420 && tries < 20000) {
+  while (treePos.length < 520 && tries < 30000) {
     tries++;
-    const x = -260 + R() * 720, z = -190 + R() * 560;
+    const x = -300 + R() * 830, z = -220 + R() * 700;
     const d = W.distToTrack(x, z);
     if (d < 16 || isBlocked(x, z, 2)) continue;
     if (d > 90 && R() < 0.55) continue;
@@ -927,7 +944,7 @@ function buildWorld(scene, tr, renderer) {
   for (let k = 0; k < 34; k++) {
     const a = k / 34 * Math.PI * 2 + R() * 0.1, r = 1050 + R() * 350, h = 60 + R() * 140, w = 160 + R() * 200;
     const hill = new THREE.Mesh(new THREE.ConeGeometry(w, h, 6 + Math.floor(R() * 3)), hillMat);
-    hill.position.set(75 + Math.cos(a) * r, h / 2 - 4, 75 + Math.sin(a) * r); hill.rotation.y = R() * 3; scene.add(hill);
+    hill.position.set(112 + Math.cos(a) * r, h / 2 - 4, 125 + Math.sin(a) * r); hill.rotation.y = R() * 3; scene.add(hill);
   }
   // clouds
   const cl = makeCanvas(256, 128), cl2 = cl.getContext('2d');
@@ -935,7 +952,7 @@ function buildWorld(scene, tr, renderer) {
   const cloudTex = new THREE.CanvasTexture(cl);
   for (let k = 0; k < 14; k++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.85 }));
-    const a = R() * Math.PI * 2, r = 500 + R() * 700; s.position.set(75 + Math.cos(a) * r, 160 + R() * 160, 75 + Math.sin(a) * r); s.scale.set(260 + R() * 200, 110 + R() * 60, 1); scene.add(s);
+    const a = R() * Math.PI * 2, r = 500 + R() * 700; s.position.set(112 + Math.cos(a) * r, 160 + R() * 160, 125 + Math.sin(a) * r); s.scale.set(260 + R() * 200, 110 + R() * 60, 1); scene.add(s);
   }
   // material colours above were authored in sRGB: convert them once to linear
   const seen = new Set();
@@ -1147,44 +1164,95 @@ function buildCar(hex) {
   return { group: grp, wheels, steerers, materials: [paint, accent], paint, body: [mPaint, mAccent, mCarbon, mDark], blob };
 }
 
-// ===================== Audio: 4-gear engine synth, tyres, wind, effects =====================
-function GameAudio() { this.ctx = null; this.muted = false; this.lastThrottle = 0; this.popsUntil = 0; this.nextPop = 0; }
+// ===================== Audio: F1-style engine (V10 orders), gearbox, tyres, wind, other cars =====================
+function GameAudio() {
+  this.ctx = null; this.volume = 0.4; this.muted = false;
+  this.lastThrottle = 0; this.popsUntil = 0; this.nextPop = 0; this.prevGear = 1;
+}
+GameAudio.prototype.volGain = function () { return this.muted ? 0 : Math.pow(this.volume, 1.6); };
+GameAudio.prototype.setVolume = function (v) { this.volume = Math.max(0, Math.min(1, v)); if (this.ctx) this.out.gain.setTargetAtTime(this.volGain(), this.ctx.currentTime, 0.05); };
+GameAudio.prototype.setMuted = function (m) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(this.volGain(), this.ctx.currentTime, 0.05); };
+
+// Periodic wave on the engine-cycle frequency (2 crank turns). A V10 fires 5 times per turn,
+// so harmonics 10, 20, 30... (orders 5, 10, 15) dominate; the rest give the raspy grain.
+function makeEngineWave(ctx, seed) {
+  const N = 96, re = new Float32Array(N + 1), im = new Float32Array(N + 1);
+  let s = seed || 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let n = 1; n <= N; n++) {
+    let a = 0.035 + rnd() * 0.05;                       // cylinder-to-cylinder irregularity
+    if (n % 10 === 0) a = 1.0 / Math.pow(n / 10, 0.85);  // firing orders
+    else if (n % 10 === 5) a = 0.22 / Math.pow(n / 10 + 0.5, 0.9);
+    else if (n % 10 === 1 || n % 10 === 9) a += 0.12 / Math.pow(n / 10 + 1, 0.7);
+    if (n < 4) a *= 0.5;
+    a *= Math.exp(-n / 70);
+    const ph = rnd() * Math.PI * 2; re[n] = a * Math.cos(ph); im[n] = a * Math.sin(ph);
+  }
+  return ctx.createPeriodicWave(re, im);
+}
 GameAudio.prototype.init = function () {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
-  const ctx = this.ctx = new AC();
-  this.master = ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.5;
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.15;
-  this.master.connect(comp); comp.connect(ctx.destination);
+  const ctx = this.ctx = new AC(), t0 = ctx.currentTime;
+  this.out = ctx.createGain(); this.out.gain.value = this.volGain(); this.out.connect(ctx.destination);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.12;
+  this.master = ctx.createGain(); this.master.gain.value = 0.55; this.master.connect(comp); comp.connect(this.out);
   const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   this.noiseBuf = nb;
-  // engine voice
-  const mix = ctx.createGain(); mix.gain.value = 0.55;
-  const shaper = ctx.createWaveShaper(); const curve = new Float32Array(1024);
-  for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 2.6) * 0.9; }
-  shaper.curve = curve; shaper.oversample = '2x';
-  this.engFilter = ctx.createBiquadFilter(); this.engFilter.type = 'lowpass'; this.engFilter.Q.value = 2.2; this.engFilter.frequency.value = 1500;
-  const peak = ctx.createBiquadFilter(); peak.type = 'peaking'; peak.frequency.value = 2400; peak.Q.value = 1.4; peak.gain.value = 5;
-  this.am = ctx.createGain(); this.am.gain.value = 0.78;
-  this.eng = ctx.createGain(); this.eng.gain.value = 0;
-  mix.connect(shaper); shaper.connect(this.engFilter); this.engFilter.connect(peak); peak.connect(this.am); this.am.connect(this.eng); this.eng.connect(this.master);
-  const mk = (type, mul, g) => { const o = ctx.createOscillator(); o.type = type; const gg = ctx.createGain(); gg.gain.value = g; o.connect(gg); gg.connect(mix); o.start(); return { o, mul }; };
-  this.oscs = [mk('sawtooth', 1, 0.45), mk('sawtooth', 0.5, 0.35), mk('square', 2, 0.1), mk('sawtooth', 1.007, 0.28), mk('triangle', 0.25, 0.4), mk('sawtooth', 3, 0.05)];
-  // combustion pulses (amplitude modulation)
-  this.lfo = ctx.createOscillator(); this.lfo.type = 'square'; const lg = ctx.createGain(); lg.gain.value = 0.18; this.lfo.connect(lg); lg.connect(this.am.gain); this.lfo.start();
-  // tyres
-  const loop = (filterType, f, q) => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = filterType; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.master); s.start(); return { g, fl }; };
-  this.tyre = loop('bandpass', 1350, 5); this.wind = loop('lowpass', 520, 0.7); this.grass = loop('lowpass', 260, 1);
-  this.rum = ctx.createOscillator(); this.rum.type = 'square'; this.rum.frequency.value = 34; const rf = ctx.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 180; this.rumG = ctx.createGain(); this.rumG.gain.value = 0; this.rum.connect(rf); rf.connect(this.rumG); this.rumG.connect(this.master); this.rum.start();
+  const noise = () => { const n = ctx.createBufferSource(); n.buffer = nb; n.loop = true; n.start(t0, Math.random() * 1.5); return n; };
+  this.wave = makeEngineWave(ctx, 11); this.waveB = makeEngineWave(ctx, 29);
+
+  // ----- my engine -----
+  this.engBus = ctx.createGain(); this.engBus.gain.value = 0;
+  this.engTone = ctx.createBiquadFilter(); this.engTone.type = 'lowpass'; this.engTone.Q.value = 0.9; this.engTone.frequency.value = 4000;
+  const presence = ctx.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 3200; presence.Q.value = 0.9; presence.gain.value = 4;
+  this.engBus.connect(this.engTone); this.engTone.connect(presence); presence.connect(this.master);
+  // grain: slow random detune and fast amplitude roughness (combustion variation)
+  const jit = noise(), jitF = ctx.createBiquadFilter(); jitF.type = 'lowpass'; jitF.frequency.value = 35; const jitG = ctx.createGain(); jitG.gain.value = 14; jit.connect(jitF); jitF.connect(jitG);
+  const rough = ctx.createGain(); rough.gain.value = 0.85; rough.connect(this.engBus);
+  const amp = noise(), ampF = ctx.createBiquadFilter(); ampF.type = 'bandpass'; ampF.frequency.value = 140; ampF.Q.value = 0.6; const ampG = ctx.createGain(); ampG.gain.value = 0.22; amp.connect(ampF); ampF.connect(ampG); ampG.connect(rough.gain);
+  // body: orders wave, two copies spread in stereo
+  this.body = [];
+  [[-0.22, -5, this.wave], [0.22, 5, this.waveB]].forEach(([pan, det, w]) => {
+    const o = ctx.createOscillator(); o.setPeriodicWave(w); o.detune.value = det; jitG.connect(o.detune);
+    const g = ctx.createGain(); g.gain.value = 0.42; const p = ctx.createStereoPanner(); p.pan.value = pan;
+    o.connect(g); g.connect(p); p.connect(rough); o.start(); this.body.push(o);
+  });
+  // scream: firing-frequency saw, clipped and band-passed (the metallic F1 edge)
+  this.scream = ctx.createOscillator(); this.scream.type = 'sawtooth'; jitG.connect(this.scream.detune);
+  const clip = ctx.createWaveShaper(); const cv = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1024 - 1; cv[i] = Math.max(-0.6, Math.min(0.6, x * 2.2)); } clip.curve = cv;
+  this.screamBP = ctx.createBiquadFilter(); this.screamBP.type = 'bandpass'; this.screamBP.Q.value = 0.8; this.screamBP.frequency.value = 2600;
+  this.screamG = ctx.createGain(); this.screamG.gain.value = 0.0;
+  this.scream.connect(clip); clip.connect(this.screamBP); this.screamBP.connect(this.screamG); this.screamG.connect(rough); this.scream.start();
+  // intake / airbox roar
+  const intake = noise(); this.intakeBP = ctx.createBiquadFilter(); this.intakeBP.type = 'bandpass'; this.intakeBP.Q.value = 1.6; this.intakeBP.frequency.value = 700;
+  this.intakeG = ctx.createGain(); this.intakeG.gain.value = 0; intake.connect(this.intakeBP); this.intakeBP.connect(this.intakeG); this.intakeG.connect(this.engBus);
+  // straight-cut gearbox whine
+  this.whine = ctx.createOscillator(); this.whine.type = 'sine'; this.whineG = ctx.createGain(); this.whineG.gain.value = 0; this.whine.connect(this.whineG); this.whineG.connect(this.master); this.whine.start();
+
+  // ----- environment -----
+  const loopN = (type, f, q, dest) => { const s = noise(); const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(dest || this.master); return { g, fl }; };
+  this.tyre = loopN('bandpass', 1100, 9); this.wind = loopN('lowpass', 650, 0.6); this.grass = loopN('lowpass', 280, 1);
+  this.rum = ctx.createOscillator(); this.rum.type = 'square'; this.rum.frequency.value = 34; const rf = ctx.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 170; this.rumG = ctx.createGain(); this.rumG.gain.value = 0; this.rum.connect(rf); rf.connect(this.rumG); this.rumG.connect(this.master); this.rum.start();
+
+  // ----- other cars (3 nearest) -----
+  this.others = [];
+  for (let k = 0; k < 3; k++) {
+    const o = ctx.createOscillator(); o.setPeriodicWave(k % 2 ? this.waveB : this.wave);
+    const s = ctx.createOscillator(); s.type = 'sawtooth'; const sg = ctx.createGain(); sg.gain.value = 0.18;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2500; lp.Q.value = 0.7;
+    const g = ctx.createGain(); g.gain.value = 0; const p = ctx.createStereoPanner();
+    o.connect(lp); s.connect(sg); sg.connect(lp); lp.connect(g); g.connect(p); p.connect(this.master); o.start(); s.start();
+    this.others.push({ o, s, lp, g, p });
+  }
 };
-GameAudio.prototype.setMuted = function (m) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.05); };
-GameAudio.prototype.burst = function (dur, type, freq, gain, q) {
-  if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
+GameAudio.prototype.burst = function (dur, type, freq, gain, q, when) {
+  if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime + (when || 0);
   const s = ctx.createBufferSource(); s.buffer = this.noiseBuf; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
-  const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
   s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random()); s.stop(t + dur + 0.02);
 };
+GameAudio.prototype.pop = function (when) { this.burst(0.03 + Math.random() * 0.04, 'bandpass', 900 + Math.random() * 1600, 0.5, 1.4, when); this.burst(0.05, 'lowpass', 220, 0.35, 0.8, when); };
 GameAudio.prototype.beep = function (freq, dur, gain, type) {
   if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
   const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.value = freq; const g = ctx.createGain();
@@ -1192,29 +1260,56 @@ GameAudio.prototype.beep = function (freq, dur, gain, type) {
   o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
 };
 GameAudio.prototype.chime = function (good) { const seq = good ? [784, 988, 1175, 1568] : [660, 880]; seq.forEach((f, i) => setTimeout(() => this.beep(f, 0.25, 0.16, 'triangle'), i * 85)); };
+// game rpm (4200..12500) -> F1-like rpm (6500..18000) -> engine-cycle frequency
+function f1Cycle(rpm) { const vr = 6500 + Math.max(0, rpm - PH.idle) / (PH.redline - PH.idle) * 11500; return vr / 120; }
 GameAudio.prototype.update = function (car, active, dt) {
   if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
-  const rpm = car.rpm, thr = active ? car.throttle || (car.locked && car._rev ? 1 : 0) : 0;
-  const f = rpm / 60 * 3;
-  for (const o of this.oscs) o.o.frequency.setTargetAtTime(f * o.mul, t, car.shifted ? 0.004 : 0.018);
-  this.lfo.frequency.setTargetAtTime(f * 0.5, t, 0.02);
-  const r = rpm / 12500;
-  const vol = active ? 0.16 + 0.2 * thr + 0.12 * r : 0;
-  if (car.shifted > 0) { this.eng.gain.cancelScheduledValues(t); this.eng.gain.setValueAtTime(vol * 0.25, t); this.eng.gain.linearRampToValueAtTime(vol, t + 0.09); this.burst(0.05, 'bandpass', 900, 0.25, 2); }
-  else this.eng.gain.setTargetAtTime(vol, t, 0.03);
-  this.engFilter.frequency.setTargetAtTime(700 + rpm * 0.38 * (0.4 + 0.6 * thr), t, 0.03);
-  // lift-off crackles
-  if (active && this.lastThrottle && !thr && rpm > 8200) this.popsUntil = performance.now() + 550;
-  this.lastThrottle = thr;
-  if (performance.now() < this.popsUntil && performance.now() > this.nextPop) { this.burst(0.035 + Math.random() * 0.03, 'bandpass', 1400 + Math.random() * 1400, 0.35, 1.2); this.nextPop = performance.now() + 40 + Math.random() * 110; }
+  const thr = active ? (car.throttle || (car.locked && car._rev ? 1 : 0)) : 0;
+  const fc = f1Cycle(car.rpm), fire = fc * 10, r = Math.min(1, Math.max(0, (car.rpm - PH.idle) / (PH.redline - PH.idle)));
+  const tc = car.shifted ? 0.006 : 0.016;
+  for (const o of this.body) o.frequency.setTargetAtTime(fc, t, tc);
+  this.scream.frequency.setTargetAtTime(fire, t, tc);
+  this.screamBP.frequency.setTargetAtTime(1800 + r * 2600, t, 0.05);
+  this.intakeBP.frequency.setTargetAtTime(fire * 0.9, t, 0.03);
+  const load = thr ? 1 : 0;
+  const vol = active ? (0.32 + 0.33 * load + 0.2 * r) : 0;
+  if (car.shifted > 0) {               // upshift: instant cut and a short "bark"
+    this.engBus.gain.cancelScheduledValues(t); this.engBus.gain.setValueAtTime(vol * 0.45, t); this.engBus.gain.linearRampToValueAtTime(vol * 1.1, t + 0.035); this.engBus.gain.linearRampToValueAtTime(vol, t + 0.09);
+    this.burst(0.04, 'bandpass', 1500, 0.22, 1.5);
+  } else this.engBus.gain.setTargetAtTime(vol, t, 0.025);
+  if (car.shifted < 0) { for (let k = 0; k < 2; k++) this.pop(0.02 + k * 0.06); } // downshift blip crackle
+  this.engTone.frequency.setTargetAtTime(load ? 5200 + r * 4500 : 1700 + r * 1500, t, 0.04);
+  this.screamG.gain.setTargetAtTime(active ? (load ? 0.1 + 0.22 * r : 0.035) : 0, t, 0.03);
+  this.intakeG.gain.setTargetAtTime(active ? load * (0.05 + 0.1 * r) : 0, t, 0.04);
   const sp = Math.hypot(car.vx, car.vz);
-  this.tyre.g.gain.setTargetAtTime(active ? Math.min(0.32, Math.max(0, car.slip - 0.8) * 0.06) + (car.braking && sp > 30 ? 0.02 : 0) : 0, t, 0.05);
-  this.tyre.fl.frequency.setTargetAtTime(1150 + Math.min(600, car.slip * 60), t, 0.05);
-  this.wind.g.gain.setTargetAtTime(active ? Math.min(0.22, sp * sp * 0.00003) : 0, t, 0.1);
-  this.grass.g.gain.setTargetAtTime(active && car.surface === 2 ? Math.min(0.5, sp * 0.012) : 0, t, 0.05);
-  this.rumG.gain.setTargetAtTime(active && car.surface === 1 && sp > 8 ? 0.22 : 0, t, 0.03);
+  this.whine.frequency.setTargetAtTime(fc * 4.6, t, 0.02);
+  this.whineG.gain.setTargetAtTime(active ? (load ? 0.006 : 0.016) * Math.min(1, sp / 30) : 0, t, 0.05);
+  // overrun crackles when lifting at high rpm
+  if (active && this.lastThrottle && !thr && car.rpm > 8500) this.popsUntil = performance.now() + 650;
+  this.lastThrottle = thr;
+  if (performance.now() < this.popsUntil && performance.now() > this.nextPop) { this.pop(0); this.nextPop = performance.now() + 35 + Math.random() * 120; }
+  this.tyre.g.gain.setTargetAtTime(active ? Math.min(0.2, Math.max(0, car.slip - 1.0) * 0.045) : 0, t, 0.05);
+  this.tyre.fl.frequency.setTargetAtTime(950 + Math.min(500, car.slip * 50), t, 0.05);
+  this.wind.g.gain.setTargetAtTime(active ? Math.min(0.2, sp * sp * 0.000028) : 0, t, 0.1);
+  this.wind.fl.frequency.setTargetAtTime(450 + sp * 9, t, 0.1);
+  this.grass.g.gain.setTargetAtTime(active && car.surface === 2 ? Math.min(0.45, sp * 0.011) : 0, t, 0.05);
+  this.rumG.gain.setTargetAtTime(active && car.surface === 1 && sp > 8 ? 0.2 : 0, t, 0.03);
   this.rum.frequency.setTargetAtTime(20 + sp * 0.9, t, 0.05);
   if (car.impact > 1.2) this.burst(0.18 + Math.min(0.3, car.impact * 0.02), 'lowpass', 380, Math.min(1, 0.2 + car.impact * 0.05), 0.8);
+};
+// list: [{dist, radial (m/s, + = moving away), pan (-1..1), rpm}], nearest first
+GameAudio.prototype.updateOthers = function (list) {
+  if (!this.ctx) return; const t = this.ctx.currentTime;
+  this.others.forEach((v, k) => {
+    const o = list[k];
+    if (!o) { v.g.gain.setTargetAtTime(0, t, 0.15); return; }
+    const dop = 343 / (343 + Math.max(-120, Math.min(120, o.radial)));
+    const fc = f1Cycle(o.rpm) * dop;
+    v.o.frequency.setTargetAtTime(fc, t, 0.03); v.s.frequency.setTargetAtTime(fc * 10, t, 0.03);
+    v.lp.frequency.setTargetAtTime(900 + 4000 / (1 + o.dist / 15), t, 0.1);
+    v.g.gain.setTargetAtTime(0.32 / (1 + Math.pow(o.dist / 14, 2)), t, 0.08);
+    v.p.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, o.pan)), t, 0.08);
+  });
 };
 
 // ===================== Multiplayer: GitHub Pages + Firebase Realtime Database =====================
@@ -1335,6 +1430,7 @@ function sendPresence(p) {
 const CAR_COLORS = [
   { hex: 0xd7262e, name: 'Rojo' }, { hex: 0x1747c9, name: 'Azul' }, { hex: 0x1e8a4f, name: 'Verde' }, { hex: 0xf2b134, name: 'Dorado' },
   { hex: 0xf1f3f6, name: 'Blanco' }, { hex: 0x8e3bd1, name: 'Violeta' }, { hex: 0xff6a13, name: 'Naranja' }, { hex: 0x1b1f26, name: 'Negro' },
+  { hex: 0x3fb8f0, name: 'Celeste' }, { hex: 0xf25ca2, name: 'Rosa' }, { hex: 0x14b8a6, name: 'Turquesa' }, { hex: 0x7a1530, name: 'Bordó' },
 ];
 const TAB_ID = Math.random().toString(36).slice(2, 12);
 const STEP = 1 / 120;
@@ -1363,7 +1459,7 @@ function colorCss(i) { return '#' + new THREE.Color(CAR_COLORS[i % CAR_COLORS.le
 
 // ---------- boot ----------
 async function boot() {
-  try { await Promise.race([document.fonts.load('italic 800 60px Saira'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+  try { await Promise.race([Promise.all([document.fonts.load('italic 800 60px Saira'), document.fonts.load('700 60px Saira'), document.fonts.load('600 60px "Cormorant Garamond"')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(innerWidth, innerHeight);
@@ -1391,7 +1487,7 @@ async function boot() {
   CAR_SHARED.env = envCube;
 
   G.nick = (store.get('gp-nick') || '').slice(0, 18);
-  G.colorIdx = Math.max(0, Math.min(CAR_COLORS.length - 1, parseInt(store.get('gp-color') || '0', 10) || 0));
+  G.colorIdx = 0; G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null;
   mine = buildCar(CAR_COLORS[G.colorIdx].hex); mine.group.visible = false; scene.add(mine.group);
   sim = new CarSim(); sim.place(track, track.sSpawn);
   timer = new LapTimer(track);
@@ -1410,18 +1506,14 @@ function onResize() { renderer.setSize(innerWidth, innerHeight); camera.aspect =
 function setupUI() {
   const nick = $('nick'); nick.value = G.nick;
   nick.addEventListener('input', () => { G.nick = nick.value.trim().slice(0, 18); store.set('gp-nick', G.nick); });
-  const sw = $('swatches');
-  CAR_COLORS.forEach((c, i) => {
-    const b = document.createElement('button'); b.style.background = colorCss(i); b.setAttribute('aria-label', c.name); b.setAttribute('aria-pressed', i === G.colorIdx ? 'true' : 'false');
-    b.addEventListener('click', () => { G.colorIdx = i; store.set('gp-color', String(i)); [...sw.children].forEach((x, k) => x.setAttribute('aria-pressed', k === i ? 'true' : 'false')); mine.paint.color.copy(linHex(c.hex)); });
-    sw.appendChild(b);
-  });
+  const vol = $('vol'); const v0 = parseInt(store.get('gp-vol') || '40', 10); vol.value = isNaN(v0) ? 40 : v0; audio.setVolume(vol.value / 100);
+  vol.addEventListener('input', () => { audio.setMuted(false); audio.setVolume(vol.value / 100); store.set('gp-vol', String(vol.value)); });
+  vol.addEventListener('change', () => vol.blur());
   $('goBtn').addEventListener('click', enterRace);
   $('againBtn').addEventListener('click', enterRace);
   $('homeBtn').addEventListener('click', toLobby);
   $('exitBtn').addEventListener('click', toLobby);
   $('restartBtn').addEventListener('click', () => { restartRun(); $('restartBtn').blur(); });
-  $('muteBtn').addEventListener('click', () => { audio.setMuted(!audio.muted); $('muteBtn').textContent = audio.muted ? 'Sonido no' : 'Sonido sí'; $('muteBtn').setAttribute('aria-pressed', audio.muted ? 'true' : 'false'); $('muteBtn').blur(); });
   $('focusHint').addEventListener('click', () => { $('focusHint').classList.add('hidden'); G.focusLost = false; window.focus(); });
   const rpm = $('rpm'); for (let i = 0; i < 15; i++) rpm.appendChild(document.createElement('i'));
   if (matchMedia('(pointer: coarse)').matches) {
@@ -1433,7 +1525,7 @@ function setupUI() {
     });
   }
   sizeMinimap();
-  setInterval(() => { renderLobbyStatus(); renderRank(); if (Net.autoCycle && G.mode === 'ended' && Net.session) $('resNext').textContent = 'La próxima sesión arranca en ' + fmtClock(Net.session.startAt + CYCLE_MS - serverNow()) + ' y entrás a la grilla automáticamente.'; }, 1000);
+  setInterval(() => { checkColorClash(); renderLobbyStatus(); renderRank(); if (Net.autoCycle && G.mode === 'ended' && Net.session) $('resNext').textContent = 'La próxima sesión arranca en ' + fmtClock(Net.session.startAt + CYCLE_MS - serverNow()) + ' y entrás a la grilla automáticamente.'; }, 1000);
   renderRank(); renderLobbyStatus();
 }
 function setupInput() {
@@ -1445,7 +1537,7 @@ function setupInput() {
     if ((e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
     if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) enterRace();
     if (e.key === 'Escape' && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) toLobby();
-    if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') $('muteBtn').click();
+    if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
   addEventListener('keyup', e => { if (map[e.key]) { G.keys[map[e.key]] = 0; } });
   addEventListener('blur', () => { G.keys = { up: 0, down: 0, left: 0, right: 0 }; if (G.mode === 'racing' || G.mode === 'countdown') { G.focusLost = true; $('focusHint').classList.remove('hidden'); } });
@@ -1507,7 +1599,7 @@ function renderRank() {
   const rows = currentRows();
   const live = new Set(Net.peers.filter(p => p.presence && p.presence.r === 1 && p.by).map(p => p.by));
   if (G.mode === 'racing' || G.mode === 'countdown') live.add(Net.uid || 'me');
-  const sig = JSON.stringify(rows.map(r => [r.id, r.best, r.name, r.c, live.has(r.id)])) + (sessionActive() ? 'a' : 'b');
+  const sig = JSON.stringify(rows.map(r => [r.id, r.best, r.name, r.c, live.has(r.id)])) + (sessionActive() ? 'a' : 'b') + JSON.stringify(Net.record) + G.pb + G.nick;
   const meta = sessionActive() ? 'quedan ' + fmtClock(Net.session.endAt - serverNow()) : (Net.autoCycle && Net.session ? 'podio' : 'sin sesión');
   $('rankMeta').textContent = meta;
   if (sig !== G.lastRankSig) {
@@ -1528,14 +1620,13 @@ function renderRank() {
       li.append(p, ch, who, t); ol.appendChild(li);
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
-    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión. Salí a pista y marcá el primero.' : 'Cuando alguien salga a pista arranca una sesión de 5 minutos.';
+    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión. Salí a pista y marcá el primero.' : Net.autoCycle ? 'Podio: la próxima sesión arranca en unos segundos.' : 'Cuando alguien salga a pista arranca una sesión de 5 minutos.';
     // track record
     let rec = Net.record || null;
     for (const t of Net.times) if (!rec || t.pb < rec.pb) rec = t;
     if (G.pb != null && (!rec || G.pb < rec.pb)) rec = { pb: G.pb, id: Net.uid || 'me', nick: G.nick };
-    const rv = $('recVal'); rv.textContent = '';
-    if (rec) { const b = document.createElement('b'); b.className = 'num'; b.textContent = fmt(rec.pb); rv.append(b, document.createTextNode(' ' + (rec.id === Net.uid || rec.id === 'me' ? myName() : displayName(rec.id, rec.nick)))); }
-    else rv.textContent = 'Sin récord todavía';
+    $('recWho').textContent = rec ? (rec.id === Net.uid || rec.id === 'me' ? myName() + ' (vos)' : displayName(rec.id, rec.nick)) : 'Todavía sin récord';
+    $('recTime').textContent = rec ? fmt(rec.pb) : '';
     // gantry screen
     if (rows.length) drawLeaderScreen(world, 'Líder de la sesión', rows[0].name.slice(0, 16) + '  ' + fmt(rows[0].best));
     else drawLeaderScreen(world, 'Gran Premio de Rosario', sessionActive() ? 'Sesión en curso' : 'Esperando pilotos');
@@ -1573,6 +1664,24 @@ function onTimes(changes) {
 }
 function onPeers() { renderLobbyStatus(); renderRank(); }
 
+// ---------- automatic car colours: every racer gets a different one ----------
+function strHash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function otherRacers() { return Net.peers.filter(p => !p.sameTab && p.presence && p.presence.r === 1); }
+function pickColor(exclude) {
+  const used = new Set(otherRacers().map(p => Math.abs(p.presence.c | 0) % CAR_COLORS.length));
+  if (exclude != null) used.add(exclude);
+  const start = strHash(Net.uid || TAB_ID) % CAR_COLORS.length;
+  for (let k = 0; k < CAR_COLORS.length; k++) { const c = (start + k) % CAR_COLORS.length; if (!used.has(c)) return c; }
+  return start;
+}
+function checkColorClash() {
+  if (G.mode !== 'racing' && G.mode !== 'countdown' && G.mode !== 'waiting') return;
+  const me = (Net.uid || '') + '/' + TAB_ID;
+  // when two racers share a colour, the one whose id sorts later changes
+  const clash = otherRacers().some(p => (Math.abs(p.presence.c | 0) % CAR_COLORS.length) === G.colorIdx && String(p.peer) < me);
+  if (clash) { G.colorIdx = pickColor(G.colorIdx); mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex)); G.lastRankSig = ''; }
+}
+
 // ---------- flow ----------
 async function enterRace() {
   audio.init();
@@ -1584,7 +1693,7 @@ async function enterRace() {
   if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; }
   if (Net.myDoc && Net.myDoc.sid === s.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
   if (!G.nick && !(Net.me && Net.me.name)) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
-  mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex));
+  G.colorIdx = pickColor(); mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex));
   $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden');
   if (document.activeElement) document.activeElement.blur(); window.focus();
   mine.group.visible = true;
@@ -1649,7 +1758,7 @@ function onTimerEvent(e) {
       cls = (ob == null || t < ob) ? 'best' : 'better';
       sub = prev == null ? (cls === 'best' ? 'Mejor tiempo de la sesión' : 'Primera vuelta') : '−' + (prev - t).toFixed(3) + (cls === 'best' ? ', mejor de la sesión' : ', tu mejor vuelta');
       G.sessionBest = t; G.bestSplits = e.splits;
-      if (G.pb == null || t < G.pb) G.pb = t;
+      if (G.pb == null || t < G.pb) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
       if (inTime) submitTime({ sid: G.sessionId, trk: TRACK_VERSION, best: t, nick: G.nick, c: G.colorIdx, pb: G.pb, at: Date.now() });
       audio.chime(true);
     } else audio.chime(false);
@@ -1698,7 +1807,7 @@ function updateRemote(dt) {
     if (Math.hypot(tx - rc.x, tz - rc.z) > 25) { rc.x = tx; rc.z = tz; rc.h = s[2]; }
     rc.x += (tx - rc.x) * k; rc.z += (tz - rc.z) * k;
     let dh = s[2] - rc.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; rc.h += dh * k;
-    rc.car.group.position.set(rc.x, 0, rc.z); rc.car.group.rotation.y = rc.h;
+    rc.car.group.position.set(rc.x, 0, rc.z); rc.car.group.rotation.y = rc.h; rc.v = s[3];
     rc.spin += s[3] * dt / 0.35; rc.car.wheels.forEach(w => w.rotation.x = rc.spin);
     rc.car.steerers.forEach(w => w.rotation.y = -s[4] * 0.35);
     // ghost when close to camera or overlapping my car
@@ -1712,6 +1821,22 @@ function updateRemote(dt) {
     rc.tag.style.display = vis ? 'flex' : 'none';
     if (vis) rc.tag.style.transform = `translate(${((tmpV.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - tmpV.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
   }
+  // engines of the nearest rivals (distance, doppler and stereo position)
+  const near = [];
+  if (G.mode !== 'lobby') {
+    camera.getWorldDirection(tmpV); const fx = tmpV.x, fz = tmpV.z, fl = Math.hypot(fx, fz) || 1;
+    for (const rc of G.remote.values()) {
+      const dx = rc.x - camera.position.x, dz = rc.z - camera.position.z, d = Math.hypot(dx, dz);
+      const radial = rc.prevD != null && dt > 0 ? (d - rc.prevD) / dt : 0; rc.prevD = d;
+      if (d > 140) continue;
+      const v = Math.abs(rc.v || 0); let g = 1; while (g < 4 && v > PH.gearTop[g - 1] * 0.97) g++;
+      const rpm = Math.max(PH.idle, Math.min(PH.redline, PH.redline * v / PH.gearTop[g - 1]));
+      const pan = (dx * (-fz / fl) + dz * (fx / fl)) / (d || 1);
+      near.push({ dist: d, radial, pan, rpm });
+    }
+    near.sort((a, b) => a.dist - b.dist);
+  }
+  audio.updateOthers(near.slice(0, 3));
   for (const [id, rc] of G.remote) if (!seen.has(id)) {
     scene.remove(rc.car.group); rc.tag.remove();
     rc.car.group.traverse(o => { if (o.isMesh) { o.material.dispose(); if (o.geometry !== CAR_SHARED.tyreGeo && o.geometry !== CAR_SHARED.coverGeo && o.geometry !== CAR_SHARED.stripeGeo) o.geometry.dispose(); } });
@@ -1780,7 +1905,7 @@ function frame(dt, now) {
     sim.impact = maxImpact; sim.shifted = shifted;
     if (maxImpact > 2) G.shakeKick = Math.min(1, maxImpact * 0.06);
     audio.update(sim, G.mode !== 'ended', dt);
-    if (G.mode === 'ended' && audio.ctx) audio.eng.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.3);
+    if (G.mode === 'ended' && audio.ctx) audio.engBus.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.3);
     if (timer.back > 25 && G.mode === 'racing') banner('Sentido contrario', 400);
   }
   // my car pose, interpolated between physics steps for smooth motion
@@ -1804,8 +1929,8 @@ function frame(dt, now) {
   if (world.star) world.star.rotation.y = t * 0.6;
   world.cpPosts.forEach(p => { p.t = Math.max(0, p.t - dt * 0.8); p.mat.emissiveIntensity = 0.25 + p.t * 3; });
   // shadows follow focus
-  const focus = mine.group.visible ? mine.group.position : tmpV.set(75, 0, 75);
-  const ext = mine.group.visible ? 55 : 170; const scam = world.sun.shadow.camera;
+  const focus = mine.group.visible ? mine.group.position : tmpV.set(112, 0, 125);
+  const ext = mine.group.visible ? 55 : 230; const scam = world.sun.shadow.camera;
   // snap the shadow frustum to its texel grid so scenery shadows don't shimmer while driving
   const sd = world.sunDir, texel = 2 * ext / world.sun.shadow.mapSize.x;
   const ux = sd.z, uz = -sd.x, ul = Math.hypot(ux, uz) || 1; // horizontal axis perpendicular to the sun
@@ -1846,8 +1971,8 @@ function updateCamera(dt) {
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
   } else {
     G.orbit += dt * 0.045;
-    const r = 235, cx = 75, cz = 75;
-    camera.position.set(cx + Math.cos(G.orbit) * r, 92, cz + Math.sin(G.orbit) * r);
+    const r = 330, cx = 112, cz = 125;
+    camera.position.set(cx + Math.cos(G.orbit) * r, 125, cz + Math.sin(G.orbit) * r);
     camera.lookAt(cx, 0, cz);
     if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
   }
