@@ -1944,7 +1944,7 @@ function updateRemote(dt) {
     }
     if (rc.ci !== ci) { rc.ci = ci; rc.car.paint.color.copy(linHex(CAR_COLORS[ci].hex)); rc.chip.style.background = colorCss(ci); }
     const name = displayName(p.by, typeof p.presence.n === 'string' ? p.presence.n.slice(0, 18) : '');
-    if (rc.nm.textContent !== name) rc.nm.textContent = name;
+    if (rc.nm.textContent !== name) { rc.nm.textContent = name; rc.tagW = 0; }
     const e = Math.min(0.35, Math.max(0, (now - p.updatedAt) / 1000));
     const tx = s[0] + Math.sin(s[2]) * s[3] * e, tz = s[1] + Math.cos(s[2]) * s[3] * e;
     const k = 1 - Math.exp(-dt * 14);
@@ -1987,16 +1987,32 @@ function updateRemote(dt) {
 function updateTags() {
   if (!G.remote.size) return;
   camera.updateMatrixWorld();
+  const shown = [];
   for (const rc of G.remote.values()) {
     const dc = camera.position.distanceTo(rc.car.group.position);
     tmpV.set(rc.x, 1.9 + (rc.y || 0), rc.z).project(camera);
     const vis = tmpV.z < 1 && dc < 260 && Math.abs(tmpV.x) < 1.15 && Math.abs(tmpV.y) < 1.15;
-    if (rc.tagVis !== vis) { rc.tag.style.display = vis ? 'flex' : 'none'; rc.tagVis = vis; }
+    if (rc.tagVis !== vis) { rc.tag.style.display = vis ? 'flex' : 'none'; rc.tagVis = vis; if (vis) rc.tagW = 0; }
     if (!vis) continue;
-    const sc = Math.max(0.62, Math.min(1.1, 1.18 - dc / 150)), op = Math.max(0.45, Math.min(1, 1.35 - dc / 200));
-    rc.tag.style.transform = `translate(${((tmpV.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - tmpV.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%) scale(${sc.toFixed(3)})`;
-    rc.tag.style.opacity = op.toFixed(2);
+    if (!rc.tagW) rc.tagW = rc.tag.offsetWidth || 90;
+    shown.push({ rc, dc, x: (tmpV.x + 1) / 2 * innerWidth, y: (1 - tmpV.y) / 2 * innerHeight, sc: Math.max(0.62, Math.min(1.1, 1.18 - dc / 150)), op: Math.max(0.45, Math.min(1, 1.35 - dc / 200)) });
   }
+  // nearest car first; tags of cars further away are lifted so they never cover each other
+  shown.sort((a, b) => a.dc - b.dc);
+  const placed = [];
+  shown.forEach((t, k) => {
+    const w = t.rc.tagW * t.sc, h = 34 * t.sc;
+    let bottom = t.y;
+    for (let it = 0; it < 8; it++) {
+      const hit = placed.find(p => t.x - w / 2 < p.x1 && t.x + w / 2 > p.x0 && bottom - h < p.y1 && bottom > p.y0);
+      if (!hit) break;
+      bottom = hit.y0 - 2;
+    }
+    placed.push({ x0: t.x - w / 2, x1: t.x + w / 2, y0: bottom - h, y1: bottom });
+    t.rc.tag.style.transform = `translate(${t.x.toFixed(1)}px, ${bottom.toFixed(1)}px) translate(-50%, -100%) scale(${t.sc.toFixed(3)})`;
+    t.rc.tag.style.opacity = t.op.toFixed(2);
+    t.rc.tag.style.zIndex = String(100 - k);
+  });
 }
 
 // ---------- minimap ----------
