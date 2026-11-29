@@ -24,6 +24,6 @@ Si falta la configuración o la conexión falla, el juego avisa en la pantalla d
 
 ## Mantenimiento
 
-- Los tiempos se guardan en `t/3/sessions/<sesión>/<jugador>` y los récords personales en `t/3/records/<jugador>`; el mejor de todos es el récord histórico que se ve arriba del ranking y no se borra entre sesiones. Se pueden borrar desde la consola de Firebase (pestaña Datos).
+- Los tiempos se guardan en `t/4/sessions/<sesión>/<jugador>` y los récords personales en `t/4/records/<jugador>`; el mejor de todos es el récord histórico que se ve arriba del ranking y no se borra entre sesiones. Se pueden borrar desde la consola de Firebase (pestaña Datos).
 - El número después de `t/` es la versión del trazado: cuando cambia la pista, los tiempos viejos quedan guardados pero el juego ya no los muestra.
 - El consumo se ve en Realtime Database, pestaña Uso.
