@@ -188,7 +188,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   <section class="lobby" id="lobby" aria-labelledby="ttl">
     <p class="brand"><i aria-hidden="true"></i>Circuito Gran Rosario, 8 curvas</p>
     <h1 id="ttl">Gran Premio<span>de Rosario</span></h1>
-    <p class="lead">Tenés 5 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
+    <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Conectando con la pista…</span><span class="clock num" id="statusClock"></span></div>
     <label class="f" for="nick">Tu nombre de piloto</label>
     <input class="field" id="nick" maxlength="18" autocomplete="nickname" spellcheck="false">
@@ -200,7 +200,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   <div id="hud" class="hidden">
     <div class="hud-tl"><canvas id="minimap" aria-label="Mapa de la pista"></canvas></div>
     <div class="hud-tc">
-      <div class="pill"><small>Sesión</small><span class="sclock num" id="sclock">5:00</span></div>
+      <div class="pill"><small>Sesión</small><span class="sclock num" id="sclock">10:00</span></div>
       <div class="lights hidden" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="delta num hidden" id="delta"></div>
       <div class="banner hidden" id="banner"></div>
@@ -251,14 +251,19 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 const TRACK_SEGS = [["S",520],["R",90,70],["S",332.758],["R",90,65],["S",67.381],["R",35,95],["S",10],["L",50,95],["S",10],["R",50,95],["S",10],["L",35,95],["S",90],["R",90,45],["S",90],["L",60,95],["S",90],["R",150,72],["S",60]];
 // Fastest line for this layout, precomputed offline (lap-time optimisation over the car's grip,
 // engine and braking limits). One lateral offset (m) every L/1066 along the track. Regenerate if TRACK_SEGS changes.
-const RACING_LINE = [-1.87,-1.91,-1.96,-2.03,-2.11,-2.19,-2.26,-2.33,-2.4,-2.45,-2.5,-2.55,-2.6,-2.65,-2.71,-2.77,-2.82,-2.86,-2.9,-2.92,-2.93,-2.94,-2.96,-2.99,-3.04,-3.1,-3.16,-3.23,-3.29,-3.35,-3.41,-3.47,-3.52,-3.56,-3.6,-3.63,-3.65,-3.68,-3.71,-3.76,-3.8,-3.85,-3.89,-3.94,-3.97,-4.01,-4.04,-4.06,-4.09,-4.12,-4.16,-4.19,-4.22,-4.24,-4.27,-4.28,-4.29,-4.3,-4.31,-4.32,-4.34,-4.37,-4.39,-4.42,-4.45,-4.48,-4.51,-4.54,-4.56,-4.58,-4.59,-4.6,-4.61,-4.63,-4.65,-4.67,-4.69,-4.72,-4.75,-4.78,-4.81,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.88,-4.87,-4.85,-4.84,-4.82,-4.81,-4.8,-4.78,-4.77,-4.76,-4.76,-4.75,-4.75,-4.74,-4.73,-4.72,-4.7,-4.69,-4.68,-4.66,-4.65,-4.63,-4.62,-4.6,-4.58,-4.55,-4.53,-4.5,-4.47,-4.44,-4.4,-4.37,-4.34,-4.3,-4.27,-4.24,-4.21,-4.18,-4.15,-4.12,-4.09,-4.06,-4.03,-4.01,-3.99,-3.97,-3.95,-3.94,-3.93,-3.91,-3.89,-3.87,-3.85,-3.82,-3.79,-3.76,-3.73,-3.71,-3.69,-3.67,-3.65,-3.65,-3.64,-3.64,-3.64,-3.64,-3.65,-3.65,-3.65,-3.64,-3.63,-3.61,-3.59,-3.56,-3.52,-3.49,-3.45,-3.41,-3.37,-3.34,-3.31,-3.29,-3.27,-3.26,-3.26,-3.26,-3.26,-3.26,-3.26,-3.25,-3.23,-3.2,-3.16,-3.1,-3.03,-2.94,-2.83,-2.7,-2.54,-2.35,-2.14,-1.9,-1.63,-1.34,-1.01,-0.65,-0.26,0.14,0.54,0.93,1.3,1.64,1.96,2.25,2.53,2.78,3.01,3.22,3.41,3.58,3.74,3.89,4.01,4.13,4.23,4.33,4.42,4.5,4.58,4.65,4.71,4.76,4.81,4.84,4.87,4.89,4.9,4.9,4.89,4.86,4.82,4.76,4.69,4.6,4.51,4.4,4.28,4.15,4,3.84,3.66,3.46,3.26,3.04,2.8,2.55,2.29,2.01,1.71,1.38,1.03,0.66,0.29,-0.06,-0.38,-0.67,-0.92,-1.13,-1.31,-1.47,-1.59,-1.7,-1.78,-1.83,-1.86,-1.88,-1.9,-1.9,-1.9,-1.91,-1.92,-1.93,-1.94,-1.95,-1.96,-1.98,-1.99,-2.02,-2.05,-2.09,-2.14,-2.19,-2.24,-2.27,-2.28,-2.29,-2.3,-2.3,-2.31,-2.31,-2.33,-2.34,-2.36,-2.38,-2.4,-2.44,-2.48,-2.52,-2.56,-2.59,-2.61,-2.63,-2.64,-2.65,-2.65,-2.67,-2.69,-2.71,-2.74,-2.76,-2.77,-2.78,-2.78,-2.78,-2.77,-2.77,-2.79,-2.82,-2.85,-2.88,-2.91,-2.93,-2.94,-2.96,-2.97,-2.99,-3,-3.01,-3.02,-3.02,-3.03,-3.04,-3.06,-3.07,-3.09,-3.1,-3.11,-3.11,-3.11,-3.1,-3.09,-3.07,-3.06,-3.04,-3.03,-3.02,-3.02,-3.01,-3,-2.99,-2.97,-2.96,-2.95,-2.95,-2.96,-2.97,-2.98,-3,-3.01,-3.02,-3.04,-3.06,-3.07,-3.08,-3.07,-3.06,-3.05,-3.03,-3,-2.98,-2.96,-2.95,-2.94,-2.93,-2.92,-2.92,-2.91,-2.91,-2.89,-2.88,-2.87,-2.87,-2.88,-2.9,-2.91,-2.93,-2.94,-2.94,-2.94,-2.94,-2.93,-2.92,-2.91,-2.9,-2.89,-2.89,-2.9,-2.92,-2.94,-2.96,-2.98,-2.99,-2.98,-2.95,-2.91,-2.84,-2.75,-2.64,-2.49,-2.32,-2.11,-1.89,-1.63,-1.35,-1.03,-0.68,-0.3,0.1,0.53,0.95,1.37,1.76,2.12,2.45,2.75,3.03,3.28,3.51,3.71,3.89,4.05,4.2,4.32,4.43,4.52,4.6,4.66,4.72,4.77,4.8,4.83,4.85,4.87,4.88,4.88,4.88,4.87,4.85,4.82,4.78,4.72,4.65,4.57,4.48,4.37,4.26,4.13,3.99,3.84,3.68,3.5,3.31,3.1,2.88,2.64,2.39,2.12,1.83,1.52,1.21,0.91,0.62,0.36,0.16,0.01,-0.11,-0.17,-0.2,-0.18,-0.13,-0.04,0.09,0.23,0.41,0.59,0.79,0.98,1.19,1.39,1.6,1.8,1.99,2.18,2.36,2.52,2.67,2.8,2.93,3.06,3.19,3.32,3.47,3.62,3.78,3.94,4.09,4.22,4.33,4.44,4.53,4.61,4.67,4.74,4.79,4.84,4.87,4.89,4.9,4.9,4.89,4.86,4.8,4.69,4.55,4.36,4.13,3.87,3.56,3.22,2.83,2.4,1.94,1.44,0.94,0.42,-0.1,-0.6,-1.09,-1.54,-1.97,-2.35,-2.7,-3.01,-3.28,-3.52,-3.72,-3.91,-4.07,-4.2,-4.32,-4.43,-4.52,-4.61,-4.68,-4.75,-4.8,-4.84,-4.87,-4.89,-4.89,-4.89,-4.87,-4.84,-4.81,-4.76,-4.69,-4.62,-4.52,-4.39,-4.24,-4.05,-3.84,-3.59,-3.31,-3.01,-2.67,-2.3,-1.9,-1.47,-1.02,-0.56,-0.09,0.37,0.83,1.26,1.68,2.06,2.41,2.73,3.02,3.27,3.5,3.71,3.89,4.06,4.21,4.35,4.47,4.58,4.68,4.76,4.82,4.86,4.88,4.89,4.89,4.88,4.85,4.81,4.75,4.67,4.57,4.45,4.32,4.18,4.01,3.83,3.63,3.4,3.16,2.89,2.59,2.26,1.9,1.51,1.09,0.66,0.21,-0.24,-0.69,-1.13,-1.56,-1.96,-2.34,-2.69,-3.01,-3.3,-3.56,-3.81,-4.02,-4.21,-4.37,-4.5,-4.61,-4.7,-4.77,-4.82,-4.86,-4.88,-4.89,-4.89,-4.87,-4.84,-4.79,-4.73,-4.66,-4.57,-4.46,-4.34,-4.21,-4.08,-3.96,-3.85,-3.76,-3.68,-3.61,-3.55,-3.49,-3.44,-3.39,-3.33,-3.27,-3.21,-3.13,-3.03,-2.92,-2.79,-2.67,-2.53,-2.41,-2.29,-2.17,-2.07,-1.98,-1.9,-1.83,-1.77,-1.72,-1.68,-1.64,-1.59,-1.54,-1.48,-1.4,-1.3,-1.18,-1.02,-0.83,-0.6,-0.33,-0.01,0.35,0.75,1.2,1.65,2.09,2.51,2.88,3.21,3.49,3.75,3.97,4.16,4.33,4.47,4.58,4.68,4.76,4.81,4.85,4.88,4.89,4.89,4.88,4.86,4.82,4.76,4.69,4.6,4.48,4.35,4.19,4,3.79,3.56,3.29,3,2.67,2.31,1.94,1.58,1.23,0.91,0.65,0.43,0.26,0.11,-0.01,-0.1,-0.18,-0.25,-0.31,-0.37,-0.42,-0.46,-0.5,-0.55,-0.6,-0.65,-0.71,-0.78,-0.85,-0.94,-1.02,-1.12,-1.21,-1.31,-1.39,-1.47,-1.54,-1.6,-1.65,-1.69,-1.72,-1.74,-1.78,-1.81,-1.86,-1.91,-1.97,-2.04,-2.13,-2.23,-2.35,-2.48,-2.62,-2.78,-2.93,-3.08,-3.22,-3.36,-3.5,-3.63,-3.76,-3.88,-3.99,-4.09,-4.18,-4.26,-4.33,-4.4,-4.47,-4.53,-4.58,-4.63,-4.68,-4.73,-4.76,-4.79,-4.82,-4.84,-4.86,-4.87,-4.88,-4.88,-4.89,-4.88,-4.87,-4.86,-4.84,-4.82,-4.79,-4.75,-4.71,-4.65,-4.58,-4.51,-4.42,-4.33,-4.24,-4.14,-4.02,-3.9,-3.78,-3.66,-3.55,-3.45,-3.36,-3.28,-3.21,-3.14,-3.07,-2.99,-2.92,-2.85,-2.78,-2.71,-2.64,-2.56,-2.48,-2.39,-2.3,-2.21,-2.13,-2.05,-1.97,-1.91,-1.85,-1.81,-1.77,-1.74,-1.7,-1.67,-1.63,-1.59,-1.53,-1.45,-1.35,-1.24,-1.1,-0.95,-0.77,-0.58,-0.37,-0.12,0.15,0.46,0.8,1.17,1.55,1.93,2.3,2.64,2.95,3.24,3.5,3.73,3.94,4.12,4.29,4.43,4.55,4.65,4.73,4.8,4.84,4.88,4.89,4.9,4.89,4.87,4.83,4.79,4.73,4.67,4.61,4.54,4.47,4.4,4.32,4.26,4.19,4.13,4.08,4.03,4,3.97,3.96,3.95,3.95,3.95,3.97,3.99,4.02,4.05,4.09,4.14,4.18,4.23,4.28,4.33,4.39,4.44,4.49,4.54,4.59,4.64,4.69,4.73,4.76,4.79,4.82,4.84,4.86,4.87,4.87,4.87,4.86,4.84,4.81,4.77,4.73,4.67,4.61,4.54,4.46,4.37,4.26,4.15,4.03,3.9,3.76,3.6,3.44,3.26,3.07,2.86,2.64,2.4,2.14,1.86,1.57,1.25,0.94,0.64,0.37,0.12,-0.1,-0.29,-0.45,-0.59,-0.71,-0.81,-0.89,-0.94,-0.98,-1.01,-1.04,-1.07,-1.11,-1.16,-1.22,-1.29,-1.37,-1.45,-1.51,-1.58,-1.63,-1.68,-1.72,-1.76,-1.8,-1.83];
+const RACING_LINE = [-1.23,-1.29,-1.35,-1.41,-1.47,-1.53,-1.59,-1.67,-1.75,-1.83,-1.92,-1.99,-2.07,-2.14,-2.2,-2.25,-2.29,-2.33,-2.38,-2.43,-2.49,-2.55,-2.6,-2.65,-2.7,-2.75,-2.8,-2.84,-2.89,-2.94,-2.99,-3.04,-3.08,-3.11,-3.15,-3.18,-3.21,-3.24,-3.27,-3.3,-3.32,-3.34,-3.37,-3.4,-3.44,-3.48,-3.52,-3.57,-3.61,-3.65,-3.68,-3.71,-3.75,-3.78,-3.82,-3.85,-3.89,-3.93,-3.97,-4.01,-4.05,-4.09,-4.12,-4.16,-4.2,-4.25,-4.3,-4.35,-4.39,-4.44,-4.48,-4.51,-4.54,-4.56,-4.58,-4.59,-4.6,-4.61,-4.63,-4.65,-4.67,-4.69,-4.72,-4.75,-4.78,-4.81,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.87,-4.85,-4.83,-4.81,-4.78,-4.75,-4.72,-4.69,-4.67,-4.65,-4.63,-4.61,-4.6,-4.6,-4.59,-4.59,-4.58,-4.58,-4.57,-4.56,-4.54,-4.53,-4.5,-4.48,-4.44,-4.4,-4.36,-4.32,-4.27,-4.23,-4.19,-4.16,-4.14,-4.13,-4.12,-4.11,-4.1,-4.09,-4.08,-4.06,-4.03,-4,-3.96,-3.92,-3.87,-3.82,-3.77,-3.73,-3.69,-3.64,-3.61,-3.57,-3.55,-3.52,-3.49,-3.46,-3.44,-3.41,-3.39,-3.36,-3.33,-3.29,-3.25,-3.21,-3.16,-3.1,-3.06,-3.01,-2.97,-2.93,-2.9,-2.88,-2.87,-2.86,-2.85,-2.83,-2.81,-2.78,-2.73,-2.67,-2.58,-2.47,-2.35,-2.19,-2.01,-1.8,-1.57,-1.31,-1.03,-0.72,-0.38,-0.01,0.39,0.79,1.2,1.59,1.95,2.29,2.6,2.88,3.14,3.37,3.59,3.78,3.95,4.1,4.24,4.35,4.46,4.54,4.62,4.68,4.73,4.77,4.81,4.83,4.85,4.87,4.88,4.89,4.89,4.89,4.89,4.89,4.88,4.86,4.84,4.81,4.77,4.73,4.67,4.61,4.55,4.47,4.38,4.29,4.18,4.06,3.94,3.8,3.65,3.49,3.31,3.12,2.92,2.7,2.46,2.21,1.96,1.72,1.51,1.33,1.19,1.07,0.97,0.88,0.81,0.74,0.68,0.63,0.59,0.56,0.52,0.48,0.43,0.36,0.28,0.18,0.09,0,-0.08,-0.15,-0.21,-0.27,-0.33,-0.4,-0.48,-0.57,-0.65,-0.72,-0.79,-0.86,-0.93,-1,-1.07,-1.13,-1.19,-1.25,-1.3,-1.35,-1.4,-1.46,-1.54,-1.61,-1.69,-1.75,-1.8,-1.85,-1.88,-1.89,-1.91,-1.94,-1.98,-2.04,-2.09,-2.15,-2.2,-2.24,-2.27,-2.29,-2.31,-2.33,-2.36,-2.39,-2.43,-2.46,-2.49,-2.52,-2.56,-2.59,-2.62,-2.65,-2.69,-2.72,-2.74,-2.77,-2.8,-2.83,-2.87,-2.9,-2.93,-2.96,-2.98,-3,-3.02,-3.04,-3.06,-3.08,-3.1,-3.13,-3.15,-3.18,-3.21,-3.24,-3.26,-3.28,-3.29,-3.3,-3.32,-3.33,-3.35,-3.37,-3.4,-3.42,-3.44,-3.45,-3.46,-3.47,-3.47,-3.47,-3.46,-3.46,-3.45,-3.45,-3.45,-3.45,-3.45,-3.45,-3.45,-3.45,-3.44,-3.43,-3.42,-3.4,-3.37,-3.34,-3.32,-3.3,-3.29,-3.28,-3.28,-3.27,-3.26,-3.25,-3.23,-3.21,-3.19,-3.18,-3.16,-3.15,-3.14,-3.13,-3.13,-3.13,-3.13,-3.13,-3.12,-3.1,-3.07,-3.03,-2.97,-2.89,-2.79,-2.67,-2.52,-2.34,-2.14,-1.91,-1.65,-1.36,-1.04,-0.69,-0.3,0.11,0.53,0.96,1.38,1.78,2.14,2.47,2.78,3.05,3.3,3.53,3.74,3.92,4.08,4.22,4.35,4.46,4.55,4.63,4.7,4.76,4.8,4.84,4.87,4.88,4.89,4.9,4.9,4.89,4.87,4.85,4.82,4.77,4.71,4.63,4.54,4.44,4.33,4.2,4.07,3.92,3.76,3.58,3.4,3.2,2.99,2.76,2.52,2.26,1.98,1.68,1.36,1.04,0.73,0.43,0.17,-0.04,-0.2,-0.32,-0.4,-0.43,-0.42,-0.37,-0.28,-0.16,-0.01,0.16,0.35,0.55,0.76,0.97,1.18,1.4,1.62,1.83,2.03,2.22,2.4,2.57,2.74,2.89,3.05,3.21,3.37,3.53,3.71,3.89,4.06,4.22,4.36,4.48,4.58,4.66,4.72,4.77,4.81,4.84,4.86,4.88,4.89,4.89,4.89,4.87,4.82,4.75,4.65,4.51,4.33,4.12,3.86,3.57,3.23,2.85,2.43,1.97,1.49,0.98,0.47,-0.05,-0.55,-1.04,-1.5,-1.93,-2.32,-2.67,-2.98,-3.25,-3.48,-3.69,-3.87,-4.04,-4.18,-4.3,-4.41,-4.51,-4.6,-4.68,-4.74,-4.8,-4.84,-4.87,-4.89,-4.89,-4.89,-4.87,-4.84,-4.81,-4.76,-4.69,-4.62,-4.52,-4.39,-4.24,-4.05,-3.84,-3.59,-3.31,-3.01,-2.67,-2.3,-1.9,-1.47,-1.02,-0.56,-0.09,0.37,0.83,1.26,1.68,2.06,2.41,2.73,3.02,3.27,3.5,3.71,3.89,4.06,4.21,4.35,4.47,4.58,4.68,4.76,4.82,4.86,4.88,4.89,4.89,4.88,4.85,4.81,4.75,4.67,4.57,4.45,4.32,4.18,4.01,3.83,3.63,3.41,3.16,2.89,2.6,2.27,1.91,1.53,1.11,0.68,0.24,-0.21,-0.65,-1.09,-1.52,-1.92,-2.3,-2.65,-2.97,-3.26,-3.53,-3.78,-4,-4.19,-4.35,-4.49,-4.6,-4.69,-4.77,-4.82,-4.86,-4.88,-4.89,-4.89,-4.87,-4.84,-4.79,-4.73,-4.66,-4.57,-4.46,-4.34,-4.21,-4.08,-3.96,-3.85,-3.76,-3.68,-3.61,-3.55,-3.49,-3.44,-3.39,-3.33,-3.27,-3.21,-3.13,-3.03,-2.92,-2.79,-2.67,-2.53,-2.41,-2.29,-2.17,-2.07,-1.98,-1.9,-1.83,-1.77,-1.72,-1.68,-1.64,-1.59,-1.54,-1.48,-1.4,-1.3,-1.18,-1.02,-0.83,-0.6,-0.33,-0.01,0.35,0.75,1.2,1.65,2.09,2.51,2.88,3.21,3.49,3.75,3.97,4.16,4.33,4.47,4.58,4.68,4.76,4.81,4.85,4.88,4.89,4.89,4.88,4.86,4.82,4.76,4.69,4.6,4.48,4.35,4.19,4,3.79,3.56,3.29,3,2.67,2.31,1.94,1.58,1.23,0.91,0.65,0.43,0.26,0.11,-0.01,-0.1,-0.18,-0.25,-0.31,-0.37,-0.42,-0.46,-0.5,-0.55,-0.6,-0.65,-0.71,-0.78,-0.85,-0.94,-1.02,-1.12,-1.21,-1.31,-1.39,-1.47,-1.54,-1.6,-1.65,-1.69,-1.72,-1.74,-1.78,-1.81,-1.86,-1.91,-1.97,-2.04,-2.13,-2.23,-2.35,-2.48,-2.62,-2.78,-2.93,-3.08,-3.22,-3.36,-3.5,-3.63,-3.76,-3.88,-3.99,-4.09,-4.18,-4.26,-4.33,-4.4,-4.47,-4.53,-4.58,-4.63,-4.68,-4.73,-4.76,-4.79,-4.82,-4.84,-4.86,-4.87,-4.88,-4.88,-4.89,-4.88,-4.87,-4.86,-4.84,-4.82,-4.79,-4.75,-4.71,-4.65,-4.58,-4.51,-4.42,-4.33,-4.24,-4.13,-4.02,-3.9,-3.77,-3.64,-3.51,-3.39,-3.28,-3.19,-3.09,-3,-2.9,-2.81,-2.72,-2.64,-2.56,-2.48,-2.41,-2.32,-2.24,-2.15,-2.05,-1.95,-1.85,-1.76,-1.67,-1.58,-1.5,-1.44,-1.38,-1.32,-1.27,-1.21,-1.16,-1.09,-1.03,-0.95,-0.85,-0.75,-0.63,-0.49,-0.34,-0.17,0.02,0.23,0.47,0.75,1.07,1.41,1.76,2.11,2.46,2.77,3.07,3.33,3.58,3.8,4,4.17,4.32,4.45,4.56,4.66,4.73,4.79,4.84,4.87,4.89,4.89,4.88,4.86,4.83,4.79,4.75,4.69,4.64,4.58,4.52,4.46,4.4,4.35,4.3,4.25,4.21,4.17,4.14,4.1,4.07,4.05,4.03,4.01,4.01,4.01,4.02,4.04,4.06,4.09,4.12,4.16,4.2,4.24,4.29,4.34,4.39,4.44,4.49,4.54,4.59,4.64,4.68,4.73,4.76,4.8,4.83,4.85,4.87,4.88,4.89,4.9,4.89,4.88,4.86,4.84,4.8,4.76,4.71,4.66,4.59,4.52,4.43,4.34,4.23,4.11,3.98,3.84,3.69,3.52,3.34,3.15,2.95,2.72,2.48,2.22,1.97,1.72,1.49,1.29,1.12,0.97,0.85,0.74,0.65,0.57,0.49,0.42,0.35,0.28,0.19,0.1,0.01,-0.07,-0.16,-0.25,-0.33,-0.42,-0.52,-0.62,-0.72,-0.82,-0.91,-1,-1.09,-1.16];
 const ROAD_HALF = 6.0;      // asphalt half width (m)
 const KERB_OUT = 7.2;       // kerb outer edge
 const WALL = 9.4;           // barrier inner face offset
 const CAR_HALF_W = 1.0;
-const SESSION_MS = 5 * 60 * 1000;
+const SESSION_MS = 10 * 60 * 1000;   // session length (racing time)
+const SESSION_MIN = SESSION_MS / 60000;
 const MAX_RACERS = 10;
-const TRACK_VERSION = 6;    // bump when the layout changes so old lap times are ignored
+// Banked corners (peralte). To go back to a flat track set BANKING_ON = false: the times of the
+// flat layout (version 6) come back too, because each variant keeps its own records.
+const BANKING_ON = true;
+const BANKS = [ { seg: 1, deg: 5 }, { seg: 3, deg: 5 }, { seg: 17, deg: 10 } ]; // corner = index in TRACK_SEGS
+const TRACK_VERSION = BANKING_ON ? 7 : 6;    // bump when the layout changes so old lap times are ignored
 const N_CP = 3;             // sectors per lap (F1 style: 2 splits + lap)
 
 function turtlePts(segs, step) {
@@ -321,9 +326,29 @@ function buildTrack(THREE) {
   // corner flags for kerbs (smoothed & widened)
   const kerb = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (Math.abs(K[i]) > 1 / 170) for (let q = -9; q <= 9; q++) kerb[(i + q + n) % n] = 1;
-  const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve };
+  // banking: outside edge raised, pivoting on the inner wall so the inside stays at ground level
+  const bank = new Float32Array(n), inside = new Int8Array(n);
+  if (BANKING_ON) {
+    let acc = 0; const segStart = [], segLen = [];
+    for (const sg of TRACK_SEGS) { const len = sg[0] === 'S' ? sg[1] : sg[1] * Math.PI / 180 * sg[2]; segStart.push(acc); segLen.push(len); acc += len; }
+    const k = Lc / acc;
+    for (const b of BANKS) {
+      const sg = TRACK_SEGS[b.seg]; if (!sg || sg[0] === 'S') continue;
+      const s0 = segStart[b.seg] * k, s1 = (segStart[b.seg] + segLen[b.seg]) * k, ang = b.deg * Math.PI / 180, ins = sg[0] === 'R' ? 1 : -1;
+      for (let i = 0; i < n; i++) {
+        const s = i * ds; if (s < s0 - 15 || s > s1 + 15) continue;
+        let w = Math.min(1, (s - (s0 - 15)) / 40, (s1 + 15 - s) / 40); w = w * w * (3 - 2 * w);
+        if (ang * w > bank[i]) { bank[i] = ang * w; inside[i] = ins; }
+      }
+    }
+  }
+  const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve, bank, inside };
+  // bank angle and surface height at a distance s along the track and lateral offset d
+  track.bankAtS = s => { const f = ((s / ds) % n + n) % n, i0 = Math.floor(f) % n, i1 = (i0 + 1) % n, t = f - Math.floor(f); return bank[i0] * (1 - t) + bank[i1] * t; };
+  track.height = (i, d) => bank[i] ? (WALL - inside[i] * d) * Math.tan(bank[i]) : 0;
+  track.heightAtS = (s, d) => { const f = ((s / ds) % n + n) % n, i0 = Math.floor(f) % n, i1 = (i0 + 1) % n, t = f - Math.floor(f); return track.height(i0, d) * (1 - t) + track.height(i1, d) * t; };
   track.sLine = 150;                 // start/finish line distance along track
-  track.sSpawn = n * ds - 58;        // spawn point: exit of the final sweeper, ~210 m run-up
+  track.sSpawn = n * ds - 42;        // spawn point: on the flat after the final banked sweeper, ~190 m run-up
   // bounds, used to place scenery and the lobby camera
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < n; i++) { x0 = Math.min(x0, P[i * 2]); x1 = Math.max(x1, P[i * 2]); z0 = Math.min(z0, P[i * 2 + 1]); z1 = Math.max(z1, P[i * 2 + 1]); }
@@ -355,7 +380,7 @@ function trackNearest(tr, hint, x, z, win) {
 
 // ===================== Car physics (arcade, F1 flavoured) =====================
 const PH = {
-  WB: 3.6, vTop: 95, brake: 40,
+  WB: 3.6, vTop: 95, brake: 40, bankGrip: 2 * 9.81,
   aLat: v => 34 + 0.25 * v,
   engine: v => Math.min(20, 950 / Math.max(v, 1)),
   drag: v => 0.0011 * v * v + 0.3,
@@ -390,7 +415,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
   let fx = Math.sin(this.h), fz = Math.cos(this.h), rx = -Math.cos(this.h), rz = Math.sin(this.h);
   let vl = this.vx * fx + this.vz * fz;
   const speed = Math.hypot(this.vx, this.vz);
-  const aLat = PH.aLat(speed) * grip;
+  const aLat = PH.aLat(speed) * grip + PH.bankGrip * Math.sin(tr.bank[nr0.i] || 0);
   // yaw
   const delta = 0.62 / (1 + Math.abs(vl) / 12);
   let wT = -this.steer * vl / PH.WB * Math.tan(delta);
@@ -560,8 +585,9 @@ function trackRibbon(tr, d0, d1, y, opts) {
       const i = ((kk % n) + n) % n;
       const cx = tr.P[i * 2] + (center ? tr.N[i * 2] * center(i) : 0), cz = tr.P[i * 2 + 1] + (center ? tr.N[i * 2 + 1] * center(i) : 0);
       const nx = tr.N[i * 2], nz = tr.N[i * 2 + 1];
-      const yy = typeof y === 'function' ? y(i) : y;
-      pos.push(cx + nx * d0, yy, cz + nz * d0, cx + nx * d1, yy, cz + nz * d1);
+      const yy = typeof y === 'function' ? y(i) : y, c = center ? center(i) : 0;
+      const h0 = tr.height ? tr.height(i, c + d0) : 0, h1 = tr.height ? tr.height(i, c + d1) : 0;
+      pos.push(cx + nx * d0, yy + h0, cz + nz * d0, cx + nx * d1, yy + h1, cz + nz * d1);
       const v = kk * tr.ds / vScale;
       uv.push(0, v, 1, v); cnt++;
       if (kk >= end) break;
@@ -580,7 +606,7 @@ function trackWall(tr, side, profile, vScale) {
   const n = tr.n, step = 2, pos = [], uv = [], idx = []; const m = profile.length; let rows = 0;
   for (let k = 0; k <= n; k += step) {
     const i = k % n, nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side;
-    for (const [d, y, u] of profile) { pos.push(tr.P[i * 2] + nx * d, y, tr.P[i * 2 + 1] + nz * d); uv.push(k * tr.ds / vScale, u); }
+    for (const [d, y, u] of profile) { pos.push(tr.P[i * 2] + nx * d, y + (tr.height ? tr.height(i, side * d) : 0), tr.P[i * 2 + 1] + nz * d); uv.push(k * tr.ds / vScale, u); }
     rows++;
   }
   for (let r = 0; r < rows - 1; r++) for (let j = 0; j < m - 1; j++) {
@@ -729,11 +755,33 @@ function buildWorld(scene, tr, renderer) {
   for (const side of [-1, 1]) {
     const face = new THREE.Mesh(trackWall(tr, side, [[WALL, 0, 0], [WALL + 0.12, 1.05, 1]], 16), faceMat);
     const cap = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.12, 1.05, 0], [WALL + 0.5, 1.05, 1]], 8), capMat);
-    const back = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.5, 1.05, 0], [WALL + 0.62, 0, 1]], 16), backMat);
+    const back = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.5, 1.05, 0], [WALL + 0.62, -0.05, 1]], 16), backMat);
     face.castShadow = face.receiveShadow = true; cap.castShadow = true; back.castShadow = true;
     scene.add(face, cap, back);
     // mirror the sponsor boards on the +N side so text reads correctly from the track
     if (side > 0) { face.material = faceMat.clone(); face.material.map = boardTex.clone(); face.material.map.needsUpdate = true; face.material.map.repeat.set(-1, 1); }
+  }
+
+  // ---------- banked corners: raised run-off and the embankment behind the outer wall ----------
+  if (tr.bank.some(b => b > 0)) {
+    const gt = grassTex.clone(); gt.needsUpdate = true; gt.repeat.set(0.7, 1);
+    const bankGrass = new THREE.MeshStandardMaterial({ map: gt, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 });
+    const runoff = new THREE.Mesh(trackRibbon(tr, -(WALL + 0.62), WALL + 0.62, -0.015, { filter: i => tr.bank[i] > 0.0005, vScale: 29 }), bankGrass);
+    runoff.receiveShadow = true; scene.add(runoff);
+    const pos = [], uv = [], idx = []; let prev = -1;
+    for (let i = 0; i < tr.n; i += 2) {
+      if (!(tr.bank[i] > 0.0005)) { prev = -1; continue; }
+      const side = -tr.inside[i], nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side, d0 = WALL + 0.62;
+      const top = tr.height(i, side * d0), d1 = d0 + 0.8 + top * 2.4, base = pos.length / 3;
+      pos.push(tr.P[i * 2] + nx * d0, top - 0.04, tr.P[i * 2 + 1] + nz * d0, tr.P[i * 2] + nx * d1, -0.04, tr.P[i * 2 + 1] + nz * d1);
+      uv.push(0, i * tr.ds / 29, (d1 - d0) / 29, i * tr.ds / 29);
+      if (prev >= 0) idx.push(prev, prev + 1, base, prev + 1, base + 1, base);
+      prev = base;
+    }
+    const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); eg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); eg.setIndex(idx); eg.computeVertexNormals();
+    const gt2 = grassTex.clone(); gt2.needsUpdate = true; gt2.repeat.set(1, 1);
+    const emb = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ map: gt2, roughness: 1, side: THREE.DoubleSide }));
+    emb.receiveShadow = true; scene.add(emb);
   }
 
   // ---------- helpers for distance to track ----------
@@ -843,7 +891,7 @@ function buildWorld(scene, tr, renderer) {
     const mat = new THREE.MeshStandardMaterial({ color: 0x1747c9, emissive: 0x2f7bff, emissiveIntensity: 0.25, roughness: 0.4 });
     for (const side of [-1, 1]) {
       const g = new THREE.Group(); const p = new THREE.Mesh(cpGeo, steel); const t = new THREE.Mesh(cpTop, mat); g.add(p, t);
-      g.position.set(tr.P[i * 2] + tr.N[i * 2] * side * (WALL + 0.3), 0, tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * (WALL + 0.3));
+      g.position.set(tr.P[i * 2] + tr.N[i * 2] * side * (WALL + 0.3), tr.height(i, side * (WALL + 0.3)), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * (WALL + 0.3));
       p.castShadow = true; scene.add(g);
     }
     W.cpPosts.push({ mat, t: 0 });
@@ -867,7 +915,7 @@ function buildWorld(scene, tr, renderer) {
     tries++;
     const x = tr.bounds.x0 - 230 + R() * (tr.bounds.x1 - tr.bounds.x0 + 460), z = tr.bounds.z0 - 230 + R() * (tr.bounds.z1 - tr.bounds.z0 + 460);
     const d = W.distToTrack(x, z);
-    if (d < 16 || isBlocked(x, z, 2)) continue;
+    if (d < 21 || isBlocked(x, z, 2)) continue;
     if (d > 90 && R() < 0.55) continue;
     if (treePos.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 30)) continue;
     treePos.push([x, z, 0.8 + R() * 0.9, d]);
@@ -1398,7 +1446,7 @@ GameAudio.prototype.updateOthers = function (list) {
 };
 
 // ===================== Multiplayer: GitHub Pages + Firebase Realtime Database =====================
-// Sessions come from the clock: every CYCLE_MS a new one starts for everybody (5:00 racing + 0:20 podium).
+// Sessions come from the clock: every CYCLE_MS a new one starts for everybody (SESSION_MS racing + 0:20 podium).
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0/';
 const PODIUM_MS = 20000, CYCLE_MS = SESSION_MS + PODIUM_MS;
 const Net = {
@@ -1589,6 +1637,8 @@ function onResize() { renderer.setSize(innerWidth, innerHeight); camera.aspect =
 
 // ---------- UI ----------
 function setupUI() {
+  $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.';
+  $('sclock').textContent = fmtClock(SESSION_MS);
   const nick = $('nick'); nick.value = G.nick;
   nick.addEventListener('input', () => { G.nick = nick.value.trim().slice(0, 18); store.set('gp-nick', G.nick); });
   const vol = $('vol'); const v0 = parseInt(store.get('gp-vol') || '40', 10); vol.value = isNaN(v0) ? 40 : v0; audio.setVolume(vol.value / 100);
@@ -1649,8 +1699,8 @@ function renderLobbyStatus() {
     st.classList.remove('live'); clk.textContent = fmtClock(Net.session.startAt + CYCLE_MS - serverNow());
     txt.innerHTML = '<strong>Podio de la sesión.</strong> La próxima arranca sola; salí a pista y esperala en la grilla.';
   } else {
-    st.classList.remove('live'); clk.textContent = '5:00';
-    txt.innerHTML = '<strong>Sin sesión activa.</strong> Al salir a pista arrancan 5 minutos para todos.';
+    st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
+    txt.innerHTML = '<strong>Sin sesión activa.</strong> Al salir a pista arrancan ' + SESSION_MIN + ' minutos para todos.';
   }
   const full = n >= MAX_RACERS && G.mode === 'lobby';
   $('goBtn').disabled = full; $('goBtn').textContent = full ? 'Pista completa (10 de 10)' : 'Salir a pista';
@@ -1705,7 +1755,7 @@ function renderRank() {
       li.append(p, ch, who, t); ol.appendChild(li);
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
-    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión. Salí a pista y marcá el primero.' : Net.autoCycle ? 'Podio: la próxima sesión arranca en unos segundos.' : 'Cuando alguien salga a pista arranca una sesión de 5 minutos.';
+    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión. Salí a pista y marcá el primero.' : Net.autoCycle ? 'Podio: la próxima sesión arranca en unos segundos.' : 'Cuando alguien salga a pista arranca una sesión de ' + SESSION_MIN + ' minutos.';
     // track record
     let rec = Net.record || null;
     for (const t of Net.times) if (!rec || t.pb < rec.pb) rec = t;
@@ -1723,7 +1773,7 @@ function onSession() {
   const s = Net.session;
   if (s && s.id !== G.sessionId && sessionActive(s)) {
     const wasEnded = G.mode === 'ended';
-    if (G.sessionId && (G.mode === 'ended' || G.mode === 'lobby')) toast('Empezó una sesión nueva de 5 minutos');
+    if (G.sessionId && (G.mode === 'ended' || G.mode === 'lobby')) toast('Empezó una sesión nueva de ' + SESSION_MIN + ' minutos');
     if (wasEnded) { $('againBtn').textContent = 'Entrar a la sesión nueva'; }
   }
   if (s && G.mode !== 'racing' && G.mode !== 'countdown' && sessionActive(s) && s.id !== G.sessionId && G.sessionId) { /* will adopt when entering */ }
@@ -1892,7 +1942,7 @@ function updateRemote(dt) {
     if (Math.hypot(tx - rc.x, tz - rc.z) > 25) { rc.x = tx; rc.z = tz; rc.h = s[2]; }
     rc.x += (tx - rc.x) * k; rc.z += (tz - rc.z) * k;
     let dh = s[2] - rc.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; rc.h += dh * k;
-    rc.car.group.position.set(rc.x, 0, rc.z); rc.car.group.rotation.y = rc.h; rc.v = s[3];
+    const nrr = nearestAny(rc.x, rc.z, rc.ti); rc.ti = nrr.i; rc.y = poseOnTrack(rc.car.group, rc.x, rc.z, rc.h, nrr, 0, 0); rc.v = s[3];
     rc.spin += s[3] * dt / 0.35; rc.car.wheels.forEach(w => w.rotation.x = rc.spin);
     rc.car.steerers.forEach(w => w.rotation.y = -s[4] * 0.35);
     // ghost when close to camera or overlapping my car
@@ -1901,7 +1951,7 @@ function updateRemote(dt) {
     const op = Math.max(0.28, Math.min(1, Math.min((dc - 4) / 10, (dm - 2) / 6)));
     if (Math.abs(op - rc.op) > 0.02) { rc.op = op; rc.car.group.traverse(o => { if (o.isMesh) o.material.opacity = o.userData.blob ? 0.62 * op : op; }); }
     // name tag
-    tmpV.set(rc.x, 2.0, rc.z).project(camera);
+    tmpV.set(rc.x, 2.0 + (rc.y || 0), rc.z).project(camera);
     const vis = tmpV.z < 1 && dc < 220 && Math.abs(tmpV.x) < 1.1 && Math.abs(tmpV.y) < 1.1;
     rc.tag.style.display = vis ? 'flex' : 'none';
     if (vis) rc.tag.style.transform = `translate(${((tmpV.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - tmpV.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
@@ -1954,6 +2004,20 @@ function drawMinimap() {
   if (mine.group.visible) dot(G.rx, G.rz, colorCss(G.colorIdx), 5, true);
 }
 
+// ---------- placing a car on the (possibly banked) track surface ----------
+const _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _qT = new THREE.Quaternion(), _qY = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _eu = new THREE.Euler();
+function nearestAny(x, z, hint) {
+  if (hint == null) { let b = 1e18, bi = 0; for (let i = 0; i < track.n; i += 4) { const d = (x - track.P[i * 2]) ** 2 + (z - track.P[i * 2 + 1]) ** 2; if (d < b) { b = d; bi = i; } } hint = bi; }
+  return trackNearest(track, hint, x, z, 30);
+}
+function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
+  const y = track.heightAtS(nr.s, nr.d), t = Math.tan(track.bankAtS(nr.s)) * (track.inside[nr.i] || 0);
+  _n.set(t * track.N[nr.i * 2], 1, t * track.N[nr.i * 2 + 1]).normalize();
+  _qT.setFromUnitVectors(_up, _n); _qY.setFromAxisAngle(_up, h); _eu.set(pitch || 0, 0, roll || 0); _qR.setFromEuler(_eu);
+  obj.quaternion.copy(_qT).multiply(_qY).multiply(_qR); obj.position.set(x, y, z);
+  return y;
+}
+
 // ---------- per frame ----------
 function frame(dt, now) {
   // session end / countdown
@@ -1998,13 +2062,12 @@ function frame(dt, now) {
   let dhh = sim.h - sim.ph; while (dhh > Math.PI) dhh -= 2 * Math.PI; while (dhh < -Math.PI) dhh += 2 * Math.PI;
   G.rx = sim.px + (sim.x - sim.px) * al; G.rz = sim.pz + (sim.z - sim.pz) * al; G.rh = sim.ph + dhh * al;
   if (mine.group.visible) {
-    mine.group.position.set(G.rx, 0, G.rz); mine.group.rotation.y = G.rh;
     const sp = sim.vl; G.spin = (G.spin || 0) + sp * dt / 0.35; mine.wheels.forEach(w => w.rotation.x = G.spin);
     mine.steerers.forEach(w => w.rotation.y = -sim.steer * 0.35);
     const kk = Math.min(1, dt * 6);
     G.roll = (G.roll || 0) + (Math.max(-0.025, Math.min(0.025, sim.yaw * Math.abs(sp) * 0.0005)) - (G.roll || 0)) * kk;
     G.pitch = (G.pitch || 0) + ((sim.braking ? 0.01 : sim.throttle ? -0.005 : 0) - (G.pitch || 0)) * kk;
-    mine.group.rotation.z = G.roll; mine.group.rotation.x = G.pitch;
+    G.carY = poseOnTrack(mine.group, G.rx, G.rz, G.rh, { i: sim.ti, s: sim.s, d: sim.d }, G.roll, G.pitch);
   }
   updateRemote(dt);
   updateCamera(dt);
@@ -2050,8 +2113,9 @@ function updateCamera(dt) {
     G.shakeKick = Math.max(0, (G.shakeKick || 0) - dt * 3);
     const tt = performance.now() / 1000, amp = G.shakeAmp + G.shakeKick * 0.12;
     const sx = Math.sin(tt * 41) * Math.sin(tt * 17.3) * amp, sy = Math.sin(tt * 37.7 + 1.3) * amp;
-    camera.position.set(G.rx - fx * dist + sx, hgt + sy, G.rz - fz * dist);
-    camera.lookAt(G.rx + fx * 3.4, 0.95, G.rz + fz * 3.4);
+    const cy = G.carY || 0;
+    camera.position.set(G.rx - fx * dist + sx, hgt + sy + cy, G.rz - fz * dist);
+    camera.lookAt(G.rx + fx * 3.4, 0.95 + cy, G.rz + fz * 3.4);
     const fov = 66 + Math.min(9, sp * 0.1);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
   } else {

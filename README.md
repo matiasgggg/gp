@@ -1,6 +1,6 @@
 # Gran Premio de Rosario
 
-Juego de carreras multijugador para el navegador: hasta 10 pilotos a la vez, sesiones de 5 minutos que se repiten solas, ranking compartido y récord histórico permanente. Cada piloto recibe un color de auto distinto automáticamente.
+Juego de carreras multijugador para el navegador: hasta 10 pilotos a la vez, sesiones de 10 minutos que se repiten solas, ranking compartido y récord histórico permanente. Cada piloto recibe un color de auto distinto automáticamente.
 
 ## Archivos
 
@@ -10,7 +10,7 @@ Juego de carreras multijugador para el navegador: hasta 10 pilotos a la vez, ses
 
 ## Cómo funcionan las sesiones
 
-Las sesiones salen del reloj del servidor de Firebase: cada 5 minutos y 20 segundos empieza una nueva para todos (5:00 de carrera y 0:20 de podio). Nadie tiene que iniciarlas y no hace falta ningún servidor encendido. Si entrás durante el podio, esperás en la grilla y arrancás con la sesión siguiente.
+Las sesiones salen del reloj del servidor de Firebase: cada 10 minutos y 20 segundos empieza una nueva para todos (10:00 de carrera y 0:20 de podio). Nadie tiene que iniciarlas y no hace falta ningún servidor encendido. Si entrás durante el podio, esperás en la grilla y arrancás con la sesión siguiente.
 
 ## Puesta en marcha
 
@@ -24,6 +24,7 @@ Si falta la configuración o la conexión falla, el juego avisa en la pantalla d
 
 ## Mantenimiento
 
-- Los tiempos se guardan en `t/6/sessions/<sesión>/<jugador>` y los récords personales en `t/6/records/<jugador>`; el mejor de todos es el récord histórico que se ve arriba del ranking y no se borra entre sesiones. Se pueden borrar desde la consola de Firebase (pestaña Datos).
+- Los tiempos se guardan en `t/7/sessions/<sesión>/<jugador>` y los récords personales en `t/7/records/<jugador>`; el mejor de todos es el récord histórico que se ve arriba del ranking y no se borra entre sesiones. Se pueden borrar desde la consola de Firebase (pestaña Datos).
+- El peralte de las curvas 1, 2 y la última se activa con `BANKING_ON` dentro de `index.html` (buscá esa palabra). En `true` la pista es peraltada y usa los tiempos de la versión 7; en `false` vuelve a ser plana y usa los de la versión 6.
 - El número después de `t/` es la versión del trazado: cuando cambia la pista, los tiempos viejos quedan guardados pero el juego ya no los muestra.
 - El consumo se ve en Realtime Database, pestaña Uso.
