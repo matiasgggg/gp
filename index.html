@@ -248,14 +248,17 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 <script>
 "use strict";
 // ===================== Core: track geometry, physics, timing =====================
-const TRACK_SEGS = [["S",280],["R",90,34],["S",211.859],["R",90,32],["S",138.707],["R",45,60],["S",40],["L",45,48],["S",30],["R",90,30],["S",34],["L",60,34],["S",40],["R",150,56],["S",45]];
+const TRACK_SEGS = [["S",520],["R",90,40],["S",442.56],["R",90,38],["S",118.355],["R",45,115],["S",80],["L",45,115],["S",110],["R",90,45],["S",90],["L",60,95],["S",90],["R",150,72],["S",60]];
+// Fastest line for this layout, precomputed offline (lap-time optimisation over the car's grip,
+// engine and braking limits). One lateral offset (m) every L/1086 along the track. Regenerate if TRACK_SEGS changes.
+const RACING_LINE = [-1.72,-1.77,-1.83,-1.9,-1.98,-2.05,-2.12,-2.19,-2.25,-2.3,-2.35,-2.4,-2.45,-2.52,-2.59,-2.66,-2.72,-2.78,-2.82,-2.86,-2.89,-2.91,-2.94,-2.98,-3.03,-3.09,-3.16,-3.23,-3.29,-3.35,-3.41,-3.47,-3.52,-3.56,-3.6,-3.63,-3.65,-3.68,-3.71,-3.76,-3.8,-3.85,-3.89,-3.94,-3.97,-4.01,-4.04,-4.06,-4.09,-4.12,-4.16,-4.19,-4.22,-4.24,-4.27,-4.28,-4.29,-4.3,-4.31,-4.32,-4.34,-4.37,-4.39,-4.42,-4.45,-4.48,-4.51,-4.54,-4.56,-4.58,-4.59,-4.6,-4.61,-4.63,-4.65,-4.67,-4.69,-4.72,-4.75,-4.78,-4.81,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.88,-4.86,-4.83,-4.81,-4.79,-4.78,-4.77,-4.76,-4.75,-4.74,-4.73,-4.72,-4.72,-4.71,-4.7,-4.69,-4.68,-4.66,-4.64,-4.63,-4.61,-4.6,-4.59,-4.58,-4.57,-4.56,-4.54,-4.53,-4.51,-4.5,-4.48,-4.47,-4.45,-4.44,-4.42,-4.4,-4.38,-4.35,-4.33,-4.31,-4.29,-4.28,-4.27,-4.27,-4.26,-4.27,-4.27,-4.27,-4.27,-4.26,-4.25,-4.23,-4.21,-4.19,-4.16,-4.14,-4.12,-4.1,-4.09,-4.09,-4.11,-4.14,-4.18,-4.22,-4.27,-4.29,-4.29,-4.27,-4.22,-4.15,-4.05,-3.91,-3.73,-3.51,-3.25,-2.96,-2.62,-2.24,-1.81,-1.34,-0.83,-0.29,0.27,0.82,1.34,1.83,2.26,2.66,3.01,3.33,3.61,3.87,4.09,4.29,4.45,4.59,4.7,4.79,4.84,4.86,4.85,4.8,4.72,4.6,4.43,4.22,3.98,3.7,3.37,3,2.59,2.13,1.62,1.08,0.53,-0.03,-0.56,-1.04,-1.47,-1.83,-2.14,-2.39,-2.6,-2.76,-2.88,-2.98,-3.04,-3.09,-3.11,-3.12,-3.13,-3.13,-3.14,-3.15,-3.18,-3.22,-3.27,-3.33,-3.38,-3.44,-3.49,-3.54,-3.59,-3.63,-3.65,-3.67,-3.68,-3.68,-3.68,-3.69,-3.72,-3.77,-3.82,-3.88,-3.93,-3.97,-4,-4.03,-4.06,-4.08,-4.12,-4.16,-4.2,-4.25,-4.28,-4.32,-4.35,-4.37,-4.38,-4.4,-4.41,-4.44,-4.47,-4.51,-4.55,-4.58,-4.6,-4.6,-4.6,-4.61,-4.63,-4.65,-4.67,-4.69,-4.72,-4.75,-4.78,-4.81,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.87,-4.85,-4.83,-4.81,-4.78,-4.75,-4.72,-4.69,-4.67,-4.65,-4.63,-4.61,-4.6,-4.6,-4.59,-4.59,-4.58,-4.58,-4.57,-4.56,-4.54,-4.53,-4.5,-4.48,-4.45,-4.42,-4.38,-4.35,-4.32,-4.29,-4.27,-4.25,-4.25,-4.24,-4.24,-4.24,-4.24,-4.24,-4.23,-4.22,-4.2,-4.18,-4.16,-4.13,-4.1,-4.07,-4.05,-4.03,-4.01,-3.99,-3.98,-3.96,-3.95,-3.94,-3.92,-3.9,-3.88,-3.85,-3.82,-3.79,-3.76,-3.72,-3.68,-3.64,-3.6,-3.56,-3.53,-3.51,-3.49,-3.47,-3.44,-3.41,-3.37,-3.34,-3.3,-3.26,-3.23,-3.18,-3.14,-3.1,-3.06,-3.02,-2.99,-2.95,-2.91,-2.86,-2.81,-2.75,-2.7,-2.64,-2.6,-2.56,-2.52,-2.49,-2.47,-2.45,-2.43,-2.41,-2.38,-2.34,-2.3,-2.26,-2.2,-2.14,-2.06,-1.95,-1.82,-1.66,-1.46,-1.22,-0.94,-0.6,-0.22,0.21,0.69,1.2,1.71,2.2,2.64,3.04,3.38,3.68,3.94,4.16,4.34,4.5,4.63,4.73,4.8,4.85,4.88,4.88,4.85,4.8,4.71,4.59,4.44,4.25,4.02,3.76,3.45,3.11,2.72,2.29,1.8,1.29,0.75,0.23,-0.26,-0.68,-1.04,-1.33,-1.57,-1.75,-1.87,-1.93,-1.95,-1.94,-1.89,-1.81,-1.71,-1.6,-1.49,-1.38,-1.26,-1.13,-1.02,-0.9,-0.79,-0.67,-0.55,-0.43,-0.31,-0.2,-0.08,0.03,0.14,0.25,0.37,0.5,0.63,0.75,0.86,0.98,1.1,1.23,1.36,1.48,1.62,1.76,1.91,2.05,2.2,2.35,2.51,2.67,2.83,2.99,3.14,3.29,3.43,3.55,3.67,3.78,3.89,3.99,4.09,4.16,4.23,4.3,4.35,4.4,4.44,4.49,4.53,4.58,4.62,4.65,4.68,4.71,4.74,4.76,4.79,4.81,4.84,4.86,4.88,4.89,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.88,4.86,4.84,4.81,4.78,4.75,4.71,4.68,4.64,4.6,4.55,4.49,4.42,4.33,4.21,4.07,3.9,3.73,3.54,3.36,3.17,2.98,2.79,2.6,2.41,2.22,2.03,1.84,1.66,1.48,1.3,1.13,0.96,0.79,0.63,0.48,0.32,0.17,0.01,-0.14,-0.3,-0.47,-0.64,-0.81,-0.98,-1.14,-1.29,-1.43,-1.55,-1.67,-1.79,-1.91,-2.05,-2.19,-2.35,-2.52,-2.69,-2.86,-3.02,-3.18,-3.32,-3.46,-3.6,-3.72,-3.85,-3.96,-4.08,-4.18,-4.29,-4.38,-4.47,-4.55,-4.61,-4.67,-4.72,-4.76,-4.79,-4.82,-4.85,-4.87,-4.88,-4.89,-4.89,-4.89,-4.88,-4.87,-4.86,-4.83,-4.81,-4.78,-4.74,-4.7,-4.65,-4.6,-4.53,-4.45,-4.36,-4.26,-4.15,-4.03,-3.92,-3.83,-3.74,-3.67,-3.61,-3.56,-3.51,-3.46,-3.42,-3.38,-3.34,-3.32,-3.3,-3.28,-3.26,-3.25,-3.23,-3.21,-3.19,-3.17,-3.14,-3.11,-3.07,-3.03,-2.99,-2.93,-2.87,-2.81,-2.76,-2.7,-2.65,-2.59,-2.54,-2.48,-2.43,-2.38,-2.34,-2.32,-2.3,-2.29,-2.27,-2.24,-2.19,-2.12,-2.03,-1.91,-1.76,-1.57,-1.35,-1.09,-0.79,-0.45,-0.07,0.36,0.82,1.3,1.76,2.2,2.6,2.95,3.26,3.54,3.78,3.99,4.18,4.34,4.47,4.59,4.69,4.76,4.82,4.86,4.89,4.9,4.89,4.88,4.84,4.79,4.72,4.63,4.52,4.39,4.23,4.05,3.84,3.61,3.34,3.04,2.71,2.34,1.97,1.59,1.24,0.92,0.66,0.46,0.3,0.18,0.09,0.03,-0.01,-0.04,-0.06,-0.09,-0.11,-0.14,-0.17,-0.22,-0.28,-0.35,-0.43,-0.52,-0.61,-0.7,-0.8,-0.89,-0.97,-1.05,-1.11,-1.17,-1.22,-1.26,-1.3,-1.32,-1.34,-1.35,-1.37,-1.4,-1.44,-1.5,-1.58,-1.67,-1.79,-1.92,-2.08,-2.25,-2.42,-2.6,-2.77,-2.93,-3.08,-3.23,-3.38,-3.52,-3.66,-3.79,-3.92,-4.05,-4.17,-4.28,-4.38,-4.47,-4.54,-4.6,-4.66,-4.7,-4.74,-4.77,-4.8,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.89,-4.89,-4.88,-4.86,-4.84,-4.81,-4.76,-4.71,-4.65,-4.57,-4.48,-4.37,-4.25,-4.13,-3.99,-3.85,-3.71,-3.55,-3.39,-3.22,-3.06,-2.9,-2.75,-2.62,-2.51,-2.42,-2.33,-2.26,-2.2,-2.14,-2.1,-2.05,-2.01,-1.96,-1.92,-1.87,-1.82,-1.76,-1.71,-1.65,-1.6,-1.55,-1.51,-1.47,-1.44,-1.42,-1.4,-1.38,-1.36,-1.33,-1.3,-1.26,-1.2,-1.13,-1.04,-0.93,-0.81,-0.65,-0.48,-0.27,-0.03,0.24,0.54,0.89,1.25,1.64,2.02,2.38,2.73,3.04,3.33,3.59,3.82,4.02,4.2,4.35,4.48,4.6,4.69,4.76,4.82,4.86,4.88,4.89,4.88,4.86,4.83,4.78,4.73,4.67,4.6,4.53,4.45,4.38,4.3,4.22,4.15,4.08,4.02,3.96,3.91,3.87,3.84,3.82,3.81,3.8,3.81,3.82,3.84,3.87,3.9,3.94,3.98,4.03,4.08,4.13,4.18,4.23,4.29,4.34,4.39,4.45,4.5,4.55,4.6,4.64,4.68,4.72,4.75,4.78,4.8,4.82,4.84,4.85,4.84,4.83,4.81,4.78,4.74,4.69,4.63,4.56,4.49,4.4,4.31,4.2,4.08,3.95,3.81,3.66,3.49,3.31,3.12,2.92,2.7,2.47,2.23,1.96,1.68,1.41,1.14,0.9,0.68,0.49,0.32,0.18,0.06,-0.05,-0.15,-0.22,-0.28,-0.33,-0.38,-0.43,-0.49,-0.56,-0.65,-0.75,-0.86,-0.98,-1.09,-1.19,-1.29,-1.37,-1.44,-1.51,-1.57,-1.62,-1.67];
 const ROAD_HALF = 6.0;      // asphalt half width (m)
 const KERB_OUT = 7.2;       // kerb outer edge
 const WALL = 9.4;           // barrier inner face offset
 const CAR_HALF_W = 1.0;
 const SESSION_MS = 5 * 60 * 1000;
 const MAX_RACERS = 10;
-const TRACK_VERSION = 4;    // bump when the layout changes so old lap times are ignored
+const TRACK_VERSION = 5;    // bump when the layout changes so old lap times are ignored
 const N_CP = 3;             // sectors per lap (F1 style: 2 splits + lap)
 
 function turtlePts(segs, step) {
@@ -301,7 +304,7 @@ function buildTrack(THREE) {
   const cx = new Float64Array(m), cz = new Float64Array(m), nx = new Float64Array(m), nz = new Float64Array(m), o = new Float64Array(m);
   const px = new Float64Array(m), pz = new Float64Array(m);
   for (let j = 0; j < m; j++) { const i = j * step; cx[j] = P[i * 2]; cz[j] = P[i * 2 + 1]; nx[j] = N[i * 2]; nz[j] = N[i * 2 + 1]; }
-  for (let it = 0; it < 3500; it++) {
+  for (let it = 0; it < (RACING_LINE && RACING_LINE.length > 100 ? 0 : 3500); it++) {
     for (let j = 0; j < m; j++) { px[j] = cx[j] + nx[j] * o[j]; pz[j] = cz[j] + nz[j] * o[j]; }
     for (let j = 0; j < m; j++) {
       const a2 = (j - 2 + m) % m, a1 = (j - 1 + m) % m, b1 = (j + 1) % m, b2 = (j + 2) % m;
@@ -311,13 +314,20 @@ function buildTrack(THREE) {
     }
   }
   const off = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const f = i / step, j0 = Math.floor(f) % m, j1 = (j0 + 1) % m, t = f - Math.floor(f); off[i] = o[j0] * (1 - t) + o[j1] * t; }
+  if (RACING_LINE && RACING_LINE.length > 100) {
+    const R = RACING_LINE, M = R.length;
+    for (let i = 0; i < n; i++) { const f = i * ds / Lc * M, j0 = Math.floor(f) % M, j1 = (j0 + 1) % M, t = f - Math.floor(f); off[i] = R[j0] * (1 - t) + R[j1] * t; }
+  } else for (let i = 0; i < n; i++) { const f = i / step, j0 = Math.floor(f) % m, j1 = (j0 + 1) % m, t = f - Math.floor(f); off[i] = o[j0] * (1 - t) + o[j1] * t; }
   // corner flags for kerbs (smoothed & widened)
   const kerb = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (Math.abs(K[i]) > 1 / 60) for (let q = -6; q <= 6; q++) kerb[(i + q + n) % n] = 1;
   const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve };
   track.sLine = 150;                 // start/finish line distance along track
-  track.sSpawn = n * ds - 44;        // spawn point: exit of the final sweeper, ~195 m run-up
+  track.sSpawn = n * ds - 58;        // spawn point: exit of the final sweeper, ~210 m run-up
+  // bounds, used to place scenery and the lobby camera
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < n; i++) { x0 = Math.min(x0, P[i * 2]); x1 = Math.max(x1, P[i * 2]); z0 = Math.min(z0, P[i * 2 + 1]); z1 = Math.max(z1, P[i * 2 + 1]); }
+  track.bounds = { x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ext: Math.max(x1 - x0, z1 - z0) / 2 };
   return track;
 }
 
@@ -622,7 +632,7 @@ function buildWorld(scene, tr, renderer) {
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2200, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
   W.sky = sky;
-  scene.fog = new THREE.Fog(0xdcebfb, 320, 1900);
+  scene.fog = new THREE.Fog(0xdcebfb, 380, 2300);
 
   // ---------- lights ----------
   const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x5a7a3a, 0.75); scene.add(hemi);
@@ -646,7 +656,7 @@ function buildWorld(scene, tr, renderer) {
   const ac = makeCanvas(512, 512), a2 = ac.getContext('2d');
   a2.fillStyle = '#45484e'; a2.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 60000; i++) { const g = 40 + Math.floor(R() * 70); a2.fillStyle = `rgba(${g},${g},${g + 4},${0.25 + R() * 0.35})`; a2.fillRect(R() * 512, R() * 512, 1 + R() * 1.6, 1 + R() * 1.6); }
-  for (let i = 0; i < 18; i++) { a2.fillStyle = `rgba(20,22,26,${0.05 + R() * 0.06})`; a2.beginPath(); a2.ellipse(R() * 512, R() * 512, 30 + R() * 90, 10 + R() * 40, R() * 3, 0, 7); a2.fill(); }
+  for (let i = 0; i < 18; i++) { a2.fillStyle = `rgba(20,22,26,${0.02 + R() * 0.03})`; a2.beginPath(); a2.ellipse(R() * 512, R() * 512, 30 + R() * 90, 10 + R() * 40, R() * 3, 0, 7); a2.fill(); }
   const asphalt = texFrom(ac, 1, 1, aniso);
   const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   const road = new THREE.Mesh(trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: KERB_OUT * 2 }), roadMat);
@@ -660,12 +670,12 @@ function buildWorld(scene, tr, renderer) {
   const rc = makeCanvas(128, 256), r2 = rc.getContext('2d');
   const grd = r2.createLinearGradient(0, 0, 128, 0);
   r2.fillStyle = '#000'; r2.fillRect(0, 0, 128, 256);
-  grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(0.22, 'rgba(255,255,255,0.55)'); grd.addColorStop(0.5, 'rgba(255,255,255,0.9)'); grd.addColorStop(0.78, 'rgba(255,255,255,0.55)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(0.16, 'rgba(255,255,255,0.6)'); grd.addColorStop(0.32, 'rgba(255,255,255,0.95)'); grd.addColorStop(0.68, 'rgba(255,255,255,0.95)'); grd.addColorStop(0.84, 'rgba(255,255,255,0.6)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
   r2.fillStyle = grd; r2.fillRect(0, 0, 128, 256);
   for (let i = 0; i < 160; i++) { r2.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${R() * 0.18})`; r2.fillRect(22 + R() * 84, R() * 256, 1 + R() * 3, 20 + R() * 120); }
   const lineTex = new THREE.CanvasTexture(rc); lineTex.wrapS = lineTex.wrapT = THREE.RepeatWrapping; lineTex.anisotropy = aniso;
-  const rlMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: lineTex, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-  const rl = new THREE.Mesh(trackRibbon(tr, -1.7, 1.7, 0.024, { center: i => tr.off[i], vScale: 18 }), rlMat);
+  const rlMat = new THREE.MeshBasicMaterial({ color: 0x050505, alphaMap: lineTex, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  const rl = new THREE.Mesh(trackRibbon(tr, -1.5, 1.5, 0.024, { center: i => tr.off[i], vScale: 18 }), rlMat);
   rl.renderOrder = 2; scene.add(rl);
 
   // kerbs (candy cane)
@@ -735,7 +745,7 @@ function buildWorld(scene, tr, renderer) {
   const isBlocked = (x, z, pad) => blocked.some(b => x > b[0] - pad && x < b[1] + pad && z > b[2] - pad && z < b[3] + pad);
 
   // ---------- grandstand (outside the main straight) ----------
-  const iA = Math.round(25 / tr.ds), iB = Math.round(245 / tr.ds);
+  const iA = Math.round(25 / tr.ds), iB = Math.round(330 / tr.ds);
   const gx0 = tr.P[iA * 2], gx1 = tr.P[iB * 2], gz = tr.P[iA * 2 + 1];
   const standLen = gx1 - gx0, tiers = 8, tierD = 1.5, tierH = 0.85, standZ = gz - 14;
   const standShape = new THREE.Shape(); standShape.moveTo(0, 0);
@@ -848,14 +858,14 @@ function buildWorld(scene, tr, renderer) {
   const treeGeo = mergeGeos(treeParts);
   // giant tree: the infield spot farthest from the track
   let bestG = null, bestD = 0;
-  for (let x = -60; x < 300; x += 4) for (let z = 10; z < 240; z += 4) { if (!insideLoop(x, z) || isBlocked(x, z, 6)) continue; const d = W.distToTrack(x, z); if (d > bestD) { bestD = d; bestG = [x, z]; } }
+  for (let x = tr.bounds.x0; x < tr.bounds.x1; x += 5) for (let z = tr.bounds.z0; z < tr.bounds.z1; z += 5) { if (!insideLoop(x, z) || isBlocked(x, z, 6)) continue; const d = W.distToTrack(x, z); if (d > bestD) { bestD = d; bestG = [x, z]; } }
   W.giant = bestG;
   if (bestG) blocked.push([bestG[0] - 16, bestG[0] + 16, bestG[1] - 16, bestG[1] + 16]);
   const treePos = [];
   let tries = 0;
-  while (treePos.length < 520 && tries < 30000) {
+  while (treePos.length < 850 && tries < 45000) {
     tries++;
-    const x = -300 + R() * 830, z = -220 + R() * 700;
+    const x = tr.bounds.x0 - 230 + R() * (tr.bounds.x1 - tr.bounds.x0 + 460), z = tr.bounds.z0 - 230 + R() * (tr.bounds.z1 - tr.bounds.z0 + 460);
     const d = W.distToTrack(x, z);
     if (d < 16 || isBlocked(x, z, 2)) continue;
     if (d > 90 && R() < 0.55) continue;
@@ -941,9 +951,9 @@ function buildWorld(scene, tr, renderer) {
   // ---------- distant hills ----------
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x5f8a66, roughness: 1, flatShading: true });
   for (let k = 0; k < 34; k++) {
-    const a = k / 34 * Math.PI * 2 + R() * 0.1, r = 1050 + R() * 350, h = 60 + R() * 140, w = 160 + R() * 200;
+    const a = k / 34 * Math.PI * 2 + R() * 0.1, r = Math.max(1050, tr.bounds.ext + 750) + R() * 350, h = 60 + R() * 140, w = 160 + R() * 200;
     const hill = new THREE.Mesh(new THREE.ConeGeometry(w, h, 6 + Math.floor(R() * 3)), hillMat);
-    hill.position.set(112 + Math.cos(a) * r, h / 2 - 4, 125 + Math.sin(a) * r); hill.rotation.y = R() * 3; scene.add(hill);
+    hill.position.set(tr.bounds.cx + Math.cos(a) * r, h / 2 - 4, tr.bounds.cz + Math.sin(a) * r); hill.rotation.y = R() * 3; scene.add(hill);
   }
   // clouds
   const cl = makeCanvas(256, 128), cl2 = cl.getContext('2d');
@@ -951,7 +961,7 @@ function buildWorld(scene, tr, renderer) {
   const cloudTex = new THREE.CanvasTexture(cl);
   for (let k = 0; k < 14; k++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.85 }));
-    const a = R() * Math.PI * 2, r = 500 + R() * 700; s.position.set(112 + Math.cos(a) * r, 160 + R() * 160, 125 + Math.sin(a) * r); s.scale.set(260 + R() * 200, 110 + R() * 60, 1); scene.add(s);
+    const a = R() * Math.PI * 2, r = 500 + R() * 700; s.position.set(tr.bounds.cx + Math.cos(a) * r, 160 + R() * 160, tr.bounds.cz + Math.sin(a) * r); s.scale.set(260 + R() * 200, 110 + R() * 60, 1); scene.add(s);
   }
   // material colours above were authored in sRGB: convert them once to linear
   const seen = new Set();
@@ -2004,8 +2014,8 @@ function frame(dt, now) {
   if (world.star) world.star.rotation.y = t * 0.6;
   world.cpPosts.forEach(p => { p.t = Math.max(0, p.t - dt * 0.8); p.mat.emissiveIntensity = 0.25 + p.t * 3; });
   // shadows follow focus
-  const focus = mine.group.visible ? mine.group.position : tmpV.set(112, 0, 125);
-  const ext = mine.group.visible ? 55 : 230; const scam = world.sun.shadow.camera;
+  const focus = mine.group.visible ? mine.group.position : tmpV.set(track.bounds.cx, 0, track.bounds.cz);
+  const ext = mine.group.visible ? 55 : Math.round(track.bounds.ext * 0.9); const scam = world.sun.shadow.camera;
   // snap the shadow frustum to its texel grid so scenery shadows don't shimmer while driving
   const sd = world.sunDir, texel = 2 * ext / world.sun.shadow.mapSize.x;
   const ux = sd.z, uz = -sd.x, ul = Math.hypot(ux, uz) || 1; // horizontal axis perpendicular to the sun
@@ -2046,8 +2056,8 @@ function updateCamera(dt) {
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
   } else {
     G.orbit += dt * 0.045;
-    const r = 330, cx = 112, cz = 125;
-    camera.position.set(cx + Math.cos(G.orbit) * r, 125, cz + Math.sin(G.orbit) * r);
+    const B = track.bounds, r = B.ext * 1.1 + 60, cx = B.cx, cz = B.cz;
+    camera.position.set(cx + Math.cos(G.orbit) * r, B.ext * 0.42 + 20, cz + Math.sin(G.orbit) * r);
     camera.lookAt(cx, 0, cz);
     if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
   }
