@@ -720,7 +720,7 @@ function buildWorld(scene, tr, renderer) {
   const kerbTex = texFrom(kc, 1, 1, aniso);
   const kerbMat = new THREE.MeshStandardMaterial({ map: kerbTex, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   for (const s of [-1, 1]) {
-    const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.045, { filter: i => tr.kerb[i], vScale: 4 }), kerbMat);
+    const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.032, { filter: i => tr.kerb[i], vScale: 4 }), kerbMat);
     m.receiveShadow = true; scene.add(m);
   }
 
@@ -1289,6 +1289,11 @@ class F1Engine extends AudioWorkletProcessor {
       }
       this.wi = (this.wi + 1) & 4095;
     }
+    if (!isFinite(L[n - 1]) || !isFinite(this.lp[0]) || !isFinite(this.rpm)) {   // self-heal after a bad value
+      this.pulses = []; this.buf[0].fill(0); this.buf[1].fill(0); this.lp = [0, 0]; this.dcx = [0, 0]; this.dcy = [0, 0]; this.tone = [0, 0]; this.nlp = 0;
+      if (!isFinite(this.rpm)) this.rpm = 5500; if (!isFinite(this.load)) this.load = 0; if (!isFinite(this.gain)) this.gain = 0;
+      L.fill(0); R.fill(0);
+    }
     return true;
   }
 }
@@ -1325,6 +1330,8 @@ GameAudio.prototype.init = function () {
   this.out = ctx.createGain(); this.out.gain.value = this.volGain(); this.out.connect(ctx.destination);
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.15;
   this.master = ctx.createGain(); this.master.gain.value = 0.6; this.master.connect(comp); comp.connect(this.out);
+  this.an = ctx.createAnalyser(); this.an.fftSize = 1024; comp.connect(this.an); this.anBuf = new Float32Array(this.an.fftSize); this.silent = 0;
+  ctx.onstatechange = () => { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => { }); };
   const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   this.noiseBuf = nb;
@@ -1345,6 +1352,7 @@ GameAudio.prototype.init = function () {
       ctx.audioWorklet.addModule(url).then(() => {
         this.eng = new AudioWorkletNode(ctx, 'f1-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
         this.eng.connect(this.engTone); this.engineReady = 'worklet';
+        this.eng.onprocessorerror = () => this.rebuild();
       }).catch(fallback);
     } else fallback();
   } catch (e) { fallback(); }
@@ -1401,8 +1409,27 @@ GameAudio.prototype.beep = function (freq, dur, gain, type) {
   o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
 };
 GameAudio.prototype.chime = function (good) { const seq = good ? [784, 988, 1175, 1568] : [660, 880]; seq.forEach((f, i) => setTimeout(() => this.beep(f, 0.25, 0.16, 'triangle'), i * 85)); };
+// Sound watchdog: if the audio graph ever goes silent or produces invalid samples (a browser audio
+// hiccup, a device change, a suspended context) it is rebuilt, so the engine never stays mute until F5.
+GameAudio.prototype.resume = function () { if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => { }); };
+GameAudio.prototype.rebuild = function () {
+  const old = this.ctx; this.ctx = null; this.engineReady = false; this.silent = 0; this.eng = null;
+  try { if (old) old.close(); } catch (e) { }
+  this.init();
+};
+GameAudio.prototype.watchdog = function (expectSound) {
+  if (!this.ctx || !this.an) return;
+  if (this.ctx.state !== 'running') { this.resume(); this.silent++; if (this.silent >= 6) this.rebuild(); return; }
+  this.an.getFloatTimeDomainData(this.anBuf);
+  let e = 0, bad = false;
+  for (let i = 0; i < this.anBuf.length; i++) { const v = this.anBuf[i]; if (!isFinite(v)) { bad = true; break; } e += v * v; }
+  if (bad) { this.rebuild(); return; }
+  if (expectSound && this.engineReady && Math.sqrt(e / this.anBuf.length) < 1e-6) this.silent++; else this.silent = 0;
+  if (this.silent >= 4) this.rebuild();
+};
 GameAudio.prototype.update = function (car, active, dt) {
   if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
+  if (!isFinite(car.rpm) || !isFinite(car.vx) || !isFinite(car.vz)) return;
   const thr = active ? (car.throttle || (car.locked && car._rev ? 1 : 0)) : 0;
   const srpm = soundRpm(car.rpm), r = Math.min(1, Math.max(0, (car.rpm - PH.idle) / (PH.redline - PH.idle)));
   const vol = active ? 0.55 + 0.2 * r : 0;
@@ -1542,7 +1569,7 @@ function buildPeers(val) {
       const key = uid + '/' + tab, sig = JSON.stringify(p.s) + p.r + p.n + p.c;
       const prev = cache[key];
       const updatedAt = prev && prev.sig === sig ? prev.updatedAt : now;
-      const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? [0, 1, 2, 3, 4].map(i => p.s[i]) : null);
+      const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? [0, 1, 2, 3, 4, 5].map(i => p.s[i]) : null);
       const presence = { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: sArr };
       cache[key] = { sig, updatedAt }; seen[key] = 1;
       out.push({ peer: key, by: uid, isMe: uid === Net.uid, sameTab: uid === Net.uid && tab === TAB_ID, kind: 'viewer', guest: false, presence, updatedAt });
@@ -1669,6 +1696,9 @@ function setupUI() {
     });
   }
   sizeMinimap();
+  setInterval(() => { if (!document.hidden) audio.watchdog(G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting'); }, 500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.resume(); });
+  addEventListener('pointerdown', () => audio.resume()); addEventListener('keydown', () => audio.resume());
   setInterval(() => { checkColorClash(); renderLobbyStatus(); renderRank(); if (Net.autoCycle && G.mode === 'ended' && Net.session) $('resNext').textContent = 'La próxima sesión arranca en ' + fmtClock(Net.session.startAt + CYCLE_MS - serverNow()) + ' y entrás a la grilla automáticamente.'; }, 1000);
   renderRank(); renderLobbyStatus();
 }
@@ -1736,6 +1766,8 @@ function currentRows() {
   const mineRow = rows.find(r => r.me);
   if (mineRow && G.sessionBest != null && G.sessionId === sid && G.sessionBest < mineRow.best) mineRow.best = G.sessionBest;
   if (!mineRow && G.sessionBest != null && G.sessionId === sid && Net.online && !Net.localSession) rows.push({ id: Net.uid, name: myName(), best: G.sessionBest, c: G.colorIdx, me: true });
+  const live = {}; for (const p of Net.peers) if (p.presence && p.presence.r === 1 && p.by) live[p.by] = colorOf(p);
+  for (const r of rows) { if (r.me && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) r.c = G.colorIdx; else if (live[r.id] != null) r.c = live[r.id]; }
   rows.sort((a, b) => a.best - b.best);
   return rows;
 }
@@ -1806,13 +1838,16 @@ function onTimes(changes) {
   G.timesPrimed = true;
   renderRank();
 }
-function onPeers() { renderLobbyStatus(); renderRank(); }
+function onPeers() { checkColorClash(); renderLobbyStatus(); renderRank(); }
 
 // ---------- automatic car colours: every racer gets a different one ----------
 function strHash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function otherRacers() { return Net.peers.filter(p => !p.sameTab && p.presence && p.presence.r === 1); }
+// join time travels as a 6th number in the position array (no change to the database rules needed)
+function joinOf(p) { const s = p.presence && p.presence.s; return Array.isArray(s) && typeof s[5] === 'number' ? s[5] : Infinity; }
+function colorOf(p) { return Math.abs(p.presence.c | 0) % CAR_COLORS.length; }
 function pickColor(exclude) {
-  const used = new Set(otherRacers().map(p => Math.abs(p.presence.c | 0) % CAR_COLORS.length));
+  const used = new Set(otherRacers().map(colorOf));
   if (exclude != null) used.add(exclude);
   const start = strHash(Net.uid || TAB_ID) % CAR_COLORS.length;
   for (let k = 0; k < CAR_COLORS.length; k++) { const c = (start + k) % CAR_COLORS.length; if (!used.has(c)) return c; }
@@ -1820,10 +1855,14 @@ function pickColor(exclude) {
 }
 function checkColorClash() {
   if (G.mode !== 'racing' && G.mode !== 'countdown' && G.mode !== 'waiting') return;
-  const me = (Net.uid || '') + '/' + TAB_ID;
-  // when two racers share a colour, the one whose id sorts later changes
-  const clash = otherRacers().some(p => (Math.abs(p.presence.c | 0) % CAR_COLORS.length) === G.colorIdx && String(p.peer) < me);
-  if (clash) { G.colorIdx = pickColor(G.colorIdx); mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex)); G.lastRankSig = ''; }
+  const me = (Net.uid || '') + '/' + TAB_ID, myJoin = G.joinAt || Infinity;
+  // when two racers share a colour, whoever joined later changes (ties: the larger id changes)
+  const clash = otherRacers().some(p => colorOf(p) === G.colorIdx && (joinOf(p) < myJoin || (joinOf(p) === myJoin && String(p.peer) < me)));
+  if (clash) {
+    G.colorIdx = pickColor(G.colorIdx); mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex)); G.lastRankSig = '';
+    G.lastPresence = 0;  // tell everybody right away
+    if (G.sessionBest != null && G.sessionId && Net.session && G.sessionId === Net.session.id) submitTime({ sid: G.sessionId, trk: TRACK_VERSION, best: G.sessionBest, nick: G.nick, c: G.colorIdx, pb: G.pb, at: Date.now() });
+  }
 }
 
 // ---------- flow ----------
@@ -1837,6 +1876,7 @@ async function enterRace() {
   if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; }
   if (Net.myDoc && Net.myDoc.sid === s.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
   if (!G.nick && !(Net.me && Net.me.name)) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
+  if (!G.joinAt) G.joinAt = Math.round(serverNow());
   G.colorIdx = pickColor(); mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex));
   $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden');
   if (document.activeElement) document.activeElement.blur(); window.focus();
@@ -2047,8 +2087,12 @@ function nearestAny(x, z, hint) {
   return trackNearest(track, hint, x, z, 30);
 }
 function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
-  const y = track.heightAtS(nr.s, nr.d), t = Math.tan(track.bankAtS(nr.s)) * (track.inside[nr.i] || 0);
-  _n.set(t * track.N[nr.i * 2], 1, t * track.N[nr.i * 2 + 1]).normalize();
+  const H = track.heightAtS, y = H(nr.s, nr.d) + 0.02;   // the asphalt is drawn 2 cm above the base height
+  // surface gradient: along the track (where the banking starts or ends the outside rises or falls)
+  // and across it (the bank itself); the car's up axis follows the resulting normal
+  const gs = (H(nr.s + 0.6, nr.d) - H(nr.s - 0.6, nr.d)) / 1.2, gd = (H(nr.s, nr.d + 0.6) - H(nr.s, nr.d - 0.6)) / 1.2;
+  const i2 = nr.i * 2, gx = track.T[i2] * gs + track.N[i2] * gd, gz = track.T[i2 + 1] * gs + track.N[i2 + 1] * gd;
+  _n.set(-gx, 1, -gz).normalize();
   _qT.setFromUnitVectors(_up, _n); _qY.setFromAxisAngle(_up, h); _eu.set(pitch || 0, 0, roll || 0); _qR.setFromEuler(_eu);
   obj.quaternion.copy(_qT).multiply(_qY).multiply(_qR); obj.position.set(x, y, z);
   return y;
@@ -2132,7 +2176,7 @@ function frame(dt, now) {
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
       const r2 = v => Math.round(v * 100) / 100;
-      sendPresence({ n: G.nick, c: G.colorIdx, r: 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer)] });
+      sendPresence({ n: G.nick, c: G.colorIdx, r: 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0] });
       G.presenceRacing = true;
     } else if (G.presenceRacing) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
   }
