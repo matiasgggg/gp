@@ -1704,16 +1704,18 @@ function setupUI() {
 }
 function setupInput() {
   const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  const codes = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };   // WASD too (by key position)
+  const dirOf = e => map[e.key] || codes[e.code];
   addEventListener('keydown', e => {
     const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-    if (map[e.key] && !typing) { e.preventDefault(); G.keys[map[e.key]] = 1; }
+    if (dirOf(e) && !typing) { e.preventDefault(); G.keys[dirOf(e)] = 1; }
     if (typing) { if (e.key === 'Enter' && G.mode === 'lobby') enterRace(); return; }
     if ((e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
     if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) enterRace();
     if (e.key === 'Escape' && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) toLobby();
     if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
-  addEventListener('keyup', e => { if (map[e.key]) { G.keys[map[e.key]] = 0; } });
+  addEventListener('keyup', e => { if (dirOf(e)) { G.keys[dirOf(e)] = 0; } });
   addEventListener('blur', () => { G.keys = { up: 0, down: 0, left: 0, right: 0 }; if (G.mode === 'racing' || G.mode === 'countdown') { G.focusLost = true; $('focusHint').classList.remove('hidden'); } });
   addEventListener('focus', () => { G.focusLost = false; $('focusHint').classList.add('hidden'); });
   $('gl').addEventListener('pointerdown', () => { window.focus(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
