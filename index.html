@@ -129,8 +129,9 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .toast { background: var(--hud); color: var(--hud-ink); border: 1px solid var(--hud-line); border-radius: 10px; padding: 7px 14px; font-size: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: tin .25s ease-out; }
 .toast b { font-weight: 700; }
 @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
-.tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: none; background: rgba(9, 16, 28, 0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 2px 8px 2px 6px; border-radius: 6px; white-space: nowrap; display: flex; align-items: center; gap: 6px; will-change: transform; }
-.tag i { width: 4px; height: 12px; border-radius: 2px; }
+.tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); transform-origin: 50% 100%; pointer-events: none; background: rgba(9, 16, 28, 0.8); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; padding: 5px 12px 5px 7px; border-radius: 999px; white-space: nowrap; display: flex; align-items: center; gap: 7px; will-change: transform, opacity; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.18); margin-top: -7px; }
+.tag::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid rgba(9, 16, 28, 0.8); }
+.tag i { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); flex: none; }
 .focus-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--hud); color: var(--hud-ink); padding: 14px 20px; border-radius: 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--hud-line); cursor: pointer; }
 
 /* ---------- results ---------- */
@@ -1958,11 +1959,6 @@ function updateRemote(dt) {
     const dm = mine.group.visible ? Math.hypot(rc.x - G.rx, rc.z - G.rz) : 99;
     const op = Math.max(0.28, Math.min(1, Math.min((dc - 4) / 10, (dm - 2) / 6)));
     if (Math.abs(op - rc.op) > 0.02) { rc.op = op; rc.car.group.traverse(o => { if (o.isMesh) o.material.opacity = o.userData.blob ? 0.62 * op : op; }); }
-    // name tag
-    tmpV.set(rc.x, 2.0 + (rc.y || 0), rc.z).project(camera);
-    const vis = tmpV.z < 1 && dc < 220 && Math.abs(tmpV.x) < 1.1 && Math.abs(tmpV.y) < 1.1;
-    rc.tag.style.display = vis ? 'flex' : 'none';
-    if (vis) rc.tag.style.transform = `translate(${((tmpV.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - tmpV.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
   }
   // engines of the nearest rivals (distance, doppler and stereo position)
   const near = [];
@@ -1984,6 +1980,22 @@ function updateRemote(dt) {
     scene.remove(rc.car.group); rc.tag.remove();
     rc.car.group.traverse(o => { if (o.isMesh) { o.material.dispose(); if (o.geometry !== CAR_SHARED.tyreGeo && o.geometry !== CAR_SHARED.coverGeo && o.geometry !== CAR_SHARED.stripeGeo) o.geometry.dispose(); } });
     G.remote.delete(id);
+  }
+}
+
+// ---------- floating name tags over the other players' cars ----------
+function updateTags() {
+  if (!G.remote.size) return;
+  camera.updateMatrixWorld();
+  for (const rc of G.remote.values()) {
+    const dc = camera.position.distanceTo(rc.car.group.position);
+    tmpV.set(rc.x, 1.9 + (rc.y || 0), rc.z).project(camera);
+    const vis = tmpV.z < 1 && dc < 260 && Math.abs(tmpV.x) < 1.15 && Math.abs(tmpV.y) < 1.15;
+    if (rc.tagVis !== vis) { rc.tag.style.display = vis ? 'flex' : 'none'; rc.tagVis = vis; }
+    if (!vis) continue;
+    const sc = Math.max(0.62, Math.min(1.1, 1.18 - dc / 150)), op = Math.max(0.45, Math.min(1, 1.35 - dc / 200));
+    rc.tag.style.transform = `translate(${((tmpV.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - tmpV.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%) scale(${sc.toFixed(3)})`;
+    rc.tag.style.opacity = op.toFixed(2);
   }
 }
 
@@ -2075,10 +2087,14 @@ function frame(dt, now) {
     const kk = Math.min(1, dt * 6);
     G.roll = (G.roll || 0) + (Math.max(-0.025, Math.min(0.025, sim.yaw * Math.abs(sp) * 0.0005)) - (G.roll || 0)) * kk;
     G.pitch = (G.pitch || 0) + ((sim.braking ? 0.01 : sim.throttle ? -0.005 : 0) - (G.pitch || 0)) * kk;
-    G.carY = poseOnTrack(mine.group, G.rx, G.rz, G.rh, { i: sim.ti, s: sim.s, d: sim.d }, G.roll, G.pitch);
+    // height and tilt are taken at the drawn (interpolated) position, not at the physics position,
+    // otherwise at speed the car is drawn up to a step ahead of where its height was measured
+    const nrMe = trackNearest(track, sim.ti, G.rx, G.rz, 6);
+    G.carY = poseOnTrack(mine.group, G.rx, G.rz, G.rh, nrMe, G.roll, G.pitch);
   }
   updateRemote(dt);
   updateCamera(dt);
+  updateTags();
   // world life
   const t = now / 1000;
   world.capMat.emissiveIntensity = 0.8 + 0.5 * Math.sin(t * 2.4);
@@ -2121,8 +2137,15 @@ function updateCamera(dt) {
     G.shakeKick = Math.max(0, (G.shakeKick || 0) - dt * 3);
     const tt = performance.now() / 1000, amp = G.shakeAmp + G.shakeKick * 0.12;
     const sx = Math.sin(tt * 41) * Math.sin(tt * 17.3) * amp, sy = Math.sin(tt * 37.7 + 1.3) * amp;
+    // keep the camera above the surface under the camera itself (it matters when the camera is
+    // still on a banked stretch behind a car that is already on the flat, or vice versa)
+    const cx = G.rx - fx * dist, cz = G.rz - fz * dist;
+    const nrc = trackNearest(track, sim.ti, cx, cz, 40);
+    const under = Math.abs(nrc.d) < WALL + 0.5 ? track.heightAtS(nrc.s, nrc.d) : 0;
+    const groundT = Math.max(G.carY || 0, under);
+    G.camGround = G.camGround == null ? groundT : G.camGround + (groundT - G.camGround) * Math.min(1, dt * 12);
     const cy = G.carY || 0;
-    camera.position.set(G.rx - fx * dist + sx, hgt + sy + cy, G.rz - fz * dist);
+    camera.position.set(cx + sx, hgt + sy + G.camGround, cz);
     camera.lookAt(G.rx + fx * 3.4, 0.95 + cy, G.rz + fz * 3.4);
     const fov = 66 + Math.min(9, sp * 0.1);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
