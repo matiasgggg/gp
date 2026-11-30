@@ -165,6 +165,12 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .rlist li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .rlist li.me { font-weight: 700; }
 .row-btns { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.next-box { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.next-box .nb-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.next-box small { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.next-box b { font-size: 22px; font-style: italic; font-weight: 800; font-stretch: 72%; line-height: 1.1; }
+.next-box span { font-size: 13px; color: var(--ink-2); }
+.next-box .nb-clock { margin-left: auto; font-size: 46px; line-height: 1; color: var(--red); }
 .ghost { height: 56px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 16px; font-weight: 600; padding: 0 18px; cursor: pointer; }
 
 /* ---------- touch controls ---------- */
@@ -254,8 +260,11 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
       <p class="lead" id="resLead"></p>
       <div class="podium" id="podium"></div>
       <ol class="rlist" id="resList"></ol>
-      <p class="lead hidden" id="resNext"></p>
-      <div class="row-btns"><button class="go" id="againBtn">Correr otra sesión</button><button class="ghost" id="homeBtn">Inicio</button></div>
+      <div class="next-box hidden" id="resNextBox" role="timer" aria-live="off">
+        <div class="nb-txt"><small id="resNextLbl">Próximo circuito</small><b id="resNextName"></b><span>Entrás a la grilla automáticamente.</span></div>
+        <div class="nb-clock num" id="resNextClock"></div>
+      </div>
+      <div class="row-btns" id="resBtns"><button class="go" id="againBtn">Correr otra sesión</button><button class="ghost" id="homeBtn">Inicio</button></div>
     </div>
   </section>
 </div>
@@ -1989,7 +1998,7 @@ function setupUI() {
   setInterval(() => { if (!document.hidden) audio.watchdog(G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting'); }, 500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.resume(); });
   addEventListener('pointerdown', () => audio.resume()); addEventListener('keydown', () => audio.resume());
-  setInterval(() => { checkColorClash(); renderLobbyStatus(); renderRank(); if (Net.autoCycle && G.mode === 'ended' && Net.session) $('resNext').textContent = 'La próxima sesión' + (GP_LAB ? '' : ', en el ' + CIRCUITS[circuitOfSession(Number(Net.session.id) + 1)].name + ',') + ' arranca en ' + fmtClock(Net.session.startAt + CYCLE_MS - serverNow()) + ' y entrás a la grilla automáticamente.'; }, 1000);
+  setInterval(() => { checkColorClash(); renderLobbyStatus(); renderRank(); if (Net.autoCycle && G.mode === 'ended') renderNextBox(); }, 1000);
   renderRank(); renderLobbyStatus();
 }
 function setupInput() {
@@ -2034,6 +2043,16 @@ function setupCircuitUI() {
     box.appendChild(b);
   }
 }
+// the 20 s podium between two sessions: nobody can join, everybody waits for the next circuit
+function betweenSessions() { return Net.autoCycle && !!Net.session && !(Net.loading && Net.online) && !sessionActive(); }
+function nextSessionIn() { return Math.max(0, Net.session.startAt + CYCLE_MS - serverNow()); }
+function nextCircuitName() { return GP_LAB ? CIRCUIT.name : CIRCUITS[circuitOfSession(Number(Net.session.id) + 1)].name; }
+function renderNextBox() {
+  if (!Net.session) return;
+  $('resNextLbl').textContent = GP_LAB ? 'Próxima sesión' : 'Próximo circuito';
+  setText('resNextName', nextCircuitName());
+  setText('resNextClock', fmtClock(sessionActive() ? 0 : nextSessionIn()));
+}
 function renderLobbyStatus() {
   const st = $('status'), txt = $('statusText'), clk = $('statusClock');
   const n = racersOnTrack();
@@ -2041,15 +2060,16 @@ function renderLobbyStatus() {
   else if (sessionActive()) {
     st.classList.add('live'); clk.textContent = fmtClock(Net.session.endAt - serverNow());
     txt.innerHTML = '<strong>Sesión en curso.</strong> ' + (n === 0 ? 'No hay nadie en pista ahora.' : n === 1 ? '1 piloto en pista.' : n + ' pilotos en pista.');
-  } else if (Net.autoCycle && Net.session) {
-    st.classList.remove('live'); clk.textContent = fmtClock(Net.session.startAt + CYCLE_MS - serverNow());
-    txt.innerHTML = '<strong>Podio de la sesión.</strong> La próxima arranca sola' + (GP_LAB ? '' : ' en el ' + esc(CIRCUITS[circuitOfSession(Number(Net.session.id) + 1)].name)) + '; salí a pista y esperala en la grilla.';
+  } else if (betweenSessions()) {
+    st.classList.remove('live'); clk.textContent = fmtClock(nextSessionIn());
+    txt.innerHTML = '<strong>Aguardá unos segundos.</strong> ' + (GP_LAB ? 'La próxima sesión' : 'El ' + esc(nextCircuitName())) + ' arranca enseguida; vas a poder salir a pista cuando empiece.';
   } else {
     st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
     txt.innerHTML = '<strong>Sin sesión activa.</strong> Al salir a pista arrancan ' + SESSION_MIN + ' minutos para todos.';
   }
-  const full = n >= MAX_RACERS && G.mode === 'lobby';
-  $('goBtn').disabled = full; $('goBtn').textContent = full ? 'Pista completa (10 de 10)' : 'Salir a pista';
+  const full = n >= MAX_RACERS && G.mode === 'lobby', wait = betweenSessions();
+  $('goBtn').disabled = full || wait;
+  $('goBtn').textContent = full ? 'Pista completa (10 de 10)' : wait ? 'Arranca en ' + fmtClock(nextSessionIn()) : 'Salir a pista';
   const note = $('lobbyNote'); let msg = '';
   if (full) msg = 'Hay 10 pilotos corriendo. Mirá la carrera y entrá cuando se libere un lugar.';
   else if (GP_LAB) msg = 'Versión de prueba de circuitos: se corre solo, sin ranking compartido. Los tiempos quedan en esta pantalla.';
@@ -2190,7 +2210,8 @@ function checkColorClash() {
 // ---------- flow ----------
 async function enterRace() {
   audio.init();
-  if (racersOnTrack() >= MAX_RACERS) { renderLobbyStatus(); return; }
+  if (G.mode === 'lobby' && betweenSessions()) { renderLobbyStatus(); return; }   // wait for the next circuit
+  if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); renderLobbyStatus(); return; }
   $('goBtn').disabled = true; $('againBtn').disabled = true; G.entering = true;
   const s = await ensureSession(); G.entering = false;
   $('goBtn').disabled = false; $('againBtn').disabled = false; $('againBtn').textContent = 'Correr otra sesión';
@@ -2242,7 +2263,10 @@ function endSession() {
   rows.slice(3, 10).forEach((r, i) => { const li = document.createElement('li'); if (r.me) li.className = 'me'; li.innerHTML = `<span class="num">${i + 4}</span><span></span><span class="num">${fmt(r.best)}</span>`; li.children[1].textContent = r.name; ol.appendChild(li); });
   const myPos = rows.findIndex(r => r.me) + 1;
   $('resLead').textContent = rows.length === 0 ? 'Nadie completó una vuelta esta vez.' : myPos === 1 ? '¡Ganaste la sesión! Sos el piloto más rápido del ' + CIRCUIT.name + '.' : myPos > 0 ? `Terminaste ${myPos}º de ${rows.length} con ${fmt(G.sessionBest)}.` : 'No completaste una vuelta en esta sesión.';
-  $('results').classList.remove('hidden'); $('resNext').classList.toggle('hidden', !Net.autoCycle);
+  // between sessions there is nothing to choose: a countdown to the next circuit, and the grid comes by itself
+  $('resNextBox').classList.toggle('hidden', !Net.autoCycle); $('resBtns').classList.toggle('hidden', Net.autoCycle);
+  if (Net.autoCycle) renderNextBox();
+  $('results').classList.remove('hidden');
   if (myPos === 1) audio.chime(true);
   sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false;
 }
