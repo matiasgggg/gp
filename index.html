@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..900;1,50..125,300..900&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,300..900;1,50..125,300..900&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: light;
@@ -334,7 +334,7 @@ const ROAD_HALF = 6.0;      // asphalt half width (m)
 const KERB_OUT = 7.2;       // kerb outer edge
 const WALL = 9.4;           // barrier inner face offset
 const CAR_HALF_W = 1.0;
-const SESSION_MS = 6 * 60 * 1000;    // session length (racing time)
+const SESSION_MS = 10 * 60 * 1000;    // session length (racing time)
 const SESSION_MIN = SESSION_MS / 60000;
 const MAX_RACERS = 10;
 const N_CP = 3;             // sectors per lap (F1 style: 2 splits + lap)
@@ -713,9 +713,42 @@ function trackWall(tr, side, profile, vScale) {
 const BRANDS = {
   donweb: { bg: '#ff6600', fg: '#ffffff', txt: 'DonWeb', font: 'italic 800 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.58 },
   globant: { bg: '#2b2d2f', fg: '#bfd730', txt: 'globant', font: '700 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.6, spacing: -1 },
-  lv: { bg: '#5a3a22', fg: '#e6d3a3', txt: 'LOUIS VUITTON', font: '600 {s}px "Cormorant Garamond", Georgia, "Times New Roman", serif', size: 0.4, spacing: 5, rules: true },
+  luciani: { bg: '#ffffff', fg: '#2e3238', txt: 'Gruas Luciani', font: 'italic 800 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.5, logo: drawLucianiPin },
   tag: { bg: '#000000', fg: '#ffffff', txt: 'TAG Heuer', font: 'italic 700 {s}px Saira, "Arial Narrow", Arial, sans-serif', size: 0.5, bicolor: ['#007d52', '#d3001c'] },
 };
+// Gruas Luciani isologo: yellow-to-orange map pin with a round hole and a white hook stroke, drawn as vectors.
+// (cx, cy) = centre of the round head, r = its radius; the tip sits 1.55 r below the centre.
+function drawLucianiPin(g, cx, cy, r) {
+  g.save();
+  const tipY = cy + 1.55 * r, a0 = Math.PI * 0.80, a1 = Math.PI * 0.20;   // where the head meets the tail
+  const pin = () => {
+    g.beginPath();
+    g.arc(cx, cy, r, a0, a1 + Math.PI * 2, false);   // over the top, clockwise from lower left to lower right
+    g.quadraticCurveTo(cx + 0.42 * r, cy + 1.08 * r, cx, tipY);
+    g.quadraticCurveTo(cx - 0.42 * r, cy + 1.08 * r, cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
+    g.closePath();
+  };
+  // soft darker rim on the right, like the logo's shadow
+  pin(); g.fillStyle = '#e8701f'; g.translate(r * 0.06, r * 0.03); g.fill(); g.translate(-r * 0.06, -r * 0.03);
+  const gr = g.createLinearGradient(cx - r, 0, cx + r, 0);
+  gr.addColorStop(0, '#ffe93a'); gr.addColorStop(0.45, '#fbb534'); gr.addColorStop(1, '#f58d30');
+  pin(); g.fillStyle = gr; g.fill();
+  // round hole
+  g.beginPath(); g.arc(cx + 0.1 * r, cy - 0.06 * r, 0.43 * r, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+  // the white hook stroke coming down from the hole to the left edge
+  g.beginPath();
+  g.moveTo(cx - 0.22 * r, cy + 0.27 * r);
+  g.quadraticCurveTo(cx - 0.42 * r, cy + 0.55 * r, cx - 0.47 * r, cy + 1.0 * r);
+  g.quadraticCurveTo(cx - 0.26 * r, cy + 0.6 * r, cx + 0.04 * r, cy + 0.37 * r);
+  g.closePath(); g.fillStyle = '#ffffff'; g.fill();
+  // lighter left lobe (the logo's yellow "head" shape)
+  g.beginPath();
+  g.moveTo(cx - 0.93 * r, cy + 0.36 * r);
+  g.quadraticCurveTo(cx - 0.72 * r, cy - 0.05 * r, cx - 0.33 * r, cy + 0.02 * r);
+  g.quadraticCurveTo(cx - 0.55 * r, cy + 0.2 * r, cx - 0.62 * r, cy + 0.72 * r);
+  g.closePath(); g.fillStyle = 'rgba(255,240,90,0.55)'; g.fill();
+  g.restore();
+}
 function paintBrand(g, x0, w, h, key) {
   const B = BRANDS[key];
   g.save(); g.beginPath(); g.rect(x0, 0, w, h); g.clip();
@@ -725,8 +758,16 @@ function paintBrand(g, x0, w, h, key) {
   let size = Math.round(h * B.size);
   g.font = B.font.replace('{s}', size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = B.fg;
   if ('letterSpacing' in g) g.letterSpacing = (B.spacing || 0) + 'px';
-  while (g.measureText(B.txt).width > w * 0.8 && size > 10) { size -= 2; g.font = B.font.replace('{s}', size); }
-  g.fillText(B.txt, x0 + w / 2, h * 0.53);
+  if (B.logo) {   // text with the isologo to its right, centred together
+    const r = h * 0.27, lw = 2 * r, gap = h * 0.16;
+    while (g.measureText(B.txt).width + gap + lw > w * 0.84 && size > 10) { size -= 2; g.font = B.font.replace('{s}', size); }
+    const tw = g.measureText(B.txt).width, sx = x0 + (w - tw - gap - lw) / 2;
+    g.textAlign = 'left'; g.fillText(B.txt, sx, h * 0.53);
+    B.logo(g, sx + tw + gap + r, h * 0.38, r);
+  } else {
+    while (g.measureText(B.txt).width > w * 0.8 && size > 10) { size -= 2; g.font = B.font.replace('{s}', size); }
+    g.fillText(B.txt, x0 + w / 2, h * 0.53);
+  }
   if ('letterSpacing' in g) g.letterSpacing = '0px';
   g.restore();
   g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x0 + w - 3, 0, 3, h);
@@ -826,7 +867,7 @@ function buildWorld(scene, tr, renderer) {
 
   // ---------- barriers with sponsor boards ----------
   const bc = makeCanvas(2048, 128), b2 = bc.getContext('2d');
-  const panels = ['donweb', 'globant', 'lv', 'tag'];
+  const panels = ['donweb', 'globant', 'luciani', 'tag'];
   panels.forEach((p, k) => paintBrand(b2, k * 512, 512, 128, p));
   W.boardCanvas = bc; W.boardPanels = panels;
   const boardTex = texFrom(bc, 1, 1, aniso);
@@ -1888,7 +1929,7 @@ async function boot() {
   // circuit: production always runs the default one; the lab build lets you pick (#id in the address)
   if (GP_LAB) selectCircuit(CIRCUITS[location.hash.slice(1)] ? location.hash.slice(1) : (GP_LAB_START || CIRCUIT_DEFAULT));
   else selectCircuit(circuitAt(Date.now()));   // corrected with the server clock as soon as Firebase answers
-  try { await Promise.race([Promise.all([document.fonts.load('italic 800 60px Saira'), document.fonts.load('700 60px Saira'), document.fonts.load('600 60px "Cormorant Garamond"')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
+  try { await Promise.race([Promise.all([document.fonts.load('italic 800 60px Saira'), document.fonts.load('700 60px Saira')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(innerWidth, innerHeight);
