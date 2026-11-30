@@ -2207,18 +2207,7 @@ function onTimes(changes) {
   if (Net.myDoc && G.pb == null) G.pb = Net.myDoc.pb;
   if (Net.myDoc && Net.myDoc.pb < (G.pb || 1e9)) G.pb = Net.myDoc.pb;
   if (Net.myDoc && Net.session && Net.myDoc.sid === Net.session.id && G.sessionId === Net.session.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
-  // announce others' improvements
-  if (G.timesPrimed && Net.session) {
-    const rows = currentRows();
-    for (const c of changes) {
-      if (c.id === Net.uid || c.sid !== Net.session.id) continue;
-      const pos = rows.findIndex(r => r.id === c.id) + 1;
-      const nm = esc(displayName(c.id, c.nick));
-      if (pos === 1) toast(`<b>${nm}</b> pasa a liderar con <b class="num">${fmt(c.best)}</b>`);
-      else if (pos > 0 && pos <= 5) toast(`<b>${nm}</b> marcó <b class="num">${fmt(c.best)}</b> y queda ${pos}º`);
-    }
-  }
-  G.timesPrimed = true;
+  // rivals' laps are not announced on screen (only the ranking updates)
   renderRank();
 }
 function onPeers() { checkColorClash(); renderLobbyStatus(); renderRank(); }
@@ -2323,9 +2312,11 @@ function othersBestSec(k) {
 function sectorDone(k, t) {   // k: 0-based sector, t: its time
   t = Math.round(t * 1000) / 1000;
   const own = G.bestSec[k], others = othersBestSec(k);
+  // like F1: the difference is against the best of the session (everybody, me included); the colour says whose
+  const ref = own == null ? others : others == null ? own : Math.min(own, others);
   let cls = 'slow';
   if (own == null || t < own) { cls = others == null || t < others ? 'best' : 'pb'; G.bestSec[k] = t; G.secDirty = true; }
-  showSector(k + 1, t, own, cls);
+  showSector(k + 1, t, ref, cls);
 }
 function onTimerEvent(e) {
   if (e.type === 'cp') {
@@ -2335,13 +2326,15 @@ function onTimerEvent(e) {
   } else if (e.type === 'lap') {
     const t = Math.round(e.t * 1000) / 1000; G.lastLap = t;
     if (e.splits.length === N_CP - 1) sectorDone(N_CP - 1, e.t - e.splits[N_CP - 2]);
-    const prev = G.sessionBest, ob = overallBest();
+    const prev = G.sessionBest, ob0 = overallBest();
+    const ob = ob0 == null ? prev : prev == null ? ob0 : Math.min(ob0, prev);   // best lap of the session before this one
     const inTime = G.sessionEnd && serverNow() <= G.sessionEnd + 250;
-    let cls = 'slow', sub = prev == null ? 'Primera vuelta' : '+' + (t - prev).toFixed(3) + ' sobre tu mejor';
     const improved = prev == null || t < prev;
+    let cls = 'slow';
+    if (improved) cls = (ob == null || t < ob) ? 'best' : 'pb';
+    // the difference, like in F1, is against the best lap of the session
+    const sub = ob == null ? 'Primera vuelta de la sesión' : t < ob ? '−' + (ob - t).toFixed(3) + ', mejor de la sesión' : '+' + (t - ob).toFixed(3) + ' del mejor de la sesión';
     if (improved) {
-      cls = (ob == null || t < ob) ? 'best' : 'pb';
-      sub = prev == null ? (cls === 'best' ? 'Mejor tiempo de la sesión' : 'Primera vuelta') : '−' + (prev - t).toFixed(3) + (cls === 'best' ? ', mejor de la sesión' : ', tu mejor vuelta');
       G.sessionBest = t; G.bestSplits = e.splits;
       if (G.pb == null || t < G.pb) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
       audio.chime(true);
@@ -2354,11 +2347,11 @@ function onTimerEvent(e) {
     banner('Vuelta anulada: te salteaste un sector', 2000);
   }
 }
-function showSector(n, t, own, cls) {
+function showSector(n, t, ref, cls) {
   const el = $('delta'); el.className = 'delta num ' + cls;
-  // the difference to my best sector goes big, the sector time small (the first time there is nothing to compare: time big)
-  el.innerHTML = own == null ? `<small>Sector ${n}</small>${fmt(t)}`
-    : `<small>Sector ${n}</small>${t <= own ? '−' : '+'}${Math.abs(t - own).toFixed(3)}<em>${fmt(t)}</em>`;
+  // big: the difference to the best sector of the session; small: the sector time (nothing to compare yet: time big)
+  el.innerHTML = ref == null ? `<small>Sector ${n}</small>${fmt(t)}`
+    : `<small>Sector ${n}</small>${t < ref ? '−' : '+'}${Math.abs(t - ref).toFixed(3)}<em>${fmt(t)}</em>`;
   G.deltaUntil = performance.now() + 2200;
 }
 function showLapFlash(t, sub, cls) {
