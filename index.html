@@ -38,33 +38,45 @@ button, input { font-family: inherit; }
 .layer { position: fixed; inset: 0; pointer-events: none; padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 14px); }
 .layer > * { pointer-events: auto; }
 
-/* ---------- ranking (always top-right) ---------- */
-.rank { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: min(300px, calc(100vw - 28px)); background: var(--hud); color: var(--hud-ink); border-radius: 14px; padding: 12px 12px 10px; backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3); border: 1px solid var(--hud-line); }
-.rank h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; font-stretch: 80%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.rank h2 small { font-weight: 500; font-size: 12px; color: var(--hud-ink-2); font-stretch: 90%; }
-.rank ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.rank li { display: grid; grid-template-columns: 22px 6px 1fr auto; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 8px; font-size: 14px; min-height: 30px; }
-.rank li.me { background: rgba(255, 255, 255, 0.12); }
-.rank .pos { font-style: italic; font-weight: 800; font-stretch: 70%; font-size: 17px; color: var(--hud-ink-2); text-align: right; }
-.rank li:first-child .pos { color: var(--gold); }
-.rank .chip { width: 6px; height: 18px; border-radius: 2px; }
-.rank .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
-.rank .who .live { width: 7px; height: 7px; border-radius: 50%; background: #3be07a; box-shadow: 0 0 0 3px rgba(59, 224, 122, 0.2); flex: none; }
-.rank .t { text-align: right; font-size: 17px; line-height: 1; }
-.rank .gap { display: block; font-size: 11px; color: var(--hud-ink-2); font-style: normal; font-weight: 500; margin-top: 2px; }
-.rank .empty { color: var(--hud-ink-2); font-size: 13px; line-height: 1.45; margin: 2px 2px 4px; }
-.rank .rec-top { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 10px; margin: -2px -2px 12px; padding: 8px 10px 9px; border-radius: 10px; background: linear-gradient(100deg, rgba(233, 169, 35, 0.32), rgba(233, 169, 35, 0.08)); border: 1px solid rgba(233, 169, 35, 0.45); }
-.rank .rec-lbl { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: #f4c24a; letter-spacing: 0.02em; }
-.rank .rec-who { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rank .rec-t { font-size: 24px; line-height: 1; color: #ffd36b; font-style: normal; }
-.rank .rec-more { grid-column: 1 / -1; list-style: none; margin: 7px 0 0; padding: 5px 0 0; border-top: 1px solid rgba(233, 169, 35, 0.3); display: grid; gap: 1px; }
-.rank .rec-more li { display: grid; grid-template-columns: 22px 1fr auto; align-items: baseline; gap: 6px; font-size: 13px; line-height: 1.4; color: rgba(255, 236, 196, 0.88); min-height: 0; padding: 0; border-radius: 0; }
-.rank .rec-more .rp { font-weight: 700; font-stretch: 85%; color: rgba(244, 194, 74, 0.9); }
-.rank .rec-more .rw { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rank .rec-more .rt { font-size: 14px; font-style: normal; font-stretch: 85%; color: rgba(255, 211, 107, 0.95); }
-.rank .rec { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hud-line); display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--hud-ink-2); gap: 8px; }
-.rank .rec b { color: var(--gold); font-size: 15px; }
-.rank .rec span:last-child { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- right column (minimap, all-time record) and the session ranking, F1 timing tower style ---------- */
+.side-r { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 200px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.side-r > * { pointer-events: auto; }
+body:not(.in-race) #minimap { display: none; }
+.rec-top { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 8px; padding: 7px 10px 8px; border-radius: 10px; color: var(--hud-ink); background: linear-gradient(100deg, rgba(233,169,35,0.26), rgba(233,169,35,0.08)), rgba(14,16,24,0.82); border: 1px solid rgba(233,169,35,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.rec-lbl { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #f4c24a; letter-spacing: 0.02em; }
+.rec-who { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-t { font-size: 19px; line-height: 1; color: #ffd36b; font-style: normal; }
+.rec-more { grid-column: 1 / -1; list-style: none; margin: 5px 0 0; padding: 4px 0 0; border-top: 1px solid rgba(233, 169, 35, 0.3); display: grid; gap: 0; }
+.rec-more li { display: grid; grid-template-columns: 20px 1fr auto; align-items: baseline; gap: 5px; font-size: 12px; line-height: 1.4; color: rgba(255, 236, 196, 0.88); }
+.rec-more .rp { font-weight: 700; font-stretch: 85%; color: rgba(244, 194, 74, 0.9); }
+.rec-more .rw { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-more .rt { font-size: 12px; font-style: normal; font-stretch: 85%; color: rgba(255, 211, 107, 0.95); }
+.tower { width: max-content; min-width: 158px; border-radius: 10px; overflow: hidden; color: #fff; background: rgba(14, 16, 24, 0.86); box-shadow: 0 10px 30px -12px rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body:not(.in-race) .tower { width: 100%; }
+body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; }
+.tw-head { display: flex; align-items: center; height: 38px; padding: 0 10px; background: rgba(0,0,0,0.55); }
+.tw-lbl { font-weight: 800; font-size: 14px; letter-spacing: 0.1em; font-stretch: 110%; }
+.tw-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.35); margin: 0 10px; }
+.tw-clock { margin-left: auto; font-size: 22px; line-height: 1; font-weight: 600; }
+.tw-clock.low { color: #ff5a5a; }
+.tw-sub { border-top: 3px solid #e10600; padding: 5px 0 4px; text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; background: rgba(255,255,255,0.06); }
+.tw-list { list-style: none; margin: 0; padding: 2px 0 4px; }
+.tw-list li { position: relative; display: grid; grid-template-columns: 20px 3px auto 1fr; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-top: 1px solid rgba(255,255,255,0.06); }
+.tw-list li:first-child { border-top: 0; }
+.tw-list li.me { background: rgba(255,255,255,0.16); box-shadow: inset 3px 0 0 #fff; }
+.tw-pos { display: grid; place-items: center; width: 20px; height: 18px; border-radius: 3px; background: #f3f4f6; color: #111; font-weight: 800; font-size: 12px; }
+.tw-chip { width: 3px; height: 16px; border-radius: 2px; }
+.tw-code { font-weight: 700; font-size: 14px; letter-spacing: 0.06em; font-stretch: 110%; }
+.tw-time { font-size: 14px; font-style: normal; font-weight: 600; color: #e9ecf1; text-align: right; padding-left: 8px; }
+.tw-list li:first-child .tw-time { color: #fff; }
+.tw-fast { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 18px; border-radius: 0 3px 3px 0; background: #8e2bd6; }
+.tw-empty { margin: 0; padding: 7px 10px 9px; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.7); max-width: 180px; }
+/* options (volume, restart, exit) behind a cog, bottom-left */
+.cog { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.cog:hover, .cog[aria-expanded="true"] { background: rgba(20, 32, 52, 0.85); }
+.cog svg { width: 22px; height: 22px; }
+.cog-menu { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.cog-menu.hidden { display: none; }
 
 /* ---------- lobby ---------- */
 .lobby { position: absolute; left: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(430px, calc(100vw - 28px)); max-height: calc(100% - 28px); overflow: auto; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 22px 22px 18px; backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--line); box-shadow: 0 24px 60px -24px rgba(9, 16, 28, 0.55); }
@@ -96,10 +108,9 @@ label.f { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
 kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--ink); }
 
 /* ---------- HUD ---------- */
-.hud-tl { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; }
-#minimap { width: 200px; height: 140px; display: block; background: var(--hud); border-radius: 14px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#minimap { width: 200px; height: 140px; display: block; flex: none; background: var(--hud); border-radius: 14px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hud-tc { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
-.pill { background: var(--hud); color: var(--hud-ink); border-radius: 999px; padding: 6px 16px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: baseline; gap: 10px; }
+.pill { display: none; background: var(--hud); color: var(--hud-ink); border-radius: 999px; padding: 6px 16px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: baseline; gap: 10px; }
 .pill small { font-size: 12px; color: var(--hud-ink-2); }
 .sclock { font-size: 28px; line-height: 1; }
 .sclock.low { color: var(--worse); }
@@ -180,12 +191,12 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .touch button.on { background: rgba(255,255,255,0.35); }
 
 @media (max-width: 760px) {
-  .rank { width: 210px; padding: 8px; } .rank ol:not(.rec-more) li { font-size: 12px; min-height: 24px; padding: 3px 4px; } .rank .t { font-size: 14px; } .rank .gap { display: none; }
-  .hud-tl { display: none; } .hud-br { width: 176px; } .speed { font-size: 40px; } .gear { width: 36px; height: 42px; font-size: 26px; }
+  .tw-list li { height: 22px; } .tw-code, .tw-time { font-size: 12px; } .tw-head { height: 32px; } .tw-clock { font-size: 18px; }
+  #minimap { display: none; } .side-r { width: 170px; } .hud-br { width: 176px; } .speed { font-size: 40px; } .gear { width: 36px; height: 42px; font-size: 26px; }
   .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; } .hud-bl .keys-hint { display: none; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
-@media (max-width: 560px) { .lobby { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .rank { right: 8px; } }
+@media (max-width: 560px) { .lobby { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .side-r { right: 8px; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .go { transition: none; } }
 
 </style>
@@ -195,17 +206,23 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 <div class="layer" id="layer">
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
-  <aside class="rank" id="rank" aria-live="polite">
+  <!-- right column: minimap (racing only) and all-time record; the session ranking (F1 timing tower) sits here in the
+       lobby and moves to the top-left corner while racing -->
+  <div class="side-r" id="sideR">
+    <canvas id="minimap" aria-label="Mapa de la pista"></canvas>
     <div class="rec-top" id="rankRec">
       <span class="rec-lbl">Récord histórico</span>
       <span class="rec-who" id="recWho">Todavía sin récord</span>
       <b class="num rec-t" id="recTime"></b>
       <ol class="rec-more hidden" id="recMore" aria-label="2.º y 3.º récord histórico"></ol>
     </div>
-    <h2><span>Ranking de la sesión</span><small id="rankMeta"></small></h2>
-    <ol id="rankList"></ol>
-    <p class="empty hidden" id="rankEmpty">Todavía no hay tiempos. Salí a pista y marcá el primero.</p>
-  </aside>
+    <aside class="tower" id="rank" aria-live="polite" aria-label="Ranking de la sesión">
+      <div class="tw-head"><span class="tw-lbl" id="twLbl">SESIÓN</span><span class="tw-sep"></span><span class="tw-clock num" id="sclock">10:00</span></div>
+      <div class="tw-sub">MEJOR VUELTA</div>
+      <ol class="tw-list" id="rankList"></ol>
+      <p class="tw-empty hidden" id="rankEmpty"></p>
+    </aside>
+  </div>
 
   <section class="lobby" id="lobby" aria-labelledby="ttl">
     <p class="brand"><i aria-hidden="true"></i><span id="brandTxt">8 curvas</span></p>
@@ -221,20 +238,23 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   </section>
 
   <div id="hud" class="hidden">
-    <div class="hud-tl"><canvas id="minimap" aria-label="Mapa de la pista"></canvas></div>
     <div class="hud-tc">
-      <div class="pill"><small>Sesión</small><span class="sclock num" id="sclock">10:00</span></div>
       <div class="lights hidden" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="delta num hidden" id="delta"></div>
       <div class="banner hidden" id="banner"></div>
     </div>
     <div class="lapflash hidden" id="lapflash"><div class="big num" id="lfBig"></div><div class="sub" id="lfSub"></div></div>
     <div class="hud-bl">
-      <label class="hbtn vol" for="vol"><span>Volumen</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volumen del sonido"></label>
-      <div class="hud-btns">
-        <button class="hbtn" id="restartBtn" title="Reiniciar la vuelta">Reiniciar <kbd>Enter</kbd></button>
-        <button class="hbtn" id="exitBtn">Salir</button>
+      <div class="cog-menu hidden" id="cogMenu">
+        <label class="hbtn vol" for="vol"><span>Volumen</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volumen del sonido"></label>
+        <div class="hud-btns">
+          <button class="hbtn" id="restartBtn" title="Reiniciar la vuelta">Reiniciar <kbd>Enter</kbd></button>
+          <button class="hbtn" id="exitBtn">Salir</button>
+        </div>
       </div>
+      <button class="cog" id="cogBtn" aria-label="Opciones: volumen, reiniciar y salir" aria-expanded="false" aria-controls="cogMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="3.4 3.35"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
+      </button>
     </div>
     <div class="hud-bc">
       <div class="cur num" id="lapCur">0:00.000</div>
@@ -2023,8 +2043,16 @@ function setupUI() {
   $('goBtn').addEventListener('click', enterRace);
   $('againBtn').addEventListener('click', enterRace);
   $('homeBtn').addEventListener('click', toLobby);
-  $('exitBtn').addEventListener('click', toLobby);
-  $('restartBtn').addEventListener('click', () => { restartRun(); $('restartBtn').blur(); });
+  // options behind the cog (bottom-left): volume, restart, exit
+  const cog = $('cogBtn'), cogMenu = $('cogMenu');
+  const setCog = open => { cogMenu.classList.toggle('hidden', !open); cog.setAttribute('aria-expanded', String(open)); };
+  cog.addEventListener('click', e => { e.stopPropagation(); setCog(cogMenu.classList.contains('hidden')); cog.blur(); });
+  document.addEventListener('pointerdown', e => { if (!cogMenu.classList.contains('hidden') && !cogMenu.contains(e.target) && !cog.contains(e.target)) setCog(false); });
+  $('exitBtn').addEventListener('click', () => { setCog(false); toLobby(); });
+  $('restartBtn').addEventListener('click', () => { setCog(false); restartRun(); $('restartBtn').blur(); });
+  // the ranking tower sits top-left while racing (the HUD is showing) and under the record in the lobby
+  const syncRaceLayout = () => document.body.classList.toggle('in-race', !$('hud').classList.contains('hidden'));
+  new MutationObserver(syncRaceLayout).observe($('hud'), { attributes: true, attributeFilter: ['class'] }); syncRaceLayout();
   $('focusHint').addEventListener('click', () => { $('focusHint').classList.add('hidden'); G.focusLost = false; window.focus(); });
   const rpm = $('rpm'); for (let i = 0; i < 15; i++) rpm.appendChild(document.createElement('i'));
   if (matchMedia('(pointer: coarse)').matches) {
@@ -2140,32 +2168,45 @@ function currentRows() {
   rows.sort((a, b) => a.best - b.best);
   return rows;
 }
+// three letters, like the F1 timing tower: "Matías" -> "MAT"
+function driverCode(name) {
+  const c = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+  return c || '---';
+}
+// the tower's header: time left in the session (or to the next one, during the podium)
+function tickTowerClock() {
+  let lbl = 'SESIÓN', left = SESSION_MS;
+  if (Net.session && (G.mode === 'racing' || G.mode === 'countdown' || sessionActive())) left = Net.session.endAt - serverNow();
+  else if (betweenSessions()) { lbl = 'PODIO'; left = nextSessionIn(); }
+  if (G.mode === 'waiting') left = SESSION_MS;
+  setText('twLbl', lbl); setText('sclock', fmtClock(Math.max(0, left)));
+  $('sclock').classList.toggle('low', lbl === 'SESIÓN' && left < 30000);
+}
 function renderRank() {
   const rows = currentRows();
   const live = new Set(Net.peers.filter(p => p.presence && p.presence.r === 1 && p.by).map(p => p.by));
   if (G.mode === 'racing' || G.mode === 'countdown') live.add(Net.uid || 'me');
   const sig = JSON.stringify(rows.map(r => [r.id, r.best, r.name, r.c, live.has(r.id)])) + (sessionActive() ? 'a' : 'b') + JSON.stringify(Net.records) + G.pb + G.nick;
-  const meta = sessionActive() ? 'quedan ' + fmtClock(Net.session.endAt - serverNow()) : (Net.autoCycle && Net.session ? 'podio' : 'sin sesión');
-  $('rankMeta').textContent = meta;
+  tickTowerClock();
   if (sig !== G.lastRankSig) {
     G.lastRankSig = sig;
     const ol = $('rankList'); ol.textContent = '';
     let shown = rows.slice(0, 10); const meIdx = rows.findIndex(r => r.me);
     if (meIdx >= 10) shown = rows.slice(0, 9).concat([rows[meIdx]]);
+    // F1 timing tower: position, car colour, 3-letter code, the leader's time and the gap of everybody else
     shown.forEach(r => {
       const pos = rows.indexOf(r) + 1;
       const li = document.createElement('li'); if (r.me) li.className = 'me';
-      const p = document.createElement('span'); p.className = 'pos'; p.textContent = pos;
-      const ch = document.createElement('span'); ch.className = 'chip'; ch.style.background = colorCss(r.c);
-      const who = document.createElement('span'); who.className = 'who';
-      if (live.has(r.id)) { const d = document.createElement('i'); d.className = 'live'; d.title = 'En pista ahora'; who.appendChild(d); }
-      const nm = document.createElement('span'); nm.textContent = r.me ? r.name + ' (vos)' : r.name; nm.style.overflow = 'hidden'; nm.style.textOverflow = 'ellipsis'; who.appendChild(nm);
-      const t = document.createElement('span'); t.className = 't num'; t.textContent = fmt(r.best);
-      if (pos > 1) { const g = document.createElement('span'); g.className = 'gap'; g.textContent = '+' + (r.best - rows[0].best).toFixed(3); t.appendChild(g); }
-      li.append(p, ch, who, t); ol.appendChild(li);
+      li.title = r.me ? r.name + ' (vos)' : r.name;
+      if (pos === 1) { const f = document.createElement('i'); f.className = 'tw-fast'; f.title = 'Vuelta más rápida'; li.appendChild(f); }
+      const p = document.createElement('span'); p.className = 'tw-pos'; p.textContent = pos;
+      const ch = document.createElement('span'); ch.className = 'tw-chip'; ch.style.background = colorCss(r.c);
+      const cd = document.createElement('span'); cd.className = 'tw-code'; cd.textContent = driverCode(r.name);
+      const t = document.createElement('span'); t.className = 'tw-time num'; t.textContent = pos === 1 ? fmt(r.best) : '+' + (r.best - rows[0].best).toFixed(3);
+      li.append(p, ch, cd, t); ol.appendChild(li);
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
-    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión. Salí a pista y marcá el primero.' : Net.autoCycle ? 'Podio: la próxima sesión arranca en unos segundos.' : 'Cuando alguien salga a pista arranca una sesión de ' + SESSION_MIN + ' minutos.';
+    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión.' : Net.autoCycle ? 'La próxima sesión arranca enseguida.' : 'Sin sesión activa.';
     // track record + 2nd and 3rd all-time (one entry per driver)
     const best = {};
     const addRec = (id, pb, nick) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick }; };
@@ -2635,7 +2676,7 @@ function updateCamera(dt) {
 }
 function setText(id, v) { if (G.hudCache[id] !== v) { G.hudCache[id] = v; $(id).textContent = v; } }
 function updateHud(now) {
-  if (Net.session) { const left = G.mode === 'waiting' ? SESSION_MS : Net.session.endAt - serverNow(); setText('sclock', fmtClock(left)); $('sclock').classList.toggle('low', left < 30000); }
+  tickTowerClock();
   const lapT = G.mode === 'racing' && timer.state === 'lap' ? G.t - timer.lapStart : 0;
   setText('lapCur', fmt(lapT, true)); setText('lapBest', fmt(G.sessionBest)); setText('lapLast', fmt(G.lastLap));
   const kmh = Math.round(Math.abs(sim.vl) * 3.6); setText('spd', String(kmh)); setText('gear', sim.vl < -0.5 ? 'R' : String(sim.gear));
