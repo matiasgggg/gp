@@ -794,6 +794,161 @@ function paintBrand(g, x0, w, h, key) {
   g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x0 + w - 3, 0, 3, h);
 }
 
+
+// ===================== asphalt proposals (A: clean modern, B: well-used) =====================
+function seamless(g, S, fn) { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } }
+function makeAsphaltTex(R, aniso, style) {
+  const S = 1024, c = makeCanvas(S, S), g = c.getContext('2d');
+  g.fillStyle = style === 'B' ? '#43464c' : '#3f4248'; g.fillRect(0, 0, S, S);
+  // mid-scale tonal blotches (seamless)
+  for (let i = 0; i < 260; i++) {
+    const x = R() * S, y = R() * S, r = 25 + R() * 110, light = R() < 0.5;
+    const col = light ? 'rgba(125,128,134,' + (0.05 + R() * 0.07) + ')' : 'rgba(14,15,18,' + (0.07 + R() * 0.09) + ')';
+    seamless(g, S, () => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); });
+  }
+  // aggregate: dark binder pits, grey stones and a few light quartz chips
+  for (let i = 0; i < 170000; i++) {
+    const v = R(), x = R() * S, y = R() * S, w = 0.8 + R() * 2.0, h = w * (0.6 + R() * 0.8);
+    if (v < 0.5) { const k = 74 + (R() * 66 | 0); g.fillStyle = `rgba(${k},${k},${k + 3},${0.3 + R() * 0.4})`; }
+    else if (v < 0.9) { const k = 14 + (R() * 22 | 0); g.fillStyle = `rgba(${k},${k},${k + 2},${0.35 + R() * 0.45})`; }
+    else { const k = 150 + (R() * 70 | 0); g.fillStyle = `rgba(${k},${k - 3},${k - 9},${0.3 + R() * 0.35})`; }
+    g.fillRect(x, y, w, h);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+// smooth 1D value noise
+function vnoise(seed) {
+  const h = k => { let x = Math.sin(k * 127.1 + seed * 311.7) * 43758.5453; return x - Math.floor(x); };
+  return t => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return h(i) * (1 - u) + h(i + 1) * u; };
+}
+// large-scale variation baked in vertex colours: lighter dusty edges, darker worn band around the racing line,
+// slow changes along the lap (different paving batches)
+function tintRoad(geo, tr, tile, style) {
+  const uv = geo.attributes.uv, n = uv.count, col = new Float32Array(n * 3), nA = vnoise(1), nB = vnoise(2), nC = vnoise(3);
+  for (let k = 0; k < n; k++) {
+    const s = uv.getY(k) * tile, d = -KERB_OUT + uv.getX(k) * KERB_OUT * 2;
+    const i = Math.min(tr.n - 1, Math.max(0, Math.round(s / tr.ds)));
+    const fromLine = Math.abs(d - tr.off[i]);
+    let f = 1 + (nA(s / 60) - 0.5) * 0.14 + (nB(s / 13 + d * 0.3) - 0.5) * 0.08;
+    f *= 1 - 0.16 * Math.max(0, 1 - fromLine / (style === 'B' ? 4.2 : 3.2));       // polished / rubbered lane
+    f *= 1 + 0.12 * Math.max(0, (Math.abs(d) - (ROAD_HALF - 1.6)) / 1.6);          // dusty, unused edges
+    if (style === 'B') f *= 1 + (nC(s / 31) > 0.72 ? -0.07 : 0);                     // older, darker stretches
+    col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = Math.max(0.6, Math.min(1.25, f));
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+// braking zones from a simple speed profile (corner speed limit, then accelerate forward / brake backward)
+function brakingZones(tr) {
+  const n = tr.n, ds = tr.ds, lim = new Float32Array(n), v = new Float32Array(n);
+  for (let i = 0; i < n; i++) lim[i] = Math.min(92, Math.sqrt(36 / Math.max(1e-4, Math.abs(tr.K[i]))));
+  v.fill(92);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let k = 0; k < 2 * n; k++) { const i = k % n, j = (i + 1) % n; v[j] = Math.min(lim[j], v[j], Math.sqrt(v[i] * v[i] + 2 * Math.min(20, 950 / Math.max(5, v[i])) * ds)); }
+    for (let k = 2 * n; k > 0; k--) { const i = k % n, j = (i - 1 + n) % n; v[j] = Math.min(v[j], Math.sqrt(v[i] * v[i] + 2 * 38 * ds)); }
+  }
+  const brk = i => v[(i + 1) % n] < v[i] - 0.05, zones = [];
+  let i0 = -1;
+  for (let k = 0; k < 2 * n && zones.length < 40; k++) {
+    const i = k % n;
+    if (brk(i) && i0 < 0) i0 = k;
+    if (!brk(i) && i0 >= 0) { if (i0 < n && (k - i0) * ds > 18) { let m = k; for (let q = k; q < k + Math.round(50 / ds); q++) if (v[q % n] < v[m % n]) m = q; zones.push({ a: i0, b: k, apex: m, v0: v[i0 % n], v1: v[k % n] }); } i0 = -1; }
+  }
+  return { zones, v };
+}
+// one strip lying on the asphalt between lateral offsets dA(k)..dB(k), k = sample index (may run past n)
+function stripGeo(tr, k0, k1, dA, dB, vMode, acc) {
+  const n = tr.n, len = (k1 - k0) * tr.ds, base = acc.pos.length / 3; let rows = 0;
+  for (let k = k0; k <= k1; k++) {
+    const i = ((k % n) + n) % n, nx = tr.N[i * 2], nz = tr.N[i * 2 + 1];
+    const v = vMode === 'tile' ? (k - k0) * tr.ds / 4 : (k - k0) * tr.ds / Math.max(1, len);
+    for (const [u, d] of [[0, dA(k)], [1, dB(k)]]) { acc.pos.push(tr.P[i * 2] + nx * d, 0.04 + (tr.height ? tr.height(i, d) : 0), tr.P[i * 2 + 1] + nz * d); acc.uv.push(u, v); }
+    rows++;
+  }
+  for (let r = 0; r < rows - 1; r++) { const p = base + r * 2; acc.idx.push(p, p + 1, p + 2, p + 1, p + 3, p + 2); }
+}
+function markMesh(scene, acc, tex, color, opacity, order) {
+  if (!acc.idx.length) return;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setIndex(acc.idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, alphaMap: tex, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+  m.renderOrder = order || 3; scene.add(m);
+}
+function streakTex(R, kind) {   // grey-scale alpha: tyre streaks along v, faded at the ends
+  const W = 64, H = 512, c = makeCanvas(W, H), g = c.getContext('2d'), img = g.createImageData(W, H);
+  const cols = []; for (let x = 0; x < W; x++) cols.push(0.55 + R() * 0.45 * (R() < 0.3 ? 0.4 : 1));
+  for (let y = 0; y < H; y++) {
+    const v = y / (H - 1);
+    let a = kind === 'exit' ? Math.pow(1 - v, 1.6) * Math.min(1, v * 12) : Math.min(1, v / 0.45) * (1 - Math.max(0, (v - 0.93) / 0.07));
+    for (let x = 0; x < W; x++) {
+      const edge = Math.min(1, Math.min(x, W - 1 - x) / 10), val = a * cols[x] * edge * (0.85 + R() * 0.15);
+      const o = (y * W + x) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = val * 255; img.data[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+function speckTex(R, density) {   // marbles: little bits of rubber
+  const S = 256, c = makeCanvas(S, S), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < density; i++) { const k = 120 + (R() * 135 | 0); g.fillStyle = `rgb(${k},${k},${k})`; const x = R() * S, y = R() * S, r = 0.6 + R() * 1.6; g.beginPath(); g.ellipse(x, y, r, r * (0.6 + R() * 0.6), R() * 3, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function addTrackMarks(scene, tr, R, aniso, style) {
+  const n = tr.n, ds = tr.ds, off = k => tr.off[((k % n) + n) % n], { zones } = brakingZones(tr);
+  const brakeAcc = { pos: [], uv: [], idx: [] }, exitAcc = { pos: [], uv: [], idx: [] }, marbleAcc = { pos: [], uv: [], idx: [] };
+  const TRACK = 0.78, TW = 0.17;   // half the distance between the tyres, half a tyre's width
+  for (const z of zones) {
+    const drop = z.v0 - z.v1, lenM = (z.b - z.a) * ds;
+    // braking: pairs of streaks (front tyres) ending at the turn-in, more and longer the harder the stop
+    const passes = style === 'B' ? Math.min(9, 2 + Math.round(drop / 6)) : Math.min(3, 1 + Math.round(drop / 18));
+    for (let p = 0; p < passes; p++) {
+      const jit = (R() - 0.5) * (style === 'B' ? 1.3 : 0.8), endK = z.b - Math.round(R() * 6 / ds);
+      const lk = Math.max(8, lenM * (style === 'B' ? 0.35 + R() * 0.55 : 0.25 + R() * 0.3)) / ds, startK = Math.max(z.a, endK - Math.round(lk));
+      for (const side of [-1, 1]) if (style === 'B' || R() < 0.85) stripGeo(tr, startK, endK, k => off(k) + jit + side * TRACK - TW, k => off(k) + jit + side * TRACK + TW, 'len', brakeAcc);
+    }
+    // marbles on the outside of the corner, from the apex on
+    const out = Math.sign(tr.K[z.apex % n]) || 1;   // outside of the corner is +N * sign(K)
+    const kA = z.b, kB = z.apex + Math.round(60 / ds);
+    stripGeo(tr, kA, kB, k => out > 0 ? off(k) + 2.2 : -ROAD_HALF + 0.35, k => out > 0 ? ROAD_HALF - 0.35 : off(k) - 2.2, 'tile', marbleAcc);
+    // slow corners: wheelspin at the exit (rear tyres)
+    if (z.v1 < 30 && (style === 'B' || z.v1 < 22)) {
+      const ex = style === 'B' ? 3 : 1;
+      for (let p = 0; p < ex; p++) {
+        const jit = (R() - 0.5) * 0.6, k0 = z.apex + Math.round((2 + R() * 6) / ds), k1 = k0 + Math.round((style === 'B' ? 18 + R() * 16 : 14) / ds);
+        for (const side of [-1, 1]) stripGeo(tr, k0, k1, k => off(k) + jit + side * TRACK - TW * 1.2, k => off(k) + jit + side * TRACK + TW * 1.2, 'len', exitAcc);
+      }
+    }
+  }
+  markMesh(scene, brakeAcc, streakTex(R, 'brake'), 0x0b0b0c, style === 'B' ? 0.55 : 0.38, 3);
+  markMesh(scene, exitAcc, streakTex(R, 'exit'), 0x0b0b0c, style === 'B' ? 0.6 : 0.4, 3);
+  markMesh(scene, marbleAcc, speckTex(R, style === 'B' ? 1400 : 700), 0x101012, style === 'B' ? 0.85 : 0.7, 3);
+  if (style !== 'B') return;
+  // B: sealed cracks, repaired patches and a paving seam
+  const cc = makeCanvas(512, 1024), c2 = cc.getContext('2d'); c2.fillStyle = '#000'; c2.fillRect(0, 0, 512, 1024);
+  c2.strokeStyle = '#fff'; c2.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    let x = R() * 512, y = R() * 1024, ang = R() * Math.PI * 2; c2.lineWidth = 2 + R() * 3; c2.globalAlpha = 0.5 + R() * 0.4; c2.beginPath(); c2.moveTo(x, y);
+    for (let j = 0; j < 30; j++) { ang += (R() - 0.5) * 0.9; x += Math.cos(ang) * 9; y += Math.sin(ang) * 9; c2.lineTo(x, y); }
+    c2.stroke();
+  }
+  const crackTex = new THREE.CanvasTexture(cc); crackTex.wrapS = crackTex.wrapT = THREE.RepeatWrapping;
+  const crackMat = new THREE.MeshBasicMaterial({ color: 0x0d0e10, alphaMap: crackTex, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  const cr = new THREE.Mesh(trackRibbon(tr, -ROAD_HALF + 0.3, ROAD_HALF - 0.3, 0.035, { vScale: 23 }), crackMat); cr.renderOrder = 2; scene.add(cr);
+  // repaired patches: darker, smoother rectangles with a sealed border
+  const pc = makeCanvas(256, 256), p2 = pc.getContext('2d'); p2.fillStyle = '#000'; p2.fillRect(0, 0, 256, 256);
+  p2.fillStyle = 'rgb(150,150,150)'; p2.fillRect(6, 6, 244, 244); p2.strokeStyle = '#fff'; p2.lineWidth = 6; p2.strokeRect(6, 6, 244, 244);
+  for (let i = 0; i < 3000; i++) { const k = 110 + (R() * 70 | 0); p2.fillStyle = `rgb(${k},${k},${k})`; p2.fillRect(8 + R() * 240, 8 + R() * 240, 2, 2); }
+  const patchAcc = { pos: [], uv: [], idx: [] };
+  for (let q = 0; q < 14; q++) {
+    const k0 = Math.floor(R() * n), len = Math.round((4 + R() * 9) / ds), w = 2.5 + R() * 4, d0 = -ROAD_HALF + 0.4 + R() * (ROAD_HALF * 2 - 0.8 - w);
+    stripGeo(tr, k0, k0 + len, () => d0, () => d0 + w, 'len', patchAcc);
+  }
+  markMesh(scene, patchAcc, new THREE.CanvasTexture(pc), 0x202226, 0.55, 2);
+  // longitudinal paving seam
+  const seamMat = new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  const seam = new THREE.Mesh(trackRibbon(tr, 2.0, 2.09, 0.035, {}), seamMat); seam.renderOrder = 2; scene.add(seam);
+}
+
 function buildWorld(scene, tr, renderer) {
   const R = rng(20261224);
   const W = { lights: [], cpPosts: [], anim: [] };
@@ -836,10 +991,25 @@ function buildWorld(scene, tr, renderer) {
   a2.fillStyle = '#45484e'; a2.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 60000; i++) { const g = 40 + Math.floor(R() * 70); a2.fillStyle = `rgba(${g},${g},${g + 4},${0.25 + R() * 0.35})`; a2.fillRect(R() * 512, R() * 512, 1 + R() * 1.6, 1 + R() * 1.6); }
   for (let i = 0; i < 18; i++) { a2.fillStyle = `rgba(20,22,26,${0.02 + R() * 0.03})`; a2.beginPath(); a2.ellipse(R() * 512, R() * 512, 30 + R() * 90, 10 + R() * 40, R() * 3, 0, 7); a2.fill(); }
-  const asphalt = texFrom(ac, 1, 1, aniso);
-  const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  const road = new THREE.Mesh(trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: KERB_OUT * 2 }), roadMat);
+  // asphalt look: 'B' (well-used track: skid marks, marbles, sealed cracks, patches) is the one in use;
+  // 'A' (clean modern track) and 'actual' (the old single tile) stay available for the lab (const ASPHALT_STYLE)
+  const STYLE = typeof ASPHALT_STYLE !== 'undefined' ? ASPHALT_STYLE : 'B';
+  const RA = rng(20261130);   // own random stream, so the trees and the rest of the scenery keep their places
+  let asphalt = texFrom(ac, 1, 1, aniso), roadMat, road;
+  if (STYLE === 'actual') {
+    roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    road = new THREE.Mesh(trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: KERB_OUT * 2 }), roadMat);
+  } else {
+    const TILE = 5;   // metres per texture tile: fine aggregate instead of one 14 m stretched tile
+    asphalt = makeAsphaltTex(RA, aniso, STYLE);
+    asphalt.repeat.set(KERB_OUT * 2 / TILE, 1);
+    roadMat = new THREE.MeshStandardMaterial({ map: asphalt, bumpMap: asphalt, bumpScale: 0.5, roughness: 0.93, metalness: 0.0, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const rg = trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: TILE });
+    tintRoad(rg, tr, TILE, STYLE);
+    road = new THREE.Mesh(rg, roadMat);
+  }
   road.receiveShadow = true; scene.add(road);
+  if (STYLE !== 'actual') addTrackMarks(scene, tr, RA, aniso, STYLE);
 
   // white edge lines
   const lineMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
@@ -2006,7 +2176,7 @@ function disposeTree(root) {
     if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
     for (const m of [].concat(o.material || [])) {
       if (seen.has(m)) continue; seen.add(m);
-      for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'roughnessMap']) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); }
+      for (const k of ['map', 'alphaMap', 'bumpMap', 'emissiveMap', 'normalMap', 'roughnessMap']) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); }
       m.dispose();
     }
   });
