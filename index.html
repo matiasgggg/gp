@@ -55,6 +55,11 @@ button, input { font-family: inherit; }
 .rank .rec-lbl { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: #f4c24a; letter-spacing: 0.02em; }
 .rank .rec-who { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank .rec-t { font-size: 24px; line-height: 1; color: #ffd36b; }
+.rank .rec-more { grid-column: 1 / -1; list-style: none; margin: 6px 0 0; padding: 4px 0 0; border-top: 1px solid rgba(233, 169, 35, 0.3); display: grid; gap: 1px; }
+.rank .rec-more li { display: grid; grid-template-columns: 18px 1fr auto; align-items: baseline; gap: 6px; font-size: 11px; line-height: 1.35; color: rgba(255, 236, 196, 0.78); min-height: 0; padding: 0; border-radius: 0; }
+.rank .rec-more .rp { font-style: italic; font-weight: 700; font-stretch: 75%; color: rgba(244, 194, 74, 0.75); }
+.rank .rec-more .rw { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank .rec-more .rt { font-size: 12px; color: rgba(255, 211, 107, 0.85); }
 .rank .rec { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hud-line); display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--hud-ink-2); gap: 8px; }
 .rank .rec b { color: var(--gold); font-size: 15px; }
 .rank .rec span:last-child { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -160,7 +165,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .touch button.on { background: rgba(255,255,255,0.35); }
 
 @media (max-width: 760px) {
-  .rank { width: 210px; padding: 8px; } .rank li { font-size: 12px; min-height: 24px; padding: 3px 4px; } .rank .t { font-size: 14px; } .rank .gap { display: none; }
+  .rank { width: 210px; padding: 8px; } .rank ol:not(.rec-more) li { font-size: 12px; min-height: 24px; padding: 3px 4px; } .rank .t { font-size: 14px; } .rank .gap { display: none; }
   .hud-tl { display: none; } .hud-br { width: 176px; } .speed { font-size: 40px; } .gear { width: 36px; height: 42px; font-size: 26px; }
   .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; } .hud-bl .keys-hint { display: none; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
@@ -180,6 +185,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
       <span class="rec-lbl">Récord histórico</span>
       <span class="rec-who" id="recWho">Todavía sin récord</span>
       <b class="num rec-t" id="recTime"></b>
+      <ol class="rec-more hidden" id="recMore" aria-label="2.º y 3.º récord histórico"></ol>
     </div>
     <h2><span>Ranking de la sesión</span><small id="rankMeta"></small></h2>
     <ol id="rankList"></ol>
@@ -1227,7 +1233,7 @@ function buildCar(hex) {
   }
   const blob = new THREE.Mesh(S.blobGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: S.blobTex, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }));
   blob.position.y = 0.055; blob.renderOrder = 4; blob.userData.blob = true; grp.add(blob);
-  return { group: grp, wheels, steerers, materials: [paint, accent], paint, body: [mPaint, mAccent, mCarbon, mDark], blob };
+  return { group: grp, wheels, steerers, materials: [paint, accent], paint, accent, body: [mPaint, mAccent, mCarbon, mDark], blob, helmet: helm };
 }
 
 // ===================== Audio: F1 V6-turbo style engine, tyres, wind, other cars =====================
@@ -1487,7 +1493,7 @@ const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0/';
 const PODIUM_MS = 20000, CYCLE_MS = SESSION_MS + PODIUM_MS;
 const Net = {
   uid: null, me: null, canWrite: null, online: false, roomOn: false, session: null, times: [], peers: [], names: {},
-  myDoc: null, loading: true, dbError: '', localSession: false, autoCycle: true, presenceMs: 100, record: null,
+  myDoc: null, loading: true, dbError: '', localSession: false, autoCycle: true, presenceMs: 100, record: null, records: [],
   offset: 0, fb: null, db: null, presRef: null, sessUnsub: null, myPb: undefined, prevBest: {}, peerCache: {},
 };
 function serverNow() { return Date.now() + Net.offset; }
@@ -1528,9 +1534,10 @@ async function netInit(H) {
     Net.presRef = ref(db, 'presence/' + Net.uid + '/' + TAB_ID);
     onValue(ref(db, '.info/connected'), s => { Net.roomOn = !!s.val(); if (Net.roomOn) onDisconnect(Net.presRef).remove(); H.onStatus(); });
     onValue(ref(db, 'presence'), snap => { buildPeers(snap.val() || {}); H.onPeers(); }, () => { Net.peers = []; H.onPeers(); });
-    onValue(query(ref(db, `t/${TRACK_VERSION}/records`), orderByChild('pb'), limitToFirst(1)), snap => {
-      let rec = null; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.pb === 'number' && v.pb > 12) rec = { id: ch.key, pb: v.pb, nick: cleanNick(v.nick) }; });
-      Net.record = rec; H.onTimes([]);
+    onValue(query(ref(db, `t/${TRACK_VERSION}/records`), orderByChild('pb'), limitToFirst(3)), snap => {
+      const recs = []; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.pb === 'number' && v.pb > 12) recs.push({ id: ch.key, pb: v.pb, nick: cleanNick(v.nick) }); });
+      recs.sort((a, b) => a.pb - b.pb);
+      Net.records = recs; Net.record = recs[0] || null; H.onTimes([]);
     });
     onValue(ref(db, `t/${TRACK_VERSION}/records/${Net.uid}`), snap => { const v = snap.val(); Net.myPb = v && typeof v.pb === 'number' ? v.pb : undefined; updateMyDoc(); H.onTimes([]); });
     Net.session = null; netRefresh();
@@ -1777,7 +1784,7 @@ function renderRank() {
   const rows = currentRows();
   const live = new Set(Net.peers.filter(p => p.presence && p.presence.r === 1 && p.by).map(p => p.by));
   if (G.mode === 'racing' || G.mode === 'countdown') live.add(Net.uid || 'me');
-  const sig = JSON.stringify(rows.map(r => [r.id, r.best, r.name, r.c, live.has(r.id)])) + (sessionActive() ? 'a' : 'b') + JSON.stringify(Net.record) + G.pb + G.nick;
+  const sig = JSON.stringify(rows.map(r => [r.id, r.best, r.name, r.c, live.has(r.id)])) + (sessionActive() ? 'a' : 'b') + JSON.stringify(Net.records) + G.pb + G.nick;
   const meta = sessionActive() ? 'quedan ' + fmtClock(Net.session.endAt - serverNow()) : (Net.autoCycle && Net.session ? 'podio' : 'sin sesión');
   $('rankMeta').textContent = meta;
   if (sig !== G.lastRankSig) {
@@ -1799,12 +1806,26 @@ function renderRank() {
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
     $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión. Salí a pista y marcá el primero.' : Net.autoCycle ? 'Podio: la próxima sesión arranca en unos segundos.' : 'Cuando alguien salga a pista arranca una sesión de ' + SESSION_MIN + ' minutos.';
-    // track record
-    let rec = Net.record || null;
-    for (const t of Net.times) if (!rec || t.pb < rec.pb) rec = t;
-    if (G.pb != null && (!rec || G.pb < rec.pb)) rec = { pb: G.pb, id: Net.uid || 'me', nick: G.nick };
-    $('recWho').textContent = rec ? (rec.id === Net.uid || rec.id === 'me' ? myName() + ' (vos)' : displayName(rec.id, rec.nick)) : 'Todavía sin récord';
+    // track record + 2nd and 3rd all-time (one entry per driver)
+    const best = {};
+    const addRec = (id, pb, nick) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick }; };
+    for (const r of (Net.records || [])) addRec(r.id, r.pb, r.nick);
+    for (const t of Net.times) addRec(t.id, t.pb, t.nick);
+    if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick);
+    const top = Object.values(best).sort((a, b) => a.pb - b.pb).slice(0, 3);
+    const recName = r => r.id === Net.uid || r.id === 'me' ? myName() + ' (vos)' : displayName(r.id, r.nick);
+    const rec = top[0];
+    $('recWho').textContent = rec ? recName(rec) : 'Todavía sin récord';
     $('recTime').textContent = rec ? fmt(rec.pb) : '';
+    const more = $('recMore'); more.textContent = '';
+    top.slice(1).forEach((r, i) => {
+      const li = document.createElement('li');
+      const p = document.createElement('span'); p.className = 'rp'; p.textContent = (i + 2) + 'º';
+      const w = document.createElement('span'); w.className = 'rw'; w.textContent = recName(r);
+      const t = document.createElement('span'); t.className = 'rt num'; t.textContent = fmt(r.pb);
+      li.append(p, w, t); more.appendChild(li);
+    });
+    more.classList.toggle('hidden', top.length < 2);
     // gantry screen
     if (rows.length) drawLeaderScreen(world, 'Líder de la sesión', rows[0].name.slice(0, 16) + '  ' + fmt(rows[0].best));
     else drawLeaderScreen(world, 'Gran Premio de Rosario', sessionActive() ? 'Sesión en curso' : 'Esperando pilotos');
