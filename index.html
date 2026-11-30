@@ -13,6 +13,8 @@
   color-scheme: light;
   --ink: #0f1b2d; --ink-2: #4a5a70; --surface: rgba(255, 255, 255, 0.88); --surface-2: rgba(15, 27, 45, 0.06); --line: rgba(15, 27, 45, 0.14);
   --red: #d7262e; --red-hover: #bd1d25; --pine: #1e6b47; --gold: #e9a923; --better: #2f7bff; --worse: #ff4848; --best: #a35bff;
+  /* F1 timing colours, dark enough for white text: session best, personal best, no improvement */
+  --f1-purple: #8e2bd6; --f1-green: #128a3e; --f1-yellow: #b38000;
   --hud: rgba(9, 16, 28, 0.66); --hud-ink: #f5f8fc; --hud-ink-2: rgba(245, 248, 252, 0.66); --hud-line: rgba(255, 255, 255, 0.14);
   --bg: #dcebfb; --focus: #2f7bff;
   --font: "Saira", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
@@ -105,14 +107,16 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lights i { width: 34px; height: 34px; border-radius: 50%; background: #2a0b0b; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.6); transition: background .05s; }
 .lights i.on { background: radial-gradient(circle at 40% 35%, #ff8a80, #ff1a1a 55%, #b00000); box-shadow: 0 0 18px 4px rgba(255, 30, 30, 0.55); }
 .delta { font-size: 30px; padding: 4px 18px; border-radius: 10px; color: #fff; background: rgba(5, 7, 10, 0.7); }
-.delta.better { background: var(--better); }
-.delta.worse { background: var(--worse); }
-.delta.best { background: var(--best); }
-.delta small { font-size: 13px; font-style: normal; font-weight: 600; opacity: 0.85; margin-right: 8px; font-stretch: 90%; }
+.delta.best, .lapflash .big.best { background: var(--f1-purple); }
+.delta.pb, .lapflash .big.pb { background: var(--f1-green); }
+.delta.slow, .lapflash .big.slow { background: var(--f1-yellow); }
+.delta.best, .delta.pb, .delta.slow, .lapflash .big { text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+.delta small { font-size: 13px; font-style: normal; font-weight: 600; opacity: 0.9; margin-right: 8px; font-stretch: 90%; }
+.delta em { font-size: 15px; font-style: normal; font-weight: 700; opacity: 0.9; margin-left: 10px; }
 .banner { font-size: 22px; font-weight: 800; font-style: italic; font-stretch: 72%; color: #fff; background: var(--red); padding: 6px 18px; border-radius: 10px; }
 .lapflash { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.55); pointer-events: none; }
-.lapflash .big { font-size: clamp(48px, 9vw, 86px); line-height: 1; }
-.lapflash .sub { font-size: 18px; font-weight: 700; margin-top: 4px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9); }
+.lapflash .big { display: inline-block; font-size: clamp(48px, 9vw, 86px); line-height: 1; padding: 6px 26px 8px; border-radius: 16px; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.28); }
+.lapflash .sub { font-size: 18px; font-weight: 700; margin-top: 8px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9); }
 .hud-bc { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); background: var(--hud); color: var(--hud-ink); border: 1px solid var(--hud-line); border-radius: 16px; padding: 8px 18px 10px; display: grid; grid-template-columns: auto auto; gap: 2px 22px; align-items: end; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hud-bc .cur { font-size: 44px; line-height: 1; grid-row: span 2; }
 .hud-bc .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--hud-ink-2); }
@@ -1719,7 +1723,9 @@ function resolveNames() { }
 function cleanNick(v) { return typeof v === 'string' ? v.slice(0, 18) : ''; }
 function validTime(id, d, sid) {
   if (!d || typeof d.best !== 'number' || !(d.best > 12 && d.best < 600)) return null;
-  return { id, sid, best: d.best, pb: d.best, nick: cleanNick(d.nick), c: Math.abs(d.c | 0) % CAR_COLORS.length };
+  // s: that driver's best time in each sector of the session (optional, for the purple sectors)
+  const sec = []; for (let k = 0; k < N_CP; k++) { const v = d.s && d.s[k]; sec.push(typeof v === 'number' && v > 1 && v < 300 ? v : null); }
+  return { id, sid, best: d.best, pb: d.best, sec, nick: cleanNick(d.nick), c: Math.abs(d.c | 0) % CAR_COLORS.length };
 }
 function fbConfig() { if (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG) return FIREBASE_CONFIG; if (typeof firebaseConfig === 'object' && firebaseConfig) return firebaseConfig; return null; }
 function configured() { const c = fbConfig(); return !!(c && typeof c.apiKey === 'string' && c.apiKey && !/PEG/i.test(c.apiKey) && c.databaseURL); }
@@ -1823,7 +1829,9 @@ function submitTime(rec) {
   const { ref, set, serverTimestamp } = Net.fb, nick = cleanNick(rec.nick);
   // a session's times go with the circuit that session was raced on (it may already have changed during the podium)
   const ver = GP_LAB ? TRACK_VERSION : circuitVersion(circuitOfSession(rec.sid));
-  set(ref(Net.db, `t/${ver}/sessions/${rec.sid}/${Net.uid}`), { best: rec.best, nick, c: rec.c | 0, at: serverTimestamp() }).catch(e => console.warn('tiempo', e));
+  const doc = { best: rec.best, nick, c: rec.c | 0, at: serverTimestamp() };
+  if (rec.sec) { const s = {}; rec.sec.forEach((v, k) => { if (typeof v === 'number') s[k] = Math.round(v * 1000) / 1000; }); if (Object.keys(s).length) doc.s = s; }
+  set(ref(Net.db, `t/${ver}/sessions/${rec.sid}/${Net.uid}`), doc).catch(e => console.warn('tiempo', e));
   if (ver === TRACK_VERSION && rec.pb != null && (Net.myPb === undefined || rec.pb <= Net.myPb)) set(ref(Net.db, `t/${TRACK_VERSION}/records/${Net.uid}`), { pb: rec.pb, nick, c: rec.c | 0, at: serverTimestamp() }).catch(e => console.warn('récord', e));
 }
 function sendPresence(p) {
@@ -1845,7 +1853,7 @@ const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
 
 const G = {
-  mode: 'lobby', nick: '', colorIdx: 0, sessionId: null, sessionBest: null, bestSplits: null, lastLap: null, pb: null,
+  mode: 'lobby', nick: '', colorIdx: 0, sessionId: null, sessionBest: null, bestSplits: null, bestSec: [], secDirty: false, lastLap: null, pb: null,
   t: 0, acc: 0, keys: { up: 0, down: 0, left: 0, right: 0 }, touch: { up: 0, down: 0, left: 0, right: 0 },
   cdStart: 0, cdStep: 0.4, cdHold: 0.4, cdLit: 0, remote: new Map(), camH: 0, orbit: 0, rx: 0, rz: 0, rh: 0, lastPresence: 0, presenceRacing: false,
   hudCache: {}, flashUntil: 0, deltaUntil: 0, lastRankSig: '', focusLost: false, cpFlash: [], prevGear: 1,
@@ -2182,8 +2190,10 @@ async function enterRace() {
   const s = await ensureSession(); G.entering = false;
   $('goBtn').disabled = false; $('againBtn').disabled = false; $('againBtn').textContent = 'Correr otra sesión';
   G.sessionEnd = s.endAt;
-  if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; }
+  if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.secDirty = false; }
   if (Net.myDoc && Net.myDoc.sid === s.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
+  const myRow = Net.times.find(t => t.id === Net.uid && t.sid === s.id);   // back in the same session (e.g. after reloading)
+  if (myRow) myRow.sec.forEach((v, k) => { if (v != null && (G.bestSec[k] == null || v < G.bestSec[k])) G.bestSec[k] = v; });
   if (!G.nick && !(Net.me && Net.me.name)) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
   if (!G.joinAt) G.joinAt = Math.round(serverNow());
   G.colorIdx = pickColor(); mine.paint.color.copy(linHex(CAR_COLORS[G.colorIdx].hex));
@@ -2234,41 +2244,54 @@ function endSession() {
 
 // ---------- timing events ----------
 function overallBest() { const r = currentRows(); return r.length ? r[0].best : null; }
+// F1 colours: purple = best of the session (everybody), green = my best of the session, yellow = equal or slower than my best
+function othersBestSec(k) {
+  const sid = Net.session && Net.session.id; let b = null;
+  if (Net.online && !Net.localSession) for (const t of Net.times) if (t.sid === sid && t.id !== Net.uid && t.sec && t.sec[k] != null && (b == null || t.sec[k] < b)) b = t.sec[k];
+  return b;
+}
+function sectorDone(k, t) {   // k: 0-based sector, t: its time
+  t = Math.round(t * 1000) / 1000;
+  const own = G.bestSec[k], others = othersBestSec(k);
+  let cls = 'slow';
+  if (own == null || t < own) { cls = others == null || t < others ? 'best' : 'pb'; G.bestSec[k] = t; G.secDirty = true; }
+  showSector(k + 1, t, own, cls);
+}
 function onTimerEvent(e) {
   if (e.type === 'cp') {
     const p = world.cpPosts[e.idx - 1]; if (p) p.t = 1;
-    if (G.bestSplits && G.bestSplits[e.idx - 1] != null) {
-      const d = e.t - G.bestSplits[e.idx - 1];
-      showDelta(d, 'Sector ' + e.idx);
-    } else showDelta(null, 'Sector ' + e.idx, e.t);
+    sectorDone(e.idx - 1, e.t - (e.idx > 1 ? timer.splits[e.idx - 2] : 0));
     audio.beep(990, 0.09, 0.12, 'triangle');
   } else if (e.type === 'lap') {
     const t = Math.round(e.t * 1000) / 1000; G.lastLap = t;
+    if (e.splits.length === N_CP - 1) sectorDone(N_CP - 1, e.t - e.splits[N_CP - 2]);
     const prev = G.sessionBest, ob = overallBest();
     const inTime = G.sessionEnd && serverNow() <= G.sessionEnd + 250;
-    let cls = 'worse', sub = prev == null ? 'Primera vuelta' : '+' + (t - prev).toFixed(3) + ' sobre tu mejor';
-    if (prev == null || t < prev) {
-      cls = (ob == null || t < ob) ? 'best' : 'better';
+    let cls = 'slow', sub = prev == null ? 'Primera vuelta' : '+' + (t - prev).toFixed(3) + ' sobre tu mejor';
+    const improved = prev == null || t < prev;
+    if (improved) {
+      cls = (ob == null || t < ob) ? 'best' : 'pb';
       sub = prev == null ? (cls === 'best' ? 'Mejor tiempo de la sesión' : 'Primera vuelta') : '−' + (prev - t).toFixed(3) + (cls === 'best' ? ', mejor de la sesión' : ', tu mejor vuelta');
       G.sessionBest = t; G.bestSplits = e.splits;
       if (G.pb == null || t < G.pb) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
-      if (inTime) submitTime({ sid: G.sessionId, trk: TRACK_VERSION, best: t, nick: G.nick, c: G.colorIdx, pb: G.pb, at: Date.now() });
       audio.chime(true);
     } else audio.chime(false);
+    // the session time carries my best sectors too, so the others can colour theirs purple
+    if (inTime && (improved || G.secDirty)) { submitTime({ sid: G.sessionId, trk: TRACK_VERSION, best: G.sessionBest, sec: G.bestSec.slice(), nick: G.nick, c: G.colorIdx, pb: improved ? G.pb : null, at: Date.now() }); G.secDirty = false; }
     showLapFlash(t, sub, cls);
     renderRank();
   } else if (e.type === 'invalid') {
     banner('Vuelta anulada: te salteaste un sector', 2000);
   }
 }
-function showDelta(d, label, abs) {
-  const el = $('delta'); el.classList.remove('hidden', 'better', 'worse', 'best');
-  if (d == null) { el.innerHTML = `<small>${label}</small>${fmt(abs)}`; }
-  else { el.classList.add(d <= 0 ? 'better' : 'worse'); el.innerHTML = `<small>${label}</small>${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(3)}`; }
+function showSector(n, t, own, cls) {
+  const el = $('delta'); el.className = 'delta num ' + cls;
+  const d = own == null ? '' : `<em>${t <= own ? '−' : '+'}${Math.abs(t - own).toFixed(3)}</em>`;
+  el.innerHTML = `<small>Sector ${n}</small>${fmt(t)}${d}`;
   G.deltaUntil = performance.now() + 2200;
 }
 function showLapFlash(t, sub, cls) {
-  $('lfBig').textContent = fmt(t); const s = $('lfSub'); s.textContent = sub; s.className = 'sub ' + cls;
+  const b = $('lfBig'); b.textContent = fmt(t); b.className = 'big num ' + cls; const s = $('lfSub'); s.textContent = sub; s.className = 'sub';
   $('lapflash').classList.remove('hidden'); G.flashUntil = performance.now() + 2600;
 }
 function banner(text, ms) { const b = $('banner'); b.textContent = text; b.classList.remove('hidden'); G.bannerUntil = performance.now() + (ms || 1500); }
