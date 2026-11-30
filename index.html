@@ -2291,8 +2291,9 @@ function onTimerEvent(e) {
 }
 function showSector(n, t, own, cls) {
   const el = $('delta'); el.className = 'delta num ' + cls;
-  const d = own == null ? '' : `<em>${t <= own ? '−' : '+'}${Math.abs(t - own).toFixed(3)}</em>`;
-  el.innerHTML = `<small>Sector ${n}</small>${fmt(t)}${d}`;
+  // the difference to my best sector goes big, the sector time small (the first time there is nothing to compare: time big)
+  el.innerHTML = own == null ? `<small>Sector ${n}</small>${fmt(t)}`
+    : `<small>Sector ${n}</small>${t <= own ? '−' : '+'}${Math.abs(t - own).toFixed(3)}<em>${fmt(t)}</em>`;
   G.deltaUntil = performance.now() + 2200;
 }
 function showLapFlash(t, sub, cls) {
