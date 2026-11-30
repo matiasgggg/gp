@@ -135,15 +135,16 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .hud-bc .cur { font-size: 44px; line-height: 1; grid-row: span 2; }
 .hud-bc .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--hud-ink-2); }
 .hud-bc .row b { color: var(--hud-ink); font-size: 18px; }
-.hud-br { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); right: 14px; background: var(--hud); color: var(--hud-ink); border: 1px solid var(--hud-line); border-radius: 16px; padding: 10px 14px; width: 236px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.rpm { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; margin-bottom: 8px; }
-.rpm i { height: 7px; border-radius: 2px; background: rgba(255,255,255,0.12); }
-.rpm i.g { background: #2ee06f; } .rpm i.r { background: #ff3b3b; } .rpm i.b { background: #4d8dff; }
-.speedrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.speed { white-space: nowrap; }
-.speed { font-size: 56px; line-height: 0.85; }
-.speed small { font-size: 14px; font-style: normal; font-weight: 600; color: var(--hud-ink-2); margin-left: 4px; font-stretch: 90%; }
-.gear { flex: none; width: 46px; height: 52px; border-radius: 10px; border: 2px solid var(--hud-line); display: grid; place-items: center; font-size: 36px; line-height: 1; }
+.hud-br { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); right: 14px; }
+/* F1-style gauge: speed on the outer blue ring, throttle (green, left) and brake (red, right), speed and gear inside */
+.f1g { width: 236px; height: 236px; pointer-events: none; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45)); }
+.f1g svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.f1g .g-tick { font: 700 11px Saira, "Arial Narrow", Arial, sans-serif; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+.f1g .g-lbl { font: 700 10px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.92); letter-spacing: 0.16em; }
+.f1g .g-spd { font: italic 800 58px Saira, "Arial Narrow", Arial, sans-serif; fill: #fff; text-anchor: middle; font-stretch: 80%; }
+.f1g .g-unit { font: 700 12px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.75); text-anchor: middle; letter-spacing: 0.18em; }
+.f1g .g-glbl { font: 700 10px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.75); letter-spacing: 0.14em; }
+.f1g .g-gear { font: italic 800 26px Saira, "Arial Narrow", Arial, sans-serif; fill: #fff; }
 .hud-bl { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .hud-btns { display: flex; gap: 6px; }
 .hbtn { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -193,7 +194,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 
 @media (max-width: 760px) {
   .tw-list li { height: 24px; } .tw-code, .tw-time { font-size: 13px; } .tw-head { height: 34px; } .tw-clock { font-size: 20px; } .tower { min-width: 160px; }
-  #minimap { display: none; } .side-r { width: 190px; } .delta { font-size: 30px; } .hud-br { width: 176px; } .speed { font-size: 40px; } .gear { width: 36px; height: 42px; font-size: 26px; }
+  #minimap { display: none; } .side-r { width: 190px; } .delta { font-size: 30px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
   .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; } .hud-bl .keys-hint { display: none; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
@@ -262,10 +263,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
       <div class="row"><span>Mejor</span><b class="num" id="lapBest">–</b></div>
       <div class="row"><span>Última</span><b class="num" id="lapLast">–</b></div>
     </div>
-    <div class="hud-br">
-      <div class="rpm" id="rpm"></div>
-      <div class="speedrow"><div class="speed num"><span id="spd">0</span><small>km/h</small></div><div class="gear num" id="gear">1</div></div>
-    </div>
+    <div class="hud-br f1g" id="gauge" role="img" aria-label="Velocímetro"></div>
     <div class="touch hidden" id="touch">
       <div><button data-k="left" aria-label="Doblar a la izquierda">◀</button><button data-k="right" aria-label="Doblar a la derecha">▶</button></div>
       <div><button data-k="down" aria-label="Frenar">▼</button><button data-k="up" aria-label="Acelerar">▲</button></div>
@@ -2225,7 +2223,7 @@ function setupUI() {
   const syncRaceLayout = () => document.body.classList.toggle('in-race', !$('hud').classList.contains('hidden'));
   new MutationObserver(syncRaceLayout).observe($('hud'), { attributes: true, attributeFilter: ['class'] }); syncRaceLayout();
   $('focusHint').addEventListener('click', () => { $('focusHint').classList.add('hidden'); G.focusLost = false; window.focus(); });
-  const rpm = $('rpm'); for (let i = 0; i < 15; i++) rpm.appendChild(document.createElement('i'));
+  buildGauge();
   if (matchMedia('(pointer: coarse)').matches) {
     $('touch').classList.remove('hidden');
     $('touch').querySelectorAll('button').forEach(b => {
@@ -2846,13 +2844,55 @@ function updateCamera(dt) {
   }
 }
 function setText(id, v) { if (G.hudCache[id] !== v) { G.hudCache[id] = v; $(id).textContent = v; } }
+// ---------- F1-style gauge (bottom-right): speed ring 0-360 km/h, throttle and brake arcs, speed and gear ----------
+const GAUGE = { S0: 135, S1: 405, RO: 106, RI: 80, T0: 140, T1: 262, B0: 40, B1: -82, MAX: 360 };
+function gaugeArc(r, a0, a1) {
+  const pt = d => { const a = d * Math.PI / 180; return (120 + Math.cos(a) * r).toFixed(2) + ' ' + (120 + Math.sin(a) * r).toFixed(2); };
+  return `M${pt(a0)} A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${pt(a1)}`;
+}
+function buildGauge() {
+  const { S0, S1, RO, RI, T0, T1, B0, B1, MAX } = GAUGE;
+  let ticks = '';
+  for (let v = 0; v <= MAX; v += 60) {
+    const d = S0 + (S1 - S0) * v / MAX, a = d * Math.PI / 180, x = (120 + Math.cos(a) * RO).toFixed(1), y = (120 + Math.sin(a) * RO).toFixed(1);
+    ticks += `<text class="g-tick" x="${x}" y="${y}" transform="rotate(${(d + 90).toFixed(1)} ${x} ${y})">${v}</text>`;
+  }
+  // the labels run along each arc, centred on it, letters' tops towards the centre (baseline 4 px outside the arc's middle)
+  $('gauge').innerHTML = `<svg viewBox="0 0 240 240" aria-hidden="true">
+    <defs><path id="gThrPath" d="${gaugeArc(RI + 4, T0, T1)}"/><path id="gBrkPath" d="${gaugeArc(RI + 4, B1, B0)}"/></defs>
+    <circle cx="120" cy="120" r="117" fill="rgba(12,14,20,0.9)"/>
+    <path d="${gaugeArc(RO, S0, S1)}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="20"/>
+    <path id="gSpd" d="${gaugeArc(RO, S0, S1)}" pathLength="100" fill="none" stroke="#1f6fe5" stroke-width="20" stroke-dasharray="0 100"/>
+    ${ticks}
+    <path d="${gaugeArc(RI, T0, T1)}" fill="none" stroke="rgba(30,170,60,0.18)" stroke-width="18"/>
+    <path id="gThr" d="${gaugeArc(RI, T0, T1)}" pathLength="100" fill="none" stroke="#18a83a" stroke-width="18" stroke-dasharray="0 100"/>
+    <path d="${gaugeArc(RI, B0, B1)}" fill="none" stroke="rgba(220,30,30,0.18)" stroke-width="18"/>
+    <path id="gBrk" d="${gaugeArc(RI, B0, B1)}" pathLength="100" fill="none" stroke="#e01e1e" stroke-width="18" stroke-dasharray="0 100"/>
+    <text class="g-lbl" text-anchor="middle"><textPath href="#gThrPath" startOffset="50%">ACELERADOR</textPath></text>
+    <text class="g-lbl" text-anchor="middle"><textPath href="#gBrkPath" startOffset="50%">FRENO</textPath></text>
+    <text class="g-spd num" id="spd" x="120" y="126">0</text>
+    <text class="g-unit" x="120" y="146">KM/H</text>
+    <text x="120" y="207" text-anchor="middle" dominant-baseline="central"><tspan class="g-glbl">GEAR </tspan><tspan class="g-gear" id="gear" dx="4">1</tspan></text>
+  </svg>`;
+  G.gThr = 0; G.gBrk = 0; G.gLast = 0;
+}
+function updateGauge(now, kmh) {
+  const dt = G.gLast ? Math.min(0.1, (now - G.gLast) / 1000) : 0; G.gLast = now;
+  const racing = G.mode === 'racing', inp = racing ? (G.inp || {}) : {};
+  // keyboard input is all-or-nothing: the arcs ease in and out so pressing and releasing is visible
+  const k = Math.min(1, dt * 14);
+  G.gThr += ((inp.up ? 1 : 0) - G.gThr) * k; G.gBrk += ((inp.down ? 1 : 0) - G.gBrk) * k;
+  const sp = Math.min(100, kmh / GAUGE.MAX * 100).toFixed(1), th = (G.gThr * 100).toFixed(1), br = (G.gBrk * 100).toFixed(1);
+  if (G.hudCache.gSpd !== sp) { G.hudCache.gSpd = sp; $('gSpd').setAttribute('stroke-dasharray', sp + ' 100'); }
+  if (G.hudCache.gThr !== th) { G.hudCache.gThr = th; $('gThr').setAttribute('stroke-dasharray', th + ' 100'); }
+  if (G.hudCache.gBrk !== br) { G.hudCache.gBrk = br; $('gBrk').setAttribute('stroke-dasharray', br + ' 100'); }
+}
 function updateHud(now) {
   tickTowerClock();
   const lapT = G.mode === 'racing' && timer.state === 'lap' ? G.t - timer.lapStart : 0;
   setText('lapCur', fmt(lapT, true)); setText('lapBest', fmt(G.sessionBest)); setText('lapLast', fmt(G.lastLap));
   const kmh = Math.round(Math.abs(sim.vl) * 3.6); setText('spd', String(kmh)); setText('gear', sim.vl < -0.5 ? 'R' : String(sim.gear));
-  const lit = Math.round(Math.max(0, (sim.rpm - 6000) / (12300 - 6000)) * 15);
-  if (G.hudCache.rpm !== lit) { G.hudCache.rpm = lit; const leds = $('rpm').children; for (let i = 0; i < 15; i++) leds[i].className = i < lit ? (i < 5 ? 'g' : i < 10 ? 'r' : 'b') : ''; }
+  updateGauge(now, kmh);
   if (G.deltaUntil && now > G.deltaUntil) { $('delta').classList.add('hidden'); G.deltaUntil = 0; }
   if (G.flashUntil && now > G.flashUntil) { $('lapflash').classList.add('hidden'); G.flashUntil = 0; }
   if (G.bannerUntil && now > G.bannerUntil) { $('banner').classList.add('hidden'); G.bannerUntil = 0; }
