@@ -1501,17 +1501,18 @@ function buildWorld(scene, tr, renderer) {
   const teamWalls = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: 0x2a2a2a }), nG);
   for (let k = 0; k < nG; k++) {
     const x = -pLen / 2 + (k + 0.5) * gW, w = gW - 1.2;
-    inners.push(boxAt(w, 3.6, 3, x, 1.8, -4.5));
-    m4.makeRotationY(Math.PI).scale(new THREE.Vector3(w - 0.2, 2.2, 1)).setPosition(x, 1.9, -3.06); teamWalls.setMatrixAt(k, m4);
+    inners.push(boxAt(w - 0.06, 3.52, 2.9, x, 1.772, -4.55));   // a little inside the facade pillars, lintel, building behind and ground: no coplanar faces
+    m4.makeRotationY(Math.PI).scale(new THREE.Vector3(w - 0.2, 2.2, 1)).setPosition(x, 1.9, -3.16); teamWalls.setMatrixAt(k, m4);
     col.setHex(teamCols[k]).convertSRGBToLinear(); teamWalls.setColorAt(k, col);
-    lamps.push(planeAt(w - 0.6, 0.25, x, 3.55, -4.5, Math.PI / 2));
+    lamps.push(planeAt(w - 0.6, 0.25, x, 3.5, -4.5, Math.PI / 2));
     n2.fillStyle = '#10161f'; n2.fillRect(k * 128, 0, 128, 64);
     n2.fillStyle = '#' + teamCols[k].toString(16).padStart(6, '0'); n2.fillRect(k * 128, 56, 128, 8);
     n2.fillStyle = '#fff'; n2.font = 'italic 800 44px Saira, "Arial Narrow", Arial, sans-serif'; n2.textAlign = 'center'; n2.textBaseline = 'middle'; n2.fillText(String(k + 1).padStart(2, '0'), k * 128 + 64, 30);
     const sg = planeAt(1.6, 0.8, 0, 0, 0); const uvA = sg.attributes.uv; for (let q = 0; q < uvA.count; q++) uvA.setX(q, (k + uvA.getX(q)) / nG);
     sg.rotateY(Math.PI); sg.translate(x, 4.0, -6.03); signs.push(sg);
   }
-  pit.add(new THREE.Mesh(mergeParts(inners), new THREE.MeshStandardMaterial({ color: 0x8d949e, emissive: 0xfff3dc, emissiveIntensity: 0.12, roughness: 0.8, side: THREE.BackSide })));
+  const innerMesh = new THREE.Mesh(mergeParts(inners), new THREE.MeshStandardMaterial({ color: 0x8d949e, emissive: 0xfff3dc, emissiveIntensity: 0.12, roughness: 0.8, side: THREE.BackSide }));
+  pit.add(innerMesh);
   pit.add(teamWalls, new THREE.Mesh(mergeParts(lamps), new THREE.MeshBasicMaterial({ color: 0xfffbe8 })));
   pit.add(new THREE.Mesh(mergeParts(signs), new THREE.MeshBasicMaterial({ map: texFrom(nc, 1, 1, aniso) })));
   // facade between garages
@@ -1538,7 +1539,8 @@ function buildWorld(scene, tr, renderer) {
   darkParts.push(boxAt(pLen * 0.55 + 0.4, 2.5, 0.3, 0, 9.5, -5.4));
   pit.add(new THREE.Mesh(mergeParts(darkParts), darkM));
   pit.children.forEach(c => { if (!c.isInstancedMesh) { c.castShadow = true; c.receiveShadow = true; } });
-  pit.position.set(px, 0, pz + 6); scene.add(pit);
+  innerMesh.castShadow = innerMesh.receiveShadow = false;   // lit from inside; inside-out faces in the shadow map flicker (shadow acne)
+  pit.position.set(px, 0, pz + 6); scene.add(pit); W.pit = pit;
   blocked.push([px - pLen / 2 - 4, px + pLen / 2 + 4, pz - 2, pz + 16]);
   // pit lane: asphalt between the pit wall and the garages, with its white line and the garage boxes painted on it
   {
