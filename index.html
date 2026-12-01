@@ -947,6 +947,100 @@ function addTrackMarks(scene, tr, R, aniso, style) {
   const seam = new THREE.Mesh(trackRibbon(tr, 2.0, 2.09, 0.035, {}), seamMat); seam.renderOrder = 2; scene.add(seam);
 }
 
+
+// ===================== grass and kerbs =====================
+function makeGrassTex(R, aniso) {
+  // one 29 m tile: two mowing stripes with a soft edge, fine blades, clover and a few dry bits
+  const S = 1024, c = makeCanvas(S, S), g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, S, 0);
+  gr.addColorStop(0, '#5b9440'); gr.addColorStop(0.46, '#5b9440'); gr.addColorStop(0.54, '#4f8536'); gr.addColorStop(0.96, '#4f8536'); gr.addColorStop(1, '#5b9440');
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  // soft clumps (seamless)
+  for (let i = 0; i < 420; i++) {
+    const x = R() * S, y = R() * S, r = 10 + R() * 60, dark = R() < 0.55;
+    const col = dark ? `rgba(28,62,22,${0.08 + R() * 0.12})` : `rgba(150,190,90,${0.05 + R() * 0.08})`;
+    seamless(g, S, () => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); });
+  }
+  // blades: short strokes leaning the way the mower went (alternating per stripe)
+  g.lineCap = 'round';
+  for (let i = 0; i < 90000; i++) {
+    const x = R() * S, y = R() * S, stripe = x < S / 2 ? 1 : -1, len = 2 + R() * 5, ang = Math.PI / 2 + stripe * 0.35 + (R() - 0.5) * 0.9;
+    const v = R();
+    g.strokeStyle = v < 0.45 ? `rgba(30,70,22,${0.35 + R() * 0.35})` : v < 0.9 ? `rgba(110,165,70,${0.3 + R() * 0.35})` : `rgba(175,200,110,${0.3 + R() * 0.3})`;
+    g.lineWidth = 0.8 + R() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke();
+  }
+  // clover and dry specks
+  for (let i = 0; i < 900; i++) { g.fillStyle = R() < 0.7 ? `rgba(70,120,45,${0.5 + R() * 0.3})` : `rgba(160,140,80,${0.35 + R() * 0.3})`; g.beginPath(); g.arc(R() * S, R() * S, 1 + R() * 2.2, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+// large-scale colour variation of the ground (greener and drier patches), baked in vertex colours
+function tintGround(geo) {
+  const p = geo.attributes.position, n = p.count, col = new Float32Array(n * 3);
+  const nz = (x, y) => Math.sin(x * 0.0061 + 1.3) * Math.cos(y * 0.0053 - 0.7) * 0.6 + Math.sin((x + y) * 0.0131 + 2.1) * 0.25 + Math.cos((x - y) * 0.021 + 0.4) * 0.15;
+  for (let k = 0; k < n; k++) {
+    const x = p.getX(k), y = p.getY(k), v = nz(x, y), dry = Math.max(0, nz(y + 400, -x) - 0.25) * 1.4;
+    const f = 1 + v * 0.1;
+    col[k * 3] = f * (1 + dry * 0.22); col[k * 3 + 1] = f * (1 + dry * 0.06); col[k * 3 + 2] = f * (1 - dry * 0.18);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+function makeKerbTex(R, aniso) {
+  // 1.2 m across (u) x 4 m along (v): four painted blocks with wear, rubber and dirt
+  const W = 256, H = 1024, c = makeCanvas(W, H), g = c.getContext('2d'), blk = H / 4;
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#ecebe6' : '#c9232c'; g.fillRect(0, i * blk, W, blk); }
+  // paint grain
+  for (let i = 0; i < 26000; i++) { const x = R() * W, y = R() * H, dark = R() < 0.6; g.fillStyle = dark ? `rgba(0,0,0,${0.04 + R() * 0.07})` : `rgba(255,255,255,${0.03 + R() * 0.06})`; g.fillRect(x, y, 1 + R() * 2, 1 + R() * 2); }
+  // worn paint where the tyres ride (inner half): chips showing grey concrete
+  for (let i = 0; i < 700; i++) { const x = R() * W * 0.6, y = R() * H, r = 1 + R() * 4; g.fillStyle = `rgba(120,118,112,${0.25 + R() * 0.35})`; g.beginPath(); g.ellipse(x, y, r, r * (0.5 + R()), R() * 3, 0, 7); g.fill(); }
+  // rubber streaks along the kerb, strongest on the inner edge
+  for (let i = 0; i < 60; i++) { const x = Math.pow(R(), 1.8) * W * 0.7, y = R() * H, len = 40 + R() * 260; g.fillStyle = `rgba(15,15,16,${0.06 + R() * 0.14})`; g.fillRect(x, y, 2 + R() * 6, len); }
+  // transverse ridges (rumble) every ~8 cm: thin shadow + highlight
+  for (let y = 0; y < H; y += 21) { g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(0, y, W, 3); g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, y + 3, W, 2); }
+  // edges: dark joint against the asphalt, raised lip and dirt on the outer side
+  const ge = g.createLinearGradient(0, 0, 18, 0); ge.addColorStop(0, 'rgba(10,10,12,0.75)'); ge.addColorStop(1, 'rgba(10,10,12,0)'); g.fillStyle = ge; g.fillRect(0, 0, 18, H);
+  g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(W - 26, 0, 6, H);
+  const go = g.createLinearGradient(W - 20, 0, W, 0); go.addColorStop(0, 'rgba(70,58,40,0)'); go.addColorStop(1, 'rgba(70,58,40,0.55)'); g.fillStyle = go; g.fillRect(W - 20, 0, 20, H);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+function makeKerbBump(aniso) {
+  // height: the ridges, a rounded rise from the asphalt and a lip at the outer edge
+  const W = 128, H = 512, c = makeCanvas(W, H), g = c.getContext('2d');
+  const gx = g.createLinearGradient(0, 0, W, 0);
+  gx.addColorStop(0, '#202020'); gx.addColorStop(0.12, '#8a8a8a'); gx.addColorStop(0.8, '#9a9a9a'); gx.addColorStop(0.88, '#e0e0e0'); gx.addColorStop(0.93, '#9a9a9a'); gx.addColorStop(1, '#404040');
+  g.fillStyle = gx; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 10.5) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, y, W, 2.5); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso;
+  return t;
+}
+// worn grass and dirt where cars run wide at corner exits, with tyre tracks
+function addGrassWear(scene, tr, R) {
+  const n = tr.n, ds = tr.ds, { zones } = brakingZones(tr), acc = { pos: [], uv: [], idx: [] };
+  for (const z of zones) {
+    const sgn = Math.sign(tr.K[z.apex % n]) || 1;   // outside of the corner is +N * sign(K)
+    const k0 = z.apex + Math.round((4 + R() * 8) / ds), k1 = k0 + Math.round((22 + R() * 26) / ds);
+    const w = 1.1 + R() * 0.9;
+    stripGeo(tr, k0, k1, () => sgn > 0 ? KERB_OUT + 0.05 : -KERB_OUT - 0.05 - w, () => sgn > 0 ? KERB_OUT + 0.05 + w : -KERB_OUT - 0.05, 'len', acc);
+  }
+  const c = makeCanvas(128, 512), g = c.getContext('2d'), img = g.createImageData(128, 512);
+  for (let y = 0; y < 512; y++) {
+    const v = y / 511, along = Math.min(1, v * 5) * Math.pow(1 - v, 0.8);
+    for (let x = 0; x < 128; x++) {
+      const u = x / 127, across = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.05)), 0.7) * (1 - u * 0.5);
+      const track = (Math.abs(u - 0.3) < 0.07 || Math.abs(u - 0.62) < 0.07) ? 1.25 : 1;
+      const a = Math.min(1, along * across * track * (0.8 + R() * 0.5));
+      const o = (y * 128 + x) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = a * 255; img.data[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  if (!acc.idx.length) return;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos.map((v, i) => i % 3 === 1 ? v - 0.04 - 0.02 : v), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); geo.setIndex(acc.idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x7a6040, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  m.renderOrder = 1; m.receiveShadow = true; scene.add(m);
+}
+
 function buildWorld(scene, tr, renderer) {
   const R = rng(20261224);
   const W = { lights: [], cpPosts: [], anim: [] };
@@ -980,8 +1074,12 @@ function buildWorld(scene, tr, renderer) {
   g2.fillStyle = '#4f8a35'; g2.fillRect(0, 0, 512, 512);
   g2.fillStyle = '#5a9a3c'; g2.fillRect(0, 0, 256, 512);
   for (let i = 0; i < 26000; i++) { const v = R(); g2.fillStyle = v < 0.5 ? `rgba(30,70,20,${0.10 + R() * 0.12})` : `rgba(170,210,110,${0.06 + R() * 0.10})`; g2.fillRect(R() * 512, R() * 512, 1 + R() * 2, 1 + R() * 3); }
-  const grassTex = texFrom(gc, 110, 110, aniso);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3200, 3200, 96, 96), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1, metalness: 0 }));
+  // (the old canvas above still draws, so the scenery's random stream keeps the trees where they were)
+  const RG = rng(20261201);
+  const grassTex = makeGrassTex(RG, aniso); grassTex.repeat.set(110, 110);
+  const groundGeo = new THREE.PlaneGeometry(3200, 3200, 160, 160);
+  tintGround(groundGeo);
+  const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1, metalness: 0, vertexColors: true }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; ground.receiveShadow = true; scene.add(ground);
 
   // ---------- road ----------
@@ -1029,12 +1127,17 @@ function buildWorld(scene, tr, renderer) {
   const kc = makeCanvas(64, 256), k2 = kc.getContext('2d');
   for (let i = 0; i < 4; i++) { k2.fillStyle = i % 2 ? '#f4f4f2' : '#d7262e'; k2.fillRect(0, i * 64, 64, 64); }
   k2.fillStyle = 'rgba(0,0,0,0.12)'; k2.fillRect(0, 0, 6, 256);
-  const kerbTex = texFrom(kc, 1, 1, aniso);
-  const kerbMat = new THREE.MeshStandardMaterial({ map: kerbTex, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const kerbTex = makeKerbTex(RG, aniso), kerbBump = makeKerbBump(aniso);
+  const kerbMat = new THREE.MeshStandardMaterial({ map: kerbTex, bumpMap: kerbBump, bumpScale: 0.6, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  // the textures run from the asphalt (u = 0) to the grass (u = 1); on the -N side the ribbon's u runs the other way
+  const kerbMatL = kerbMat.clone(); kerbMatL.map = kerbTex.clone(); kerbMatL.map.repeat.set(-1, 1); kerbMatL.map.needsUpdate = true;
+  kerbMatL.bumpMap = kerbBump.clone(); kerbMatL.bumpMap.repeat.set(-1, 1); kerbMatL.bumpMap.needsUpdate = true;
   for (const s of [-1, 1]) {
-    const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.032, { filter: i => tr.kerb[i], vScale: 4 }), kerbMat);
+    const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.032, { filter: i => tr.kerb[i], vScale: 4 }), s < 0 ? kerbMatL : kerbMat);
     m.receiveShadow = true; scene.add(m);
   }
+
+  addGrassWear(scene, tr, RG);
 
   // start / finish chequered line
   const cc = makeCanvas(128, 32), c2 = cc.getContext('2d');
