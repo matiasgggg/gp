@@ -336,7 +336,9 @@ const CIRCUITS = {
     theme: 'night', wall: 7.8,   // callejero nocturno: ciudad alrededor, alambrado y viga de luces; muros pegados a la pista
     kerbR: 230,                  // pianos en toda curva de radio menor a 230 m (así cubren toda la Parabólica)
     // tribunas extra [desde, hasta, lado] (metros desde el inicio de segs; lado -1 = afuera del circuito, 1 = adentro)
-    stands: [[345, 446, -1], [600, 770, -1], [860, 940, -1], [1040, 1110, -1], [1228, 1312, -1], [1690, 1780, -1], [1840, 1950, 1], [1985, 2120, 1], [2160, 2290, -1], [2310, 2500, -1]],
+    stands: [[345, 446, -1], [600, 770, -1], [860, 940, -1], [1052, 1112, -1], [1228, 1312, -1], [1690, 1780, -1], [1840, 1950, 1], [1985, 2120, 1], [2160, 2290, -1], [2310, 2500, -1]],
+    casino: { s: 1012, side: -1 },   // casino a la salida de la segunda chicana, afuera del circuito
+    searchlights: [[100, -1, 44], [135, -1, 46], [170, -1, 44], [205, -1, 46], [115, 1, 48], [190, 1, 48]],   // reflectores al cielo cerca de la meta [s, lado, distancia]
     segs: [["S", 450], ["R", 85, 16], ["S", 8], ["L", 85, 16], ["S", 70], ["R", 80, 150], ["S", 160], ["L", 70, 20], ["S", 6], ["R", 70, 20], ["S", 34.132], ["R", 65, 70], ["S", 110], ["R", 65, 80], ["S", 180], ["L", 12, 300], ["S", 100], ["L", 30, 80], ["R", 55, 70], ["L", 43, 90], ["R", 40, 90], ["L", 40, 90], ["S", 188.569], ["R", 90, 90], ["R", 90, 200], ["S", 100]],
     line: [0.61,0.53,0.45,0.36,0.26,0.17,0.1,0.03,-0.04,-0.12,-0.19,-0.26,-0.34,-0.41,-0.5,-0.57,-0.64,-0.7,-0.76,-0.82,-0.88,-0.94,-0.99,-1.06,-1.13,-1.2,-1.27,-1.34,-1.42,-1.5,-1.59,-1.67,-1.75,-1.83,-1.9,-1.96,-2.01,-2.06,-2.12,-2.19,-2.26,-2.33,-2.39,-2.46,-2.51,-2.56,-2.61,-2.66,-2.71,-2.77,-2.83,-2.89,-2.93,-2.98,-3.02,-3.05,-3.09,-3.11,-3.15,-3.18,-3.22,-3.26,-3.3,-3.36,-3.41,-3.47,-3.51,-3.55,-3.58,-3.6,-3.61,-3.62,-3.63,-3.64,-3.66,-3.69,-3.71,-3.74,-3.76,-3.78,-3.8,-3.81,-3.82,-3.83,-3.85,-3.86,-3.88,-3.89,-3.89,-3.9,-3.9,-3.9,-3.9,-3.9,-3.9,-3.89,-3.89,-3.89,-3.91,-3.93,-3.97,-4.01,-4.05,-4.09,-4.12,-4.15,-4.17,-4.18,-4.19,-4.2,-4.2,-4.19,-4.19,-4.18,-4.18,-4.17,-4.17,-4.16,-4.17,-4.17,-4.19,-4.2,-4.22,-4.24,-4.25,-4.27,-4.28,-4.28,-4.28,-4.27,-4.26,-4.24,-4.22,-4.19,-4.17,-4.16,-4.15,-4.15,-4.16,-4.17,-4.18,-4.18,-4.18,-4.16,-4.14,-4.11,-4.07,-4.03,-3.99,-3.95,-3.92,-3.9,-3.88,-3.88,-3.88,-3.89,-3.89,-3.89,-3.87,-3.85,-3.82,-3.79,-3.76,-3.73,-3.71,-3.68,-3.65,-3.62,-3.58,-3.54,-3.51,-3.48,-3.46,-3.45,-3.46,-3.48,-3.48,-3.47,-3.45,-3.42,-3.37,-3.32,-3.27,-3.22,-3.17,-3.12,-3.09,-3.08,-3.09,-3.13,-3.17,-3.2,-3.21,-3.2,-3.17,-3.12,-3.06,-3.01,-2.95,-2.91,-2.87,-2.83,-2.8,-2.77,-2.75,-2.72,-2.69,-2.66,-2.65,-2.64,-2.63,-2.6,-2.53,-2.42,-2.25,-2.04,-1.76,-1.43,-1.02,-0.55,-0.01,0.61,1.28,1.99,2.7,3.36,3.93,4.37,4.67,4.83,4.87,4.81,4.63,4.31,3.82,3.18,2.37,1.45,0.43,-0.61,-1.63,-2.55,-3.32,-3.93,-4.37,-4.66,-4.8,-4.82,-4.72,-4.48,-4.07,-3.47,-2.73,-1.87,-0.96,-0.08,0.72,1.44,2.05,2.57,3,3.36,3.65,3.88,4.05,4.17,4.22,4.24,4.25,4.26,4.28,4.31,4.34,4.37,4.41,4.45,4.49,4.54,4.58,4.62,4.66,4.69,4.72,4.75,4.78,4.81,4.83,4.85,4.87,4.89,4.89,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.89,4.87,4.85,4.83,4.79,4.74,4.68,4.62,4.56,4.5,4.45,4.4,4.36,4.32,4.27,4.22,4.16,4.12,4.08,4.04,4.01,3.98,3.95,3.92,3.87,3.81,3.76,3.7,3.64,3.58,3.53,3.49,3.45,3.42,3.38,3.35,3.3,3.24,3.18,3.12,3.07,3.02,2.98,2.94,2.9,2.83,2.75,2.66,2.55,2.46,2.39,2.34,2.32,2.33,2.34,2.35,2.36,2.35,2.33,2.29,2.23,2.16,2.06,1.93,1.75,1.54,1.28,0.99,0.67,0.31,-0.09,-0.54,-1.03,-1.58,-2.18,-2.81,-3.41,-3.94,-4.35,-4.58,-4.66,-4.63,-4.51,-4.27,-3.91,-3.45,-2.89,-2.2,-1.42,-0.55,0.34,1.18,1.93,2.57,3.1,3.5,3.8,3.99,4.07,4.02,3.85,3.55,3.15,2.68,2.18,1.69,1.25,0.89,0.6,0.39,0.24,0.16,0.13,0.16,0.23,0.36,0.54,0.77,1.03,1.34,1.66,1.99,2.32,2.63,2.92,3.19,3.44,3.66,3.85,4.02,4.16,4.27,4.37,4.44,4.5,4.55,4.58,4.6,4.6,4.6,4.58,4.55,4.52,4.47,4.41,4.33,4.24,4.14,4.02,3.88,3.72,3.56,3.38,3.18,2.97,2.75,2.5,2.24,1.96,1.67,1.39,1.12,0.88,0.67,0.49,0.35,0.23,0.14,0.07,0,-0.06,-0.12,-0.18,-0.24,-0.31,-0.38,-0.45,-0.52,-0.6,-0.67,-0.74,-0.81,-0.88,-0.96,-1.03,-1.1,-1.17,-1.23,-1.3,-1.35,-1.41,-1.47,-1.53,-1.6,-1.67,-1.74,-1.81,-1.89,-1.98,-2.06,-2.13,-2.18,-2.22,-2.22,-2.19,-2.13,-2.03,-1.9,-1.73,-1.53,-1.3,-1.02,-0.72,-0.38,-0.02,0.36,0.73,1.1,1.44,1.76,2.07,2.36,2.63,2.88,3.12,3.34,3.55,3.74,3.91,4.06,4.2,4.32,4.43,4.52,4.59,4.65,4.69,4.72,4.73,4.73,4.7,4.66,4.6,4.53,4.44,4.33,4.21,4.08,3.92,3.75,3.57,3.37,3.15,2.91,2.66,2.38,2.09,1.79,1.46,1.12,0.78,0.44,0.12,-0.18,-0.45,-0.68,-0.87,-1.04,-1.17,-1.29,-1.4,-1.49,-1.57,-1.64,-1.71,-1.76,-1.8,-1.84,-1.88,-1.92,-1.96,-2.01,-2.06,-2.12,-2.19,-2.25,-2.3,-2.35,-2.4,-2.44,-2.49,-2.55,-2.61,-2.67,-2.73,-2.78,-2.82,-2.86,-2.91,-2.96,-3,-3.05,-3.1,-3.14,-3.18,-3.21,-3.25,-3.3,-3.36,-3.42,-3.48,-3.54,-3.59,-3.65,-3.69,-3.73,-3.77,-3.82,-3.87,-3.92,-3.98,-4.04,-4.09,-4.14,-4.17,-4.2,-4.21,-4.23,-4.25,-4.28,-4.31,-4.34,-4.38,-4.42,-4.46,-4.5,-4.53,-4.57,-4.59,-4.61,-4.63,-4.64,-4.66,-4.68,-4.71,-4.75,-4.79,-4.82,-4.84,-4.85,-4.87,-4.88,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.87,-4.84,-4.82,-4.8,-4.78,-4.77,-4.75,-4.74,-4.73,-4.71,-4.69,-4.68,-4.67,-4.66,-4.64,-4.6,-4.57,-4.53,-4.48,-4.44,-4.41,-4.39,-4.38,-4.38,-4.38,-4.38,-4.38,-4.38,-4.38,-4.39,-4.39,-4.4,-4.41,-4.42,-4.41,-4.39,-4.37,-4.34,-4.3,-4.27,-4.25,-4.24,-4.24,-4.25,-4.28,-4.32,-4.39,-4.48,-4.58,-4.68,-4.77,-4.84,-4.88,-4.9,-4.89,-4.86,-4.79,-4.69,-4.55,-4.37,-4.14,-3.88,-3.58,-3.23,-2.84,-2.4,-1.92,-1.39,-0.81,-0.21,0.38,0.96,1.5,1.98,2.42,2.82,3.18,3.5,3.78,4.02,4.24,4.42,4.58,4.7,4.79,4.85,4.88,4.89,4.86,4.8,4.71,4.59,4.43,4.23,3.99,3.71,3.39,3.02,2.62,2.17,1.67,1.11,0.52,-0.08,-0.68,-1.26,-1.79,-2.27,-2.7,-3.1,-3.45,-3.75,-4.02,-4.24,-4.43,-4.58,-4.7,-4.8,-4.86,-4.89,-4.9,-4.89,-4.86,-4.79,-4.69,-4.55,-4.37,-4.15,-3.89,-3.59,-3.24,-2.85,-2.41,-1.93,-1.39,-0.82,-0.21,0.4,1,1.56,2.08,2.55,2.98,3.37,3.7,4,4.25,4.45,4.62,4.75,4.84,4.88,4.9,4.9,4.88,4.83,4.73,4.58,4.39,4.16,3.89,3.57,3.22,2.81,2.37,1.88,1.35,0.78,0.2,-0.37,-0.92,-1.42,-1.88,-2.3,-2.68,-3.02,-3.33,-3.6,-3.83,-4.04,-4.23,-4.38,-4.52,-4.63,-4.72,-4.79,-4.84,-4.87,-4.89,-4.88,-4.86,-4.81,-4.74,-4.66,-4.56,-4.43,-4.29,-4.13,-3.95,-3.77,-3.58,-3.4,-3.24,-3.11,-3,-2.91,-2.84,-2.79,-2.75,-2.72,-2.7,-2.69,-2.69,-2.7,-2.71,-2.72,-2.73,-2.74,-2.73,-2.72,-2.69,-2.67,-2.64,-2.62,-2.6,-2.58,-2.56,-2.55,-2.54,-2.53,-2.53,-2.53,-2.54,-2.56,-2.58,-2.6,-2.62,-2.64,-2.66,-2.67,-2.68,-2.68,-2.69,-2.69,-2.68,-2.67,-2.66,-2.65,-2.63,-2.62,-2.62,-2.62,-2.63,-2.63,-2.63,-2.63,-2.62,-2.61,-2.59,-2.57,-2.55,-2.53,-2.5,-2.48,-2.46,-2.44,-2.42,-2.4,-2.39,-2.39,-2.39,-2.4,-2.41,-2.43,-2.45,-2.46,-2.47,-2.47,-2.46,-2.44,-2.4,-2.33,-2.25,-2.14,-2.01,-1.86,-1.68,-1.47,-1.24,-0.98,-0.7,-0.39,-0.05,0.3,0.65,1.01,1.34,1.66,1.96,2.24,2.5,2.75,2.97,3.18,3.37,3.55,3.71,3.86,3.99,4.11,4.22,4.32,4.4,4.47,4.53,4.59,4.63,4.66,4.69,4.72,4.74,4.75,4.77,4.78,4.79,4.8,4.81,4.82,4.82,4.83,4.84,4.84,4.85,4.86,4.86,4.87,4.88,4.88,4.89,4.89,4.9,4.9,4.9,4.89,4.89,4.88,4.87,4.85,4.83,4.81,4.78,4.74,4.71,4.66,4.62,4.57,4.51,4.44,4.37,4.29,4.2,4.1,4,3.89,3.78,3.67,3.57,3.49,3.43,3.39,3.35,3.34,3.34,3.36,3.4,3.44,3.51,3.59,3.69,3.79,3.91,4.04,4.17,4.31,4.46,4.59,4.72,4.82,4.87,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.86,4.79,4.7,4.6,4.5,4.39,4.3,4.2,4.1,4,3.91,3.83,3.77,3.7,3.62,3.54,3.46,3.38,3.3,3.21,3.13,3.06,2.99,2.91,2.81,2.71,2.63,2.54,2.46,2.37,2.3,2.22,2.15,2.07,1.97,1.88,1.79,1.7,1.61,1.52,1.43,1.36,1.29,1.21,1.12,1.03,0.94,0.86,0.77,0.69],
   },
@@ -1127,7 +1129,7 @@ function buildWorld(scene, tr, renderer) {
           float m = max(dot(d, moon), 0.0); c += vec3(0.85, 0.88, 1.0) * (smoothstep(0.9994, 0.99965, m) * 0.9 + pow(m, 300.0) * 0.12);
           if (d.y < 0.0) c = vec3(0.15, 0.08, 0.15);
           gl_FragColor = vec4(c, 1.0); }` });
-    W.fog = new THREE.Fog(0x0e0a17, 220, 1250);
+    W.fog = new THREE.Fog(0x0e0a17, 520, 2600);   // far enough that the lit track still reads from the aerial (lobby) camera
   }
 
   // ---------- lights ----------
@@ -1717,6 +1719,102 @@ function buildWorld(scene, tr, renderer) {
     }
   }
 
+  // ---------- searchlights near the finish line (CIRCUIT.searchlights: [[s, side, d], ...]): beams sweeping the sky ----------
+  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.searchlights) {
+    const bc = makeCanvas(32, 256), bq = bc.getContext('2d'), bgr = bq.createLinearGradient(0, 256, 0, 0);
+    bgr.addColorStop(0, 'rgba(255,255,255,1)'); bgr.addColorStop(0.08, 'rgba(255,255,255,0.75)'); bgr.addColorStop(0.45, 'rgba(255,255,255,0.22)'); bgr.addColorStop(1, 'rgba(255,255,255,0)');
+    bq.fillStyle = bgr; bq.fillRect(0, 0, 32, 256);
+    const beamTex = new THREE.CanvasTexture(bc), BH = 460;
+    const beamGeo = new THREE.CylinderGeometry(11, 0.55, BH, 24, 1, true); beamGeo.translate(0, BH / 2, 0);
+    const beamMat = new THREE.MeshBasicMaterial({ map: beamTex, color: 0xcfe0ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+    const slSteel = new THREE.MeshStandardMaterial({ color: 0x30353d, metalness: 0.6, roughness: 0.45 });
+    const lensMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    CIRCUIT.searchlights.forEach(([sl, side, d], k) => {
+      const i = Math.round(sl / tr.ds) % tr.n, x = tr.P[i * 2] + tr.N[i * 2] * side * d, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d, y0 = tr.height(i, side * d);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 2.6), slSteel); base.position.set(x, y0 + 0.6, z); scene.add(base);
+      const pivot = new THREE.Group(); pivot.position.set(x, y0 + 1.6, z); pivot.rotation.order = 'YXZ'; scene.add(pivot);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.9, 1.9, 16), slSteel); pivot.add(head);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(1.0, 16).rotateX(-Math.PI / 2).translate(0, 0.96, 0), lensMat); pivot.add(lens);
+      const beam = new THREE.Mesh(beamGeo, beamMat); beam.frustumCulled = false; beam.renderOrder = 3; pivot.add(beam);
+      const ph = k * 1.7, dir = k % 2 ? 1 : -1;
+      beam.onBeforeRender = () => { const t = performance.now() / 1000;
+        pivot.rotation.y = ph + dir * t * 0.28 + Math.sin(t * 0.21 + ph) * 0.6; pivot.rotation.x = 0.3 + 0.16 * Math.sin(t * 0.53 + ph * 2.1);
+        pivot.updateMatrixWorld(true); };
+      blocked.push([x - 4, x + 4, z - 4, z + 4]);
+    });
+  }
+
+  // ---------- casino (CIRCUIT.casino: { s, side }): a big lit building facing the track, marquee sign, chasing bulbs ----------
+  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.casino) {
+    const { s: cs, side } = CIRCUIT.casino, i = Math.round(cs / tr.ds) % tr.n;
+    const CW = 58, CD = 34, CH = 26, dF = WALL + 13;
+    const nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side;
+    const cas = new THREE.Group(); cas.position.set(tr.P[i * 2] + nx * dF, tr.height(i, side * dF), tr.P[i * 2 + 1] + nz * dF); cas.rotation.y = Math.atan2(nx, nz); scene.add(cas);
+    // in the group: +z goes away from the track, the front faces -z
+    const RCa = rng(20261207);
+    // facade: plum glass with gold floor bands and warm windows (4 m floors, 3.5 m bays; uv in metres / 28)
+    const fa = makeCanvas(256, 256), fq = fa.getContext('2d'), fe = makeCanvas(256, 256), eq = fe.getContext('2d');
+    fq.fillStyle = '#2a1030'; fq.fillRect(0, 0, 256, 256); eq.fillStyle = '#000'; eq.fillRect(0, 0, 256, 256);
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 8; c++) { const x = c * 32 + 4, y = r * 36.6 + 8, w = 24, h = 24;
+      fq.fillStyle = '#3c1a44'; fq.fillRect(x, y, w, h); if (RCa() < 0.6) { eq.fillStyle = RCa() < 0.8 ? '#ffc65a' : '#ff6fb5'; eq.globalAlpha = 0.55 + RCa() * 0.45; eq.fillRect(x, y, w, h); eq.globalAlpha = 1; } }
+    for (let r = 0; r <= 7; r++) { fq.fillStyle = '#c9971c'; fq.fillRect(0, r * 36.6, 256, 3); eq.fillStyle = '#b8860b'; eq.fillRect(0, r * 36.6, 256, 3); }
+    const facTex = texFrom(fa, 1, 1, aniso), facE = texFrom(fe, 1, 1, aniso);
+    const body = new THREE.BoxGeometry(CW, CH, CD), uv = body.attributes.uv, bp = body.attributes.position, bn = body.attributes.normal;
+    for (let k = 0; k < uv.count; k++) { if (Math.abs(bn.getY(k)) > 0.5) { uv.setXY(k, 0.02, 0.02); continue; }
+      const along = Math.abs(bn.getX(k)) > 0.5 ? bp.getZ(k) + CD / 2 : bp.getX(k) + CW / 2; uv.setXY(k, along / 28, (bp.getY(k) + CH / 2) / 28); }
+    body.translate(0, CH / 2, CD / 2);
+    cas.add(new THREE.Mesh(body, new THREE.MeshStandardMaterial({ map: facTex, emissiveMap: facE, emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.5 })));
+    const gold = new THREE.MeshBasicMaterial({ color: 0xe0a820, toneMapped: false });
+    cas.add(new THREE.Mesh(boxAt(CW + 1.6, 1.4, CD + 1.6, 0, CH + 0.7, CD / 2), gold));   // gold cornice
+    cas.add(new THREE.Mesh(boxAt(CW + 0.6, 0.5, 0.6, 0, 7.2, -0.3), gold));
+    // tower on the roof with a crown of lights
+    cas.add(new THREE.Mesh(boxAt(18, 22, 16, 0, CH + 11, CD * 0.62), new THREE.MeshStandardMaterial({ map: facTex, emissiveMap: facE, emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.5 })));
+    cas.add(new THREE.Mesh(boxAt(19, 1.2, 17, 0, CH + 22.6, CD * 0.62), gold));
+    // marquee sign on the roof edge: CASINO in red neon with gold outline and a frame of bulbs that blink in two sets
+    const SW = 1024, SH = 256, sc = makeCanvas(SW, SH), sq = sc.getContext('2d');
+    sq.fillStyle = '#14060f'; sq.fillRect(0, 0, SW, SH); sq.strokeStyle = '#e0a820'; sq.lineWidth = 10; sq.strokeRect(14, 14, SW - 28, SH - 28);
+    sq.font = 'italic 900 170px Saira, "Arial Black", Arial, sans-serif'; sq.textAlign = 'center'; sq.textBaseline = 'middle';
+    sq.shadowColor = '#ff2040'; sq.shadowBlur = 28; sq.fillStyle = '#ff3048'; sq.fillText('CASINO', SW / 2, SH / 2 + 8);
+    sq.shadowBlur = 0; sq.lineWidth = 5; sq.strokeStyle = '#ffd86a'; sq.strokeText('CASINO', SW / 2, SH / 2 + 8);
+    const signTex = texFrom(sc, 1, 1, aniso); signTex.wrapS = signTex.wrapT = THREE.ClampToEdgeWrapping;
+    const SGW = 44, SGH = SGW * SH / SW, SY = CH + 1.4 + SGH / 2 + 0.6;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(SGW, SGH).rotateY(Math.PI).translate(0, SY, -0.9), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, side: THREE.DoubleSide }));
+    cas.add(sign);
+    const bulbsA = [], bulbsB = [];
+    { const per = 1.1, nW = Math.round(SGW / per), nH = Math.round(SGH / per);
+      const ring = []; for (let k = 0; k < nW; k++) ring.push([-SGW / 2 + (k + 0.5) * SGW / nW, SY + SGH / 2 + 0.45], [-SGW / 2 + (k + 0.5) * SGW / nW, SY - SGH / 2 - 0.45]);
+      for (let k = 0; k < nH; k++) ring.push([-SGW / 2 - 0.45, SY - SGH / 2 + (k + 0.5) * SGH / nH], [SGW / 2 + 0.45, SY - SGH / 2 + (k + 0.5) * SGH / nH]);
+      ring.forEach(([x, y], k) => (k % 4 < 2 ? bulbsA : bulbsB).push(boxAt(0.42, 0.42, 0.3, x, y, -1.0)));
+      // the entrance canopy: bulbs along its edge, same two sets
+      for (let k = 0; k < 40; k++) { const x = -16 + (k + 0.5) * 32 / 40; (k % 2 ? bulbsA : bulbsB).push(boxAt(0.4, 0.4, 0.3, x, 6.1, -9.2)); } }
+    const bulbOn = new THREE.MeshBasicMaterial({ color: 0xfff1b0, toneMapped: false }), bulbOff = new THREE.MeshBasicMaterial({ color: 0x5a4320, toneMapped: false });
+    const mA = new THREE.Mesh(mergeParts(bulbsA), bulbOn), mB = new THREE.Mesh(mergeParts(bulbsB), bulbOff); cas.add(mA, mB);
+    // entrance canopy: gold edge, a grid of warm lights underneath
+    cas.add(new THREE.Mesh(boxAt(32, 1.0, 9, 0, 6.6, -4.5), new THREE.MeshStandardMaterial({ color: 0x1a0c1e, roughness: 0.5, metalness: 0.4 })));
+    cas.add(new THREE.Mesh(boxAt(32.2, 0.35, 0.35, 0, 7.1, -9.05), gold));
+    { const uc = makeCanvas(256, 64), uq = uc.getContext('2d'); uq.fillStyle = '#2a1408'; uq.fillRect(0, 0, 256, 64);
+      for (let x = 4; x < 256; x += 8) for (let y = 4; y < 64; y += 8) { uq.fillStyle = '#ffe2a0'; uq.beginPath(); uq.arc(x, y, 2.4, 0, 7); uq.fill(); }
+      cas.add(new THREE.Mesh(new THREE.PlaneGeometry(31.6, 8.6).rotateX(Math.PI / 2).translate(0, 6.08, -4.5), new THREE.MeshBasicMaterial({ map: texFrom(uc, 1, 1, aniso), toneMapped: false }))); }
+    // card suits frieze over the entrance
+    { const kc = makeCanvas(1024, 128), kq = kc.getContext('2d'); kq.fillStyle = '#14060f'; kq.fillRect(0, 0, 1024, 128);
+      const suits = ['♠', '♥', '♦', '♣'], cols = ['#5ee0ff', '#ff3a5c', '#ff3a5c', '#5ee0ff'];
+      kq.font = '900 96px "DejaVu Sans", "Segoe UI Symbol", Arial, sans-serif'; kq.textAlign = 'center'; kq.textBaseline = 'middle';
+      for (let k = 0; k < 8; k++) { kq.shadowColor = cols[k % 4]; kq.shadowBlur = 18; kq.fillStyle = cols[k % 4]; kq.fillText(suits[k % 4], 64 + k * 128, 68); }
+      cas.add(new THREE.Mesh(new THREE.PlaneGeometry(48, 6).rotateY(Math.PI).translate(0, 11.5, -0.25), new THREE.MeshBasicMaterial({ map: texFrom(kc, 1, 1, aniso), toneMapped: false }))); }
+    // neon pilasters on the front that cycle through colours
+    const neonMats = [];
+    for (let k = 0; k < 6; k++) { const m = new THREE.MeshBasicMaterial({ color: 0xff2bd6, toneMapped: false }); neonMats.push(m);
+      cas.add(new THREE.Mesh(boxAt(0.6, CH - 1, 0.6, -CW / 2 + 1 + k * (CW - 2) / 5, (CH - 1) / 2 + 0.5, -0.35), m)); }
+    const col = new THREE.Color();
+    sign.onBeforeRender = () => { const t = performance.now() / 1000, on = Math.floor(t * 3) % 2 === 0;
+      mA.material = on ? bulbOn : bulbOff; mB.material = on ? bulbOff : bulbOn;
+      neonMats.forEach((m, k) => m.color.copy(col.setHSL((t * 0.08 + k * 0.12) % 1, 1, 0.55))); };
+    // keep the city off its plot
+    cas.updateMatrixWorld(true);
+    for (let lx = -CW / 2; lx <= CW / 2; lx += 9.5) for (let lz = -9; lz <= CD; lz += 8.5) { const v = new THREE.Vector3(lx, 0, lz).applyMatrix4(cas.matrix); blocked.push([v.x - 7, v.x + 7, v.z - 7, v.z + 7]); }
+    W.casino = cas;
+  }
+
   // ---------- extra grandstands along the track (CIRCUIT.stands: [[s0, s1, side], ...]) ----------
   // concrete tiers swept along the track (they follow the curves), a crowd painted on each riser, a roof on posts with a
   // light strip, and sponsor boards on the front. Each piece is checked against the rest of the circuit and the pits.
@@ -1820,7 +1918,7 @@ function buildWorld(scene, tr, renderer) {
       if (list !== roofs && parts.includes(list)) roofs.push(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).rotateY(ry).translate(cx, h, cz));
       return g;
     };
-    const cell = 66, ext = tr.bounds.ext + 400, screens = [];
+    const cell = 66, ext = tr.bounds.ext + 400;
     let nB = 0;
     for (let gx = tr.bounds.cx - ext; gx <= tr.bounds.cx + ext; gx += cell) for (let gz2 = tr.bounds.cz - ext; gz2 <= tr.bounds.cz + ext; gz2 += cell) {
       const x = gx + (RC() - 0.5) * 8, z = gz2 + (RC() - 0.5) * 8, w = 18 + RC() * 20, d = 18 + RC() * 20, half = Math.hypot(w, d) / 2;
@@ -1829,7 +1927,7 @@ function buildWorld(scene, tr, renderer) {
       let h = 10 + RC() * 26 + far * RC() * 90; if (RC() < 0.06 + far * 0.12) h = 90 + RC() * 110;   // a few towers, taller further away
       const k = h > 70 ? (RC() < 0.6 ? 2 : 1) : (RC() < 0.6 ? 0 : 1), ry = (RC() - 0.5) * 0.08;
       building(x, z, w, d, h, ry, parts[k]); nB++;
-      if (dt < 130 && h > 16 && RC() < 0.35) screens.push([x, z, w, d, h, ry]);
+      if (dt < 130 && h > 16) RC();   // (LED screens with sponsors were here; removed at the user's request: no ads on buildings)
       if (dt < 160 && RC() < 0.12) { const c = Math.floor(RC() * neonCols.length), hs = h * (0.5 + RC() * 0.5);   // neon strips up two corners
         for (const sx of [-1, 1]) neonParts[c].push(boxAt(0.35, hs, 0.35, x + sx * (w / 2 + 0.1), hs / 2, z + (d / 2 + 0.1)).rotateY(0)); }
       if (RC() < 0.12) { const c = Math.floor(RC() * neonCols.length); building(x, z, w + 0.3, d + 0.3, 0.7, ry, neonParts[c]).translate(0, h - 2 - RC() * 4, 0); }   // neon band
@@ -1837,21 +1935,6 @@ function buildWorld(scene, tr, renderer) {
     parts.forEach((list, k) => { if (list.length) { const m = new THREE.Mesh(mergeParts(list), kinds[k]); m.receiveShadow = true; scene.add(m); } });
     if (roofs.length) scene.add(new THREE.Mesh(mergeParts(roofs), new THREE.MeshBasicMaterial({ color: 0x0b0b10 })));
     neonParts.forEach((list, k) => { if (list.length) scene.add(new THREE.Mesh(mergeParts(list), new THREE.MeshBasicMaterial({ color: new THREE.Color(neonCols[k]).multiplyScalar(0.5), toneMapped: false }))); });
-    // big LED screens on the facades that face the track, showing the sponsors
-    if (W.boardCanvas && screens.length) {
-      const st = new THREE.CanvasTexture(W.boardCanvas); st.encoding = THREE.sRGBEncoding; st.anisotropy = aniso;
-      const sp = [], np = W.boardPanels.length;
-      for (const [x, z, w, d, h, ry] of screens) {
-        let best = null, bd = 1e9; for (let i = 0; i < tr.n; i += 6) { const q = (tr.P[i * 2] - x) ** 2 + (tr.P[i * 2 + 1] - z) ** 2; if (q < bd) { bd = q; best = i; } }
-        const dx = tr.P[best * 2] - x, dz = tr.P[best * 2 + 1] - z, faceX = Math.abs(dx) > Math.abs(dz);
-        const sw = Math.min(faceX ? d : w, 22) * 0.8, sh = sw * 160 / 512, k = Math.floor(RC() * np), y = Math.min(h - sh / 2 - 2, 8 + RC() * 10);
-        if (y < sh / 2 + 4) continue;
-        const g = new THREE.PlaneGeometry(sw, sh), uv = g.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, (k + uv.getX(q)) / np);
-        g.rotateY(faceX ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : (dz > 0 ? 0 : Math.PI));
-        g.translate(x + (faceX ? Math.sign(dx) * (w / 2 + 0.25) : 0), y, z + (faceX ? 0 : Math.sign(dz) * (d / 2 + 0.25))); sp.push(g);
-      }
-      if (sp.length) scene.add(new THREE.Mesh(mergeParts(sp), new THREE.MeshBasicMaterial({ map: st, toneMapped: false, color: 0x7a7a7a })));
-    }
     W.buildingCount = nB;
     // ---------- catch fences, Singapore style: welded-mesh panels on the wall with a cantilever leaning over the track,
     // a galvanised frame (posts every 3 m, four rails) and, above, a lighting rig: poles behind the fence carrying a
@@ -1915,7 +1998,9 @@ function buildWorld(scene, tr, renderer) {
       gr.addColorStop(0, 'rgba(255,252,240,1)'); gr.addColorStop(0.2, 'rgba(255,246,225,0.5)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); gq.fillStyle = gr; gq.fillRect(0, 0, 64, 64);
       const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(glowPos, 3));
       const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(gcv), size: 2.6, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-      pts.frustumCulled = false; pts.renderOrder = 2; scene.add(pts); }
+      pts.frustumCulled = false; pts.renderOrder = 2; scene.add(pts);
+      const dots = new THREE.Points(pg, new THREE.PointsMaterial({ map: pts.material.map, size: 5, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      dots.frustumCulled = false; dots.renderOrder = 2; scene.add(dots); }
     W.rigLamps = glowPos.length / 3;
   }
   if (!NIGHT) {
