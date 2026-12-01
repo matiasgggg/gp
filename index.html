@@ -336,10 +336,10 @@ const CIRCUITS = {
     theme: 'night', wall: 7.8,   // callejero nocturno: ciudad alrededor, alambrado y viga de luces; muros pegados a la pista
     kerbR: 230,                  // pianos en toda curva de radio menor a 230 m (así cubren toda la Parabólica)
     // tribunas extra [desde, hasta, lado] (metros desde el inicio de segs; lado -1 = afuera del circuito, 1 = adentro)
-    stands: [[345, 446, -1], [615, 785, -1], [860, 938, -1], [1064, 1124, -1], [1240, 1324, -1], [1702, 1792, -1], [1852, 1962, 1], [1997, 2160, 1], [2195, 2325, -1], [2345, 2535, -1]],
+    stands: [[345, 446, -1], [615, 785, -1], [860, 938, -1], [1064, 1124, -1], [1240, 1324, -1], [1702, 1792, -1], [1852, 1962, 1], [1997, 2160, 1], [2000, 2190, -1]],
     casino: { s: 1024, side: -1 },   // casino a la salida de la segunda chicana, afuera del circuito
     searchlights: [[100, -1, 44], [135, -1, 46], [170, -1, 44], [205, -1, 46], [115, 1, 48], [190, 1, 48]],   // reflectores al cielo cerca de la meta [s, lado, distancia]
-    hotel: { s0: 2195, s1: 2625, side: 1 },   // hotel curvo que sigue el curvón final, del lado derecho (adentro)
+    tunnel: { s0: 2205, s1: 2605 },   // túnel a lo Mónaco bajo el hotel, en el curvón final
     segs: [["S", 450], ["R", 60, 30], ["S", 8], ["L", 60, 30], ["S", 70], ["R", 80, 150], ["S", 144.073], ["L", 55, 32], ["S", 6], ["R", 55, 32], ["S", 34.132], ["R", 65, 70], ["S", 110], ["R", 65, 80], ["S", 180], ["L", 12, 300], ["S", 100], ["L", 30, 80], ["R", 55, 70], ["L", 43, 90], ["R", 40, 90], ["L", 40, 90], ["S", 212.252], ["R", 90, 90], ["R", 90, 200], ["S", 100]],
     line: [0.05,-0.04,-0.11,-0.17,-0.23,-0.29,-0.35,-0.42,-0.48,-0.55,-0.63,-0.72,-0.81,-0.89,-0.97,-1.03,-1.07,-1.12,-1.17,-1.23,-1.3,-1.36,-1.43,-1.5,-1.58,-1.66,-1.73,-1.8,-1.85,-1.9,-1.94,-1.97,-1.99,-2.03,-2.07,-2.12,-2.17,-2.23,-2.28,-2.33,-2.38,-2.42,-2.46,-2.51,-2.55,-2.6,-2.65,-2.7,-2.74,-2.79,-2.84,-2.87,-2.91,-2.95,-2.99,-3.03,-3.06,-3.09,-3.13,-3.16,-3.2,-3.24,-3.27,-3.31,-3.36,-3.4,-3.43,-3.46,-3.49,-3.52,-3.54,-3.57,-3.6,-3.62,-3.65,-3.68,-3.7,-3.71,-3.72,-3.73,-3.73,-3.74,-3.74,-3.75,-3.76,-3.77,-3.78,-3.79,-3.81,-3.82,-3.84,-3.85,-3.86,-3.86,-3.85,-3.84,-3.83,-3.82,-3.81,-3.8,-3.8,-3.8,-3.79,-3.79,-3.79,-3.79,-3.79,-3.79,-3.79,-3.79,-3.8,-3.8,-3.79,-3.78,-3.76,-3.73,-3.71,-3.69,-3.67,-3.66,-3.66,-3.65,-3.66,-3.66,-3.68,-3.69,-3.7,-3.7,-3.7,-3.69,-3.68,-3.67,-3.65,-3.64,-3.64,-3.64,-3.64,-3.64,-3.64,-3.64,-3.63,-3.62,-3.61,-3.61,-3.6,-3.59,-3.57,-3.55,-3.52,-3.49,-3.46,-3.42,-3.39,-3.37,-3.36,-3.35,-3.33,-3.31,-3.3,-3.28,-3.27,-3.25,-3.22,-3.19,-3.16,-3.11,-3.06,-3.01,-2.95,-2.9,-2.85,-2.8,-2.76,-2.73,-2.71,-2.69,-2.66,-2.63,-2.6,-2.56,-2.52,-2.48,-2.42,-2.36,-2.3,-2.23,-2.15,-2.08,-2.02,-1.97,-1.93,-1.9,-1.88,-1.86,-1.84,-1.83,-1.82,-1.8,-1.78,-1.75,-1.72,-1.68,-1.64,-1.6,-1.55,-1.49,-1.44,-1.39,-1.34,-1.31,-1.26,-1.19,-1.1,-0.98,-0.84,-0.65,-0.43,-0.18,0.12,0.45,0.83,1.24,1.7,2.2,2.72,3.23,3.71,4.12,4.45,4.69,4.82,4.87,4.85,4.77,4.6,4.34,4,3.57,3.05,2.44,1.75,1,0.21,-0.61,-1.42,-2.17,-2.84,-3.4,-3.85,-4.21,-4.48,-4.68,-4.81,-4.86,-4.85,-4.77,-4.58,-4.3,-3.91,-3.43,-2.89,-2.33,-1.77,-1.24,-0.77,-0.35,0.01,0.32,0.59,0.82,1.02,1.21,1.37,1.53,1.68,1.82,1.96,2.09,2.22,2.34,2.47,2.59,2.72,2.86,3.01,3.18,3.37,3.55,3.73,3.89,4.03,4.17,4.3,4.43,4.58,4.72,4.83,4.88,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.87,4.85,4.82,4.8,4.78,4.76,4.74,4.71,4.68,4.65,4.62,4.58,4.54,4.5,4.45,4.4,4.35,4.29,4.24,4.18,4.14,4.09,4.06,4.03,4.01,3.98,3.96,3.94,3.92,3.89,3.85,3.81,3.75,3.69,3.62,3.54,3.46,3.38,3.3,3.24,3.19,3.14,3.1,3.07,3.06,3.04,3.02,2.98,2.94,2.89,2.85,2.8,2.74,2.68,2.59,2.47,2.32,2.14,1.94,1.71,1.44,1.15,0.83,0.48,0.11,-0.31,-0.75,-1.22,-1.73,-2.26,-2.81,-3.33,-3.8,-4.21,-4.52,-4.73,-4.84,-4.88,-4.84,-4.71,-4.49,-4.19,-3.8,-3.33,-2.77,-2.13,-1.41,-0.65,0.15,0.91,1.63,2.27,2.83,3.3,3.68,3.96,4.17,4.29,4.35,4.32,4.22,4.04,3.77,3.43,3.04,2.62,2.2,1.82,1.49,1.2,0.97,0.79,0.66,0.58,0.55,0.57,0.64,0.75,0.91,1.11,1.36,1.64,1.94,2.25,2.56,2.86,3.13,3.39,3.61,3.82,3.99,4.15,4.29,4.42,4.53,4.63,4.71,4.78,4.83,4.86,4.88,4.89,4.87,4.84,4.8,4.73,4.65,4.56,4.44,4.31,4.16,3.99,3.8,3.59,3.36,3.12,2.85,2.56,2.25,1.92,1.57,1.21,0.86,0.53,0.22,-0.04,-0.27,-0.46,-0.62,-0.76,-0.88,-0.98,-1.08,-1.17,-1.25,-1.32,-1.39,-1.45,-1.52,-1.58,-1.64,-1.71,-1.78,-1.85,-1.93,-2,-2.08,-2.16,-2.24,-2.32,-2.4,-2.48,-2.57,-2.65,-2.74,-2.82,-2.9,-2.97,-3.05,-3.12,-3.18,-3.23,-3.25,-3.25,-3.23,-3.16,-3.07,-2.95,-2.79,-2.6,-2.38,-2.12,-1.83,-1.51,-1.15,-0.76,-0.35,0.06,0.47,0.86,1.22,1.57,1.89,2.2,2.5,2.77,3.03,3.27,3.49,3.69,3.87,4.04,4.19,4.32,4.44,4.55,4.64,4.71,4.77,4.81,4.84,4.85,4.85,4.83,4.8,4.74,4.68,4.59,4.5,4.38,4.25,4.1,3.94,3.75,3.56,3.34,3.11,2.86,2.59,2.3,1.99,1.67,1.36,1.05,0.76,0.51,0.3,0.11,-0.05,-0.19,-0.3,-0.38,-0.44,-0.49,-0.54,-0.57,-0.61,-0.66,-0.71,-0.77,-0.82,-0.88,-0.95,-1.02,-1.09,-1.17,-1.25,-1.34,-1.43,-1.51,-1.59,-1.66,-1.71,-1.77,-1.81,-1.86,-1.91,-1.97,-2.03,-2.1,-2.17,-2.23,-2.29,-2.35,-2.41,-2.48,-2.54,-2.6,-2.67,-2.73,-2.78,-2.83,-2.89,-2.95,-3.02,-3.08,-3.14,-3.19,-3.25,-3.29,-3.34,-3.38,-3.43,-3.49,-3.55,-3.61,-3.67,-3.72,-3.77,-3.8,-3.83,-3.86,-3.9,-3.93,-3.98,-4.02,-4.07,-4.12,-4.17,-4.22,-4.26,-4.32,-4.37,-4.42,-4.48,-4.54,-4.6,-4.67,-4.74,-4.81,-4.87,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.87,-4.85,-4.83,-4.81,-4.78,-4.75,-4.72,-4.69,-4.66,-4.63,-4.6,-4.57,-4.54,-4.51,-4.46,-4.41,-4.34,-4.27,-4.23,-4.2,-4.19,-4.18,-4.17,-4.16,-4.16,-4.16,-4.15,-4.14,-4.13,-4.12,-4.1,-4.08,-4.05,-4.02,-4,-3.98,-3.97,-3.97,-3.98,-4.01,-4.05,-4.09,-4.15,-4.21,-4.29,-4.38,-4.48,-4.58,-4.68,-4.77,-4.84,-4.88,-4.89,-4.89,-4.85,-4.79,-4.7,-4.56,-4.39,-4.18,-3.93,-3.63,-3.28,-2.89,-2.45,-1.95,-1.4,-0.81,-0.21,0.4,0.98,1.51,2,2.45,2.85,3.21,3.54,3.83,4.08,4.29,4.47,4.62,4.73,4.81,4.87,4.89,4.88,4.84,4.77,4.67,4.54,4.37,4.17,3.93,3.65,3.33,2.97,2.56,2.1,1.58,1.02,0.42,-0.18,-0.78,-1.34,-1.86,-2.34,-2.77,-3.16,-3.51,-3.81,-4.08,-4.31,-4.5,-4.65,-4.77,-4.84,-4.88,-4.9,-4.89,-4.86,-4.79,-4.7,-4.57,-4.4,-4.2,-3.96,-3.68,-3.36,-2.99,-2.58,-2.13,-1.63,-1.09,-0.51,0.1,0.7,1.27,1.81,2.31,2.75,3.16,3.52,3.83,4.11,4.34,4.53,4.68,4.79,4.86,4.89,4.9,4.89,4.85,4.77,4.64,4.47,4.26,4.01,3.71,3.37,2.98,2.55,2.08,1.56,1.01,0.43,-0.16,-0.73,-1.26,-1.75,-2.2,-2.6,-2.96,-3.28,-3.57,-3.82,-4.03,-4.22,-4.38,-4.51,-4.62,-4.71,-4.79,-4.84,-4.88,-4.89,-4.89,-4.86,-4.82,-4.76,-4.67,-4.57,-4.44,-4.3,-4.14,-3.95,-3.76,-3.56,-3.36,-3.17,-3,-2.84,-2.72,-2.61,-2.54,-2.48,-2.45,-2.44,-2.44,-2.46,-2.49,-2.53,-2.56,-2.6,-2.63,-2.66,-2.67,-2.68,-2.69,-2.7,-2.71,-2.71,-2.71,-2.71,-2.71,-2.7,-2.68,-2.67,-2.66,-2.66,-2.66,-2.67,-2.69,-2.72,-2.75,-2.78,-2.8,-2.83,-2.86,-2.89,-2.91,-2.93,-2.95,-2.96,-2.97,-2.98,-2.99,-2.99,-3,-3,-3,-2.99,-2.98,-2.97,-2.96,-2.95,-2.95,-2.96,-2.97,-2.97,-2.98,-2.99,-3,-3,-3.01,-3.01,-3.01,-3.01,-3.01,-3,-2.99,-2.98,-2.96,-2.94,-2.92,-2.91,-2.9,-2.89,-2.89,-2.89,-2.9,-2.92,-2.93,-2.95,-2.96,-2.96,-2.95,-2.93,-2.89,-2.83,-2.75,-2.66,-2.55,-2.41,-2.25,-2.07,-1.86,-1.62,-1.36,-1.07,-0.76,-0.42,-0.06,0.31,0.68,1.04,1.38,1.7,2,2.29,2.55,2.8,3.03,3.24,3.43,3.61,3.78,3.92,4.06,4.18,4.28,4.38,4.46,4.53,4.59,4.64,4.68,4.72,4.74,4.76,4.78,4.79,4.8,4.81,4.81,4.81,4.82,4.82,4.82,4.82,4.82,4.82,4.83,4.83,4.83,4.83,4.83,4.83,4.83,4.83,4.82,4.82,4.81,4.8,4.78,4.77,4.75,4.72,4.7,4.67,4.64,4.6,4.56,4.51,4.46,4.4,4.34,4.27,4.19,4.11,4.02,3.93,3.83,3.73,3.63,3.53,3.45,3.38,3.34,3.31,3.3,3.3,3.32,3.36,3.41,3.48,3.55,3.65,3.75,3.88,4.02,4.16,4.31,4.47,4.63,4.77,4.86,4.89,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.87,4.8,4.7,4.58,4.45,4.33,4.2,4.08,3.97,3.87,3.79,3.7,3.61,3.52,3.44,3.36,3.27,3.18,3.08,2.98,2.88,2.77,2.64,2.51,2.4,2.28,2.17,2.06,1.96,1.88,1.81,1.74,1.67,1.59,1.5,1.39,1.28,1.18,1.08,1,0.91,0.83,0.75,0.68,0.62,0.56,0.49,0.41,0.33,0.24,0.15],
   },
@@ -1874,6 +1874,160 @@ function buildWorld(scene, tr, renderer) {
     W.hotelRows = idxs.length;
   }
 
+  // ---------- tunnel under a hotel, Monaco style (CIRCUIT.tunnel: { s0, s1 }) ----------
+  // the hotel stands over the track: its block runs along the curve from the outside (-1) to the inside (+1),
+  // the track goes through a tunnel at its foot (concrete walls over the barriers, flat ceiling at 7.5 m with two rows of
+  // lights, a light strip on each wall). Inside, the key light turns warm and dimmer, as if lit by the tunnel lamps.
+  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.tunnel) {
+    const { s0, s1 } = CIRCUIT.tunnel, i0 = Math.round(s0 / tr.ds), i1 = Math.round(s1 / tr.ds);
+    const TW = WALL + 0.62, TH = 7.5, OA = WALL + 9, OB = WALL + 26, HH = 52;   // tunnel half width, ceiling, hotel faces (outside, inside), height
+    const P = (i, d) => [tr.P[i * 2] + tr.N[i * 2] * d, tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * d];   // d > 0: inside of the curve (+N)
+    const sweepT = (prof) => {
+      const pos = [], uv = [], idx = [], m = prof.length; let rows = 0;
+      for (let i = i0; i <= i1; i++) { const ii = i % tr.n;
+        for (const [d, y, v] of prof) { const [x, z] = P(ii, d); pos.push(x, y + tr.height(ii, d), z); uv.push(i * tr.ds, v); }
+        if (rows > 0) for (let j = 0; j < m - 1; j++) { const a = (rows - 1) * m + j, b = a + 1, c = rows * m + j, e = c + 1; idx.push(a, c, b, b, c, e); }
+        rows++; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx); g.computeVertexNormals(); return g;
+    };
+    // hotel facade (same idea as the free-standing hotel): blue glass, white balconies, lit windows; 28 m per tile
+    const RH = rng(20261208), hc = makeCanvas(256, 256), hq = hc.getContext('2d'), he = makeCanvas(256, 256), heq = he.getContext('2d');
+    hq.fillStyle = '#0f2233'; hq.fillRect(0, 0, 256, 256); heq.fillStyle = '#000'; heq.fillRect(0, 0, 256, 256);
+    for (let r = 0; r < 8; r++) { const y = r * 32;
+      hq.fillStyle = '#c9d3dc'; hq.fillRect(0, y + 28, 256, 4); heq.fillStyle = '#3a4a5a'; heq.fillRect(0, y + 28, 256, 4);
+      for (let c = 0; c < 10; c++) { const x = c * 25.6 + 2; hq.fillStyle = '#183650'; hq.fillRect(x, y + 4, 21, 22);
+        if (RH() < 0.5) { heq.fillStyle = RH() < 0.7 ? '#ffd08a' : '#e6f2ff'; heq.globalAlpha = 0.5 + RH() * 0.5; heq.fillRect(x, y + 4, 21, 22); heq.globalAlpha = 1; } } }
+    const glass = new THREE.MeshStandardMaterial({ map: texFrom(hc, 1 / 28, 1 / 28, aniso), emissiveMap: texFrom(he, 1 / 28, 1 / 28, aniso), emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.2, metalness: 0.6, side: THREE.DoubleSide });
+    const conc = new THREE.MeshStandardMaterial({ color: 0x9a9890, roughness: 0.85, side: THREE.DoubleSide });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1a1f27, roughness: 0.7, side: THREE.DoubleSide });
+    // hotel block: outside face, roof with a set-back crown, inside face; the plinth beside the tunnel in concrete
+    scene.add(new THREE.Mesh(mergeParts([sweepT([[-OA, TH, 0], [-OA, HH, HH - TH]]), sweepT([[OB, HH, HH - TH], [OB, TH, 0]])]), glass));
+    scene.add(new THREE.Mesh(mergeParts([sweepT([[-OA - 0.4, HH, 0], [OB + 0.4, HH, 0]]), sweepT([[-OA + 3, HH, 0], [-OA + 3, HH + 4, 0], [OB - 3, HH + 4, 0], [OB - 3, HH, 0]])]), dark));
+    scene.add(new THREE.Mesh(mergeParts([sweepT([[-OA, 0, 0], [-OA, TH, 0], [-TW - 0.4, TH, 0]]), sweepT([[TW + 0.4, TH, 0], [OB, TH, 0], [OB, 0, 0]]),
+]), conc));
+    // ---- tunnel interior, with the lighting baked into the textures (light wash under the strips, dark corners, joints, grime)
+    // u in these sweeps counts track samples from the tunnel mouth (one every ~1 m), so the patterns line up with the lamps
+    const sweepI = (prof) => {
+      const pos = [], uv = [], idx = [], m = prof.length; let rows = 0;
+      for (let i = i0; i <= i1; i++) { const ii = i % tr.n;
+        for (const [d, y, v] of prof) { const [x, z] = P(ii, d); pos.push(x, y + tr.height(ii, d), z); uv.push(i - i0, v); }
+        if (rows > 0) for (let j = 0; j < m - 1; j++) { const a = (rows - 1) * m + j, b = a + 1, c = rows * m + j, e = c + 1; idx.push(a, c, b, b, c, e); }
+        rows++; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx); g.computeVertexNormals(); return g;
+    };
+    const RT = rng(20261209), noise = (q, w, h, n, a0, a1) => { for (let k = 0; k < n; k++) { const v = Math.floor(RT() * 255); q.fillStyle = `rgba(${v},${v},${v},${a0 + RT() * (a1 - a0)})`; q.fillRect(RT() * w, RT() * h, 1 + RT() * 3, 1 + RT() * 3); } };
+    // walls: 8 m per tile (two 4 m panels); v = 0 at the barrier top, 1 at the ceiling
+    const wc = makeCanvas(512, 256), wq = wc.getContext('2d');
+    { const g = wq.createLinearGradient(0, 256, 0, 0);   // canvas y = 0 is the top of the wall
+      g.addColorStop(0, '#2c2a27'); g.addColorStop(0.14, '#5d5850'); g.addColorStop(0.55, '#8b8478'); g.addColorStop(0.7, '#c9b796'); g.addColorStop(0.76, '#fff0cf'); g.addColorStop(0.8, '#d9c39c'); g.addColorStop(0.9, '#6d665b'); g.addColorStop(1, '#2a2824');
+      wq.fillStyle = g; wq.fillRect(0, 0, 512, 256); }
+    noise(wq, 512, 256, 9000, 0.03, 0.09);
+    for (let k = 0; k < 40; k++) { const x = RT() * 512, w = 2 + RT() * 6, h = 40 + RT() * 120, y = 256 - h; const gg = wq.createLinearGradient(0, y, 0, 256); gg.addColorStop(0, 'rgba(20,18,15,0)'); gg.addColorStop(1, `rgba(20,18,15,${0.15 + RT() * 0.2})`); wq.fillStyle = gg; wq.fillRect(x, y, w, h); }   // grime rising from the road
+    for (const x of [0, 256]) { wq.fillStyle = 'rgba(15,14,12,0.75)'; wq.fillRect(x, 0, 3, 256); wq.fillStyle = 'rgba(255,240,215,0.25)'; wq.fillRect(x + 3, 0, 2, 256); }   // panel joints
+    for (const y of [86, 170]) { wq.fillStyle = 'rgba(15,14,12,0.45)'; wq.fillRect(0, y, 512, 2); }
+    const wTex = new THREE.CanvasTexture(wc); wTex.wrapS = THREE.RepeatWrapping; wTex.repeat.set(1 / 8, 1); wTex.anisotropy = aniso; wTex.encoding = THREE.sRGBEncoding;
+    const wallMat = new THREE.MeshStandardMaterial({ map: wTex, emissiveMap: wTex, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.85, side: THREE.DoubleSide });
+    scene.add(new THREE.Mesh(mergeParts([sweepI([[-TW, 1.05, 0], [-TW, TH, 1]]), sweepI([[TW, TH, 1], [TW, 1.05, 0]])]), wallMat));
+    // ceiling: 8 m per tile (a lamp pair every 4 m at the centre of each half, a cross beam between them); v across the width
+    const cc2 = makeCanvas(512, 256), cq = cc2.getContext('2d'); cq.fillStyle = '#4a4640'; cq.fillRect(0, 0, 512, 256); noise(cq, 512, 256, 7000, 0.03, 0.08);
+    const vL = (TW - 3.2) / (2 * TW) * 256, vR = (TW + 3.2) / (2 * TW) * 256;
+    for (const ux of [128, 384]) for (const vy of [vL, vR]) { const gg = cq.createRadialGradient(ux, vy, 2, ux, vy, 110); gg.addColorStop(0, 'rgba(255,226,170,0.85)'); gg.addColorStop(0.35, 'rgba(230,190,130,0.35)'); gg.addColorStop(1, 'rgba(230,190,130,0)'); cq.fillStyle = gg; cq.fillRect(0, 0, 512, 256); }
+    for (const ux of [0, 256]) { cq.fillStyle = 'rgba(10,9,8,0.7)'; cq.fillRect(ux - 10, 0, 20, 256); cq.fillStyle = 'rgba(255,230,190,0.18)'; cq.fillRect(ux + 10, 0, 4, 256); }   // shadow side of the cross beams
+    { const g = cq.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(0.12, 'rgba(0,0,0,0)'); g.addColorStop(0.88, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); cq.fillStyle = g; cq.fillRect(0, 0, 512, 256); }
+    const cTex = new THREE.CanvasTexture(cc2); cTex.wrapS = THREE.RepeatWrapping; cTex.repeat.set(1 / 8, 1); cTex.offset.x = -0.25 + 2 / 8; cTex.anisotropy = aniso; cTex.encoding = THREE.sRGBEncoding;
+    scene.add(new THREE.Mesh(sweepI([[-TW, TH, 0], [TW, TH, 1]]), new THREE.MeshStandardMaterial({ map: cTex, emissiveMap: cTex, emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.9, side: THREE.DoubleSide })));
+    // pools of light on the asphalt and kerbs under each lamp (additive, 4 m period)
+    const pc = makeCanvas(128, 256), pq = pc.getContext('2d'); pq.clearRect(0, 0, 128, 256);
+    for (const vy of [256 * (7.2 - 3.2) / 14.4, 256 * (7.2 + 3.2) / 14.4]) { const gg = pq.createRadialGradient(64, vy, 2, 64, vy, 120); gg.addColorStop(0, 'rgba(255,214,150,0.9)'); gg.addColorStop(0.5, 'rgba(255,200,130,0.3)'); gg.addColorStop(1, 'rgba(255,200,130,0)'); pq.fillStyle = gg; pq.fillRect(0, 0, 128, 256); }
+    const pTex = new THREE.CanvasTexture(pc); pTex.wrapS = THREE.RepeatWrapping; pTex.repeat.set(1 / 4, 1); pTex.offset.x = -0.5 / 4 * 0 + 0.0;
+    const poolMat = new THREE.MeshBasicMaterial({ map: pTex, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    { const g = sweepI([[-7.2, 0.035, 0], [7.2, 0.035, 1]]), uvA = g.attributes.uv; for (let q = 0; q < uvA.count; q++) uvA.setX(q, uvA.getX(q) + 2); const m = new THREE.Mesh(g, poolMat); m.renderOrder = 2; scene.add(m); }
+    // cross beams under the ceiling every 8 m, cable trays along both walls, jet fans, emergency exits on the right, big lightboxes on the left
+    const beamParts = [], trayParts = [], fanParts = [], fanEnds = [], exitParts = [];
+    const rot = (ii) => Math.atan2(tr.T[ii * 2], tr.T[ii * 2 + 1]);
+    for (let i = i0 + 6; i <= i1 - 2; i += 8) { const ii = i % tr.n, [x, z] = P(ii, 0), y0 = tr.height(ii, 0);
+      beamParts.push(boxAt(2 * TW, 0.45, 0.6, 0, 0, 0).rotateY(rot(ii)).translate(x, y0 + TH - 0.22, z)); }
+    trayParts.push(sweepI([[-TW + 0.02, 6.95, 0], [-TW + 0.45, 6.95, 0], [-TW + 0.45, 7.08, 0]]), sweepI([[TW - 0.45, 7.08, 0], [TW - 0.45, 6.95, 0], [TW - 0.02, 6.95, 0]]));
+    const fanGeo = new THREE.CylinderGeometry(0.55, 0.55, 3.2, 16, 1, true).rotateX(Math.PI / 2), ringGeo = new THREE.TorusGeometry(0.56, 0.06, 6, 16);
+    for (let i = i0 + 40; i <= i1 - 30; i += 80) { const ii = i % tr.n, a = rot(ii), y0 = tr.height(ii, 0);
+      for (const d of [-1.4, 1.4]) { const [x, z] = P(ii, d);
+        fanParts.push(fanGeo.clone().rotateY(a).translate(x, y0 + TH - 0.9, z), boxAt(0.12, 0.45, 0.12, x, y0 + TH - 0.25, z));
+        for (const e of [-1.6, 1.6]) fanEnds.push(new THREE.CircleGeometry(0.5, 16).translate(0, 0, e * Math.sign(e) * 0.999).rotateY(e < 0 ? Math.PI : 0).rotateY(a).translate(x, y0 + TH - 0.9, z), ringGeo.clone().translate(0, 0, e).rotateY(a).translate(x, y0 + TH - 0.9, z)); } }
+    const ec = makeCanvas(256, 96), eq2 = ec.getContext('2d'); eq2.fillStyle = '#0a8f3c'; eq2.fillRect(0, 0, 256, 96); eq2.fillStyle = '#fff'; eq2.font = '800 46px Saira, Arial, sans-serif'; eq2.textAlign = 'center'; eq2.textBaseline = 'middle'; eq2.fillText('SALIDA  ➜', 128, 50);
+    for (let i = i0 + 25; i <= i1 - 10; i += 70) { const ii = i % tr.n, [x, z] = P(ii, TW - 0.06), y0 = tr.height(ii, TW);
+      const g = new THREE.PlaneGeometry(1.4, 0.52); g.rotateY(Math.atan2(-tr.N[ii * 2], -tr.N[ii * 2 + 1])); g.translate(x, y0 + 2.6, z); exitParts.push(g); }
+    const steelT = new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide });
+    scene.add(new THREE.Mesh(mergeParts(beamParts), new THREE.MeshStandardMaterial({ color: 0x6b655c, emissive: 0x2a241c, roughness: 0.9 })));
+    scene.add(new THREE.Mesh(mergeParts(trayParts.concat(fanParts)), steelT));
+    scene.add(new THREE.Mesh(mergeParts(fanEnds), new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: 0.4, roughness: 0.6, side: THREE.DoubleSide })));
+    scene.add(new THREE.Mesh(mergeParts(exitParts), new THREE.MeshBasicMaterial({ map: texFrom(ec, 1, 1, aniso), toneMapped: false })));
+    // big backlit ads on the left wall (the outside of the curve): sponsor artwork in a dark frame with a white glow rim
+    if (W.boardCanvas) {
+      const np = W.boardPanels.length, at = new THREE.CanvasTexture(W.boardCanvas); at.encoding = THREE.sRGBEncoding; at.anisotropy = aniso;
+      const adParts = [], frameP = [], rimP = [], AW = 11, AH = AW * 160 / 512;
+      let k = 0;
+      for (let i = i0 + 32; i <= i1 - 20; i += 66, k++) { const ii = i % tr.n, [x, z] = P(ii, -TW + 0.2), y0 = tr.height(ii, -TW), ry = Math.atan2(tr.N[ii * 2], tr.N[ii * 2 + 1]), yc = y0 + 1.05 + 0.55 + AH / 2;
+        const g = new THREE.PlaneGeometry(AW, AH), uv = g.attributes.uv, pk = k % np; for (let q = 0; q < uv.count; q++) uv.setX(q, (pk + uv.getX(q)) / np);
+        g.rotateY(ry); g.translate(x, yc, z); adParts.push(g);
+        const [fx, fz] = P(ii, -TW + 0.06); frameP.push(boxAt(AW + 0.6, AH + 0.6, 0.1, 0, 0, 0).rotateY(ry).translate(fx, yc, fz));
+        const [rx, rz] = P(ii, -TW + 0.1); rimP.push(boxAt(AW + 0.25, AH + 0.25, 0.06, 0, 0, 0).rotateY(ry).translate(rx, yc, rz)); }
+      scene.add(new THREE.Mesh(mergeParts(frameP), new THREE.MeshStandardMaterial({ color: 0x101214, metalness: 0.5, roughness: 0.4 })));
+      scene.add(new THREE.Mesh(mergeParts(rimP), new THREE.MeshBasicMaterial({ color: 0xfff4e0, toneMapped: false })));
+      scene.add(new THREE.Mesh(mergeParts(adParts), new THREE.MeshBasicMaterial({ map: at, toneMapped: false, color: 0xf2f2f2 })));
+      W.tunnelAds = k;
+    }
+    // ends of the block (portals): the glass above the opening, concrete beside it, a light frame around the opening
+    const capParts = [], capConc = [], frameParts = [];
+    for (const i of [i0, i1]) { const ii = i % tr.n, y0 = tr.height(ii, 0);
+      const quad = (d0, d1, ya, yb, list) => { const [ax, az] = P(ii, d0), [bx, bz] = P(ii, d1), g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute([ax, y0 + ya, az, bx, y0 + ya, bz, bx, y0 + yb, bz, ax, y0 + yb, az], 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute([0, ya, d1 - d0, ya, d1 - d0, yb, 0, yb], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); list.push(g); };
+      quad(-OA, OB, TH, HH, capParts); quad(-OA, -TW, 0, TH, capConc); quad(TW, OB, 0, TH, capConc);
+      const [cx, cz] = P(ii, 0), a = Math.atan2(tr.T[ii * 2], tr.T[ii * 2 + 1]);
+      frameParts.push(boxAt(2 * TW + 0.8, 0.35, 0.3, 0, 0, 0).rotateY(a).translate(cx, y0 + TH + 0.2, cz));
+      for (const sd of [-1, 1]) { const [px, pz] = P(ii, sd * (TW + 0.2)); frameParts.push(boxAt(0.3, TH, 0.3, px, y0 + TH / 2, pz)); } }
+    scene.add(new THREE.Mesh(mergeParts(capParts), glass), new THREE.Mesh(mergeParts(capConc), conc));
+    const warm = new THREE.MeshBasicMaterial({ color: 0xffe2b0, toneMapped: false });
+    scene.add(new THREE.Mesh(mergeParts(frameParts), warm));
+    // tunnel lights: two rows on the ceiling (a lamp every 4 m) and a continuous strip on each wall, with a soft glow
+    const lampParts = [], glowPos = [];
+    for (let i = i0 + 2; i <= i1 - 2; i += 4) { const ii = i % tr.n, a = Math.atan2(tr.T[ii * 2], tr.T[ii * 2 + 1]), y0 = tr.height(ii, 0);
+      for (const d of [-3.2, 3.2]) { const [x, z] = P(ii, d); lampParts.push(boxAt(0.5, 0.12, 2.2, 0, 0, 0).rotateY(a).translate(x, y0 + TH - 0.08, z)); glowPos.push(x, y0 + TH - 0.35, z); } }
+    lampParts.push(sweepT([[-TW + 0.02, 5.9, 0], [-TW + 0.02, 6.15, 0]]), sweepT([[TW - 0.02, 6.15, 0], [TW - 0.02, 5.9, 0]]));
+    scene.add(new THREE.Mesh(mergeParts(lampParts), warm));
+    { const gcv = makeCanvas(64, 64), gq = gcv.getContext('2d'), gr = gq.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,236,200,1)'); gr.addColorStop(0.25, 'rgba(255,220,170,0.45)'); gr.addColorStop(1, 'rgba(255,210,150,0)'); gq.fillStyle = gr; gq.fillRect(0, 0, 64, 64);
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(glowPos, 3));
+      const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(gcv), size: 2.4, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      pts.frustumCulled = false; scene.add(pts); }
+    // sign over the entrance portal: HOTEL in white neon with five stars
+    { const ii = i0 % tr.n, y0 = tr.height(ii, 0), [sx, sz] = P(ii, (OB - OA) / 2 - 2), sc = makeCanvas(1024, 256), sq = sc.getContext('2d'); sq.clearRect(0, 0, 1024, 256);
+      sq.font = '800 150px Saira, "Arial Narrow", Arial, sans-serif'; sq.textAlign = 'center'; sq.textBaseline = 'middle';
+      sq.shadowColor = '#7fe0ff'; sq.shadowBlur = 26; sq.fillStyle = '#f4fbff'; sq.fillText('HOTEL', 512, 120);
+      sq.shadowBlur = 12; sq.font = '700 54px "DejaVu Sans", Arial, sans-serif'; sq.fillStyle = '#ffd76a'; sq.fillText('★ ★ ★ ★ ★', 512, 222);
+      const st = texFrom(sc, 1, 1, aniso); st.wrapS = st.wrapT = THREE.ClampToEdgeWrapping;
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(30, 7.5), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+      sign.position.set(sx - tr.T[ii * 2] * 0.6, y0 + TH + 6, sz - tr.T[ii * 2 + 1] * 0.6); sign.rotation.y = Math.atan2(-tr.T[ii * 2], -tr.T[ii * 2 + 1]); scene.add(sign); }
+    // inside the tunnel the key light turns warm and dimmer (checked each frame from the camera position)
+    const ceilProbe = new THREE.Mesh(new THREE.BufferGeometry(), warm); ceilProbe.frustumCulled = false; scene.add(ceilProbe);
+    const sunCol = sun.color.clone(), sunI = sun.intensity, hemiI = hemi.intensity, inCol = new THREE.Color(0xffc98a);
+    let near = i0, k = 0, last = performance.now();
+    ceilProbe.onBeforeRender = (r, sc2, cam) => {
+      const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const cx = cam.position.x, cz = cam.position.z; let best = 1e18;
+      for (let q = -60; q <= 60; q++) { const ii = ((near + q) % tr.n + tr.n) % tr.n, dd = (tr.P[ii * 2] - cx) ** 2 + (tr.P[ii * 2 + 1] - cz) ** 2; if (dd < best) { best = dd; near = ii; } }
+      if (best > 400) for (let ii = 0; ii < tr.n; ii += 4) { const dd = (tr.P[ii * 2] - cx) ** 2 + (tr.P[ii * 2 + 1] - cz) ** 2; if (dd < best) { best = dd; near = ii; } }
+      const inside = near >= i0 + 4 && near <= i1 - 4 && best < (TW + 1) ** 2 && cam.position.y < tr.height(near, 0) + TH;
+      k += ((inside ? 1 : 0) - k) * Math.min(1, dt * 4);
+      sun.intensity = sunI * (1 - 0.45 * k); sun.color.copy(sunCol).lerp(inCol, k); hemi.intensity = hemiI * (1 - 0.6 * k);
+    };
+    // keep the city off the block
+    for (let i = i0; i <= i1; i += 8) for (const d of [-OA + 6, 0, OB - 8]) { const [x, z] = P(i % tr.n, d); blocked.push([x - 12, x + 12, z - 12, z + 12]); }
+    W.tunnel = [i0, i1];
+  }
+
   // ---------- extra grandstands along the track (CIRCUIT.stands: [[s0, s1, side], ...]) ----------
   // concrete tiers swept along the track (they follow the curves), a crowd painted on each riser, a roof on posts with a
   // light strip, and sponsor boards on the front. Each piece is checked against the rest of the circuit and the pits.
@@ -1999,6 +2153,8 @@ function buildWorld(scene, tr, renderer) {
     // a galvanised frame (posts every 3 m, four rails) and, above, a lighting rig: poles behind the fence carrying a
     // continuous beam with a floodlight every 3 m pointing down at the track ----------
     const iS = Math.round(tr.sLine / tr.ds), nearGantry = i => { const d = Math.abs(i - iS); return Math.min(d, tr.n - d) < 7; };
+    // inside the tunnel (CIRCUIT.tunnel) there is no catch fence and no lighting rig: the tunnel has its own lights
+    const TU = CIRCUIT.tunnel, inTun = i => !!TU && i >= Math.round(TU.s0 / tr.ds) - 3 && i <= Math.round(TU.s1 / tr.ds) + 3, outTun = i => !inTun(i);
     // sweep a profile [[offset, height, v], ...] along one side; u runs in metres, rows only where ok(i)
     const sweep = (side, prof, ok) => {
       const pos = [], uv = [], idx = [], m = prof.length; let prev = -1, rows = 0;
@@ -2026,17 +2182,18 @@ function buildWorld(scene, tr, renderer) {
     const F0 = WALL + 0.36, FK = 4.0, FT = WALL - 0.42, FY = 4.85;   // fence foot offset, knee height, cantilever tip
     const frame = [], marks = [], rigSteel = [], lamps = [], glowPos = [];
     for (const side of [-1, 1]) {
-      const fence = new THREE.Mesh(sweep(side, [[F0, 1.05, 0], [F0, FK, FK - 1.05], [FT, FY, FK - 1.05 + Math.hypot(F0 - FT, FY - FK)]]), fenceMat);
+      const fence = new THREE.Mesh(sweep(side, [[F0, 1.05, 0], [F0, FK, FK - 1.05], [FT, FY, FK - 1.05 + Math.hypot(F0 - FT, FY - FK)]], outTun), fenceMat);
       fence.renderOrder = 1; scene.add(fence);
-      for (const [d, y] of [[F0, 1.12], [F0, 2.55], [F0, FK], [FT, FY]]) frame.push(sweep(side, tube(d, y, 0.035, 0.035)));
+      for (const [d, y] of [[F0, 1.12], [F0, 2.55], [F0, FK], [FT, FY]]) frame.push(sweep(side, tube(d, y, 0.035, 0.035), outTun));
       const at = (i, d, y) => new V3(tr.P[i * 2] + tr.N[i * 2] * side * d, y + tr.height(i, side * d), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d);
       for (let i = 0; i < tr.n; i += 3) {
+        if (inTun(i)) continue;
         frame.push(bar(at(i, F0, 1.05), at(i, F0, FK + 0.04), 0.075), bar(at(i, F0, FK), at(i, FT, FY), 0.065));
         if (i % 117 === 0) { const nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side, p = at(i + 1 < tr.n ? i + 1 : i, F0 - 0.05, 2.25);   // orange marshal-post panel
           marks.push(boxAt(0.62, 0.72, 0.03, 0, 0, 0).rotateY(Math.atan2(nx, nz)).translate(p.x, p.y, p.z)); }
       }
       // lighting rig: a pole every 24 m behind the fence, an arm to the beam above the cantilever, a floodlight every 3 m
-      const RB = WALL - 0.15, RY = 9.1, rigOk = i => !nearGantry(i);
+      const RB = WALL - 0.15, RY = 9.1, rigOk = i => !nearGantry(i) && !inTun(i);
       rigSteel.push(sweep(side, tube(RB, RY, 0.16, 0.2), rigOk), sweep(side, tube(RB + 0.55, RY + 0.32, 0.05, 0.05), rigOk));
       for (let i = 0; i < tr.n; i += 3) {
         if (!rigOk(i)) continue;
