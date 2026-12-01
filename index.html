@@ -1536,16 +1536,8 @@ function buildWorld(scene, tr, renderer) {
     roofs.castShadow = true; scene.add(roofs);
     scene.add(new THREE.Mesh(mergeParts(screens), new THREE.MeshStandardMaterial({ color: 0x0d1a2a, emissive: 0x3d7fd0, emissiveIntensity: 0.6 })));
   }
-  // big screen at the end of the grandstand
-  {
-    // facing the cars that arrive along the straight (-x), turned towards the track (+z)
-    const scrW = 9, scrH = 5.2, x = gx0 - 6, z = standZ - 3, ry = Math.atan2(-1, 0.6);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(scrW + 0.6, scrH + 0.6, 0.5), darkM); frame.position.set(x, 9, z); frame.rotation.y = ry; scene.add(frame);
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrH), new THREE.MeshBasicMaterial({ map: W.lbTex || null, color: W.lbTex ? 0xffffff : 0x0d1a2a }));
-    scr.position.set(x + Math.sin(ry) * 0.26, 9, z + Math.cos(ry) * 0.26); scr.rotation.y = ry; scene.add(scr); W.bigScreen = scr;
-    for (const s3 of [-1, 1]) steelParts.push(boxAt(0.5, 7, 0.5, x + Math.cos(ry) * s3 * 3, 3.5, z - Math.sin(ry) * s3 * 3));
-    blocked.push([x - 6, x + 6, z - 6, z + 6]);
-  }
+  // (big screen removed at the user's request; its area stays blocked so the trees keep their places)
+  blocked.push([gx0 - 12, gx0, standZ - 9, standZ + 3]);
   { const st = new THREE.Mesh(mergeParts(steelParts), trussMat); st.castShadow = true; scene.add(st); }
 
   // ---------- start gantry with F1 lights ----------
@@ -1571,14 +1563,11 @@ function buildWorld(scene, tr, renderer) {
       W.startBulbs.push({ k, mat: bm });
     }
   }
-  // leader board screen on top
+  // leader board canvas (no screens in the scene any more, at the user's request)
   const lbCanvas = makeCanvas(512, 128); W.lbCanvas = lbCanvas; W.lbTex = texFrom(lbCanvas, 1, 1, aniso);
-  for (const s of [-1, 1]) { const scr = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.8), new THREE.MeshBasicMaterial({ map: W.lbTex })); scr.position.set(0, 9.5, s * 0.06); if (s < 0) scr.rotation.y = Math.PI; gant.add(scr); }
-  const scrBox = new THREE.Mesh(new THREE.BoxGeometry(7.5, 2.1, 0.1), steel); scrBox.position.set(0, 9.5, 0); gant.add(scrBox);
   gant.position.set(tr.P[iL * 2], 0, tr.P[iL * 2 + 1]);
   gant.rotation.y = Math.atan2(-tr.N[iL * 2 + 1], tr.N[iL * 2]);
   scene.add(gant); W.gantry = gant;
-  if (W.bigScreen) { W.bigScreen.material.map = W.lbTex; W.bigScreen.material.color.set(0xffffff); W.bigScreen.material.needsUpdate = true; }
 
   // ---------- checkpoint posts ----------
   const cpGeo = new THREE.BoxGeometry(0.35, 3.2, 0.35); cpGeo.translate(0, 1.6, 0);
