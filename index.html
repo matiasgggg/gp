@@ -347,9 +347,8 @@ const CIRCUITS = {
 };
 const CIRCUIT_DEFAULT = 'rosario';
 // One circuit per session, the same for everybody, taking turns in this order (session number modulo the list).
-// Por ahora solo Mar del Plata, para probarlo con amigos; después vuelve la rotación normal: ['rosario', 'cordoba', 'mardelplata'].
-// Sacar un circuito de la rotación no borra nada: sus tiempos y récords siguen en Firebase (t/<versión>/...) y vuelven a verse cuando regresa.
-const CIRCUIT_ROTATION = ['mardelplata'];
+// Cambiar la rotación no borra nada: los tiempos y récords de cada circuito siguen en Firebase (t/<versión>/...).
+const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata'];
 
 
 // ===================== Core: track geometry, physics, timing =====================
