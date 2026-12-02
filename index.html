@@ -85,6 +85,50 @@ body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 .lobby .circ { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .lobby .circ button { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .lobby .circ button.on { background: var(--red); border-color: var(--red); color: #fff; }
+.lobby { transition: width .2s; }
+/* production lobby while nobody is racing: wider panel with the circuit picker (desktop first) */
+.lobby.wide { width: min(780px, calc(100vw - 296px)); padding: 24px 26px 20px; }
+.lobby.wide h1 { font-size: 44px; line-height: 1; margin-bottom: 12px; }
+.lobby.wide h1 span { display: inline; }
+.lobby.wide h1 span::before { content: ' '; }
+.lobby.wide p.lead { display: none; }
+.lobby.wide .status { margin-bottom: 12px; }
+.lobby.wide .keys { margin-top: 12px; }
+.pickbox { margin: 0 0 14px; }
+.pickbox.hidden { display: none; }
+.pick-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+.pick-head b { font-size: 17px; font-weight: 800; font-style: italic; font-stretch: 75%; text-transform: uppercase; letter-spacing: .02em; }
+.pick-head span { font-size: 13px; color: var(--ink-2); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card { position: relative; display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; text-align: left; padding: 10px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .1s; }
+.card:hover { border-color: rgba(215, 38, 46, 0.55); transform: translateY(-1px); }
+.card.on { border-color: var(--red); box-shadow: 0 0 0 3px rgba(215, 38, 46, 0.18), 0 10px 24px -14px rgba(215, 38, 46, 0.7); }
+.card .map { width: 132px; height: 84px; border-radius: 10px; display: block; background: linear-gradient(160deg, #5f9a4b, #3f7a3a); }
+.card.night .map { background: linear-gradient(160deg, #1b1630, #0b0a16); }
+.card.hills .map { background: linear-gradient(160deg, #7aa35a, #4b7d3e 60%, #3a6633); }
+.card .map .edge { fill: none; stroke: rgba(0,0,0,0.35); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+.card .map .trk { fill: none; stroke: #f4f5f7; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round; }
+.card.night .map .trk { stroke: #ffd36b; filter: drop-shadow(0 0 2px rgba(255, 200, 90, 0.9)); }
+.card.on .map .trk { stroke: #fff; }
+.card .map .st { fill: var(--red); stroke: #fff; stroke-width: 1.6; }
+.card .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.card .kick { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.card .nm { font-size: 24px; line-height: 1; font-weight: 800; font-style: italic; font-stretch: 65%; }
+.card.on .nm { color: var(--red); }
+.card .meta { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.card .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.card .tags i { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(9,16,28,0.07); color: var(--ink); }
+.card .rec { font-size: 12px; color: var(--ink-2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .rec b { color: var(--ink); font-weight: 700; }
+.card .sel { position: absolute; top: 14px; left: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.35); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--red); padding: 3px 7px; border-radius: 999px; opacity: 0; transition: opacity .15s; }
+.card.on .sel { opacity: 1; }
+.pick-order { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pick-order .o { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.pick-order .o b { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; background: var(--ink); color: var(--surface); }
+.pick-order .o.first b { background: var(--red); color: #fff; }
+.entry { display: block; }
+.lobby.wide .entry { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.lobby.wide .entry .field { margin-bottom: 0; }
 .lobby h1 { margin: 0; font-size: clamp(40px, 7vw, 58px); line-height: 0.9; font-style: italic; font-weight: 800; font-stretch: 62%; letter-spacing: -0.01em; }
 .lobby h1 span { display: block; color: var(--red); }
 .lobby p.lead { margin: 12px 0 14px; font-size: 15px; line-height: 1.45; color: var(--ink-2); max-width: 36ch; }
@@ -198,7 +242,10 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; } .hud-bl .keys-hint { display: none; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
-@media (max-width: 560px) { .lobby { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .side-r { right: 8px; } }
+@media (max-width: 1100px) { .lobby.wide { width: min(640px, calc(100vw - 28px)); } .card { grid-template-columns: 104px 1fr; } .card .map { width: 104px; height: 74px; } .card .nm { font-size: 21px; } }
+@media (max-height: 760px) { .lobby.wide h1 { font-size: 38px; } .card { padding: 8px; } .card .map { height: 76px; } .lobby.wide .keys { display: none; } }
+@media (max-width: 760px) { .lobby.wide h1 { font-size: 32px; } .cards { gap: 8px; } .card { grid-template-columns: 1fr; padding: 8px; } .card .map { width: 100%; height: 70px; } .card .tags, .card .kick { display: none; } .lobby.wide .entry { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .lobby, .lobby.wide { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .side-r { right: 8px; } .card .nm { font-size: 18px; } .card .rec { display: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .go { transition: none; } }
 
 </style>
@@ -231,10 +278,17 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     <div class="circ hidden" id="circPick" role="group" aria-label="Circuito"></div>
     <h1 id="ttl">Gran Premio<span id="ttlSub">de Rosario</span></h1>
     <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
+    <div class="pickbox hidden" id="pickBox">
+      <div class="pick-head"><b>Elegí dónde arrancar</b><span>Sos el primero en llegar: el circuito que elijas abre la rotación.</span></div>
+      <div class="cards" id="pickCards" role="radiogroup" aria-label="Circuito para arrancar"></div>
+      <p class="pick-order" id="pickOrder"></p>
+    </div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Conectando con la pista…</span><span class="clock num" id="statusClock"></span></div>
-    <label class="f" for="nick">Tu nombre de piloto</label>
-    <input class="field" id="nick" maxlength="18" autocomplete="nickname" spellcheck="false">
-    <button class="go" id="goBtn">Salir a pista</button>
+    <div class="entry">
+      <div class="entry-name"><label class="f" for="nick">Tu nombre de piloto</label>
+      <input class="field" id="nick" maxlength="18" autocomplete="nickname" spellcheck="false"></div>
+      <button class="go" id="goBtn">Salir a pista</button>
+    </div>
     <p class="note hidden" id="lobbyNote"></p>
     <div class="keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span></div>
   </section>
@@ -3529,6 +3583,18 @@ function subscribeRecords() {
   ];
   updateMyDoc(); H.onTimes([]);
 }
+// best all-time time of every circuit in the rotation (for the circuit picker), read once
+function fetchTopRecords(done) {
+  if (!Net.online || !Net.fb) return;
+  const { ref, onValue, query, orderByChild, limitToFirst } = Net.fb; Net.topRec = Net.topRec || {};
+  for (const id of rotationList()) {
+    const ver = circuitVersion(id);
+    onValue(query(ref(Net.db, `t/${ver}/records`), orderByChild('pb'), limitToFirst(1)), snap => {
+      let best = null; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.pb === 'number' && v.pb > 12 && (!best || v.pb < best.pb)) best = { pb: v.pb, nick: cleanNick(v.nick) }; });
+      Net.topRec[id] = best; if (done) done();
+    }, { onlyOnce: true });
+  }
+}
 function updateMyDoc() {
   const row = Net.times.find(t => t.id === Net.uid);
   Net.myDoc = (row || Net.myPb !== undefined) ? { pb: Net.myPb, sid: row ? row.sid : null, best: row ? row.best : undefined } : null;
@@ -3786,16 +3852,7 @@ function setupCircuitUI() {
   $('brandTxt').textContent = CIRCUIT.corners + ' curvas' + (next && next !== CIRCUIT_ID ? ' · después: ' + CIRCUITS[next].name : '');
   $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.' + (!GP_LAB && rotationList().length > 1 ? ' En cada sesión cambia el circuito.' : '');
   const box = $('circPick');
-  if (!GP_LAB) {
-    // production: when nobody is racing, whoever arrives picks where the rotation starts
-    if (!box.childElementCount) for (const id of rotationList()) {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = CIRCUITS[id].name; b.dataset.id = id;
-      b.addEventListener('click', () => { if (Net.session || id === CIRCUIT_ID) return; setLobbyPick(id); switchCircuit(id, true); });
-      box.appendChild(b);
-    }
-    box.querySelectorAll('button').forEach(b => { const on = b.dataset.id === CIRCUIT_ID; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', String(on)); });
-    return;
-  }
+  if (!GP_LAB) { buildPickCards(); return; }
   if (box.childElementCount) return; box.classList.remove('hidden');
   for (const id of Object.keys(CIRCUITS)) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = CIRCUITS[id].name;
@@ -3806,6 +3863,57 @@ function setupCircuitUI() {
 }
 // production: may the driver in the lobby choose the circuit? (nobody is running a rotation)
 function canPick() { return !GP_LAB && !Net.session && !(Net.loading && Net.online); }
+// ---------- circuit picker (production lobby, nobody racing): one card per circuit with its outline ----------
+const OUTLINES = {};
+function circuitOutline(id) {
+  if (OUTLINES[id]) return OUTLINES[id];
+  const c = CIRCUITS[id], pts = []; let x = 0, z = 0, h = Math.PI / 2, L = 0;
+  for (const sg of c.segs || []) {
+    if (sg[0] === 'S') { const n = Math.max(1, Math.round(sg[1] / 6)); for (let i = 0; i < n; i++) { pts.push([x, z, L]); x += Math.sin(h) * sg[1] / n; z += Math.cos(h) * sg[1] / n; L += sg[1] / n; } }
+    else { const dir = sg[0] === 'R' ? -1 : 1, a = sg[1] * Math.PI / 180, r = sg[2], n = Math.max(3, Math.round(a * r / 4));
+      for (let i = 0; i < n; i++) { pts.push([x, z, L]); const dh = dir * a / n, ch = 2 * r * Math.sin(Math.abs(dh) / 2); x += Math.sin(h + dh / 2) * ch; z += Math.cos(h + dh / 2) * ch; h += dh; L += a * r / n; } }
+  }
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [px, pz] of pts) { x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz); }
+  const W = 160, H = 110, pad = 12, sc = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (z1 - z0)), ox = (W - (x1 - x0) * sc) / 2, oz = (H - (z1 - z0) * sc) / 2;
+  const P = ([px, pz]) => [(ox + (px - x0) * sc).toFixed(1), (oz + (pz - z0) * sc).toFixed(1)];
+  const d = 'M' + pts.map(p => P(p).join(' ')).join('L') + 'Z';
+  let sp = pts[0]; for (const p of pts) if (p[2] <= (c.sLine || 0)) sp = p;
+  return (OUTLINES[id] = { d, start: P(sp), km: (L / 1000).toFixed(2).replace('.', ','), W, H });
+}
+function circuitTags(c) {
+  const t = [];
+  if (c.theme === 'night') t.push('Nocturno');
+  if (c.hills) t.push('Lomas');
+  if (c.tunnel) t.push('Túnel');
+  if (c.banks && c.banks.length) t.push('Peraltes');
+  if (c.elev && c.elev.length) t.push('Puente');
+  if (c.lake) t.push('Lago');
+  if (c.gravel && c.gravel.length) t.push('Leca');
+  return t.slice(0, 3);
+}
+function buildPickCards() {
+  const box = $('pickCards'); if (!box) return;
+  if (!box.childElementCount) for (const id of rotationList()) {
+    const c = CIRCUITS[id], o = circuitOutline(id), b = document.createElement('button');
+    b.type = 'button'; b.className = 'card' + (c.theme === 'night' ? ' night' : c.hills ? ' hills' : ''); b.dataset.id = id; b.setAttribute('role', 'radio');
+    const place = c.place || c.name.replace(/^Gran Premio de /, '');
+    b.innerHTML = `<svg class="map" viewBox="0 0 ${o.W} ${o.H}" aria-hidden="true"><path class="edge" d="${o.d}"/><path class="trk" d="${o.d}"/><circle class="st" cx="${o.start[0]}" cy="${o.start[1]}" r="4.2"/></svg>`
+      + `<span class="info"><span class="kick">Gran Premio de</span><b class="nm"></b><span class="meta">${o.km} km · ${c.corners} curvas</span>`
+      + `<span class="tags">${circuitTags(c).map(t => `<i>${t}</i>`).join('')}</span><span class="rec" data-rec></span></span><span class="sel">Arranca acá</span>`;
+    b.querySelector('.nm').textContent = place;
+    b.addEventListener('click', () => { if (Net.session) return; if (id !== CIRCUIT_ID) { setLobbyPick(id); switchCircuit(id, true); } buildPickCards(); });
+    box.appendChild(b);
+  }
+  box.querySelectorAll('.card').forEach(b => { const on = b.dataset.id === CIRCUIT_ID; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+    const r = Net.topRec && Net.topRec[b.dataset.id], el = b.querySelector('[data-rec]');
+    if (r === undefined) el.textContent = ''; else if (!r) el.textContent = 'Todavía sin récord'; else { el.textContent = 'Récord · '; const n = document.createElement('b'); n.textContent = r.nick || 'Piloto'; el.append(n, ' ' + fmt(r.pb)); } });
+  // the order the rotation will follow from the chosen one
+  const R = rotationList(), i0 = Math.max(0, R.indexOf(CIRCUIT_ID)), ord = $('pickOrder'); ord.textContent = '';
+  const lbl = document.createElement('span'); lbl.textContent = 'Orden:'; ord.appendChild(lbl);
+  R.forEach((_, k) => { const id = R[(i0 + k) % R.length], s2 = document.createElement('span'); s2.className = 'o' + (k === 0 ? ' first' : '');
+    const n = document.createElement('b'); n.textContent = k + 1; s2.append(n, CIRCUITS[id].place || CIRCUITS[id].name); ord.appendChild(s2); });
+  const tail = document.createElement('span'); tail.textContent = '· 10 min cada uno'; ord.appendChild(tail);
+}
 // the 20 s podium between two sessions: nobody can join, everybody waits for the next circuit
 function betweenSessions() { return Net.autoCycle && !!Net.session && !(Net.loading && Net.online) && !sessionActive(); }
 function nextSessionIn() { return Math.max(0, Net.session.startAt + CYCLE_MS - serverNow()); }
@@ -3836,7 +3944,11 @@ function renderLobbyStatus() {
     st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
     txt.innerHTML = '<strong>Sin sesión activa.</strong> Al salir a pista arrancan ' + SESSION_MIN + ' minutos para todos.';
   }
-  if (!GP_LAB) $('circPick').classList.toggle('hidden', !canPick() || G.mode !== 'lobby');
+  if (!GP_LAB) {
+    const show = canPick() && G.mode === 'lobby';
+    $('pickBox').classList.toggle('hidden', !show); $('lobby').classList.toggle('wide', show);
+    if (show && (!G.lastTopRec || performance.now() - G.lastTopRec > 60000)) { G.lastTopRec = performance.now(); fetchTopRecords(buildPickCards); }
+  }
   const full = n >= MAX_RACERS && G.mode === 'lobby', wait = betweenSessions();
   $('goBtn').disabled = full || wait;
   $('goBtn').textContent = full ? 'Pista completa (10 de 10)' : wait ? (nextCircuitName() ? 'Arranca en ' : 'Elegís en ') + fmtClock(nextSessionIn()) : 'Salir a pista';
