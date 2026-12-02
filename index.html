@@ -279,7 +279,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     <h1 id="ttl">Gran Premio<span id="ttlSub">de Rosario</span></h1>
     <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
     <div class="pickbox hidden" id="pickBox">
-      <div class="pick-head"><b>Elegí dónde arrancar</b><span>Sos el primero en llegar: el circuito que elijas abre la rotación.</span></div>
+      <div class="pick-head"><b>Reiniciar en</b><span>El circuito que elijas arranca de cero para todos.</span></div>
       <div class="cards" id="pickCards" role="radiogroup" aria-label="Circuito para arrancar"></div>
       <p class="pick-order" id="pickOrder"></p>
     </div>
@@ -3452,64 +3452,51 @@ GameAudio.prototype.updateOthers = function (list) {
 };
 
 // ===================== Multiplayer: GitHub Pages + Firebase Realtime Database =====================
-// Production: the first driver who arrives when nobody is racing picks the circuit; that opens a rotation of one
-// SESSION_MS session (+ 0:20 podium) per circuit, in CIRCUIT_ROTATION order starting from the chosen one, once round.
-// Then it stops until somebody picks again. The rotation (start time and first circuit) travels in every racer's
-// presence (7th and 8th numbers of `s`), so nothing new is needed in the database rules. The lab keeps clock sessions.
+// Sessions come from the clock: every CYCLE_MS a new one starts for everybody (SESSION_MS racing + 0:20 podium) and the
+// circuits take turns in CIRCUIT_ROTATION order. Opening the page with ?reset shows a circuit picker: the choice is a
+// new "anchor" (time + first circuit) that everybody reads; from that moment the sessions restart from zero on that
+// circuit and the rotation goes on from there, forever. The anchor lives in t/rotacion/records/<uid> (pb = 13 + index
+// of the first circuit, at = server time of the reset), so the database rules did not need to change.
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0/';
 const PODIUM_MS = 20000, CYCLE_MS = SESSION_MS + PODIUM_MS;
+const ROT_PATH = 't/rotacion/records';
 const Net = {
   uid: null, me: null, canWrite: null, online: false, roomOn: false, session: null, times: [], peers: [], names: {},
   myDoc: null, loading: true, dbError: '', localSession: false, autoCycle: true, presenceMs: 100, record: null, records: [],
   offset: 0, fb: null, db: null, presRef: null, sessUnsub: null, myPb: undefined, prevBest: {}, peerCache: {},
-  rot: null, sidCircuit: {}, lobbyPick: null,
+  anchor: { start: 0, first: 0 }, sidCircuit: {}, picking: false, pickId: null,
 };
 function serverNow() { return Date.now() + Net.offset; }
 function clockCycleAt(t) { const n = Math.floor(t / CYCLE_MS); return { id: String(n), startAt: n * CYCLE_MS, endAt: n * CYCLE_MS + SESSION_MS }; }
-// the session of the rotation at time t (its podium included), or null when there is no rotation running
-function rotSessionAt(t, rot) {
-  rot = rot || Net.rot; if (!rot) return null;
-  const R = rotationList(), k = Math.floor((t - rot.start) / CYCLE_MS); if (k < 0 || k >= R.length) return null;
-  const startAt = rot.start + k * CYCLE_MS, id = 'r' + Math.round(rot.start / 1000) + 'k' + k, circuit = R[(rot.first + k) % R.length];
-  Net.sidCircuit[id] = circuit;
-  return { id, k, startAt, endAt: startAt + SESSION_MS, circuit, last: k === R.length - 1 };
+// the session at time t (its podium included). Without a reset it is the plain clock (same ids as always).
+function cycleAt(t) {
+  const A = Net.anchor, R = rotationList();
+  if (GP_LAB || !A.start) { const c = clockCycleAt(t); c.circuit = R[((Number(c.id) % R.length) + R.length) % R.length]; return c; }
+  const k = Math.max(0, Math.floor((t - A.start) / CYCLE_MS)), startAt = A.start + k * CYCLE_MS, id = 'a' + Math.round(A.start / 1000) + 'k' + k;
+  const circuit = R[(A.first + k) % R.length]; Net.sidCircuit[id] = circuit;
+  return { id, k, startAt, endAt: startAt + SESSION_MS, circuit };
 }
-function rotActive(rot, t) { return !!rot && t >= rot.start - 10000 && t < rot.start + rotationList().length * CYCLE_MS; }
-function cycleAt(t) { return GP_LAB ? clockCycleAt(t) : rotSessionAt(t); }
-function lobbyPick() {
-  if (Net.lobbyPick && CIRCUITS[Net.lobbyPick]) return Net.lobbyPick;
-  let v = null; try { v = localStorage.getItem('gp-pick'); } catch (e) { }
-  return v && rotationList().includes(v) ? v : rotationList()[0];
-}
-function setLobbyPick(id) { Net.lobbyPick = id; try { localStorage.setItem('gp-pick', id); } catch (e) { } }
-function startRotation(id) { const R = rotationList(); Net.rot = { start: Math.round(serverNow()), first: Math.max(0, R.indexOf(id)) }; }
-// rotations other racers carry: the oldest one still running wins (two people picking at the same moment end up together)
-function adoptRotation() {
-  const now = serverNow(), R = rotationList(); let best = rotActive(Net.rot, now) ? Net.rot : null;
-  for (const p of Net.peers) {
-    if (p.sameTab) continue; const s = p.presence && p.presence.s;
-    if (!Array.isArray(s) || typeof s[6] !== 'number' || typeof s[7] !== 'number' || !(s[6] > 1e12)) continue;
-    const r = { start: s[6], first: Math.abs(s[7] | 0) % R.length };
-    if (rotActive(r, now) && (!best || r.start < best.start || (r.start === best.start && r.first < best.first))) best = r;
-  }
-  if (best && (!Net.rot || best.start !== Net.rot.start || best.first !== Net.rot.first)) Net.rot = { start: best.start, first: best.first };
-}
-// numbers to put in the presence: rotation start and first circuit
-function rotPresence() { return Net.rot ? [Net.rot.start, Net.rot.first] : [0, 0]; }
-// Circuits take turns, one per session, for everybody. The podium still belongs to the session that just ended,
-// so the circuit (and its all-time records) changes only when the next session starts.
 function rotationList() { const R = CIRCUIT_ROTATION.filter(id => CIRCUITS[id]); return R.length ? R : [CIRCUIT_DEFAULT]; }
 function circuitOfSession(n) { if (Net.sidCircuit[n]) return Net.sidCircuit[n]; const R = rotationList(); return R[((Number(n) % R.length) + R.length) % R.length]; }
-function circuitAt(t) {
-  if (GP_LAB) return circuitOfSession(Math.floor(t / CYCLE_MS));
-  const s = rotSessionAt(t); return s ? s.circuit : lobbyPick();
-}
+// the circuit shown: the session's one (the podium still belongs to the session that ended), or the one being picked
+function circuitAt(t) { if (!GP_LAB && Net.picking && Net.pickId) return Net.pickId; return cycleAt(t).circuit; }
 function circuitAfter(id) { const R = rotationList(), i = R.indexOf(id); return R[(i + 1) % R.length]; }
-// circuit of the session after the current one (null at the end of the rotation)
-function upcomingCircuit() {
-  if (GP_LAB) return null;
-  if (Net.session) { const n = rotSessionAt(Net.session.startAt + CYCLE_MS); return n ? n.circuit : null; }
-  return circuitAfter(lobbyPick());
+function upcomingCircuit() { if (GP_LAB) return null; if (Net.picking) return circuitAfter(Net.pickId || CIRCUIT_ID); return Net.session ? cycleAt(Net.session.startAt + CYCLE_MS).circuit : null; }
+// ?reset: write the new anchor (the server stamps the time); everybody's sessions restart on that circuit
+function resetRotation(id) {
+  const R = rotationList(), first = Math.max(0, R.indexOf(id));
+  if (!Net.online || !Net.fb) { Net.anchor = { start: Math.round(serverNow()), first }; return Promise.resolve(); }
+  const { ref, set, serverTimestamp } = Net.fb;
+  return set(ref(Net.db, `${ROT_PATH}/${Net.uid}`), { pb: 13 + first, nick: 'reset', c: first, at: serverTimestamp() });
+}
+function watchAnchor() {
+  const { ref, onValue } = Net.fb, R = rotationList();
+  onValue(ref(Net.db, ROT_PATH), snap => {
+    let best = null; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.at === 'number' && typeof v.pb === 'number' && (!best || v.at > best.at)) best = v; });
+    const a = best ? { start: best.at, first: Math.max(0, Math.min(R.length - 1, Math.round(best.pb - 13))) } : { start: 0, first: 0 };
+    if (a.start !== Net.anchor.start || a.first !== Net.anchor.first) { const had = !!Net.anchorKnown; Net.anchor = a; Net.anchorChanged = had; netRefresh(); }
+    Net.anchorKnown = true;
+  });
 }
 function sessionActive(s) { s = s || Net.session; return !!s && serverNow() >= s.startAt && serverNow() < s.endAt; }
 function displayName(id, nick) { return nick || ('Piloto ' + String(id || '').slice(-3).toUpperCase()); }
@@ -3525,20 +3512,13 @@ function fbConfig() { if (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG
 function configured() { const c = fbConfig(); return !!(c && typeof c.apiKey === 'string' && c.apiKey && !/PEG/i.test(c.apiKey) && c.databaseURL); }
 
 function netRefresh() {
-  if (!GP_LAB) {
-    adoptRotation();
-    // the rotation is over: nobody is racing a session any more; the next one to go out picks again
-    if (Net.rot && !rotActive(Net.rot, serverNow())) { Net.rot = null; Net.lobbyPick = CIRCUIT_ID; }
-  }
-  // the lab build lets you pick the circuit by hand; production follows the rotation (or the circuit picked in the lobby)
+  // the lab build lets you pick the circuit by hand; production follows the rotation (or the circuit being picked with ?reset)
   if (!GP_LAB && Net.H && Net.H.onCircuit) { const want = circuitAt(serverNow()); if (want !== CIRCUIT_ID) Net.H.onCircuit(want); }
   if (Net.online && Net.recVersion !== TRACK_VERSION) subscribeRecords();
-  const c = cycleAt(serverNow()), cid = c ? c.id : null;
-  if ((Net.session ? Net.session.id : null) !== cid || (!Net.session && !c && Net.sessInit !== true)) {
-    Net.sessInit = true;
+  const c = cycleAt(serverNow());
+  if (!Net.session || c.id !== Net.session.id) {
     Net.session = c; Net.times = []; Net.prevBest = {};
-    if (Net.sessUnsub && !c) { Net.sessUnsub(); Net.sessUnsub = null; }
-    if (Net.online && c) subscribeSession();
+    if (Net.online) subscribeSession();
     if (Net.H) Net.H.onSession();
   }
 }
@@ -3559,7 +3539,7 @@ async function netInit(H) {
     Net.presRef = ref(db, 'presence/' + Net.uid + '/' + TAB_ID);
     onValue(ref(db, '.info/connected'), s => { Net.roomOn = !!s.val(); if (Net.roomOn) onDisconnect(Net.presRef).remove(); H.onStatus(); });
     onValue(ref(db, 'presence'), snap => { buildPeers(snap.val() || {}); H.onPeers(); }, () => { Net.peers = []; H.onPeers(); });
-    subscribeRecords();
+    subscribeRecords(); watchAnchor();
     Net.session = null; netRefresh();
     Net.loading = false; Net.dbError = '';
   } catch (e) {
@@ -3634,9 +3614,7 @@ function buildPeers(val) {
   Net.peers = out;
 }
 async function ensureSession() {
-  let c = cycleAt(serverNow());
-  if (!c && !GP_LAB) { startRotation(CIRCUIT_ID); netRefresh(); c = Net.session; }   // first one in: this circuit opens the rotation
-  if (!c) return null;
+  const c = cycleAt(serverNow());
   return serverNow() < c.endAt ? c : cycleAt(c.startAt + CYCLE_MS);
 }
 function submitTime(rec) {
@@ -3653,8 +3631,7 @@ function sendPresence(p) {
   if (!Net.online || !Net.presRef) return;
   const { set, remove, serverTimestamp } = Net.fb;
   if (!p.r) { remove(Net.presRef).catch(() => { }); return; }
-  // r: 1 racing (position in s), 2 on the podium between two sessions (only the rotation in s)
-  set(Net.presRef, { n: cleanNick(p.n), c: p.c | 0, r: p.r === 2 ? 2 : 1, s: p.s, t: serverTimestamp() }).catch(() => { });
+  set(Net.presRef, { n: cleanNick(p.n), c: p.c | 0, r: 1, s: p.s, t: serverTimestamp() }).catch(() => { });
 }
 
 // ===================== Game =====================
@@ -3692,7 +3669,11 @@ function colorCss(i) { return '#' + new THREE.Color(CAR_COLORS[i % CAR_COLORS.le
 async function boot() {
   // circuit: production always runs the default one; the lab build lets you pick (#id in the address)
   if (GP_LAB) selectCircuit(CIRCUITS[location.hash.slice(1)] ? location.hash.slice(1) : (GP_LAB_START || CIRCUIT_DEFAULT));
-  else selectCircuit(circuitAt(Date.now()));   // corrected with the server clock as soon as Firebase answers
+  else {
+    selectCircuit(circuitAt(Date.now()));   // corrected with the server clock as soon as Firebase answers
+    try { Net.picking = new URLSearchParams(location.search).has('reset'); } catch (e) { }
+    Net.pickId = CIRCUIT_ID;
+  }
   try { await Promise.race([Promise.all([document.fonts.load('italic 800 60px Saira'), document.fonts.load('700 60px Saira')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
   liveryInit();
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
@@ -3772,7 +3753,7 @@ function switchCircuit(id, picked) {
   G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null; G.lastRankSig = '';
   setupCircuitUI(); sizeMinimap(); renderLobbyStatus(); renderRank();
   if (keep) restartRun(true);
-  if (!picked && Net.session && (G.mode === 'lobby' || G.mode === 'ended')) toast('Nueva sesión en el <b>' + esc(CIRCUIT.name) + '</b>', 4000);
+  if (!picked && !Net.picking && (G.mode === 'lobby' || G.mode === 'ended')) toast('Nueva sesión en el <b>' + esc(CIRCUIT.name) + '</b>', 4000);
 }
 function onResize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sizeMinimap(); }
 
@@ -3814,7 +3795,6 @@ function setupUI() {
   addEventListener('pointerdown', () => audio.resume()); addEventListener('keydown', () => audio.resume());
   setInterval(() => {
     checkColorClash(); renderLobbyStatus(); renderRank(); if (Net.autoCycle && G.mode === 'ended') renderNextBox();
-    if (!GP_LAB && G.mode === 'ended' && !Net.session) { toLobby(); toast('Terminó la rotación. Elegí el circuito para arrancar otra.', 5000); }
   }, 1000);
   renderRank(); renderLobbyStatus();
 }
@@ -3862,7 +3842,7 @@ function setupCircuitUI() {
   }
 }
 // production: may the driver in the lobby choose the circuit? (nobody is running a rotation)
-function canPick() { return !GP_LAB && !Net.session && !(Net.loading && Net.online); }
+function canPick() { return !GP_LAB && Net.picking; }
 // ---------- circuit picker (production lobby, nobody racing): one card per circuit with its outline ----------
 const OUTLINES = {};
 function circuitOutline(id) {
@@ -3901,7 +3881,7 @@ function buildPickCards() {
       + `<span class="info"><span class="kick">Gran Premio de</span><b class="nm"></b><span class="meta">${o.km} km · ${c.corners} curvas</span>`
       + `<span class="tags">${circuitTags(c).map(t => `<i>${t}</i>`).join('')}</span><span class="rec" data-rec></span></span><span class="sel">Arranca acá</span>`;
     b.querySelector('.nm').textContent = place;
-    b.addEventListener('click', () => { if (Net.session) return; if (id !== CIRCUIT_ID) { setLobbyPick(id); switchCircuit(id, true); } buildPickCards(); });
+    b.addEventListener('click', () => { if (!Net.picking) return; Net.pickId = id; if (id !== CIRCUIT_ID) switchCircuit(id, true); buildPickCards(); renderLobbyStatus(); });
     box.appendChild(b);
   }
   box.querySelectorAll('.card').forEach(b => { const on = b.dataset.id === CIRCUIT_ID; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
@@ -3934,12 +3914,7 @@ function renderLobbyStatus() {
     txt.innerHTML = '<strong>Sesión en curso.</strong> ' + (n === 0 ? 'No hay nadie en pista ahora.' : n === 1 ? '1 piloto en pista.' : n + ' pilotos en pista.');
   } else if (betweenSessions()) {
     st.classList.remove('live'); clk.textContent = fmtClock(nextSessionIn());
-    const nn = nextCircuitName();
-    txt.innerHTML = nn ? '<strong>Aguardá unos segundos.</strong> ' + (GP_LAB ? 'La próxima sesión' : 'El ' + esc(nn)) + ' arranca enseguida; vas a poder salir a pista cuando empiece.'
-      : '<strong>Terminó la rotación.</strong> En unos segundos vas a poder elegir el circuito para arrancar otra.';
-  } else if (!GP_LAB) {
-    st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
-    txt.innerHTML = '<strong>No hay nadie corriendo.</strong> Elegí el circuito: arranca una sesión de ' + SESSION_MIN + ' minutos y después siguen los demás, uno por sesión.';
+    txt.innerHTML = '<strong>Aguardá unos segundos.</strong> ' + (GP_LAB ? 'La próxima sesión' : 'El ' + esc(nextCircuitName() || CIRCUIT.name)) + ' arranca enseguida; vas a poder salir a pista cuando empiece.';
   } else {
     st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
     txt.innerHTML = '<strong>Sin sesión activa.</strong> Al salir a pista arrancan ' + SESSION_MIN + ' minutos para todos.';
@@ -3949,9 +3924,13 @@ function renderLobbyStatus() {
     $('pickBox').classList.toggle('hidden', !show); $('lobby').classList.toggle('wide', show);
     if (show && (!G.lastTopRec || performance.now() - G.lastTopRec > 60000)) { G.lastTopRec = performance.now(); fetchTopRecords(buildPickCards); }
   }
-  const full = n >= MAX_RACERS && G.mode === 'lobby', wait = betweenSessions();
+  if (canPick()) {   // ?reset: whatever is running, the chosen circuit starts from zero for everybody
+    st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
+    txt.innerHTML = '<strong>Reiniciar la rotación.</strong> Elegí el circuito: la sesión vuelve a empezar de cero ahí para todos los conectados y después sigue la rotación de siempre.';
+  }
+  const full = n >= MAX_RACERS && G.mode === 'lobby', wait = betweenSessions() && !canPick();
   $('goBtn').disabled = full || wait;
-  $('goBtn').textContent = full ? 'Pista completa (10 de 10)' : wait ? (nextCircuitName() ? 'Arranca en ' : 'Elegís en ') + fmtClock(nextSessionIn()) : 'Salir a pista';
+  $('goBtn').textContent = canPick() ? 'Arrancar en ' + (CIRCUIT.place || CIRCUIT.name) + ' para todos' : full ? 'Pista completa (10 de 10)' : wait ? 'Arranca en ' + fmtClock(nextSessionIn()) : 'Salir a pista';
   const note = $('lobbyNote'); let msg = '';
   if (full) msg = 'Hay 10 pilotos corriendo. Mirá la carrera y entrá cuando se libere un lugar.';
   else if (GP_LAB) msg = 'Versión de prueba de circuitos: se corre solo, sin ranking compartido. Los tiempos quedan en esta pantalla.';
@@ -4050,6 +4029,11 @@ function renderRank() {
 function onSession() {
   const s = Net.session;
   setupCircuitUI();
+  if (Net.anchorChanged) {
+    Net.anchorChanged = false;
+    toast('Se reinició la rotación: ahora se corre en el <b>' + esc(CIRCUIT.name) + '</b>', 5000);
+    if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') { setTimeout(() => { if (G.mode !== 'lobby') enterRace(); }, 0); }
+  }
   if (s && s.id !== G.sessionId && sessionActive(s)) {
     const wasEnded = G.mode === 'ended';
     if (G.sessionId && (G.mode === 'ended' || G.mode === 'lobby')) toast('Empezó una sesión nueva de ' + SESSION_MIN + ' minutos');
@@ -4099,6 +4083,15 @@ function checkColorClash() {
 // ---------- flow ----------
 async function enterRace() {
   audio.init();
+  if (canPick() && G.mode === 'lobby') {   // ?reset: write the new start, wait until it comes back from the database
+    $('goBtn').disabled = true; G.entering = true;
+    const id = Net.pickId || CIRCUIT_ID, was = Net.anchor.start;
+    try { await resetRotation(id); } catch (e) { console.warn('reset', e); }
+    for (let k = 0; k < 40 && Net.online && Net.anchor.start === was; k++) await new Promise(r => setTimeout(r, 100));
+    Net.picking = false; Net.anchorChanged = false; G.entering = false;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+    netRefresh(); renderLobbyStatus();
+  }
   if (G.mode === 'lobby' && betweenSessions()) { renderLobbyStatus(); return; }   // wait for the next circuit
   if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); renderLobbyStatus(); return; }
   $('goBtn').disabled = true; $('againBtn').disabled = true; G.entering = true;
@@ -4158,8 +4151,7 @@ function endSession() {
   if (Net.autoCycle) renderNextBox();
   $('results').classList.remove('hidden');
   if (myPos === 1) audio.chime(true);
-  if (GP_LAB || !Net.rot) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
-  G.lastPodiumPresence = 0;
+  sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false;
 }
 
 // ---------- timing events ----------
@@ -4458,11 +4450,8 @@ function frame(dt, now) {
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
       const r2 = v => Math.round(v * 100) / 100;
-      sendPresence({ n: G.nick, c: G.colorIdx, r: 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, ...rotPresence()] });
+      sendPresence({ n: G.nick, c: G.colorIdx, r: 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0] });
       G.presenceRacing = true;
-    } else if (G.mode === 'ended' && !GP_LAB && Net.rot && betweenSessions()) {
-      // on the podium: say we are still in this rotation (once a second), so whoever arrives now joins it
-      if (now - (G.lastPodiumPresence || 0) > 1000) { G.lastPodiumPresence = now; sendPresence({ n: G.nick, c: G.colorIdx, r: 2, s: [0, 0, 0, 0, 0, G.joinAt || 0, ...rotPresence()] }); G.presenceRacing = true; }
     } else if (G.presenceRacing) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
   }
   if (G.mode !== 'lobby') updateHud(now);
