@@ -1152,7 +1152,10 @@ function makeTerrain(tr) {
   const flatS = s => s < (tr.stand ? tr.stand[1] + 60 : 330) || s > tr.L - 140;
   const info = (x, z) => {
     let best = 1e18, b = 0, emin = 1e9; const R2 = (KERB_OUT + 9) ** 2;
-    for (let k = 0; k < m; k++) { const dx = x - cx[k], dz = z - cz[k], d = dx * dx + dz * dz; if (d < best) { best = d; b = k; } if (d < R2 && ce[k] < emin) emin = ce[k]; }
+    for (let k = 0; k < m; k++) { const dx = x - cx[k], dz = z - cz[k], d = dx * dx + dz * dz; if (d < best) { best = d; b = k; } }
+    // lowest OTHER stretch of track close by (more than 40 m away along the lap): only there the ground has to dip
+    for (let k = 0; k < m; k++) { const along = Math.abs(ci[k] - ci[b]), a2 = Math.min(along, n - along) * tr.ds; if (a2 < 40) continue;
+      const dx = x - cx[k], dz = z - cz[k]; if (dx * dx + dz * dz < R2 && ce[k] < emin) emin = ce[k]; }
     let bi = ci[b]; best = 1e18;
     for (let q = -step; q <= step; q++) { const i = (ci[b] + q + n) % n, dx = x - tr.P[i * 2], dz = z - tr.P[i * 2 + 1], d = dx * dx + dz * dz; if (d < best) { best = d; bi = i; } }
     const dx = x - tr.P[bi * 2], dz = z - tr.P[bi * 2 + 1], side = dx * tr.N[bi * 2] + dz * tr.N[bi * 2 + 1] >= 0 ? 1 : -1;
@@ -1160,7 +1163,8 @@ function makeTerrain(tr) {
   };
   const hills = (x, z) => { let a = 0, f = 1 / 170, amp = 1; for (let o = 0; o < 3; o++) { a += (nz(x * f + o * 17.3, z * f - o * 9.1) - 0.5) * amp; f *= 2.1; amp *= 0.5; } return a; };
   const height = (x, z) => {
-    const { dd, i, side, emin } = info(x, z), e = tr.elev[i] - 0.04, w0 = (tr.wall ? tr.wall(i, side) : WALL) + 1.5;
+    const { dd, i, side, emin } = info(x, z), w0 = (tr.wall ? tr.wall(i, side) : WALL) + 1.5;
+    const e = tr.elev[i] - 0.04;
     // the mesh interpolates between vertices 4 m apart: where two stretches of track at different heights come close
     // (the V of a hairpin on a slope), stay under the lower one so the grass never pokes through the asphalt
     const cap = emin - 0.3;
@@ -1181,6 +1185,16 @@ function terrainGeometry(tr, T) {
   for (let r = 0; r < nzz; r++) for (let c = 0; c < nx; c++) { const k = r * nx + c, x = xs[c], z = zs[r];
     pos[k * 3] = x; pos[k * 3 + 1] = T.height(x, z); pos[k * 3 + 2] = z; uv[k * 2] = (x - X0) / (X1 - X0); uv[k * 2 + 1] = 1 - (z - Z0) / (Z1 - Z0); }
   for (let r = 0; r < nzz - 1; r++) for (let c = 0; c < nx - 1; c++) { const a = r * nx + c, b2 = a + 1, d = a + nx, e = d + 1; idx.push(a, d, b2, b2, d, e); }
+  // the grid is 4 m and the asphalt follows the track exactly: wherever a ground triangle would come up through the
+  // road (inside tight bends on a slope), lower just that triangle's corners under it
+  const cell = (v, arr) => { let lo = 0, hi = arr.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (arr[mid] <= v) lo = mid; else hi = mid; } return lo; };
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < tr.n; i++) for (let d = -KERB_OUT; d <= KERB_OUT + 1e-6; d += 1.2) {
+    const x = tr.P[i * 2] + tr.N[i * 2] * d, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * d, c = cell(x, xs), r = cell(z, zs);
+    const fx = (x - xs[c]) / (xs[c + 1] - xs[c]), fz = (z - zs[r]) / (zs[r + 1] - zs[r]), a = r * nx + c, b2 = a + 1, dd = a + nx, e = dd + 1;
+    const tri = fx + fz <= 1 ? [[a, 1 - fx - fz], [b2, fx], [dd, fz]] : [[b2, 1 - fz], [dd, 1 - fx], [e, fx + fz - 1]];
+    let h = 0; for (const [k, w] of tri) h += pos[k * 3 + 1] * w;
+    const over = h - (tr.height(i, d) - 0.05); if (over > 0) for (const [k] of tri) pos[k * 3 + 1] -= over;
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals(); g.userData.world = true; g.userData.size = X1 - X0; return g;
 }
