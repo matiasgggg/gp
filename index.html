@@ -1279,6 +1279,64 @@ function addGravel(scene, tr, R, aniso) {
   const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; scene.add(mesh);
 }
 
+// Instanced meshes (trees, crowd, seats...) are split into chunks of `cell` metres, each with a bounding sphere that
+// really covers its instances, so the camera and the sun's shadow camera skip whatever is out of view. The chunks share
+// the original vertex buffers; nothing changes on screen.
+function chunkInstances(root, cell) {
+  const list = []; root.traverse(o => { if (o.isInstancedMesh && o.count > 1) list.push(o); });
+  const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), col = new THREE.Color();
+  for (const im of list) {
+    const g = im.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    const c0 = g.boundingSphere.center, r0 = g.boundingSphere.radius, size = im.userData.chunk || cell, groups = new Map();
+    for (let k = 0; k < im.count; k++) { im.getMatrixAt(k, m4); p.copy(c0).applyMatrix4(m4); const key = Math.floor(p.x / size) + ',' + Math.floor(p.z / size); let a = groups.get(key); if (!a) groups.set(key, a = []); a.push(k); }
+    const parent = im.parent; if (!parent) continue;
+    for (const ids of groups.values()) {
+      const geo = new THREE.BufferGeometry(); for (const nm in g.attributes) geo.setAttribute(nm, g.attributes[nm]); if (g.index) geo.setIndex(g.index);
+      const m = new THREE.InstancedMesh(geo, im.material, ids.length), ctr = new THREE.Vector3(), pts = [];
+      ids.forEach((k, j) => { im.getMatrixAt(k, m4); m.setMatrixAt(j, m4); if (im.instanceColor) { im.getColorAt(k, col); m.setColorAt(j, col); }
+        m4.decompose(p, q, sc); const pc = c0.clone().applyMatrix4(m4); pts.push([pc, r0 * Math.max(sc.x, sc.y, sc.z)]); ctr.add(pc); });
+      ctr.divideScalar(pts.length); let rad = 0; for (const [pc, r] of pts) rad = Math.max(rad, pc.distanceTo(ctr) + r);
+      geo.boundingSphere = new THREE.Sphere(ctr, rad); geo.boundingBox = null;
+      m.castShadow = im.castShadow; m.receiveShadow = im.receiveShadow; m.renderOrder = im.renderOrder; m.name = im.name; m.frustumCulled = true;
+      m.position.copy(im.position); m.quaternion.copy(im.quaternion); m.scale.copy(im.scale);
+      parent.add(m);
+    }
+    parent.remove(im);
+  }
+}
+
+// Big merged meshes that run all round the circuit (catch fence, light rig, ground...) are cut into pieces of `cell`
+// metres by triangle position, so only the pieces in view are drawn. Same triangles, same materials.
+function chunkMeshes(root, cell, minTris, minRadius) {
+  const list = [];
+  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.frustumCulled || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || Array.isArray(o.material)) return;
+    const g = o.geometry; if (!g || !g.attributes.position || (g.groups && g.groups.length) || g.morphAttributes && Object.keys(g.morphAttributes).length) return;
+    const t = (g.index ? g.index.count : g.attributes.position.count) / 3; if (t < minTris) return;
+    if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius < minRadius) return; list.push(o); });
+  const v = new THREE.Vector3();
+  for (const o of list) {
+    const g = o.geometry, P = g.attributes.position, idx = g.index ? g.index.array : null, nT = (idx ? idx.length : P.count) / 3, groups = new Map();
+    o.updateMatrixWorld(true);
+    for (let t = 0; t < nT; t++) {
+      let x = 0, z = 0; for (let c = 0; c < 3; c++) { const vi = idx ? idx[t * 3 + c] : t * 3 + c; v.fromBufferAttribute(P, vi).applyMatrix4(o.matrixWorld); x += v.x; z += v.z; }
+      const key = Math.floor(x / 3 / cell) + ',' + Math.floor(z / 3 / cell); let a = groups.get(key); if (!a) groups.set(key, a = []); a.push(t);
+    }
+    if (groups.size < 2) continue;
+    for (const tris of groups.values()) {
+      const remap = new Map(), newIdx = [], names = Object.keys(g.attributes), out = {}; names.forEach(n => out[n] = []);
+      for (const t of tris) for (let c = 0; c < 3; c++) { const vi = idx ? idx[t * 3 + c] : t * 3 + c; let ni = remap.get(vi);
+        if (ni === undefined) { ni = remap.size; remap.set(vi, ni); for (const n of names) { const A = g.attributes[n]; for (let q = 0; q < A.itemSize; q++) out[n].push(A.array[vi * A.itemSize + q]); } }
+        newIdx.push(ni); }
+      const ng = new THREE.BufferGeometry();
+      for (const n of names) { const A = g.attributes[n]; ng.setAttribute(n, new THREE.BufferAttribute(new A.array.constructor(out[n]), A.itemSize, A.normalized)); }
+      ng.setIndex(newIdx); ng.computeBoundingSphere();
+      const m = new THREE.Mesh(ng, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder; m.name = o.name;
+      m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); o.parent.add(m);
+    }
+    o.parent.remove(o); g.dispose();
+  }
+}
+
 function buildWorld(scene, tr, renderer) {
   const R = rng(20261224);
   const W = { lights: [], cpPosts: [], anim: [] };
@@ -2365,6 +2423,7 @@ function buildWorld(scene, tr, renderer) {
     for (let gx = tr.bounds.cx - ext; gx <= tr.bounds.cx + ext; gx += cell) for (let gz2 = tr.bounds.cz - ext; gz2 <= tr.bounds.cz + ext; gz2 += cell) {
       const x = gx + (RC() - 0.5) * 8, z = gz2 + (RC() - 0.5) * 8, w = 18 + RC() * 20, d = 18 + RC() * 20, half = Math.hypot(w, d) / 2;
       const dt = W.distToTrack(x, z); if (dt < WALL + 9 + half || isBlocked(x, z, half + 6)) continue;
+      if (dt > 230 && RC() < 0.5) continue;   // far from the track only every other block (they are dark shapes against the sky)
       const far = Math.min(1, Math.max(0, (dt - 60) / 400));
       let h = 10 + RC() * 26 + far * RC() * 90; if (RC() < 0.06 + far * 0.12) h = 90 + RC() * 110;   // a few towers, taller further away
       const k = h > 70 ? (RC() < 0.6 ? 2 : 1) : (RC() < 0.6 ? 0 : 1), ry = (RC() - 0.5) * 0.08;
@@ -2484,18 +2543,18 @@ function buildWorld(scene, tr, renderer) {
     return !(d < 22 || isBlocked(x, z, 2) || W.inLake(x, z, 3) || treePos.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 26)); };
   const pickKind = () => { let u = TR(); for (let k = 0; k < species.length; k++) { u -= species[k].share; if (u <= 0) return k; } return 0; };
   // groves: a centre, one dominant species, trees scattered around it
-  for (let g = 0, tries = 0; g < 75 && tries < 8000; tries++) {
+  for (let g = 0, tries = 0; g < 52 && tries < 8000; tries++) {
     const cx = tr.bounds.x0 - 180 + TR() * (tr.bounds.x1 - tr.bounds.x0 + 360), cz = tr.bounds.z0 - 180 + TR() * (tr.bounds.z1 - tr.bounds.z0 + 360);
     const d = W.distToTrack(cx, cz); if (d < 34 || W.inLake(cx, cz, 10) || (d > 130 && TR() < 0.6)) continue;   // groves mostly close to the track, where they are seen
     g++; const main = pickKind(), n = 7 + Math.floor(TR() * 10), rad = 11 + TR() * 15;
-    for (let k = 0; k < n * 3 && treePos.length < 600; k++) {
+    for (let k = 0; k < n * 3 && treePos.length < 420; k++) {
       const a = TR() * 6.28, r = rad * Math.sqrt(TR()), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
       if (okTree(x, z)) treePos.push([x, z, 0.95 + TR() * 0.65, TR() < 0.75 ? main : pickKind()]);
       if (treePos.filter(p => Math.hypot(p[0] - cx, p[1] - cz) < rad + 2).length >= n) break;
     }
   }
   // a few loose trees between the groves
-  for (let k = 0, tries = 0; k < 60 && tries < 3000; tries++) { const x = tr.bounds.x0 - 120 + TR() * (tr.bounds.x1 - tr.bounds.x0 + 240), z = tr.bounds.z0 - 120 + TR() * (tr.bounds.z1 - tr.bounds.z0 + 240); if (W.distToTrack(x, z) > 90) continue; if (okTree(x, z)) { treePos.push([x, z, 0.95 + TR() * 0.65, pickKind()]); k++; } }
+  for (let k = 0, tries = 0; k < 40 && tries < 3000; tries++) { const x = tr.bounds.x0 - 120 + TR() * (tr.bounds.x1 - tr.bounds.x0 + 240), z = tr.bounds.z0 - 120 + TR() * (tr.bounds.z1 - tr.bounds.z0 + 240); if (W.distToTrack(x, z) > 90) continue; if (okTree(x, z)) { treePos.push([x, z, 0.95 + TR() * 0.65, pickKind()]); k++; } }
   const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
   { const q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     species.forEach((sp, kind) => {
@@ -2506,7 +2565,7 @@ function buildWorld(scene, tr, renderer) {
         m4.compose(pv, q, sv); trees.setMatrixAt(k, m4);
         const tv = 0.85 + TR() * 0.3; col.setRGB(tv * (0.92 + TR() * 0.14), tv, tv * (0.9 + TR() * 0.1)); trees.setColorAt(k, col);
       });
-      trees.castShadow = true; trees.receiveShadow = true; trees.frustumCulled = false; scene.add(trees);
+      trees.castShadow = true; trees.receiveShadow = true; trees.userData.chunk = 220; scene.add(trees);
     });
     W.treeCount = treePos.length; }
 
@@ -2543,6 +2602,8 @@ function buildWorld(scene, tr, renderer) {
     ring(R0 + 300, 600, MH, 0.3, MH > 110);   // far ridges: taller, hazy
     ring(R0, 380, MH * 0.5, 0.12, false);    // near rolling hills
   }
+  chunkInstances(scene, 150);
+  chunkMeshes(scene, 320, 40000, 260);
   // material colours above were authored in sRGB: convert them once to linear
   const seen = new Set();
   scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (seen.has(m) || m.isShaderMaterial) continue; seen.add(m); if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } });
@@ -3680,7 +3741,7 @@ async function boot() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // redrawn only when needed (frame())
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.3, 3000);
   buildCircuitWorld();
@@ -4436,15 +4497,19 @@ function frame(dt, now) {
   world.cpPosts.forEach(p => { p.t = Math.max(0, p.t - dt * 0.8); p.mat.emissiveIntensity = 0.25 + p.t * 3; });
   // shadows follow focus
   const focus = mine.group.visible ? mine.group.position : tmpV.set(track.bounds.cx, 0, track.bounds.cz);
-  const ext = mine.group.visible ? 55 : Math.round(track.bounds.ext * 0.9); const scam = world.sun.shadow.camera;
-  // snap the shadow frustum to its texel grid so scenery shadows don't shimmer while driving
-  const sd = world.sunDir, texel = 2 * ext / world.sun.shadow.mapSize.x;
+  const ext = mine.group.visible ? 59 : Math.round(track.bounds.ext * 0.9); const scam = world.sun.shadow.camera;
+  // snap the shadow frustum to its texel grid so scenery shadows don't shimmer while driving; while racing it snaps to
+  // whole steps of ~4 m (the frustum is 4 m wider to cover it), so the shadow map is only redrawn when it moves a step
+  // (nothing that moves casts a sun shadow: the cars use their own soft shadow), plus once a second for the waving flags
+  const sd = world.sunDir, texel0 = 2 * ext / world.sun.shadow.mapSize.x, texel = mine.group.visible ? texel0 * Math.max(1, Math.round(4 / texel0)) : texel0;
   const ux = sd.z, uz = -sd.x, ul = Math.hypot(ux, uz) || 1; // horizontal axis perpendicular to the sun
   const vx = -sd.x * sd.y, vy = sd.x * sd.x + sd.z * sd.z, vz = -sd.z * sd.y, vl2 = Math.hypot(vx, vy, vz) || 1;
   const fu = Math.round((focus.x * ux + focus.z * uz) / ul / texel) * texel, fv = Math.round((focus.x * vx + focus.z * vz) / vl2 / texel) * texel, fd = focus.x * sd.x + focus.z * sd.z;
   const fxs = ux / ul * fu + vx / vl2 * fv + sd.x * fd, fys = vy / vl2 * fv + sd.y * fd, fzs = uz / ul * fu + vz / vl2 * fv + sd.z * fd;
   world.sun.position.set(fxs + sd.x * 150, fys + sd.y * 150, fzs + sd.z * 150); world.sun.target.position.set(fxs, fys, fzs);
   if (scam.right !== ext) { scam.left = -ext; scam.right = ext; scam.top = ext; scam.bottom = -ext; scam.updateProjectionMatrix(); }
+  const skey = fu + ',' + fv + ',' + ext;
+  if (skey !== G.shadowKey || world !== G.shadowWorld || ++G.shadowFrames >= 60) { renderer.shadowMap.needsUpdate = true; G.shadowKey = skey; G.shadowWorld = world; G.shadowFrames = 0; }
   // presence
   if (now - G.lastPresence > Net.presenceMs) {
     G.lastPresence = now;
