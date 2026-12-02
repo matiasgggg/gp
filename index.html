@@ -3681,19 +3681,20 @@ function onTimes(changes) {
 }
 function onPeers() { checkColorClash(); renderLobbyStatus(); renderRank(); }
 
-// ---------- automatic car designs: four of them, never repeated on track while one is free ----------
+// ---------- automatic car designs: four of them, at random, never repeated on track while one is free ----------
 function strHash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function otherRacers() { return Net.peers.filter(p => !p.sameTab && p.presence && p.presence.r === 1); }
 // join time travels as a 6th number in the position array (no change to the database rules needed)
 function joinOf(p) { const s = p.presence && p.presence.s; return Array.isArray(s) && typeof s[5] === 'number' ? s[5] : Infinity; }
 function colorOf(p) { return Math.abs(p.presence.c | 0) % CAR_COLORS.length; }
 function designCounts() { const n = new Array(CAR_COLORS.length).fill(0); for (const p of otherRacers()) n[colorOf(p)]++; return n; }
-// the first design nobody on track is using, in order (blue, red, Alpine, black); null when all four are taken
-function freeColor() { const n = designCounts(); const c = n.findIndex(v => v === 0); return c < 0 ? null : c; }
-// from the 5th racer on a design has to repeat: the least used one
+const pickAny = list => list[Math.floor(Math.random() * list.length)];
+// a design nobody on track is using, at random; null when all four are taken
+function freeColor() { const free = designCounts().map((v, c) => v === 0 ? c : -1).filter(c => c >= 0); return free.length ? pickAny(free) : null; }
+// from the 5th racer on a design has to repeat: one of the least used, at random
 function pickColor() {
   const f = freeColor(); if (f != null) return f;
-  const n = designCounts(); let best = 0; for (let c = 1; c < n.length; c++) if (n[c] < n[best]) best = c; return best;
+  const n = designCounts(), min = Math.min(...n); return pickAny(n.map((v, c) => v === min ? c : -1).filter(c => c >= 0));
 }
 function paintMine() { if (mine.liveryKey !== CAR_COLORS[G.colorIdx].livery) setLivery(mine, CAR_COLORS[G.colorIdx].livery); }
 function checkColorClash() {
