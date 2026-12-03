@@ -233,6 +233,37 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .vote.compact .vote-next { font-size: 18px; margin: 2px 0 6px; }
 @media (max-width: 720px) { .khint span { display: none; } .khint { padding: 0 6px; } .vote { top: calc(env(safe-area-inset-top, 0px) + 70px); } }
 
+/* race mode (?race): room in the lobby, info box on track */
+.race-lobby { margin: 0 0 14px; }
+.race-lobby.hidden { display: none; }
+.rl-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.rl-head b { font-size: 17px; font-weight: 800; font-style: italic; font-stretch: 75%; text-transform: uppercase; letter-spacing: .03em; color: var(--red); }
+.rl-head span { font-size: 13px; color: var(--ink-2); }
+.rl-circs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.rl-c { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.rl-c b { font-size: 17px; font-weight: 800; font-style: italic; font-stretch: 70%; line-height: 1.05; }
+.rl-c span { font-size: 12px; color: var(--ink-2); }
+.rl-c.on { border-color: var(--red); box-shadow: 0 0 0 3px rgba(215, 38, 46, 0.16); }
+.rl-c.on b { color: var(--red); }
+.rl-c:disabled { cursor: default; }
+.rl-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rl-list.hidden { display: none; }
+.rl-list li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.rl-list li i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.rl-list li em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: .04em; }
+.rl-msg { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; }
+.go.start { background: #1f9d55; letter-spacing: .06em; }
+.race-box { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 92px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 28px)); padding: 14px 16px; border-radius: 16px; background: rgba(9, 16, 28, 0.86); border: 1px solid var(--hud-line); color: var(--hud-ink); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 4; }
+.race-box.hidden { display: none; }
+.race-box b { display: block; font-size: 22px; font-weight: 800; font-style: italic; font-stretch: 70%; text-transform: uppercase; color: #ffd21a; }
+.race-box p { margin: 4px 0 0; font-size: 14px; opacity: .9; }
+.race-box ol { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.race-box ol.hidden { display: none; }
+.race-box li { display: grid; grid-template-columns: 22px 10px 1fr auto; align-items: center; gap: 8px; font-size: 14px; padding: 3px 6px; border-radius: 6px; }
+.race-box li.me { background: rgba(255,255,255,0.1); }
+.race-box li i { width: 10px; height: 10px; border-radius: 50%; }
+#hud.spect .hud-bc, #hud.spect #gauge, #hud.spect .gauge, #hud.spect .keyhints { display: none; }
+
 </style>
 </head>
 <body>
@@ -252,7 +283,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     </div>
     <aside class="tower" id="rank" aria-live="polite" aria-label="Ranking de la sesión">
       <div class="tw-head"><span class="tw-lbl" id="twLbl">SESIÓN</span><span class="tw-sep"></span><span class="tw-clock num" id="sclock">10:00</span></div>
-      <div class="tw-sub">MEJOR VUELTA</div>
+      <div class="tw-sub" id="twSub">MEJOR VUELTA</div>
       <ol class="tw-list" id="rankList"></ol>
       <p class="tw-empty hidden" id="rankEmpty"></p>
     </aside>
@@ -263,6 +294,12 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     <div class="circ hidden" id="circPick" role="group" aria-label="Circuito"></div>
     <h1 id="ttl">Gran Premio<span id="ttlSub">de Rosario</span></h1>
     <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
+    <div class="race-lobby hidden" id="raceLobby">
+      <div class="rl-head"><b>Modo carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span></div>
+      <div class="rl-circs" id="rlCircs" role="group" aria-label="Circuito de la carrera"></div>
+      <ol class="rl-list hidden" id="rlList" aria-label="Pilotos en la sala"></ol>
+      <p class="rl-msg" id="rlMsg"></p>
+    </div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Conectando con la pista…</span><span class="clock num" id="statusClock"></span></div>
     <div class="entry">
       <div class="entry-name"><label class="f" for="nick">Tu nombre de piloto</label>
@@ -291,6 +328,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
       <div class="vote-mine" id="voteMine"></div>
       <div class="vote-hint">Apretá <kbd>V</kbd> para votar</div>
     </div>
+    <div class="race-box hidden" id="raceBox" aria-live="polite"><b id="rbTtl"></b><p id="rbMsg"></p><ol id="rbList" class="hidden"></ol></div>
     <div class="lapflash hidden" id="lapflash"><div class="big num" id="lfBig"></div><div class="sub" id="lfSub"></div></div>
     <div class="hud-bl">
       <div class="cog-menu hidden" id="cogMenu">
@@ -1522,6 +1560,18 @@ function buildWorld(scene, tr, renderer) {
   for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.0), gridMat); leg.rotation.x = -Math.PI / 2; leg.position.set(s * 1.17, 0, 2.95 + 0.11); slot.add(leg); }
   slot.position.set(tr.P[iS * 2], 0.035 + tr.height(iS, 0), tr.P[iS * 2 + 1]); slot.rotation.y = Math.atan2(tr.T[iS * 2], tr.T[iS * 2 + 1]);
   slot.children.forEach(m => { m.receiveShadow = true; m.renderOrder = 3; }); scene.add(slot);
+  // F1 starting grid behind the line (the race mode lines the cars up here): 10 staggered slots with their number
+  for (let p = 0; p < 10; p++) {
+    const g = raceGridSlot(tr, p), i = Math.floor(g.s / tr.ds) % tr.n, sl = slot.clone();
+    sl.position.set(tr.P[i * 2] + tr.N[i * 2] * g.lat, 0.035 + tr.height(i, g.lat), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * g.lat);
+    sl.rotation.y = Math.atan2(tr.T[i * 2], tr.T[i * 2 + 1]);
+    const nc = makeCanvas(64, 64), n2 = nc.getContext('2d'); n2.fillStyle = '#f2f4f7'; n2.font = '800 44px Saira, Arial, sans-serif'; n2.textAlign = 'center'; n2.textBaseline = 'middle'; n2.fillText(String(p + 1), 32, 34);
+    const nt = new THREE.CanvasTexture(nc); nt.encoding = THREE.sRGBEncoding;
+    const ng = new THREE.PlaneGeometry(0.9, 0.9); ng.rotateX(-Math.PI / 2); ng.rotateY(Math.PI);
+    const num = new THREE.Mesh(ng, new THREE.MeshStandardMaterial({ map: nt, transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+    num.position.set(Math.sign(g.lat) * 1.85, 0, 2.6); num.renderOrder = 3; sl.add(num);
+    scene.add(sl);
+  }
 
   // ---------- barriers with sponsor boards ----------
   // four sponsors (Tienda Nube left out): each 512 px logo panel of the atlas sits in a 640 px slot, its edge colour
@@ -4227,7 +4277,7 @@ function buildPeers(val) {
       const key = uid + '/' + tab, sig = JSON.stringify(p.s) + p.r + p.n + p.c;
       const prev = cache[key];
       const updatedAt = prev && prev.sig === sig ? prev.updatedAt : now;
-      const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => p.s[i]) : null);
+      const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => p.s[i]) : null);
       const presence = { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: sArr };
       cache[key] = { sig, updatedAt }; seen[key] = 1;
       out.push({ peer: key, by: uid, isMe: uid === Net.uid, sameTab: uid === Net.uid && tab === TAB_ID, kind: 'viewer', guest: false, presence, updatedAt });
@@ -4254,7 +4304,437 @@ function sendPresence(p) {
   if (!Net.online || !Net.presRef) return;
   const { set, remove, serverTimestamp } = Net.fb;
   if (!p.r) { remove(Net.presRef).catch(() => { }); return; }
-  set(Net.presRef, { n: cleanNick(p.n), c: p.c | 0, r: 1, s: p.s, t: serverTimestamp() }).catch(() => { });
+  set(Net.presRef, { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: p.s, t: serverTimestamp() }).catch(() => { });   // r: 1 on track, 2 on track in race mode, 3 in the race room
+}
+
+// ===================== Race mode (?race in the address) =====================
+// One shared room in Firebase (race/room, written by its host) plus one node per driver (race/players/<uid>).
+//  lobby: the first one in creates the room and picks the circuit; the others join; with 2+ drivers the host presses
+//         COMENZAR (the roster is frozen then: whoever joins later watches and goes into the next race).
+//  qualy: everybody runs 2 timed laps at once, as ghosts (no contact); the best lap of each sets the grid.
+//  race:  F1 grid behind the line, standing start with the 5 lights (synced on the server clock), 6 laps, cars
+//         collide. When the leader takes the flag, everybody else finishes at their next crossing of the line.
+//  done:  classification and podium; the host can start another one (and change the circuit).
+// Nothing of this touches the times of the normal sessions or the records. On track the presence goes out with
+// r = 2 (normal clients only draw r = 1), and the position array carries the race code (s[7]) and the distance
+// covered from the line (s[8]); r = 3 is "in the race lobby / watching".
+const RACE_MODE = !GP_LAB && (() => { try { return new URLSearchParams(location.search).has('race'); } catch (e) { return false; } })();
+const RACE_LAPS = 6, QUALY_LAPS = 2, QUALY_MAX_MS = 4 * 60000, RACE_TAIL_MS = 90000, RACE_MAX_MS = 20 * 60000;
+const ROOM_HB_MS = 5000, ROOM_STALE_MS = 20000, GRID_LEAD_MS = 7000;
+const R = { room: null, players: {}, key: '', phase: null, onTrack: false, q: null, dist: 0, lastS: null, laps: -1, fin: null,
+  leaderT: new Map(), leaderMax: -1e9, goAt: 0, lastHb: 0, lastPres: 0, spect: false, lastWrite: 0, me: {} };
+
+// F1 grid: slot p (0 = pole) behind the line, staggered left/right, 8 m apart
+function raceGridSlot(tr, p) { return { s: ((tr.sLine - 9 - p * 8) % tr.L + tr.L) % tr.L, lat: (p % 2 ? 1 : -1) * 2.4 }; }
+
+function raceLive() { return !!R.room && serverNow() - (R.room.hb || 0) < ROOM_STALE_MS; }
+function raceIsHost() { return !!R.room && R.room.host === Net.uid; }
+function raceConnected(uid) { return uid === Net.uid || Net.peers.some(p => p.by === uid); }
+function raceMembers() {   // joined this room and connected now
+  if (!R.room) return [];
+  return Object.keys(R.players).filter(u => R.players[u] && R.players[u].rid === R.room.id && raceConnected(u))
+    .sort((a, b) => (R.players[a].j || 0) - (R.players[b].j || 0));
+}
+function raceJoined() { const p = R.players[Net.uid]; return !!(R.room && p && p.rid === R.room.id); }
+function raceRoster() { return R.room && R.room.roster ? R.room.roster.split(',').filter(Boolean) : []; }
+function raceInRoster() { return raceRoster().includes(Net.uid); }
+function raceCode() { return R.room ? (Math.floor(R.room.id / 1000) % 1000000) * 100 + (R.room.race % 100) : 0; }
+function raceP(uid) { const p = R.players[uid]; return p && R.room && p.rid === R.room.id && p.race === R.room.race ? p : null; }
+function raceName(uid) { if (uid === Net.uid) return myName(); const p = R.players[uid]; return p ? displayName(uid, cleanNick(p.n)) : '—'; }
+function raceColor(uid) { if (uid === Net.uid) return G.colorIdx; const p = R.players[uid]; return p ? Math.abs(p.c | 0) % CAR_COLORS.length : 0; }
+function raceFmt(ms) { return fmt(Math.max(0, ms) / 1000, true); }
+
+// ---------- Firebase ----------
+function raceInit() {
+  const wait = () => {
+    if (!Net.online || !Net.fb) { if (Net.dbError) { raceRenderLobby(); return; } setTimeout(wait, 200); return; }
+    const { ref, onValue } = Net.fb;
+    onValue(ref(Net.db, 'race/room'), s => { R.room = s.val(); raceOnRoom(); });
+    onValue(ref(Net.db, 'race/players'), s => { R.players = s.val() || {}; raceOnRoom(); });
+    setInterval(raceTick, 500);
+  };
+  wait();
+}
+function raceWriteRoom(patch) {
+  const { ref, set, serverTimestamp } = Net.fb, r = Object.assign({}, R.room || {}, patch);
+  const o = { host: Net.uid, nick: myName().slice(0, 18), circuit: r.circuit, phase: r.phase, id: r.id, race: r.race | 0, at: r.at || 0, hold: r.hold || 0,
+    laps: RACE_LAPS, roster: r.roster || '', grid: r.grid || '', hb: serverTimestamp() };
+  R.lastHb = performance.now();
+  return set(ref(Net.db, 'race/room'), o).catch(e => { console.warn('sala', e); toast('No se pudo actualizar la sala de carrera', 2500); });
+}
+function raceWriteMe(patch) {
+  if (!R.room) return;
+  const { ref, set, serverTimestamp } = Net.fb;
+  if (R.me.rid !== R.room.id || R.me.race !== R.room.race) R.me = { rid: R.room.id, race: R.room.race, j: R.me.rid === R.room.id ? R.me.j : Math.round(serverNow()) };
+  Object.assign(R.me, patch);
+  const o = { n: (G.nick || myName()).slice(0, 18), c: G.colorIdx, rid: R.room.id, race: R.room.race, j: R.me.j, at: serverTimestamp() };
+  for (const k of ['q', 'qd', 'f', 'lp']) if (typeof R.me[k] === 'number' && isFinite(R.me[k])) o[k] = R.me[k];
+  return set(ref(Net.db, 'race/players/' + Net.uid), o).catch(e => console.warn('piloto', e));
+}
+
+// ---------- lobby ----------
+function raceCreate(circuit) {
+  const id = Math.round(serverNow());
+  R.me = {};
+  return raceWriteRoom({ circuit, phase: 'lobby', id, race: 0, at: 0, roster: '', grid: '' }).then(() => raceJoin());
+}
+function raceJoin() {
+  if (!G.nick) { G.nick = ($('nick').value || '').trim().slice(0, 18) || 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
+  return raceWriteMe({});
+}
+function raceStart() {
+  const m = raceMembers(); if (!raceIsHost() || m.length < 2 || R.room.phase !== 'lobby') return;
+  raceWriteRoom({ phase: 'qualy', race: (R.room.race | 0) + 1, at: Math.round(serverNow()), roster: m.join(','), grid: '' });
+}
+// the lobby's big button
+function raceGoBtn() {
+  audio.init();
+  if (!Net.online) return;
+  if (!raceLive() || !R.room) { raceCreate(G.pickCirc || CIRCUIT_ID); return; }
+  if (!raceJoined()) { raceJoin(); return; }
+  if (raceIsHost() && R.room.phase === 'lobby') raceStart();
+  else if (R.room.phase === 'done' && raceIsHost()) raceWriteRoom({ phase: 'lobby', roster: '', grid: '' });
+}
+function raceRenderLobby() {
+  const box = $('raceLobby'); if (!box) return;
+  box.classList.remove('hidden'); $('status').classList.add('hidden');
+  const live = raceLive(), host = raceIsHost(), joined = raceJoined(), ph = R.room && live ? R.room.phase : null, m = raceMembers();
+  // circuit: the host chooses (also before creating the room); the others see it
+  const canChoose = !live || (host && ph === 'lobby');
+  const cur = live ? R.room.circuit : (G.pickCirc || CIRCUIT_ID);
+  const cb = $('rlCircs'), sig = rotationList().join() + cur + canChoose;
+  if (cb.dataset.sig !== sig) {
+    cb.dataset.sig = sig; cb.textContent = '';
+    for (const id of rotationList()) {
+      if (!canChoose && id !== cur) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rl-c' + (id === cur ? ' on' : ''); b.disabled = !canChoose;
+      b.innerHTML = `<b></b><span></span>`; b.children[0].textContent = CIRCUITS[id].place || CIRCUITS[id].name; b.children[1].textContent = CIRCUITS[id].corners + ' curvas';
+      b.addEventListener('click', () => { b.blur(); if (live && host) raceWriteRoom({ circuit: id }); else { G.pickCirc = id; if (id !== CIRCUIT_ID) switchCircuit(id, true); raceRenderLobby(); } });
+      cb.appendChild(b);
+    }
+  }
+  const ol = $('rlList'); ol.textContent = '';
+  for (const u of m) {
+    const li = document.createElement('li'); const ch = document.createElement('i'); ch.style.background = colorCss(raceColor(u));
+    const nm = document.createElement('span'); nm.textContent = raceName(u) + (u === Net.uid ? ' (vos)' : '');
+    li.append(ch, nm); if (u === R.room.host) { const h = document.createElement('em'); h.textContent = 'anfitrión'; li.appendChild(h); }
+    ol.appendChild(li);
+  }
+  ol.classList.toggle('hidden', !live || !m.length);
+  let msg = '', btn = '', dis = false;
+  if (!Net.online) { msg = Net.dbError ? 'No se pudo conectar con la pista.' : 'Conectando con la pista…'; btn = 'Conectando…'; dis = true; }
+  else if (!live) { msg = 'No hay ninguna carrera armada: elegí el circuito y creá la sala. Los demás entran con el mismo enlace.'; btn = 'Crear la carrera'; }
+  else if (!joined) {
+    msg = ph === 'lobby' ? (R.room.nick ? R.room.nick + ' armó una carrera en el ' + CIRCUITS[R.room.circuit].name + '.' : 'Hay una carrera armada.') + ' Sumate antes de que arranque.'
+      : 'Hay una carrera en curso: sumate y la mirás; entrás en la próxima.';
+    btn = 'Sumarme a la carrera';
+  } else if (ph === 'lobby') {
+    if (host) { msg = m.length < 2 ? 'Esperando pilotos: con 2 o más podés largar. Pasales el enlace con ?race.' : m.length + ' pilotos listos. Cuando quieras, largá.'; btn = 'COMENZAR'; dis = m.length < 2; }
+    else { msg = 'Estás adentro. Esperando que ' + (R.room.nick || 'el anfitrión') + ' largue la carrera.'; btn = 'Esperando al anfitrión'; dis = true; }
+  } else if (ph === 'done') { msg = host ? 'Terminó la carrera. Podés armar otra (y cambiar el circuito).' : 'Terminó la carrera. Esperando que el anfitrión arme otra.'; btn = host ? 'Armar otra carrera' : 'Esperando al anfitrión'; dis = !host; }
+  else { msg = raceInRoster() ? 'Tu carrera está en curso.' : 'Hay una carrera en curso: la estás mirando y entrás en la próxima.'; btn = raceInRoster() ? 'Volver a la pista' : 'Mirando la carrera'; dis = true; }
+  $('rlMsg').textContent = msg;
+  $('goBtn').textContent = btn; $('goBtn').disabled = dis;
+  $('goBtn').classList.toggle('start', btn === 'COMENZAR');
+}
+
+// ---------- room changes: follow the phase ----------
+function raceOnRoom() {
+  if (R.room && R.room.phase === 'race') R.goAt = R.room.at + 5000 + (R.room.hold || 0);
+  if (R.room && raceLive() && R.room.circuit && R.room.circuit !== CIRCUIT_ID && CIRCUITS[R.room.circuit]) switchCircuit(R.room.circuit, true);
+  const live = raceLive(), key = live ? R.room.phase + ':' + R.room.race + ':' + R.room.id : 'none';
+  if (key !== R.key) {
+    const prev = R.key; R.key = key; R.phase = live ? R.room.phase : null;
+    if (!live || R.phase === 'lobby') raceToLobby();
+    else if (R.phase === 'qualy') { if (raceInRoster()) raceStartQualy(); else raceSpectate(); }
+    else if (R.phase === 'race') { if (raceInRoster()) raceStartGrid(); else raceSpectate(); }
+    else if (R.phase === 'done') raceShowResults();
+    if (prev && R.phase === 'qualy' && raceInRoster()) toast('¡Arranca la Qualy! Tenés 2 vueltas.', 2600);
+  }
+  if (G.mode === 'lobby') raceRenderLobby();
+  renderRank();
+}
+function raceToLobby() {
+  R.onTrack = false; R.spect = false; $('raceBox').classList.add('hidden'); $('hud').classList.remove('spect');
+  if (G.mode !== 'lobby') { G.mode = 'lobby'; sim.locked = true; mine.group.visible = false; $('hud').classList.add('hidden'); $('results').classList.add('hidden'); }
+  $('lobby').classList.remove('hidden'); raceRenderLobby();
+}
+function raceEnterTrack() {
+  if (!G.joinAt) G.joinAt = Math.round(serverNow());
+  G.colorIdx = pickColor(); paintMine();
+  $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden'); $('hud').classList.remove('spect');
+  if (document.activeElement) document.activeElement.blur(); window.focus();
+  mine.group.visible = true; R.onTrack = true; R.spect = false;
+  G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.wheelSplit = null;
+}
+function raceStartQualy() {
+  raceEnterTrack(); R.q = { laps: 0, best: null }; R.fin = null;
+  raceWriteMe({ q: undefined, qd: 0, f: undefined, lp: undefined }); delete R.me.q; delete R.me.f; delete R.me.lp;
+  restartRun(true);
+  raceBox('Qualy', 'Dos vueltas cronometradas. Tu mejor vuelta define tu lugar en la grilla. Sin choques.', null);
+  setTimeout(() => { if (R.phase === 'qualy') $('raceBox').classList.add('hidden'); }, 4500);
+}
+function raceStartGrid() {
+  raceEnterTrack();
+  const order = (R.room.grid || '').split(',').filter(Boolean);
+  let p = order.indexOf(Net.uid); if (p < 0) p = order.length;
+  const slot = raceGridSlot(track, p), i = Math.floor(slot.s / track.ds) % track.n;
+  sim.place(track, slot.s);
+  sim.x += track.N[i * 2] * slot.lat; sim.z += track.N[i * 2 + 1] * slot.lat; sim.px = sim.x; sim.pz = sim.z;
+  const nr = trackNearest(track, i, sim.x, sim.z, 3); sim.s = nr.s; sim.d = nr.d;
+  sim.locked = true; timer.reset(); G.camH = sim.h; G.acc = 0; G.mode = 'waiting';
+  let ds = sim.s - track.sLine; while (ds > track.L / 2) ds -= track.L; while (ds < -track.L / 2) ds += track.L;
+  R.dist = ds; R.lastS = sim.s; R.laps = Math.floor(R.dist / track.L); R.fin = null; R.leaderT = new Map(); R.leaderMax = -1e9;
+  R.lit = -1;
+  $('lights').classList.remove('hidden'); $('lights').querySelectorAll('i').forEach(x => x.classList.remove('on'));
+  $('delta').classList.add('hidden'); $('lapflash').classList.add('hidden');
+  raceBox('Carrera', `Largás ${p + 1}º. ${RACE_LAPS} vueltas, con choques. Cuidado en la primera curva.`, null);
+}
+function raceSpectate() {
+  R.onTrack = false; R.spect = true; mine.group.visible = false; sim.locked = true; G.mode = 'lobby';
+  $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden'); $('hud').classList.add('spect');
+  raceBox(R.phase === 'qualy' ? 'Qualy en curso' : 'Carrera en curso', raceJoined() ? 'La estás mirando: entrás en la próxima carrera. Esc para volver a la sala.' : 'La estás mirando. Esc para volver a la sala y sumarte para la próxima.', null);
+}
+function raceLeave() {   // Esc: back to the room (on track that means abandoning)
+  if (R.onTrack && (R.phase === 'qualy' || R.phase === 'race')) toast('Abandonaste: quedás afuera de esta carrera', 2500);
+  R.onTrack = false; R.spect = false; G.mode = 'ended'; raceToLobby();
+}
+function raceBox(title, msg, rows) {
+  const b = $('raceBox'); b.classList.remove('hidden');
+  $('rbTtl').textContent = title; $('rbMsg').textContent = msg || '';
+  const ol = $('rbList'); ol.textContent = '';
+  for (const r of rows || []) { const li = document.createElement('li'); if (r.me) li.className = 'me'; li.innerHTML = '<span class="num"></span><i></i><span></span><span class="num"></span>'; li.children[0].textContent = r.pos; li.children[1].style.background = colorCss(r.c); li.children[2].textContent = r.name; li.children[3].textContent = r.val; ol.appendChild(li); }
+  ol.classList.toggle('hidden', !(rows && rows.length));
+}
+
+// ---------- timing: qualy laps and the race ----------
+function raceOnTimer(e) {   // called for every lap event while on track; returns the text under the lap time
+  if (R.phase === 'qualy' && R.q && (e.type === 'lap' || e.type === 'invalid')) {
+    R.q.laps++;
+    if (e.type === 'lap') { const t = Math.round(e.t * 1000) / 1000; if (R.q.best == null || t < R.q.best) R.q.best = t; }
+    raceWriteMe({ q: R.q.best == null ? undefined : R.q.best, qd: R.q.laps }); if (R.q.best == null) delete R.me.q;
+    if (R.q.laps >= QUALY_LAPS) {
+      setTimeout(() => { if (R.phase === 'qualy' && R.onTrack) { G.mode = 'ended'; sim.locked = true; raceQualyBox(); } }, 1800);
+      return 'Qualy terminada' + (R.q.best != null ? ': tu mejor vuelta ' + fmt(R.q.best) : '');
+    }
+    return 'Qualy: vuelta ' + R.q.laps + ' de ' + QUALY_LAPS;
+  }
+  if (R.phase === 'race' && e.type === 'lap') return 'Vuelta ' + Math.max(1, Math.min(RACE_LAPS, R.laps)) + ' de ' + RACE_LAPS;
+  return null;
+}
+function raceQualyRows() {
+  const rows = raceRoster().map(u => { const p = raceP(u); const q = u === Net.uid && R.q ? R.q.best : p && typeof p.q === 'number' ? p.q : null; const qd = u === Net.uid && R.q ? R.q.laps : p ? p.qd | 0 : 0; return { u, q, qd, name: raceName(u), c: raceColor(u), me: u === Net.uid }; });
+  rows.sort((a, b) => (a.q == null ? 1e9 : a.q) - (b.q == null ? 1e9 : b.q));
+  return rows;
+}
+function raceQualyBox() {
+  const rows = raceQualyRows(), left = rows.filter(r => r.qd < QUALY_LAPS && raceConnected(r.u)).length;
+  raceBox('Qualy', left ? 'Esperando que terminen ' + left + (left === 1 ? ' piloto' : ' pilotos') + '…' : 'Armando la grilla…',
+    rows.map((r, i) => ({ pos: i + 1, c: r.c, name: r.name, val: r.q != null ? fmt(r.q) : r.qd >= QUALY_LAPS ? 'sin tiempo' : 'en pista', me: r.me })));
+}
+// standings: finished first (more laps, then earlier), then by distance covered
+function raceStandings() {
+  const now = serverNow(), rows = [];
+  const distOf = u => { if (u === Net.uid) return R.dist; const p = Net.peers.find(x => x.by === u && x.presence && x.presence.r === 2 && Array.isArray(x.presence.s) && x.presence.s[7] === raceCode()); return p && typeof p.presence.s[8] === 'number' ? p.presence.s[8] : null; };
+  for (const u of raceRoster()) {
+    const p = raceP(u), f = u === Net.uid && R.fin != null ? R.fin.f : p && typeof p.f === 'number' ? p.f : null, lp = u === Net.uid && R.fin != null ? R.fin.lp : p ? p.lp | 0 : 0;
+    const d = distOf(u);
+    rows.push({ u, f, lp, d: d == null ? (f != null ? lp * track.L : -1e9) : d, name: raceName(u), c: raceColor(u), me: u === Net.uid, on: raceConnected(u) && (d != null || f != null) });
+  }
+  const grid = R.room && R.room.grid ? R.room.grid.split(',') : [], gi = u => { const i = grid.indexOf(u); return i < 0 ? 99 : i; };
+  if (R.phase === 'race' && now < R.goAt + 1500) { rows.sort((a, b) => gi(a.u) - gi(b.u)); for (const r of rows) r.gap = ''; return rows; }
+  rows.sort((a, b) => (a.f != null) !== (b.f != null) ? (a.f != null ? -1 : 1) : a.f != null ? (b.lp - a.lp || a.f - b.f) : b.d - a.d);
+  // time gaps from when the leader passed the same point (seen from here), like the F1 tower
+  const lead = rows[0];
+  for (const r of rows) {
+    if (r === lead) { r.gap = null; continue; }
+    if (r.f != null && lead.f != null) { r.gap = r.lp < lead.lp ? '+' + (lead.lp - r.lp) + ' V' : '+' + ((r.f - lead.f) / 1000).toFixed(3); continue; }
+    if (!r.on) { r.gap = 'ABA'; continue; }
+    const lapsDown = Math.floor((lead.d - r.d) / track.L);
+    if (lapsDown >= 1) { r.gap = '+' + lapsDown + ' V'; continue; }
+    const t = R.leaderT.get(Math.floor(r.d / 5)); r.gap = t != null ? '+' + ((now - t) / 1000).toFixed(1) : '';
+  }
+  return rows;
+}
+function raceTrackLeader() {   // remember when the leader passed every 5 m (from lights out)
+  if (R.phase !== 'race' || serverNow() < R.goAt) { R.leaderT = new Map(); R.leaderMax = -1e9; return; }
+  let max = -1e9; for (const r of raceStandings()) if (r.f == null && r.d > max) max = r.d;
+  if (max > R.leaderMax && max > -1e8) { const now = serverNow(), c1 = Math.floor(max / 5); for (let c = Math.max(Math.floor(R.leaderMax / 5) + 1, c1 - 400); c <= c1; c++) if (!R.leaderT.has(c)) R.leaderT.set(c, now); R.leaderMax = max; }
+}
+
+// ---------- every frame, after the physics ----------
+function raceAfterPhysics(dt) {
+  if (R.phase === 'race' && R.onTrack) {
+    // lights out on the server clock
+    const now = serverNow();
+    if (G.mode === 'waiting') {
+      const lit = now < R.room.at ? 0 : Math.min(5, Math.floor((now - R.room.at) / 1000) + 1);
+      if (lit !== R.lit) { R.lit = lit; const ls = $('lights').children; for (let i = 0; i < 5; i++) ls[i].classList.toggle('on', i < lit); if (lit > 0) audio.beep(520, 0.12, 0.14, 'square'); }
+      world.startBulbs.forEach(b => b.mat.emissiveIntensity = b.k < lit ? 3.2 : 0);
+      if (now < R.room.at) { $('banner').textContent = 'Largada en ' + Math.ceil((R.room.at - now) / 1000); $('banner').classList.remove('hidden'); G.bannerUntil = performance.now() + 400; }
+      if (now >= R.goAt) {
+        G.mode = 'racing'; sim.locked = false; R.lit = 0; $('lights').querySelectorAll('i').forEach(x => x.classList.remove('on'));
+        world.startBulbs.forEach(b => b.mat.emissiveIntensity = 0);
+        setTimeout(() => { if (G.mode === 'racing') $('lights').classList.add('hidden'); }, 500);
+        audio.beep(1040, 0.3, 0.2, 'square'); $('raceBox').classList.add('hidden'); planSparks();
+      }
+    }
+    if (G.mode === 'racing') {
+      // distance covered from the line (unwrapped), laps, the flag
+      let ds = sim.s - R.lastS; while (ds > track.L / 2) ds -= track.L; while (ds < -track.L / 2) ds += track.L;
+      R.dist += ds; R.lastS = sim.s;
+      const laps = Math.floor(R.dist / track.L);
+      if (laps > R.laps) {
+        R.laps = laps;
+        const leaderDone = raceRoster().some(u => u !== Net.uid && raceP(u) && typeof raceP(u).f === 'number');
+        if (laps >= RACE_LAPS || (leaderDone && laps >= 1)) {
+          R.fin = { f: Math.round(now - R.goAt), lp: laps }; raceWriteMe({ f: R.fin.f, lp: laps });
+          G.mode = 'ended'; sim.locked = true; audio.chime(true);
+          setTimeout(() => { if (R.phase === 'race') raceFinishBox(); }, 600);
+        } else if (laps >= 1) banner(laps === RACE_LAPS - 1 ? 'Última vuelta' : 'Vuelta ' + (laps + 1) + ' de ' + RACE_LAPS, 1600);
+      }
+      raceCollide();
+    }
+  }
+}
+// car-to-car contact: each car is two circles (front and rear axle zones); I push my own car out and take the
+// impulse of an equal-mass, slightly elastic hit. The other driver's game does the same with mine.
+function raceCollide() {
+  const fx = Math.sin(sim.h), fz = Math.cos(sim.h), RC = 1.02, OFF = 1.35;
+  for (const rc of G.remote.values()) {
+    if (!rc.race || Math.hypot(rc.x - sim.x, rc.z - sim.z) > 6.5) continue;
+    const ox = Math.sin(rc.h), oz = Math.cos(rc.h);
+    let best = null;
+    for (const a of [1, -1]) for (const b of [1, -1]) {
+      const ax = sim.x + fx * OFF * a, az = sim.z + fz * OFF * a, bx = rc.x + ox * OFF * b, bz = rc.z + oz * OFF * b;
+      const dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz);
+      if (d < 2 * RC && (!best || d < best.d)) best = { d, nx: d > 1e-4 ? dx / d : -fx, nz: d > 1e-4 ? dz / d : -fz, a };
+    }
+    if (!best) continue;
+    const pen = 2 * RC - best.d;
+    sim.x += best.nx * pen * 0.55; sim.z += best.nz * pen * 0.55; sim.px += best.nx * pen * 0.55; sim.pz += best.nz * pen * 0.55;
+    const rv = rc.v || 0, vrel = (sim.vx - ox * rv) * best.nx + (sim.vz - oz * rv) * best.nz;
+    if (vrel < 0) {
+      const J = -(1 + 0.3) * vrel / 2;
+      sim.vx += J * best.nx; sim.vz += J * best.nz;
+      // a touch on the nose or the tail turns the car a little
+      const side = best.nx * Math.cos(sim.h) - best.nz * Math.sin(sim.h);
+      sim.h += Math.max(-0.12, Math.min(0.12, -side * best.a * J * 0.025));
+      sim.impact = Math.max(sim.impact || 0, J * 1.4); G.shakeKick = Math.min(1, J * 0.08);
+    }
+  }
+}
+function raceFinishBox() {
+  const rows = raceStandings(), pos = rows.findIndex(r => r.me) + 1;
+  raceBox(pos === 1 ? '¡Ganaste!' : 'Bandera a cuadros', pos ? `Terminaste ${pos}º. Esperando a los demás…` : 'Esperando a los demás…',
+    rows.map((r, i) => ({ pos: i + 1, c: r.c, name: r.name, val: i === 0 ? (r.f != null ? raceFmt(r.f) : '') : r.gap || '', me: r.me })));
+}
+function raceShowResults() {
+  R.onTrack = false; R.spect = false; G.mode = 'ended'; sim.locked = true;
+  $('raceBox').classList.add('hidden'); $('hud').classList.remove('spect'); $('lights').classList.add('hidden'); $('delta').classList.add('hidden'); $('banner').classList.add('hidden');
+  const rows = raceStandings();
+  const pod = $('podium'); pod.textContent = '';
+  [1, 0, 2].forEach(k => {
+    const r = rows[k], d = document.createElement('div'); d.className = 'p' + (k + 1);
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = k + 1;
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r ? r.name : '–';
+    const tm = document.createElement('div'); tm.className = 'tm num'; tm.textContent = r ? (k === 0 ? (r.f != null ? raceFmt(r.f) : '') : r.gap || '') : '';
+    d.append(n, nm, tm); pod.appendChild(d);
+  });
+  const ol = $('resList'); ol.textContent = '';
+  rows.slice(3, 10).forEach((r, i) => { const li = document.createElement('li'); if (r.me) li.className = 'me'; li.innerHTML = `<span class="num">${i + 4}</span><span></span><span class="num">${esc(r.gap || '')}</span>`; li.children[1].textContent = r.name; ol.appendChild(li); });
+  const pos = rows.findIndex(r => r.me) + 1;
+  $('resTtl').textContent = 'Resultado de la carrera';
+  $('resLead').textContent = !rows.length ? 'Nadie terminó la carrera.' : pos === 1 ? '¡Ganaste la carrera en el ' + CIRCUIT.name + '!' : pos > 0 ? `Terminaste ${pos}º de ${rows.length}. Ganó ${rows[0].name}.` : `Ganó ${rows[0].name}.`;
+  $('resNextBox').classList.add('hidden'); $('resBtns').classList.remove('hidden');
+  $('againBtn').textContent = raceIsHost() ? 'Armar otra carrera' : 'Esperando al anfitrión'; $('againBtn').disabled = !raceIsHost();
+  $('homeBtn').textContent = 'Volver a la sala';
+  $('lobby').classList.add('hidden'); $('hud').classList.remove('hidden'); $('results').classList.remove('hidden');
+  if (pos === 1) audio.chime(true);
+}
+
+// ---------- every half second: host duties, takeover, presence while not on track ----------
+function raceTick() {
+  if (!Net.online) return;
+  const now = serverNow(), live = raceLive();
+  // the host keeps the room alive
+  if (raceIsHost() && live && performance.now() - R.lastHb > ROOM_HB_MS) { R.lastHb = performance.now(); Net.fb.set(Net.fb.ref(Net.db, 'race/room/hb'), Net.fb.serverTimestamp()).catch(() => { }); }
+  // host gone: the first connected driver of the room takes it over (the rules allow it once the room is stale)
+  if (R.room && !live && raceJoined()) {
+    const m = raceMembers(); if (m[0] === Net.uid && performance.now() - (R.lastTake || 0) > 5000) { R.lastTake = performance.now(); raceWriteRoom({}); }
+  }
+  if (raceIsHost() && live) {
+    const roster = raceRoster(), on = roster.filter(raceConnected);
+    if (R.room.phase === 'qualy') {
+      const done = on.every(u => { const p = raceP(u); return u === Net.uid ? R.q && R.q.laps >= QUALY_LAPS || !R.onTrack : p && (p.qd | 0) >= QUALY_LAPS; });
+      if ((done && on.length) || !on.length || now - R.room.at > QUALY_MAX_MS) {
+        const rows = raceQualyRows(), grid = rows.map(r => r.u);
+        raceWriteRoom({ phase: on.length >= 1 ? 'race' : 'done', at: Math.round(now + GRID_LEAD_MS), hold: Math.round(300 + Math.random() * 1200), grid: grid.join(',') });
+      }
+    } else if (R.room.phase === 'race') {
+      const go = R.goAt;
+      const fins = roster.map(raceP).filter(p => p && typeof p.f === 'number');
+      const running = on.filter(u => !(raceP(u) && typeof raceP(u).f === 'number') && !(u === Net.uid && R.fin));
+      const firstFin = fins.length ? go + Math.min(...fins.map(p => p.f)) : null;
+      if (now > go && (!running.length || (firstFin && now - firstFin > RACE_TAIL_MS) || now - go > RACE_MAX_MS)) raceWriteRoom({ phase: 'done', at: Math.round(now) });
+    }
+  }
+  // the boxes that update by themselves
+  if (R.onTrack && G.mode === 'ended' && R.phase === 'qualy') raceQualyBox();
+  if (R.onTrack && G.mode === 'ended' && R.phase === 'race' && R.fin) raceFinishBox();
+  raceTrackLeader();
+  // presence while in the room or watching (on track it goes out every frame from main.js)
+  if (!R.onTrack && performance.now() - R.lastPres > 5000) { R.lastPres = performance.now(); sendPresence({ n: G.nick || myName(), c: G.colorIdx, r: 3, s: null }); G.presenceRacing = false; }
+  if (G.mode === 'lobby' && !R.spect) raceRenderLobby();
+  renderRank();
+}
+
+// ---------- tower ----------
+function raceRenderTower() {
+  const ol = $('rankList');
+  let rows = [], lbl = 'CARRERA', clock = '';
+  if (R.phase === 'qualy') {
+    lbl = 'QUALY'; clock = fmtClock(Math.max(0, R.room.at + QUALY_MAX_MS - serverNow()));
+    const q = raceQualyRows(); const b = q.find(r => r.q != null);
+    rows = q.map((r, i) => ({ pos: i + 1, c: r.c, name: r.name, me: r.me, val: r.q == null ? (r.qd >= QUALY_LAPS ? 'S/T' : '—') : i === 0 || !b ? fmt(r.q) : '+' + (r.q - b.q).toFixed(3) }));
+  } else if (R.phase === 'race' || R.phase === 'done') {
+    const st = raceStandings(), lead = st[0];
+    clock = 'V ' + Math.max(1, Math.min(RACE_LAPS, (lead ? Math.floor(Math.max(0, lead.d) / track.L) + 1 : 1))) + '/' + RACE_LAPS;
+    if (lead && lead.f != null) clock = 'FIN';
+    rows = st.map((r, i) => ({ pos: i + 1, c: r.c, name: r.name, me: r.me, val: i === 0 ? (r.f != null ? raceFmt(r.f) : 'Líder') : r.gap || '' }));
+  } else {
+    lbl = 'SALA'; clock = raceMembers().length + (raceMembers().length === 1 ? ' piloto' : ' pilotos');
+    rows = raceMembers().map((u, i) => ({ pos: i + 1, c: raceColor(u), name: raceName(u), me: u === Net.uid, val: u === (R.room && R.room.host) ? 'ANF' : '' }));
+  }
+  setText('twLbl', lbl); setText('sclock', clock); $('sclock').classList.remove('low'); setText('twSub', R.phase === 'qualy' ? 'MEJOR VUELTA' : R.phase === 'race' || R.phase === 'done' ? 'POSICIONES' : 'PILOTOS');
+  const sig = JSON.stringify(rows);
+  if (sig === G.lastRankSig) return;
+  G.lastRankSig = sig; ol.textContent = '';
+  for (const r of rows.slice(0, 10)) {
+    const li = document.createElement('li'); if (r.me) li.className = 'me'; li.title = r.name;
+    const p = document.createElement('span'); p.className = 'tw-pos'; p.textContent = r.pos;
+    const ch = document.createElement('span'); ch.className = 'tw-chip'; ch.style.background = colorCss(r.c);
+    const cd = document.createElement('span'); cd.className = 'tw-code'; cd.textContent = driverCode(r.name);
+    const t = document.createElement('span'); t.className = 'tw-time num'; t.textContent = r.val;
+    li.append(p, ch, cd, t); ol.appendChild(li);
+  }
+  $('rankEmpty').classList.toggle('hidden', rows.length > 0);
+  $('rankEmpty').textContent = raceLive() ? 'Todavía no hay pilotos en la sala.' : 'No hay ninguna carrera armada.';
+}
+
+// ---------- watching: chase camera on the leader ----------
+function raceSpectateCam(dt) {
+  if (!R.spect) return false;
+  let best = null, bd = -1e9;
+  for (const p of Net.peers) { if (!p.presence || p.presence.r !== 2 || !Array.isArray(p.presence.s) || p.presence.s[7] !== raceCode()) continue; const d = p.presence.s[8] || 0; const rc = G.remote.get(p.peer); if (rc && d > bd) { bd = d; best = rc; } }
+  if (!best) return false;
+  const fx = Math.sin(best.h), fz = Math.cos(best.h), y = (best.y || 0);
+  const k = 1 - Math.exp(-dt * 4);
+  R.camX = R.camX == null ? best.x - fx * 9 : R.camX + (best.x - fx * 9 - R.camX) * k;
+  R.camZ = R.camZ == null ? best.z - fz * 9 : R.camZ + (best.z - fz * 9 - R.camZ) * k;
+  camera.position.set(R.camX, y + 3.2, R.camZ); camera.up.set(0, 1, 0); camera.lookAt(best.x + fx * 6, y + 1, best.z + fz * 6);
+  if (camera.near !== 0.3) { camera.near = 0.3; camera.updateProjectionMatrix(); }
+  return true;
 }
 
 // ===================== Game =====================
@@ -4333,7 +4813,9 @@ async function boot() {
   setupUI(); setupInput(); setupCircuitUI();
   drawLeaderScreen(world, CIRCUIT.name, 'Esperando pilotos');
   addEventListener('resize', onResize);
-  netInit({ onSession, onTimes, onPeers, onCircuit: switchCircuit, onStatus: () => { renderLobbyStatus(); renderRank(); } });
+  if (RACE_MODE) { Net.autoCycle = false; $('voteHint').classList.add('hidden'); }
+  netInit({ onSession: () => { if (!RACE_MODE) onSession(); }, onTimes, onPeers, onCircuit: id => { if (!RACE_MODE) switchCircuit(id); }, onStatus: () => { renderLobbyStatus(); renderRank(); } });
+  if (RACE_MODE) raceInit();
   let last = performance.now();
   const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -4433,12 +4915,13 @@ function setupInput() {
     const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
     if (dirOf(e) && !typing) { e.preventDefault(); G.keys[dirOf(e)] = 1; }
     if (typing) { if (e.key === 'Enter' && G.mode === 'lobby') enterRace(); return; }
-    if ((e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
+    if (!RACE_MODE && (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
     if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) enterRace();
     if (e.key === 'Escape' && G.voteOpen) { hideVote(); return; }
+    if (e.key === 'Escape' && RACE_MODE && (R.spect || R.onTrack || G.mode === 'ended')) { raceLeave(); return; }
     if (e.key === 'Escape' && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) toLobby();
     if ((e.key === 'c' || e.key === 'C') && !e.repeat) toggleCamera();
-    if ((e.key === 'v' || e.key === 'V') && !e.repeat) voteKey();
+    if ((e.key === 'v' || e.key === 'V') && !e.repeat && !RACE_MODE) voteKey();
     if ((e.key === 'n' || e.key === 'N') && !e.repeat && G.voteOpen) castVote(false);
     if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
@@ -4497,6 +4980,7 @@ function showVote(open) {
 }
 function hideVote() { G.voteOpen = false; const el = $('votePanel'); if (el) el.classList.add('hidden'); }
 function checkVote() {
+  if (RACE_MODE) return;
   if (!racingNow() || G.sessionId == null) { if (!racingNow()) hideVote(); return; }
   if (G.voteSid != null && G.voteSid !== G.sessionId) { G.voteYes = false; G.voteSid = null; }
   const t = voteTally();
@@ -4511,7 +4995,9 @@ function checkVote() {
   if (GP_LAB) { location.hash = t.next; location.reload(); return; }
   startCircuitNow(t.next).catch(e => console.warn('votación', e));
 }
-function racersOnTrack() { return Net.peers.filter(p => !p.sameTab && p.presence && p.presence.r === 1).length; }
+// a car on my track: normal sessions use r = 1; the race mode r = 2 with the code of the race in s[7]
+function onTrackPeer(p) { if (!p.presence) return false; if (!RACE_MODE) return p.presence.r === 1; return p.presence.r === 2 && Array.isArray(p.presence.s) && p.presence.s[7] === raceCode(); }
+function racersOnTrack() { return Net.peers.filter(p => !p.sameTab && onTrackPeer(p)).length; }
 
 function setupCircuitUI() {
   $('ttlSub').textContent = 'de ' + (CIRCUIT.place || CIRCUIT.name);
@@ -4520,6 +5006,7 @@ function setupCircuitUI() {
   $('brandTxt').textContent = CIRCUIT.corners + ' curvas' + (next && next !== CIRCUIT_ID ? ' · después: ' + CIRCUITS[next].name : '');
   $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.' + (!GP_LAB && rotationList().length > 1 ? ' En cada sesión cambia el circuito.' : '');
   const box = $('circPick');
+  if (RACE_MODE) { $('leadTxt').textContent = 'Modo carrera: Qualy de ' + QUALY_LAPS + ' vueltas para armar la grilla y carrera a ' + RACE_LAPS + ' vueltas, con choques.'; $('brandTxt').textContent = CIRCUIT.corners + ' curvas · modo carrera'; }
   if (!GP_LAB) return;
   if (box.childElementCount) return; box.classList.remove('hidden');
   for (const id of Object.keys(CIRCUITS)) {
@@ -4541,6 +5028,7 @@ function renderNextBox() {
   setText('resNextClock', fmtClock(sessionActive() ? 0 : nextSessionIn()));
 }
 function renderLobbyStatus() {
+  if (RACE_MODE) { raceRenderLobby(); return; }
   const st = $('status'), txt = $('statusText'), clk = $('statusClock');
   const n = racersOnTrack();
   if (Net.loading && Net.online) { txt.textContent = 'Conectando con la pista…'; clk.textContent = ''; st.classList.remove('live'); }
@@ -4593,6 +5081,7 @@ function driverCode(name) {
 }
 // the tower's header: time left in the session (or to the next one, during the podium)
 function tickTowerClock() {
+  if (RACE_MODE) return;   // the race tower writes its own header
   let lbl = 'SESIÓN', left = SESSION_MS;
   if (Net.session && (G.mode === 'racing' || G.mode === 'countdown' || sessionActive())) left = Net.session.endAt - serverNow();
   else if (betweenSessions()) { lbl = 'PODIO'; left = nextSessionIn(); }
@@ -4600,7 +5089,30 @@ function tickTowerClock() {
   setText('twLbl', lbl); setText('sclock', fmtClock(Math.max(0, left)));
   $('sclock').classList.toggle('low', lbl === 'SESIÓN' && left < 30000);
 }
+function renderRecordsBox() {
+  // track record + 2nd and 3rd all-time (one entry per driver)
+  const best = {};
+  const addRec = (id, pb, nick) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick }; };
+  for (const r of (Net.records || [])) addRec(r.id, r.pb, r.nick);
+  for (const t of Net.times) addRec(t.id, t.pb, t.nick);
+  if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick);
+  const top = Object.values(best).sort((a, b) => a.pb - b.pb).slice(0, 3);
+  const recName = r => r.id === Net.uid || r.id === 'me' ? myName() + ' (vos)' : displayName(r.id, r.nick);
+  const rec = top[0];
+  $('recWho').textContent = rec ? recName(rec) : 'Todavía sin récord';
+  $('recTime').textContent = rec ? fmt(rec.pb) : '';
+  const more = $('recMore'); more.textContent = '';
+  top.slice(1).forEach((r, i) => {
+    const li = document.createElement('li');
+    const p = document.createElement('span'); p.className = 'rp'; p.textContent = (i + 2) + 'º';
+    const w = document.createElement('span'); w.className = 'rw'; w.textContent = recName(r);
+    const t = document.createElement('span'); t.className = 'rt num'; t.textContent = fmt(r.pb);
+    li.append(p, w, t); more.appendChild(li);
+  });
+  more.classList.toggle('hidden', top.length < 2);
+}
 function renderRank() {
+  if (RACE_MODE) { raceRenderTower(); if (G.recSig !== JSON.stringify(Net.records)) { G.recSig = JSON.stringify(Net.records); renderRecordsBox(); } return; }
   const rows = currentRows();
   const live = new Set(Net.peers.filter(p => p.presence && p.presence.r === 1 && p.by).map(p => p.by));
   if (G.mode === 'racing' || G.mode === 'countdown') live.add(Net.uid || 'me');
@@ -4625,26 +5137,7 @@ function renderRank() {
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
     $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión.' : (!GP_LAB && !Net.session) ? 'Sin sesión: elegí el circuito y salí a pista.' : Net.autoCycle ? 'La próxima sesión arranca enseguida.' : 'Sin sesión activa.';
-    // track record + 2nd and 3rd all-time (one entry per driver)
-    const best = {};
-    const addRec = (id, pb, nick) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick }; };
-    for (const r of (Net.records || [])) addRec(r.id, r.pb, r.nick);
-    for (const t of Net.times) addRec(t.id, t.pb, t.nick);
-    if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick);
-    const top = Object.values(best).sort((a, b) => a.pb - b.pb).slice(0, 3);
-    const recName = r => r.id === Net.uid || r.id === 'me' ? myName() + ' (vos)' : displayName(r.id, r.nick);
-    const rec = top[0];
-    $('recWho').textContent = rec ? recName(rec) : 'Todavía sin récord';
-    $('recTime').textContent = rec ? fmt(rec.pb) : '';
-    const more = $('recMore'); more.textContent = '';
-    top.slice(1).forEach((r, i) => {
-      const li = document.createElement('li');
-      const p = document.createElement('span'); p.className = 'rp'; p.textContent = (i + 2) + 'º';
-      const w = document.createElement('span'); w.className = 'rw'; w.textContent = recName(r);
-      const t = document.createElement('span'); t.className = 'rt num'; t.textContent = fmt(r.pb);
-      li.append(p, w, t); more.appendChild(li);
-    });
-    more.classList.toggle('hidden', top.length < 2);
+    renderRecordsBox();
     // gantry screen
     if (rows.length) drawLeaderScreen(world, 'Líder de la sesión', rows[0].name.slice(0, 16) + '  ' + fmt(rows[0].best));
     else drawLeaderScreen(world, CIRCUIT.name, sessionActive() ? 'Sesión en curso' : 'Esperando pilotos');
@@ -4679,7 +5172,7 @@ function onPeers() { checkColorClash(); renderLobbyStatus(); renderRank(); check
 
 // ---------- automatic car designs: four of them, at random, never repeated on track while one is free ----------
 function strHash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function otherRacers() { return Net.peers.filter(p => !p.sameTab && p.presence && p.presence.r === 1); }
+function otherRacers() { return Net.peers.filter(p => !p.sameTab && onTrackPeer(p)); }
 // join time travels as a 6th number in the position array (no change to the database rules needed)
 function joinOf(p) { const s = p.presence && p.presence.s; return Array.isArray(s) && typeof s[5] === 'number' ? s[5] : Infinity; }
 function colorOf(p) { return Math.abs(p.presence.c | 0) % CAR_COLORS.length; }
@@ -4708,6 +5201,7 @@ function checkColorClash() {
 
 // ---------- flow ----------
 async function enterRace() {
+  if (RACE_MODE) { raceGoBtn(); return; }
   audio.init();
   if (G.mode === 'lobby' && betweenSessions()) { renderLobbyStatus(); return; }   // wait for the next circuit
   if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); renderLobbyStatus(); return; }
@@ -4742,6 +5236,7 @@ function restartRun(first) {
   G.flashUntil = 0; G.deltaUntil = 0;
 }
 function toLobby() {
+  if (RACE_MODE) { raceLeave(); return; }
   G.mode = 'lobby'; sim.locked = true; mine.group.visible = false; G.voteYes = false; G.voteSid = null; hideVote();
   $('hud').classList.add('hidden'); $('results').classList.add('hidden'); $('lobby').classList.remove('hidden');
   sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false;
@@ -4789,6 +5284,7 @@ function sectorDone(k, t) {   // k: 0-based sector, t: its time
   showSector(k + 1, t, ref, cls);
 }
 function onTimerEvent(e) {
+  const rsub = RACE_MODE && (e.type === 'lap' || e.type === 'invalid') ? raceOnTimer(e) : null;
   if (e.type === 'cp') {
     const p = world.cpPosts[e.idx - 1]; if (p) p.t = 1;
     sectorDone(e.idx - 1, e.t - (e.idx > 1 ? timer.splits[e.idx - 2] : 0));
@@ -4803,10 +5299,10 @@ function onTimerEvent(e) {
     let cls = 'slow';
     if (improved) cls = (ob == null || t < ob) ? 'best' : 'pb';
     // the difference, like in F1, is against the best lap of the session
-    const sub = ob == null ? 'Primera vuelta de la sesión' : t < ob ? '−' + (ob - t).toFixed(3) + ', mejor de la sesión' : '+' + (t - ob).toFixed(3) + ' del mejor de la sesión';
+    const sub = rsub ? rsub : ob == null ? 'Primera vuelta de la sesión' : t < ob ? '−' + (ob - t).toFixed(3) + ', mejor de la sesión' : '+' + (t - ob).toFixed(3) + ' del mejor de la sesión';
     if (improved) {
       G.sessionBest = t; G.bestSplits = e.splits;
-      if (G.pb == null || t < G.pb) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
+      if (!RACE_MODE && (G.pb == null || t < G.pb)) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
       audio.chime(true);
     } else audio.chime(false);
     // the session time carries my best sectors too, so the others can colour theirs purple
@@ -4836,7 +5332,7 @@ function banner(text, ms) { const b = $('banner'); b.textContent = text; b.class
 function updateRemote(dt) {
   const seen = new Set(), now = Date.now();
   for (const p of Net.peers) {
-    if (p.sameTab || !p.presence || p.presence.r !== 1) continue;
+    if (p.sameTab || !onTrackPeer(p)) continue;
     const s = p.presence.s; if (!Array.isArray(s) || s.length < 5 || !s.slice(0, 5).every(v => typeof v === 'number' && isFinite(v))) continue;
     seen.add(p.peer);
     let rc = G.remote.get(p.peer);
@@ -4876,7 +5372,8 @@ function updateRemote(dt) {
     const dc = camera.position.distanceTo(rc.car.group.position);
     rc.car.setDetail(dc < 45);
     const dm = mine.group.visible ? Math.hypot(rc.x - G.rx, rc.z - G.rz) : 99;
-    const op = Math.max(0.28, Math.min(1, Math.min((dc - 4) / 10, (dm - 2) / 6)));
+    rc.race = RACE_MODE && R.phase === 'race';   // race: solid cars that collide; otherwise ghosts
+    const op = rc.race ? Math.max(0.35, Math.min(1, (dc - 1.5) / 3)) : Math.max(0.28, Math.min(1, Math.min((dc - 4) / 10, (dm - 2) / 6)));
     if (Math.abs(op - rc.op) > 0.02) { rc.op = op; rc.car.group.traverse(o => { if (o.isMesh) o.material.opacity = (o.userData.op0 != null ? o.userData.op0 : 1) * op; }); }
   }
   // engines of the nearest rivals (distance, doppler and stereo position)
@@ -4992,7 +5489,7 @@ function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
 function frame(dt, now) {
   // session end / countdown
   if ((G.mode === 'racing' || G.mode === 'countdown') && G.sessionEnd && serverNow() >= G.sessionEnd) endSession();
-  if (G.mode === 'waiting') {
+  if (G.mode === 'waiting' && !RACE_MODE) {
     const left = G.waitUntil - serverNow();
     if (left <= 0) { netRefresh(); restartRun(true); }
     else { $('banner').textContent = 'La sesión arranca en ' + fmtClock(left); $('banner').classList.remove('hidden'); G.bannerUntil = now + 800; }
@@ -5022,6 +5519,7 @@ function frame(dt, now) {
       G.t += STEP; G.acc -= STEP;
     }
     sim.impact = maxImpact; sim.shifted = shifted;
+    if (RACE_MODE) raceAfterPhysics(dt);
     if (maxImpact > 2) G.shakeKick = Math.min(1, maxImpact * 0.06);
     audio.update(sim, G.mode !== 'ended', dt);
     if (G.mode === 'ended' && audio.ctx) audio.engBus.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.3);
@@ -5074,7 +5572,7 @@ function frame(dt, now) {
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
       const r2 = v => Math.round(v * 100) / 100;
-      sendPresence({ n: G.nick, c: G.colorIdx, r: 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, myVoteCode()] });
+      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0] });
       G.presenceRacing = true;
     } else if (G.presenceRacing) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
   }
@@ -5083,6 +5581,7 @@ function frame(dt, now) {
   renderer.render(scene, camera);
 }
 function updateCamera(dt) {
+  if (RACE_MODE && raceSpectateCam(dt)) return;
   const inCk = mine.group.visible && G.cockpit && cockpit;
   if (!!inCk !== !!G.vigOn) { G.vigOn = !!inCk; const vg = document.getElementById('visorVig'); if (vg) vg.style.display = inCk ? 'block' : 'none'; }
   if (inCk) {
