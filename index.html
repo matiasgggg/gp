@@ -4278,7 +4278,7 @@ function buildPeers(val) {
       const prev = cache[key];
       const updatedAt = prev && prev.sig === sig ? prev.updatedAt : now;
       const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => p.s[i]) : null);
-      const presence = { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: sArr };
+      const presence = { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: sArr, t: typeof p.t === 'number' ? p.t : 0 };
       cache[key] = { sig, updatedAt }; seen[key] = 1;
       out.push({ peer: key, by: uid, isMe: uid === Net.uid, sameTab: uid === Net.uid && tab === TAB_ID, kind: 'viewer', guest: false, presence, updatedAt });
     }
@@ -4314,6 +4314,122 @@ function sendPresence(p) {
   }).catch(() => { });   // r: 1 on track, 2 on track in race mode, 3 in the race room
 }
 
+// ===================== Direct connection between racers (WebRTC, race mode only) =====================
+// Positions through Firebase go to its servers and back (~0.2 s from Argentina). In race mode every pair of
+// drivers in the room also opens a direct data channel (on the same network the PCs talk to each other in
+// ~1-5 ms; between homes, usually a few tens of ms). Firebase is only the "mailbox" to set it up:
+// race/sig/<to>/<from> = { k: 'o' offer | 'a' answer, d: SDP with all its candidates, id, at }.
+// The driver with the smaller uid calls. Positions go out ~30 times a second on an unordered channel without
+// retransmissions (an old position is worth nothing); a ping every half second measures the delay.
+// If the direct channel can't be opened (some networks don't allow it) everything keeps working through
+// Firebase as before, and updateRemote picks whichever is fresher.
+const P2P_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+const P2P = { ok: false, conns: new Map(), data: new Map(), lastSend: 0 };
+
+function p2pInit() {
+  if (!RACE_MODE || typeof RTCPeerConnection === 'undefined' || !Net.fb) return;
+  const { ref, onValue, remove, onDisconnect } = Net.fb, mine = ref(Net.db, 'race/sig/' + Net.uid);
+  P2P.ok = true;
+  remove(mine).catch(() => { });
+  try { onDisconnect(mine).remove(); } catch (e) { }
+  onValue(mine, s => {
+    const v = s.val(); if (!v || typeof v !== 'object') return;
+    for (const from of Object.keys(v)) {
+      const m = v[from]; remove(ref(Net.db, 'race/sig/' + Net.uid + '/' + from)).catch(() => { });
+      if (m && typeof m.d === 'string' && typeof m.id === 'number') p2pSignal(from, m);
+    }
+  }, () => { P2P.ok = false; });   // rules without race/sig yet: stay on Firebase
+}
+function p2pWrite(to, k, d, id) {
+  const { ref, set, serverTimestamp } = Net.fb;
+  return set(ref(Net.db, 'race/sig/' + to + '/' + Net.uid), { k, d, id, at: serverTimestamp() }).catch(() => { P2P.ok = false; });
+}
+// wait until the connection has gathered its candidates (they travel inside the SDP: one message each way)
+function p2pGathered(pc, ms) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, ms);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+function p2pClose(uid) {
+  const c = P2P.conns.get(uid); if (!c) return;
+  try { c.ch && c.ch.close(); } catch (e) { } try { c.pc.close(); } catch (e) { }
+  P2P.conns.delete(uid);
+}
+function p2pNew(uid, id, caller) {
+  p2pClose(uid);
+  const pc = new RTCPeerConnection({ iceServers: P2P_ICE });
+  const c = { uid, pc, id, caller, ch: null, open: false, t0: performance.now(), rtts: [], half: 0, lastPing: 0 };
+  P2P.conns.set(uid, c);
+  pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') { c.open = false; c.dead = performance.now(); } });
+  if (caller) p2pChannel(c, pc.createDataChannel('pos', { ordered: false, maxRetransmits: 0 }));
+  else pc.addEventListener('datachannel', e => p2pChannel(c, e.channel));
+  return c;
+}
+function p2pChannel(c, ch) {
+  c.ch = ch;
+  ch.onopen = () => { c.open = true; };
+  ch.onclose = () => { c.open = false; c.dead = performance.now(); };
+  ch.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.t === 's' && Array.isArray(m.s) && typeof m.tab === 'string') P2P.data.set(c.uid + '/' + m.tab, { s: m.s, recv: Date.now(), half: c.half });
+    else if (m.t === 'p') { try { ch.send(JSON.stringify({ t: 'q', a: m.a })); } catch (x) { } }
+    else if (m.t === 'q' && typeof m.a === 'number') {
+      const rtt = performance.now() - m.a; if (!(rtt >= 0 && rtt < 3000)) return;
+      c.rtts.push(rtt); if (c.rtts.length > 15) c.rtts.shift();
+      const o = c.rtts.slice().sort((x, y) => x - y); c.half = o[Math.floor(o.length * 0.35)] / 2;
+    }
+  };
+}
+async function p2pCall(uid) {
+  const c = p2pNew(uid, Math.floor(Math.random() * 1e9), true);
+  try {
+    await c.pc.setLocalDescription(await c.pc.createOffer());
+    await p2pGathered(c.pc, 2500);
+    if (P2P.conns.get(uid) === c) p2pWrite(uid, 'o', c.pc.localDescription.sdp, c.id);
+  } catch (e) { c.dead = performance.now(); }
+}
+async function p2pSignal(from, m) {
+  try {
+    if (m.k === 'o') {
+      const c = p2pNew(from, m.id, false);
+      await c.pc.setRemoteDescription({ type: 'offer', sdp: m.d });
+      await c.pc.setLocalDescription(await c.pc.createAnswer());
+      await p2pGathered(c.pc, 2500);
+      if (P2P.conns.get(from) === c) p2pWrite(from, 'a', c.pc.localDescription.sdp, c.id);
+    } else if (m.k === 'a') {
+      const c = P2P.conns.get(from);
+      if (c && c.caller && c.id === m.id && c.pc.signalingState === 'have-local-offer') await c.pc.setRemoteDescription({ type: 'answer', sdp: m.d });
+    }
+  } catch (e) { const c = P2P.conns.get(from); if (c) c.dead = performance.now(); }
+}
+// every half second (raceTick): a channel with each driver of the room, pings, and clean-up
+function p2pTick(members) {
+  if (!P2P.ok) return;
+  const want = new Set(members.filter(u => u !== Net.uid)), now = performance.now();
+  for (const uid of [...P2P.conns.keys()]) if (!want.has(uid)) p2pClose(uid);
+  for (const uid of want) {
+    const c = P2P.conns.get(uid);
+    if (c && c.open) { if (now - c.lastPing > 500) { c.lastPing = now; try { c.ch.send(JSON.stringify({ t: 'p', a: now })); } catch (e) { } } continue; }
+    if (c && !c.dead && now - c.t0 < 12000) continue;        // still connecting
+    if (c && c.dead && now - c.dead < 3000) continue;         // wait a bit before trying again
+    if (Net.uid < uid) p2pCall(uid);
+    else if (c && now - c.t0 >= 12000) p2pClose(uid);         // the other side calls again
+  }
+  for (const [k, d] of P2P.data) if (Date.now() - d.recv > 5000) P2P.data.delete(k);
+}
+// my position to every open channel (from the frame loop, ~30 a second while on track)
+function p2pSend(s) {
+  if (!P2P.ok || !P2P.conns.size) return;
+  const now = performance.now(); if (now - P2P.lastSend < 33) return; P2P.lastSend = now;
+  const msg = JSON.stringify({ t: 's', tab: TAB_ID, s });
+  for (const c of P2P.conns.values()) if (c.open && c.ch.readyState === 'open') { try { c.ch.send(msg); } catch (e) { } }
+}
+// a direct position of this peer if it is fresh: { s, recv, half }
+function p2pFresh(peer) { const d = P2P.data.get(peer); return d && Date.now() - d.recv < 400 ? d : null; }
+function p2pOpenCount() { let n = 0; for (const c of P2P.conns.values()) if (c.open) n++; return n; }
+
 // ===================== Race mode (?race in the address) =====================
 // One shared room in Firebase (race/room, written by its host) plus one node per driver (race/players/<uid>).
 //  lobby: the first one in creates the room and picks the circuit; the others join; with 2+ drivers the host presses
@@ -4329,12 +4445,27 @@ const RACE_MODE = !GP_LAB && (() => { try { return new URLSearchParams(location.
 const RACE_LAPS = 6, QUALY_LAPS = 2, QUALY_MAX_MS = 4 * 60000, RACE_TAIL_MS = 90000, RACE_MAX_MS = 20 * 60000;
 const ROOM_HB_MS = 5000, ROOM_STALE_MS = 20000, GRID_LEAD_MS = 7000;
 const R = { room: null, players: {}, key: '', phase: null, onTrack: false, q: null, dist: 0, lastS: null, laps: -1, fin: null,
-  leaderT: new Map(), leaderMax: -1e9, goAt: 0, lastHb: 0, lastPres: 0, spect: false, lastWrite: 0, me: {} };
+  leaderT: new Map(), leaderMax: -1e9, goAt: 0, lastHb: 0, lastPres: 0, spect: false, lastWrite: 0, me: {},
+  first: true, hostSeen: 0, dead: new Set(), intUntil: 0 };
+const HOST_GONE_MS = 4000;   // the host's presence missing this long = the host left (closed, F5, lost the connection)
 
 // F1 grid: slot p (0 = pole) behind the line, staggered left/right, 8 m apart
 function raceGridSlot(tr, p) { return { s: ((tr.sLine - 9 - p * 8) % tr.L + tr.L) % tr.L, lat: (p % 2 ? 1 : -1) * 2.4 }; }
 
-function raceLive() { return !!R.room && serverNow() - (R.room.hb || 0) < ROOM_STALE_MS; }
+// the host is gone when their presence has been missing for HOST_GONE_MS (counted from when this page loaded, so
+// it has time to read who is connected)
+function raceHostGone() {
+  if (!R.room || R.room.host === Net.uid) return false;
+  // present and still writing (on track ~20 a second, otherwise every 5 s; 12 s of silence = the connection dropped
+  // without saying goodbye, which Firebase can take a while to notice)
+  if (Net.peers.some(p => p.by === R.room.host && !(p.presence.t && serverNow() - p.presence.t > 12000))) { R.hostSeen = performance.now(); return false; }
+  return performance.now() - R.hostSeen > HOST_GONE_MS;
+}
+function raceLive() {
+  return !!R.room && serverNow() - (R.room.hb || 0) < ROOM_STALE_MS && !raceHostGone() &&
+    !((R.room.phase === 'qualy' || R.room.phase === 'race') && R.dead.has(R.room.id + ':' + R.room.race));
+}
+function raceKeyNow() { return raceLive() ? R.room.phase + ':' + R.room.race + ':' + R.room.id : 'none'; }
 function raceIsHost() { return !!R.room && R.room.host === Net.uid; }
 function raceConnected(uid) { return uid === Net.uid || Net.peers.some(p => p.by === uid); }
 function raceMembers() {   // joined this room and connected now
@@ -4353,12 +4484,14 @@ function raceFmt(ms) { return fmt(Math.max(0, ms) / 1000, true); }
 
 // ---------- Firebase ----------
 function raceInit() {
+  R.hostSeen = performance.now();
   const wait = () => {
     if (!Net.online || !Net.fb) { if (Net.dbError) { raceRenderLobby(); return; } setTimeout(wait, 200); return; }
     const { ref, onValue } = Net.fb;
-    onValue(ref(Net.db, 'race/room'), s => { R.room = s.val(); raceOnRoom(); });
+    onValue(ref(Net.db, 'race/room'), s => { R.room = s.val(); R.roomLoaded = true; raceOnRoom(); });
     onValue(ref(Net.db, 'race/players'), s => { R.players = s.val() || {}; raceOnRoom(); });
     setInterval(raceTick, 500);
+    p2pInit();
   };
   wait();
 }
@@ -4391,6 +4524,7 @@ function raceJoin() {
 }
 function raceStart() {
   const m = raceMembers(); if (!raceIsHost() || m.length < 2 || R.room.phase !== 'lobby') return;
+  R.hostRun = R.room.id + ':' + ((R.room.race | 0) + 1);
   raceWriteRoom({ phase: 'qualy', race: (R.room.race | 0) + 1, at: Math.round(serverNow()), roster: m.join(','), grid: '' });
 }
 // the lobby's big button
@@ -4449,9 +4583,23 @@ function raceRenderLobby() {
 function raceOnRoom() {
   if (R.room && R.room.phase === 'race') R.goAt = R.room.at + 5000 + (R.room.hold || 0);
   if (R.room && raceLive() && R.room.circuit && R.room.circuit !== CIRCUIT_ID && CIRCUITS[R.room.circuit]) switchCircuit(R.room.circuit, true);
-  const live = raceLive(), key = live ? R.room.phase + ':' + R.room.race + ':' + R.room.id : 'none';
+  const live = raceLive(), key = raceKeyNow();
   if (key !== R.key) {
-    const prev = R.key; R.key = key; R.phase = live ? R.room.phase : null;
+    const prev = R.key, prevPhase = R.phase, prevId = R.prevId;
+    R.key = key; R.phase = live ? R.room.phase : null; R.prevId = live ? R.room.id + ':' + R.room.race : null;
+    // the race was cut short (the host closed, pressed F5 or lost the connection): tell whoever was in it, then home
+    if ((prevPhase === 'qualy' || prevPhase === 'race') && (R.onTrack || R.spect) && (!live || R.phase === 'lobby' || R.prevId !== prevId)) {
+      raceInterrupted(); if (prevId) R.dead.add(prevId); renderRank(); return;
+    }
+    if (performance.now() < R.intUntil) { renderRank(); return; }   // still showing "Carrera interrumpida"
+    // a qualy or race that this page did not take part in from the start (it was opened or reloaded mid-race)
+    if (live && (R.phase === 'qualy' || R.phase === 'race')) {
+      const run = R.room.id + ':' + R.room.race;
+      if (raceIsHost() && R.hostRun !== run) {   // the host came back (F5): that race is over, back to an open room
+        R.dead.add(run); raceWriteRoom({ phase: 'lobby', roster: '', grid: '' }); raceToLobby(); renderRank(); return;
+      }
+      if (R.phase === 'race' && R.qualyRun !== run) { raceSpectate(); renderRank(); return; }   // can't join a race already running
+    }
     if (!live || R.phase === 'lobby') raceToLobby();
     else if (R.phase === 'qualy') { if (raceInRoster()) raceStartQualy(); else raceSpectate(); }
     else if (R.phase === 'race') { if (raceInRoster()) raceStartGrid(); else raceSpectate(); }
@@ -4475,6 +4623,7 @@ function raceEnterTrack() {
   G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.wheelSplit = null;
 }
 function raceStartQualy() {
+  R.qualyRun = R.room.id + ':' + R.room.race;
   raceEnterTrack(); R.q = { laps: 0, best: null }; R.fin = null;
   raceWriteMe({ q: undefined, qd: 0, f: undefined, lp: undefined }); delete R.me.q; delete R.me.f; delete R.me.lp;
   restartRun(true);
@@ -4501,6 +4650,15 @@ function raceSpectate() {
   R.onTrack = false; R.spect = true; mine.group.visible = false; sim.locked = true; G.mode = 'lobby';
   $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden'); $('hud').classList.add('spect');
   raceBox(R.phase === 'qualy' ? 'Qualy en curso' : 'Carrera en curso', raceJoined() ? 'La estás mirando: entrás en la próxima carrera. Esc para volver a la sala.' : 'La estás mirando. Esc para volver a la sala y sumarte para la próxima.', null);
+}
+function raceInterrupted() {
+  const why = R.room && R.room.host !== Net.uid && raceHostGone() ? 'El anfitrión se desconectó.' : 'El anfitrión salió de la carrera.';
+  R.onTrack = false; R.spect = false; G.mode = 'ended'; sim.locked = true; R.fin = null;
+  $('lights').classList.add('hidden'); $('banner').classList.add('hidden'); $('delta').classList.add('hidden'); $('hud').classList.remove('spect');
+  raceBox('Carrera interrumpida', why + ' Volvés al inicio en unos segundos.', null);
+  R.intUntil = performance.now() + 5000;
+  clearTimeout(R.intT);
+  R.intT = setTimeout(() => { R.intUntil = 0; R.key = '?'; raceToLobby(); raceOnRoom(); }, 5000);
 }
 function raceLeave() {   // Esc: back to the room (on track that means abandoning)
   if (R.onTrack && (R.phase === 'qualy' || R.phase === 'race')) toast('Abandonaste: quedás afuera de esta carrera', 2500);
@@ -4666,8 +4824,11 @@ function raceTick() {
   const now = serverNow(), live = raceLive();
   // the host keeps the room alive
   if (raceIsHost() && live && performance.now() - R.lastHb > ROOM_HB_MS) { R.lastHb = performance.now(); Net.fb.set(Net.fb.ref(Net.db, 'race/room/hb'), Net.fb.serverTimestamp()).catch(() => { }); }
-  // host gone: the first connected driver of the room takes it over (the rules allow it once the room is stale)
-  if (R.room && !live && raceJoined()) {
+  // the host's presence vanished or the room went stale: re-check the phase (a race in progress is cut short)
+  if (raceKeyNow() !== R.key) raceOnRoom();
+  // host gone from an open room (or the results): the first connected driver takes it over (the rules allow it
+  // once the host's presence is gone or the room is stale). A qualy or race in progress is not taken over: it ends
+  if (R.room && !live && raceJoined() && (R.room.phase === 'lobby' || R.room.phase === 'done') && !R.dead.has(R.room.id + ':' + R.room.race)) {
     const m = raceMembers(); if (m[0] === Net.uid && performance.now() - (R.lastTake || 0) > 5000) { R.lastTake = performance.now(); raceWriteRoom({}); }
   }
   if (raceIsHost() && live) {
@@ -4690,8 +4851,9 @@ function raceTick() {
   if (R.onTrack && G.mode === 'ended' && R.phase === 'qualy') raceQualyBox();
   if (R.onTrack && G.mode === 'ended' && R.phase === 'race' && R.fin) raceFinishBox();
   raceTrackLeader();
+  p2pTick(raceMembers());
   // presence while in the room or watching (on track it goes out every frame from main.js)
-  if (!R.onTrack && performance.now() - R.lastPres > 5000) { R.lastPres = performance.now(); sendPresence({ n: G.nick || myName(), c: G.colorIdx, r: 3, s: null }); G.presenceRacing = false; }
+  if ((!R.onTrack || G.mode === 'ended') && performance.now() - R.lastPres > 5000) { R.lastPres = performance.now(); sendPresence({ n: G.nick || myName(), c: G.colorIdx, r: 3, s: null }); G.presenceRacing = false; }
   if (G.mode === 'lobby' && !R.spect) raceRenderLobby();
   renderRank();
 }
@@ -5336,6 +5498,12 @@ function showLapFlash(t, sub, cls) {
 function banner(text, ms) { const b = $('banner'); b.textContent = text; b.classList.remove('hidden'); G.bannerUntil = performance.now() + (ms || 1500); }
 
 // ---------- remote cars ----------
+// my position as it goes out (presence and direct channels): x, z, heading, speed, steering, time I joined, vote code,
+// race code, race distance, send time (server clock), half of my round trip to Firebase
+function myPosArray() {
+  const r2 = v => Math.round(v * 100) / 100;
+  return [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0, Math.round(serverNow()), Math.round(Net.half || 0)];
+}
 // a rival's position now, from its last message. Age of the message: its age when it arrived (age0, see updateRemote:
 // the sender's one-way time to the server plus mine from it, each half of a measured round trip, corrected by how
 // early or late this message came) plus the time since; without those, the send time on the server clock. At most 0.6 s. It travels along the arc it was turning on, speeding up
@@ -5359,7 +5527,11 @@ function updateRemote(dt) {
   const seen = new Set(), now = Date.now();
   for (const p of Net.peers) {
     if (p.sameTab || !onTrackPeer(p)) continue;
-    const s = p.presence.s; if (!Array.isArray(s) || s.length < 5 || !s.slice(0, 5).every(v => typeof v === 'number' && isFinite(v))) continue;
+    let s = p.presence.s; if (!Array.isArray(s) || s.length < 5 || !s.slice(0, 5).every(v => typeof v === 'number' && isFinite(v))) continue;
+    // race: the direct channel with this driver (p2p.js) when it has a fresh position; otherwise Firebase
+    const direct = RACE_MODE ? p2pFresh(p.peer) : null;
+    if (direct && direct.s.length >= 5 && direct.s.slice(0, 5).every(v => typeof v === 'number' && isFinite(v))) s = direct.s;
+    const upd = direct ? direct.recv : p.updatedAt;
     seen.add(p.peer);
     let rc = G.remote.get(p.peer);
     const ci = Math.abs(p.presence.c | 0) % CAR_COLORS.length;
@@ -5380,7 +5552,7 @@ function updateRemote(dt) {
     // where the rival is NOW: its last position travelled for as long as the message took to get here
     // (send time s[9] on the server clock), following the curve it was taking. A new message does not make
     // the car jump: the difference between the old and the new prediction (both for this instant) fades out
-    if (p.updatedAt !== rc.pkAt) {
+    if (upd !== rc.pkAt) {
       const sent = typeof s[9] === 'number' && s[9] > 1e12 ? s[9] : 0, o = rc.smp;
       let w = 0, acc = 0;
       if (o && sent && o.sent && sent > o.sent) {
@@ -5394,22 +5566,23 @@ function updateRemote(dt) {
       // age when it arrived: the measured one-way times give the average, the send time on the server clock says
       // whether this message came faster or slower than usual (the clocks' offset cancels against the running median)
       let age0 = null;
-      if (up && Net.half) {
+      if (direct) age0 = (direct.half || 0) / 1000;   // direct channel: half its measured round trip
+      else if (up && Net.half) {
         age0 = (up + Net.half) / 1000;
         if (sent) {
-          const diff = (serverNow() - (now - p.updatedAt) - sent) / 1000 - age0, q = rc.ageQ || (rc.ageQ = []);
+          const diff = (serverNow() - (now - upd) - sent) / 1000 - age0, q = rc.ageQ || (rc.ageQ = []);
           q.push(diff); if (q.length > 41) q.shift();
           if (q.length >= 8) { const o = q.slice().sort((x, y) => x - y), med = o[o.length >> 1]; age0 = Math.max(0, age0 + Math.max(-0.12, Math.min(0.12, diff - med))); }
         }
       }
-      const smp = { x: s[0], z: s[1], h: s[2], v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, a: Math.abs(s[3]) > 0.5 ? acc : 0, age0, sent, recv: p.updatedAt };
+      const smp = { x: s[0], z: s[1], h: s[2], v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, a: Math.abs(s[3]) > 0.5 ? acc : 0, age0, sent, recv: upd };
       const nw = remotePredict(smp, now);
       if (o && rc.ex != null) {
         const od = remotePredict(o, now), ox = od.x + rc.ex, oz = od.z + rc.ez;
         if (Math.hypot(ox - nw.x, oz - nw.z) > 25) { rc.ex = 0; rc.ez = 0; rc.eh = 0; }
         else { rc.ex = ox - nw.x; rc.ez = oz - nw.z; let d = od.h + rc.eh - nw.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; rc.eh = d; }
       } else { rc.ex = 0; rc.ez = 0; rc.eh = 0; }
-      rc.smp = smp; rc.pkAt = p.updatedAt;
+      rc.smp = smp; rc.pkAt = upd;
     }
     const fade = Math.exp(-dt * 7); rc.ex *= fade; rc.ez *= fade; rc.eh *= fade;
     const pr = remotePredict(rc.smp, now);
@@ -5625,13 +5798,15 @@ function frame(dt, now) {
   const skey = fu + ',' + fv + ',' + ext;
   if (skey !== G.shadowKey || world !== G.shadowWorld || ++G.shadowFrames >= 60) { renderer.shadowMap.needsUpdate = true; G.shadowKey = skey; G.shadowWorld = world; G.shadowFrames = 0; }
   // presence
+  if (RACE_MODE && R.onTrack && (G.mode === 'racing' || G.mode === 'waiting' || G.mode === 'countdown')) p2pSend(myPosArray());   // direct channels, ~30 a second
   if (now - G.lastPresence > (RACE_MODE ? 50 : Net.presenceMs)) {   // race: 20 updates per second
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
-      const r2 = v => Math.round(v * 100) / 100;
-      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0, Math.round(serverNow()), Math.round(Net.half || 0)] });
+      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: myPosArray() });
       G.presenceRacing = true;
-    } else if (G.presenceRacing) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
+    } else if (G.presenceRacing) {   // off the track: normal mode disappears; race mode stays in the room (r = 3), so nobody takes it for gone
+      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 3 : 0, s: null }); G.presenceRacing = false; if (RACE_MODE) R.lastPres = performance.now();
+    }
   }
   if (G.mode !== 'lobby') updateHud(now);
   drawMinimap();
