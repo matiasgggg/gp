@@ -5329,6 +5329,14 @@ function showLapFlash(t, sub, cls) {
 function banner(text, ms) { const b = $('banner'); b.textContent = text; b.classList.remove('hidden'); G.bannerUntil = performance.now() + (ms || 1500); }
 
 // ---------- remote cars ----------
+// a rival's position now, from its last message: age = time since it was sent (server clock; at least the time
+// since it arrived, at most 0.5 s), travelled at its speed along the arc it was turning on
+function remotePredict(m, now) {
+  const age = Math.min(0.5, Math.max((now - m.recv) / 1000, m.sent ? (serverNow() - m.sent) / 1000 : (now - m.recv) / 1000 + 0.08));
+  const w = m.w, hp = m.h + w * age;
+  if (Math.abs(w) > 1e-3) return { x: m.x + m.v * (Math.cos(m.h) - Math.cos(hp)) / w, z: m.z + m.v * (Math.sin(hp) - Math.sin(m.h)) / w, h: hp };
+  return { x: m.x + Math.sin(m.h) * m.v * age, z: m.z + Math.cos(m.h) * m.v * age, h: m.h };
+}
 function updateRemote(dt) {
   const seen = new Set(), now = Date.now();
   for (const p of Net.peers) {
@@ -5351,12 +5359,29 @@ function updateRemote(dt) {
     if (rc.car.liveryParts.length && rc.car.liveryParts[0].material.opacity !== rc.op && rc.op >= 0) for (const m of rc.car.liveryParts) m.material.opacity = rc.op;
     const name = displayName(p.by, typeof p.presence.n === 'string' ? p.presence.n.slice(0, 18) : '');
     if (rc.nm.textContent !== name) { rc.nm.textContent = name; rc.tagW = 0; }
-    const e = Math.min(0.35, Math.max(0, (now - p.updatedAt) / 1000));
-    const tx = s[0] + Math.sin(s[2]) * s[3] * e, tz = s[1] + Math.cos(s[2]) * s[3] * e;
-    const k = 1 - Math.exp(-dt * 14);
-    if (Math.hypot(tx - rc.x, tz - rc.z) > 25) { rc.x = tx; rc.z = tz; rc.h = s[2]; }
-    rc.x += (tx - rc.x) * k; rc.z += (tz - rc.z) * k;
-    let dh = s[2] - rc.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; rc.h += dh * k;
+    // where the rival is NOW: its last position travelled for as long as the message took to get here
+    // (send time s[9] on the server clock), following the curve it was taking. A new message does not make
+    // the car jump: the difference between the old and the new prediction (both for this instant) fades out
+    if (p.updatedAt !== rc.pkAt) {
+      const sent = typeof s[9] === 'number' && s[9] > 1e12 ? s[9] : 0, o = rc.smp;
+      let w = 0;
+      if (o && sent && o.sent && sent > o.sent) {
+        const du = (sent - o.sent) / 1000;
+        if (du > 0.02 && du < 0.6) { let d = s[2] - o.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w = Math.max(-3, Math.min(3, d / du)); w = o.w + (w - o.w) * 0.6; }
+        else w = o.w;
+      }
+      const smp = { x: s[0], z: s[1], h: s[2], v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, sent, recv: p.updatedAt };
+      const nw = remotePredict(smp, now);
+      if (o && rc.ex != null) {
+        const od = remotePredict(o, now), ox = od.x + rc.ex, oz = od.z + rc.ez;
+        if (Math.hypot(ox - nw.x, oz - nw.z) > 25) { rc.ex = 0; rc.ez = 0; rc.eh = 0; }
+        else { rc.ex = ox - nw.x; rc.ez = oz - nw.z; let d = od.h + rc.eh - nw.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; rc.eh = d; }
+      } else { rc.ex = 0; rc.ez = 0; rc.eh = 0; }
+      rc.smp = smp; rc.pkAt = p.updatedAt;
+    }
+    const fade = Math.exp(-dt * 7); rc.ex *= fade; rc.ez *= fade; rc.eh *= fade;
+    const pr = remotePredict(rc.smp, now);
+    rc.x = pr.x + rc.ex; rc.z = pr.z + rc.ez; rc.h = pr.h + rc.eh;
     const nrr = nearestAny(rc.x, rc.z, rc.ti); rc.ti = nrr.i; rc.y = poseOnTrack(rc.car.group, rc.x, rc.z, rc.h, nrr, 0, 0); rc.v = s[3];
     // rear lights of a rival: presence only carries speed, so lifting is told apart from braking by how
     // fast it slows down (coasting loses ~2-9 m/s², braking ~40 m/s²)
@@ -5568,11 +5593,11 @@ function frame(dt, now) {
   const skey = fu + ',' + fv + ',' + ext;
   if (skey !== G.shadowKey || world !== G.shadowWorld || ++G.shadowFrames >= 60) { renderer.shadowMap.needsUpdate = true; G.shadowKey = skey; G.shadowWorld = world; G.shadowFrames = 0; }
   // presence
-  if (now - G.lastPresence > Net.presenceMs) {
+  if (now - G.lastPresence > (RACE_MODE ? 50 : Net.presenceMs)) {   // race: 20 updates per second
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
       const r2 = v => Math.round(v * 100) / 100;
-      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0] });
+      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0, Math.round(serverNow())] });
       G.presenceRacing = true;
     } else if (G.presenceRacing) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
   }
