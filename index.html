@@ -3758,8 +3758,12 @@ function buildCockpit(car) {
     g.fillStyle = '#ffffff'; g.font = '700 132px Saira, Arial, sans-serif'; g.fillText(String(gear), W / 2, H * 0.52);
     g.font = '700 54px Saira, Arial, sans-serif'; g.fillText(String(kmh), W * 0.16, H * 0.45);
     g.font = '600 19px Saira, Arial, sans-serif'; g.fillStyle = '#8d949e'; g.fillText('KM/H', W * 0.16, H * 0.66);
-    const dl = -0.214; g.fillStyle = '#2fe06a'; g.font = '700 40px Saira, Arial, sans-serif'; g.fillText('−' + Math.abs(dl).toFixed(3), W * 0.84, H * 0.45);
-    g.font = '600 19px Saira, Arial, sans-serif'; g.fillStyle = '#8d949e'; g.fillText('DELTA', W * 0.84, H * 0.66);
+    // right: the last sector against the best of the session (same number and colour as the split box), kept until the next one
+    const sp = typeof G !== 'undefined' ? G.wheelSplit : null, col = { best: '#b85cff', pb: '#2fe06a', slow: '#ffd21a' };
+    let fs = 40; g.font = `700 ${fs}px Saira, Arial, sans-serif`;
+    const txt = sp ? sp.txt : '—'; while (fs > 22 && g.measureText(txt).width > W * 0.3) { fs -= 2; g.font = `700 ${fs}px Saira, Arial, sans-serif`; }
+    g.fillStyle = sp ? (col[sp.cls] || '#ffffff') : '#5b616b'; g.fillText(txt, W * 0.84, H * 0.45);
+    g.font = '600 19px Saira, Arial, sans-serif'; g.fillStyle = '#8d949e'; g.fillText(sp ? 'SECTOR ' + sp.n : 'SECTOR', W * 0.84, H * 0.66);
     g.fillStyle = '#101216'; g.fillRect(0, H - 44, W, 44);
     g.font = '600 23px Saira, Arial, sans-serif'; g.fillStyle = '#e6e6e6'; g.fillText('L3  0:31.284', W * 0.24, H - 22);
     g.fillStyle = '#f2c200'; g.fillText('BB 56.5', W * 0.58, H - 22);
@@ -4368,7 +4372,7 @@ function switchCircuit(id, picked) {
   // rivals are rebuilt from their next position update on the new circuit
   for (const rc of G.remote.values()) { scene.remove(rc.car.group); rc.tag.remove(); }
   G.remote.clear();
-  G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null; G.lastRankSig = '';
+  G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null; G.lastRankSig = ''; G.wheelSplit = null;
   setupCircuitUI(); sizeMinimap(); renderLobbyStatus(); renderRank();
   if (keep) restartRun(true);
   if (!picked && (G.mode === 'lobby' || G.mode === 'ended')) toast('Nueva sesión en el <b>' + esc(CIRCUIT.name) + '</b>', 4000);
@@ -4819,6 +4823,8 @@ function showSector(n, t, ref, cls) {
   el.innerHTML = ref == null ? `<small>Sector ${n}</small>${fmt(t)}`
     : `<small>Sector ${n}</small>${t < ref ? '−' : '+'}${Math.abs(t - ref).toFixed(3)}<em>${fmt(t)}</em>`;
   G.deltaUntil = performance.now() + 2200;
+  // the steering wheel display keeps the same difference until the next sector
+  G.wheelSplit = { n, txt: ref == null ? fmt(t) : (t < ref ? '−' : '+') + Math.abs(t - ref).toFixed(3), cls };
 }
 function showLapFlash(t, sub, cls) {
   const b = $('lfBig'); b.textContent = fmt(t); b.className = 'big num ' + cls; const s = $('lfSub'); s.textContent = sub; s.className = 'sub';
