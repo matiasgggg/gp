@@ -264,6 +264,17 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .race-box li i { width: 10px; height: 10px; border-radius: 50%; }
 #hud.spect .hud-bc, #hud.spect #gauge, #hud.spect .gauge, #hud.spect .keyhints { display: none; }
 
+/* race mode: "La Qualy / la carrera comienza en 3, 2, 1" over whatever is on screen */
+.race-cd { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 30; background: radial-gradient(ellipse at center, rgba(4, 8, 16, 0.55) 0%, rgba(4, 8, 16, 0.15) 55%, rgba(4, 8, 16, 0) 75%); }
+.race-cd.hidden { display: none; }
+.rcd-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 40px 14px; border-radius: 20px; background: rgba(9, 16, 28, 0.82); border: 1px solid var(--hud-line, rgba(255,255,255,.14)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 24px 60px -24px rgba(0,0,0,.8); min-width: min(340px, calc(100vw - 40px)); }
+.rcd-card span { font-size: 20px; font-weight: 800; font-style: italic; font-stretch: 72%; text-transform: uppercase; letter-spacing: .02em; color: #ffd21a; }
+.rcd-card b { font-size: 128px; line-height: 1; font-weight: 900; font-style: italic; font-stretch: 70%; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 6px 24px rgba(0,0,0,.5); }
+.rcd-card b.pop { animation: rcdPop .9s cubic-bezier(.2,.9,.25,1) both; }
+.rcd-card b.go { color: #38e27a; }
+@keyframes rcdPop { 0% { transform: scale(1.7); opacity: 0; } 18% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(.94); opacity: .6; } }
+@media (max-width: 600px) { .rcd-card b { font-size: 96px; } .rcd-card span { font-size: 17px; } }
+
 </style>
 </head>
 <body>
@@ -377,6 +388,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     </div>
   </section>
 </div>
+<div class="race-cd hidden" id="raceCd" aria-live="assertive"><div class="rcd-card"><span id="rcdLbl"></span><b id="rcdNum"></b></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="firebase-config.js"></script>
@@ -4443,7 +4455,10 @@ function p2pOpenCount() { let n = 0; for (const c of P2P.conns.values()) if (c.o
 // covered from the line (s[8]); r = 3 is "in the race lobby / watching".
 const RACE_MODE = !GP_LAB && (() => { try { return new URLSearchParams(location.search).has('race'); } catch (e) { return false; } })();
 const RACE_LAPS = 6, QUALY_LAPS = 2, QUALY_MAX_MS = 4 * 60000, RACE_TAIL_MS = 90000, RACE_MAX_MS = 20 * 60000;
-const ROOM_HB_MS = 5000, ROOM_STALE_MS = 20000, GRID_LEAD_MS = 7000;
+const ROOM_HB_MS = 5000, ROOM_STALE_MS = 20000, GRID_LEAD_MS = 6000;
+// countdowns before each stage: the qualy starts QUALY_LEAD_MS after COMENZAR; when it ends, "la carrera comienza en
+// 3, 2, 1" runs until GRID_SHOW_MS before the lights start (room.at), then everybody is put on the grid
+const QUALY_LEAD_MS = 4000, GRID_SHOW_MS = 2000;
 const R = { room: null, players: {}, key: '', phase: null, onTrack: false, q: null, dist: 0, lastS: null, laps: -1, fin: null,
   leaderT: new Map(), leaderMax: -1e9, goAt: 0, lastHb: 0, lastPres: 0, spect: false, lastWrite: 0, me: {},
   first: true, hostSeen: 0, dead: new Set(), intUntil: 0 };
@@ -4525,7 +4540,7 @@ function raceJoin() {
 function raceStart() {
   const m = raceMembers(); if (!raceIsHost() || m.length < 2 || R.room.phase !== 'lobby') return;
   R.hostRun = R.room.id + ':' + ((R.room.race | 0) + 1);
-  raceWriteRoom({ phase: 'qualy', race: (R.room.race | 0) + 1, at: Math.round(serverNow()), roster: m.join(','), grid: '' });
+  raceWriteRoom({ phase: 'qualy', race: (R.room.race | 0) + 1, at: Math.round(serverNow() + QUALY_LEAD_MS), roster: m.join(','), grid: '' });
 }
 // the lobby's big button
 function raceGoBtn() {
@@ -4602,14 +4617,21 @@ function raceOnRoom() {
     }
     if (!live || R.phase === 'lobby') raceToLobby();
     else if (R.phase === 'qualy') { if (raceInRoster()) raceStartQualy(); else raceSpectate(); }
-    else if (R.phase === 'race') { if (raceInRoster()) raceStartGrid(); else raceSpectate(); }
+    else if (R.phase === 'race') {
+      if (!raceInRoster()) raceSpectate();
+      else {   // stay where the qualy left you, count down, then onto the grid
+        const k = R.key; if (R.onTrack) { G.mode = 'ended'; sim.locked = true; }
+        $('raceBox').classList.add('hidden');
+        raceCountdown('La carrera comienza en', R.room.at - GRID_SHOW_MS, null, () => { if (R.key === k) raceStartGrid(); });
+      }
+    }
     else if (R.phase === 'done') raceShowResults();
-    if (prev && R.phase === 'qualy' && raceInRoster()) toast('¡Arranca la Qualy! Tenés 2 vueltas.', 2600);
   }
   if (G.mode === 'lobby') raceRenderLobby();
   renderRank();
 }
 function raceToLobby() {
+  raceCountdownStop();
   R.onTrack = false; R.spect = false; $('raceBox').classList.add('hidden'); $('hud').classList.remove('spect');
   if (G.mode !== 'lobby') { G.mode = 'lobby'; sim.locked = true; mine.group.visible = false; $('hud').classList.add('hidden'); $('results').classList.add('hidden'); }
   $('lobby').classList.remove('hidden'); raceRenderLobby();
@@ -4627,8 +4649,8 @@ function raceStartQualy() {
   raceEnterTrack(); R.q = { laps: 0, best: null }; R.fin = null;
   raceWriteMe({ q: undefined, qd: 0, f: undefined, lp: undefined }); delete R.me.q; delete R.me.f; delete R.me.lp;
   restartRun(true);
-  raceBox('Qualy', 'Dos vueltas cronometradas. Tu mejor vuelta define tu lugar en la grilla. Sin choques.', null);
-  setTimeout(() => { if (R.phase === 'qualy') $('raceBox').classList.add('hidden'); }, 4500);
+  G.mode = 'waiting'; sim.locked = true; $('lights').classList.add('hidden'); $('raceBox').classList.add('hidden');   // released at room.at (raceAfterPhysics)
+  raceCountdown('La Qualy comienza en', R.room.at, '¡YA!');
 }
 function raceStartGrid() {
   raceEnterTrack();
@@ -4652,6 +4674,7 @@ function raceSpectate() {
   raceBox(R.phase === 'qualy' ? 'Qualy en curso' : 'Carrera en curso', raceJoined() ? 'La estás mirando: entrás en la próxima carrera. Esc para volver a la sala.' : 'La estás mirando. Esc para volver a la sala y sumarte para la próxima.', null);
 }
 function raceInterrupted() {
+  raceCountdownStop();
   const why = R.room && R.room.host !== Net.uid && raceHostGone() ? 'El anfitrión se desconectó.' : 'El anfitrión salió de la carrera.';
   R.onTrack = false; R.spect = false; G.mode = 'ended'; sim.locked = true; R.fin = null;
   $('lights').classList.add('hidden'); $('banner').classList.add('hidden'); $('delta').classList.add('hidden'); $('hud').classList.remove('spect');
@@ -4660,6 +4683,30 @@ function raceInterrupted() {
   clearTimeout(R.intT);
   R.intT = setTimeout(() => { R.intUntil = 0; R.key = '?'; raceToLobby(); raceOnRoom(); }, 5000);
 }
+// big centered countdown on the server clock: label + 3, 2, 1 (+ an optional last word), then onDone
+function raceCountdown(label, until, goWord, onDone) {
+  raceCountdownStop();
+  const cd = { until, goWord, onDone, shown: null, done: false }; R.cd = cd;
+  $('rcdLbl').textContent = label; $('raceCd').classList.remove('hidden');
+  const num = $('rcdNum'), show = (txt, go) => { num.textContent = txt; num.className = ''; void num.offsetWidth; num.className = 'pop' + (go ? ' go' : ''); };
+  const tick = () => {
+    if (R.cd !== cd) return;
+    const left = cd.until - serverNow();
+    if (left > 0) {
+      const n = Math.min(3, Math.ceil(left / 1000));
+      if (n !== cd.shown) { cd.shown = n; show(String(n)); audio.beep(520, 0.12, 0.14, 'square'); }
+      requestAnimationFrame(tick); return;
+    }
+    if (!cd.done) {
+      cd.done = true;
+      if (cd.goWord) { show(cd.goWord, true); audio.beep(1040, 0.3, 0.2, 'square'); cd.hideT = setTimeout(() => { if (R.cd === cd) raceCountdownStop(); }, 800); }
+      else raceCountdownStop();
+      if (cd.onDone) cd.onDone();
+    }
+  };
+  tick();
+}
+function raceCountdownStop() { if (R.cd) clearTimeout(R.cd.hideT); R.cd = null; $('raceCd').classList.add('hidden'); }
 function raceLeave() {   // Esc: back to the room (on track that means abandoning)
   if (R.onTrack && (R.phase === 'qualy' || R.phase === 'race')) toast('Abandonaste: quedás afuera de esta carrera', 2500);
   R.onTrack = false; R.spect = false; G.mode = 'ended'; raceToLobby();
@@ -4729,6 +4776,7 @@ function raceTrackLeader() {   // remember when the leader passed every 5 m (fro
 
 // ---------- every frame, after the physics ----------
 function raceAfterPhysics(dt) {
+  if (R.phase === 'qualy' && R.onTrack && G.mode === 'waiting' && serverNow() >= R.room.at) { G.mode = 'racing'; sim.locked = false; planSparks(); }
   if (R.phase === 'race' && R.onTrack) {
     // lights out on the server clock
     const now = serverNow();
@@ -4736,7 +4784,6 @@ function raceAfterPhysics(dt) {
       const lit = now < R.room.at ? 0 : Math.min(5, Math.floor((now - R.room.at) / 1000) + 1);
       if (lit !== R.lit) { R.lit = lit; const ls = $('lights').children; for (let i = 0; i < 5; i++) ls[i].classList.toggle('on', i < lit); if (lit > 0) audio.beep(520, 0.12, 0.14, 'square'); }
       world.startBulbs.forEach(b => b.mat.emissiveIntensity = b.k < lit ? 3.2 : 0);
-      if (now < R.room.at) { $('banner').textContent = 'Largada en ' + Math.ceil((R.room.at - now) / 1000); $('banner').classList.remove('hidden'); G.bannerUntil = performance.now() + 400; }
       if (now >= R.goAt) {
         G.mode = 'racing'; sim.locked = false; R.lit = 0; $('lights').querySelectorAll('i').forEach(x => x.classList.remove('on'));
         world.startBulbs.forEach(b => b.mat.emissiveIntensity = 0);
@@ -4833,7 +4880,7 @@ function raceTick() {
   }
   if (raceIsHost() && live) {
     const roster = raceRoster(), on = roster.filter(raceConnected);
-    if (R.room.phase === 'qualy') {
+    if (R.room.phase === 'qualy' && now >= R.room.at) {
       const done = on.every(u => { const p = raceP(u); return u === Net.uid ? R.q && R.q.laps >= QUALY_LAPS || !R.onTrack : p && (p.qd | 0) >= QUALY_LAPS; });
       if ((done && on.length) || !on.length || now - R.room.at > QUALY_MAX_MS) {
         const rows = raceQualyRows(), grid = rows.map(r => r.u);
