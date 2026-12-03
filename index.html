@@ -4304,7 +4304,14 @@ function sendPresence(p) {
   if (!Net.online || !Net.presRef) return;
   const { set, remove, serverTimestamp } = Net.fb;
   if (!p.r) { remove(Net.presRef).catch(() => { }); return; }
-  set(Net.presRef, { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: p.s, t: serverTimestamp() }).catch(() => { });   // r: 1 on track, 2 on track in race mode, 3 in the race room
+  // round trip of each position write (sent → server confirms): half of it is how long my messages take to get
+  // to the server and the server's to get to me; a rolling low median shrugs off the odd slow one
+  const t0 = performance.now();
+  set(Net.presRef, { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: p.s, t: serverTimestamp() }).then(() => {
+    const rtt = performance.now() - t0; if (!(rtt > 5 && rtt < 2000)) return;
+    const a = Net.rtts || (Net.rtts = []); a.push(rtt); if (a.length > 21) a.shift();
+    const o = a.slice().sort((x, y) => x - y); Net.half = o[Math.floor(o.length * 0.35)] / 2;
+  }).catch(() => { });   // r: 1 on track, 2 on track in race mode, 3 in the race room
 }
 
 // ===================== Race mode (?race in the address) =====================
@@ -4488,7 +4495,7 @@ function raceStartGrid() {
   R.lit = -1;
   $('lights').classList.remove('hidden'); $('lights').querySelectorAll('i').forEach(x => x.classList.remove('on'));
   $('delta').classList.add('hidden'); $('lapflash').classList.add('hidden');
-  raceBox('Carrera', `Largás ${p + 1}º. ${RACE_LAPS} vueltas, con choques. Cuidado en la primera curva.`, null);
+  $('raceBox').classList.add('hidden');
 }
 function raceSpectate() {
   R.onTrack = false; R.spect = true; mine.group.visible = false; sim.locked = true; G.mode = 'lobby';
@@ -5329,13 +5336,24 @@ function showLapFlash(t, sub, cls) {
 function banner(text, ms) { const b = $('banner'); b.textContent = text; b.classList.remove('hidden'); G.bannerUntil = performance.now() + (ms || 1500); }
 
 // ---------- remote cars ----------
-// a rival's position now, from its last message: age = time since it was sent (server clock; at least the time
-// since it arrived, at most 0.5 s), travelled at its speed along the arc it was turning on
+// a rival's position now, from its last message. Age of the message: its age when it arrived (age0, see updateRemote:
+// the sender's one-way time to the server plus mine from it, each half of a measured round trip, corrected by how
+// early or late this message came) plus the time since; without those, the send time on the server clock. At most 0.6 s. It travels along the arc it was turning on, speeding up
+// or slowing down as it was (never below a stop or past top speed)
 function remotePredict(m, now) {
-  const age = Math.min(0.5, Math.max((now - m.recv) / 1000, m.sent ? (serverNow() - m.sent) / 1000 : (now - m.recv) / 1000 + 0.08));
-  const w = m.w, hp = m.h + w * age;
-  if (Math.abs(w) > 1e-3) return { x: m.x + m.v * (Math.cos(m.h) - Math.cos(hp)) / w, z: m.z + m.v * (Math.sin(hp) - Math.sin(m.h)) / w, h: hp };
-  return { x: m.x + Math.sin(m.h) * m.v * age, z: m.z + Math.cos(m.h) * m.v * age, h: m.h };
+  const since = Math.max(0, (now - m.recv) / 1000);
+  let age = m.age0 != null ? m.age0 + since : m.sent ? Math.max(since, (serverNow() - m.sent) / 1000) : since + 0.08;
+  // my own car is drawn one physics step behind real time and the sent state is on average half a step old:
+  // draw the rival at that same instant
+  age = Math.min(0.6, Math.max(0, age - STEP / 2));
+  const v = m.v, a = m.a; let d;
+  if (v < 0.5) d = v * age;   // stopped or reversing
+  else if (a < 0) { const t = v > 0 ? Math.min(age, v / -a) : 0; d = v * t + 0.5 * a * t * t; }
+  else if (a > 0) { const t = Math.max(0, Math.min(age, (96 - v) / a)); d = v * t + 0.5 * a * t * t + (v + a * t) * (age - t); }
+  else d = v * age;
+  const k = v > 0.5 ? m.w / v : 0, hp = m.h + k * d;   // path curvature (1/m) from yaw rate and speed
+  if (Math.abs(k) > 1e-5) return { x: m.x + (Math.cos(m.h) - Math.cos(hp)) / k, z: m.z + (Math.sin(hp) - Math.sin(m.h)) / k, h: hp };
+  return { x: m.x + Math.sin(m.h) * d, z: m.z + Math.cos(m.h) * d, h: m.h };
 }
 function updateRemote(dt) {
   const seen = new Set(), now = Date.now();
@@ -5364,13 +5382,27 @@ function updateRemote(dt) {
     // the car jump: the difference between the old and the new prediction (both for this instant) fades out
     if (p.updatedAt !== rc.pkAt) {
       const sent = typeof s[9] === 'number' && s[9] > 1e12 ? s[9] : 0, o = rc.smp;
-      let w = 0;
+      let w = 0, acc = 0;
       if (o && sent && o.sent && sent > o.sent) {
         const du = (sent - o.sent) / 1000;
-        if (du > 0.02 && du < 0.6) { let d = s[2] - o.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w = Math.max(-3, Math.min(3, d / du)); w = o.w + (w - o.w) * 0.6; }
-        else w = o.w;
+        if (du > 0.02 && du < 0.6) {
+          let d = s[2] - o.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w = Math.max(-3, Math.min(3, d / du)); w = o.w + (w - o.w) * 0.6;
+          acc = Math.max(-45, Math.min(25, (s[3] - o.v) / du)); acc = o.a + (acc - o.a) * 0.6;
+        } else { w = o.w; acc = o.a; }
       }
-      const smp = { x: s[0], z: s[1], h: s[2], v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, sent, recv: p.updatedAt };
+      const up = typeof s[10] === 'number' && s[10] > 0 && s[10] < 1500 ? s[10] : 0;
+      // age when it arrived: the measured one-way times give the average, the send time on the server clock says
+      // whether this message came faster or slower than usual (the clocks' offset cancels against the running median)
+      let age0 = null;
+      if (up && Net.half) {
+        age0 = (up + Net.half) / 1000;
+        if (sent) {
+          const diff = (serverNow() - (now - p.updatedAt) - sent) / 1000 - age0, q = rc.ageQ || (rc.ageQ = []);
+          q.push(diff); if (q.length > 41) q.shift();
+          if (q.length >= 8) { const o = q.slice().sort((x, y) => x - y), med = o[o.length >> 1]; age0 = Math.max(0, age0 + Math.max(-0.12, Math.min(0.12, diff - med))); }
+        }
+      }
+      const smp = { x: s[0], z: s[1], h: s[2], v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, a: Math.abs(s[3]) > 0.5 ? acc : 0, age0, sent, recv: p.updatedAt };
       const nw = remotePredict(smp, now);
       if (o && rc.ex != null) {
         const od = remotePredict(o, now), ox = od.x + rc.ex, oz = od.z + rc.ez;
@@ -5597,7 +5629,7 @@ function frame(dt, now) {
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
       const r2 = v => Math.round(v * 100) / 100;
-      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0, Math.round(serverNow())] });
+      sendPresence({ n: G.nick, c: G.colorIdx, r: RACE_MODE ? 2 : 1, s: [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, RACE_MODE ? 0 : myVoteCode(), RACE_MODE ? raceCode() : 0, RACE_MODE ? Math.round(R.dist * 10) / 10 : 0, Math.round(serverNow()), Math.round(Net.half || 0)] });
       G.presenceRacing = true;
     } else if (G.presenceRacing) { sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false; }
   }
