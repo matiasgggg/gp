@@ -301,6 +301,95 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .loader.ld-wait .ld-bar { order: 4; } .loader.ld-wait .ld-step { order: 5; }
 @keyframes ldSpin { to { transform: rotate(360deg); } }
 
+/* ---------- circuit selector (start screen, desktop first) ---------- */
+.sel { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; gap: 18px;
+  padding: calc(env(safe-area-inset-top, 0px) + 26px) clamp(20px, 3vw, 48px) calc(env(safe-area-inset-bottom, 0px) + 18px);
+  color: #f2f5fa; background: radial-gradient(ellipse 90% 70% at 30% 0%, #1d2a40 0%, #0d1420 55%, #080c14 100%); overflow: hidden; }
+body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
+.sel-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; }
+.sel-brand { display: flex; align-items: center; gap: 14px; }
+.sel-brand > i { width: 10px; height: 54px; border-radius: 3px; background: linear-gradient(#d7262e 0 33%, #f4f4f2 33% 66%, #d7262e 66%); }
+.sel-brand small { display: block; font-size: 15px; font-weight: 800; font-style: italic; font-stretch: 75%; letter-spacing: .16em; text-transform: uppercase; color: #ffd21a; }
+.sel-brand h1 { margin: 0; font-size: clamp(30px, 2.6vw, 42px); line-height: 1; font-weight: 900; font-style: italic; font-stretch: 70%; }
+.sel-modes { justify-self: center; display: flex; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); }
+.sel-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 220px; padding: 9px 16px 10px; border: 0; border-radius: 10px; background: transparent; color: rgba(242, 245, 250, .7); text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+.sel-mode b { font-size: 20px; font-style: italic; font-weight: 800; font-stretch: 75%; }
+.sel-mode span { font-size: 12.5px; opacity: .8; }
+.sel-mode:hover:not(:disabled) { background: rgba(255, 255, 255, .07); color: #fff; }
+.sel-mode.on { background: #f2f5fa; color: #0d1420; }
+.sel-mode:disabled { cursor: default; }
+.sel-mode:disabled:not(.on) { opacity: .45; }
+.sel-me { display: grid; grid-template-columns: 230px; gap: 4px; }
+.sel-me label { font-size: 12.5px; font-weight: 700; color: rgba(242, 245, 250, .62); }
+.sel-me .field { height: 42px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #fff; font-size: 17px; padding: 0 12px; }
+.sel-me .field::placeholder { color: rgba(242, 245, 250, .38); }
+.sel-online { font-size: 12.5px; color: rgba(242, 245, 250, .55); }
+.sel-live { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 12px; background: rgba(31, 157, 85, .16); border: 1px solid rgba(56, 226, 122, .35); font-size: 16px; }
+.sel-live.race { background: rgba(255, 210, 26, .12); border-color: rgba(255, 210, 26, .4); }
+.sel-live b.num { margin-left: auto; font-size: 22px; font-style: normal; }
+.sel-dot { width: 10px; height: 10px; border-radius: 50%; background: #38e27a; box-shadow: 0 0 0 0 rgba(56, 226, 122, .6); animation: selPulse 1.6s ease-out infinite; }
+.sel-live.race .sel-dot { background: #ffd21a; }
+@keyframes selPulse { to { box-shadow: 0 0 0 10px rgba(56, 226, 122, 0); } }
+.sel-body { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 440px); gap: 24px; min-height: 0; }
+.sel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(190px, 1fr)); grid-auto-rows: minmax(190px, 1fr); gap: 14px; overflow: auto; padding: 2px; }
+.sc { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 12px 14px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .04); color: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.sc:hover { background: rgba(255, 255, 255, .07); transform: translateY(-2px); }
+.sc.on { background: rgba(255, 255, 255, .1); border-color: #d7262e; box-shadow: inset 0 0 0 1px #d7262e; }
+.sc.locked { opacity: .32; cursor: not-allowed; transform: none; }
+.sc.live { border-color: #38e27a; box-shadow: inset 0 0 0 1px #38e27a; }
+.sc-map { flex: 1 1 auto; width: 100%; min-height: 60px; height: 100%; }
+.sc-map .m-edge, .sd-svg .m-edge { fill: none; vector-effect: non-scaling-stroke; stroke: rgba(255, 255, 255, .1); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; }
+.sc-map .m-road, .sd-svg .m-road { fill: none; vector-effect: non-scaling-stroke; stroke: #f2f5fa; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sc.on .m-road { stroke: #fff; }
+.sc-map .m-start, .sd-svg .m-start { vector-effect: non-scaling-stroke; stroke: #d7262e; stroke-width: 4; stroke-linecap: round; }
+.sc-new, .sc-live { position: absolute; top: 10px; right: 10px; display: none; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; font-style: italic; letter-spacing: .08em; text-transform: uppercase; }
+.sc-new { background: #ffd21a; color: #1a1300; }
+.sc.is-new .sc-new { display: block; }
+.sc-live { background: #38e27a; color: #062312; }
+.sc.live .sc-live { display: block; }
+.sc.live .sc-new { display: none; }
+.sc-txt { display: grid; gap: 1px; }
+.sc-txt small { font-size: 12px; color: rgba(242, 245, 250, .55); font-weight: 600; }
+.sc-txt b { font-size: 24px; line-height: 1.05; font-weight: 900; font-style: italic; font-stretch: 72%; }
+.sc-meta { font-size: 13.5px; color: rgba(242, 245, 250, .7); }
+.sc-rec { font-size: 13px; color: #f4c24a; font-style: normal; min-height: 1.2em; }
+.sel-detail { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 18px 22px 20px; border-radius: 20px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); overflow: hidden; }
+.sd-map { flex: 1 1 auto; min-height: 80px; display: flex; }
+.sd-svg { width: 100%; height: 100%; }
+.sd-svg .m-road { stroke-width: 3.4; } .sd-svg .m-edge { stroke-width: 13; }
+.sd-head small { font-size: 14px; color: rgba(242, 245, 250, .6); font-weight: 600; }
+.sd-head h2 { margin: 2px 0 0; font-size: clamp(26px, 2.2vw, 34px); line-height: 1; font-weight: 900; font-style: italic; font-stretch: 70%; }
+.sd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.sd-stats div { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
+.sd-stats dt { font-size: 11.5px; color: rgba(242, 245, 250, .55); font-weight: 700; }
+.sd-stats dd { margin: 0; font-size: 21px; font-style: normal; white-space: nowrap; }
+/* the circuit's best times: just extra information, deliberately quiet */
+.sd-rank small { font-size: 12px; font-weight: 700; color: rgba(242, 245, 250, .45); }
+.sd-rank ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 1px; }
+.sd-rank li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; font-size: 13.5px; line-height: 1.45; color: rgba(242, 245, 250, .62); }
+.sd-rank li.me { color: #ffd36b; }
+.sd-rank li.empty { display: block; font-size: 13px; color: rgba(242, 245, 250, .45); }
+.sd-rank li span:last-child { font-style: normal; }
+.sd-cta { margin-top: auto; display: grid; gap: 8px; flex: none; }
+.sd-head, .sd-stats, .sd-rank { flex: none; }
+.sd-note { margin: 0; font-size: 14px; color: rgba(242, 245, 250, .7); }
+.sd-go { height: 60px; font-size: 24px; }
+.sel-keys { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: center; font-size: 13px; color: rgba(242, 245, 250, .5); }
+.sel-keys kbd { display: inline-block; min-width: 22px; padding: 1px 5px; margin-right: 3px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, .2); font-family: inherit; font-size: 12px; text-align: center; color: rgba(242, 245, 250, .8); }
+.rl-back { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--red); text-decoration: none; }
+.rl-back:hover { text-decoration: underline; }
+@media (max-width: 1180px) {
+  .sel-top { grid-template-columns: 1fr auto; } .sel-modes { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; } .sel-mode { flex: 1; min-width: 0; }
+  .sel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .sel { overflow: auto; } .sel-body { grid-template-columns: 1fr; } .sel-grid { overflow: visible; grid-template-rows: none; grid-auto-rows: 210px; } .sd-map { height: 200px; flex: none; }
+  .sel-top { grid-template-columns: 1fr; } .sel-me { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sc { transition: none; } .sel-dot { animation: none; } }
+.sel-join { margin-left: 6px; padding: 4px 12px; border: 0; border-radius: 8px; background: #ffd21a; color: #1a1300; font-size: 14px; font-weight: 800; font-style: italic; cursor: pointer; }
+.sel-join:hover { background: #ffe25a; }
+
 </style>
 </head>
 <body>
@@ -315,6 +404,37 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   </div>
 </div>
 <canvas id="gl" aria-label="Pista 3D del circuito"></canvas>
+<!-- circuit selector (start screen of the normal mode): shown whenever nobody is racing; the first one to pick a
+     circuit starts a 10-minute session there for everybody -->
+<section class="sel hidden" id="sel" aria-labelledby="selTtl">
+  <header class="sel-top">
+    <div class="sel-brand"><i aria-hidden="true"></i><div><small>Gran Premio</small><h1 id="selTtl">Elegí dónde correr</h1></div></div>
+    <div class="sel-modes" role="radiogroup" aria-label="Modo de juego">
+      <button type="button" class="sel-mode on" data-mode="lap" role="radio" aria-checked="true"><b>Mejor vuelta</b><span>10 minutos · gana la vuelta más rápida</span></button>
+      <button type="button" class="sel-mode" data-mode="race" role="radio" aria-checked="false"><b>Carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span></button>
+    </div>
+    <div class="sel-me">
+      <label for="selNick">Tu nombre de piloto</label>
+      <input class="field" id="selNick" maxlength="18" autocomplete="nickname" spellcheck="false" placeholder="Ej: Checo">
+      <span class="sel-online" id="selOnline"></span>
+    </div>
+  </header>
+  <div class="sel-live hidden" id="selLive" role="status" aria-live="polite"><span class="sel-dot" aria-hidden="true"></span><span id="selLiveTxt"></span><b class="num" id="selLiveClock"></b></div>
+  <div class="sel-body">
+    <div class="sel-grid" id="selGrid" role="radiogroup" aria-label="Circuitos"></div>
+    <aside class="sel-detail" id="selDetail" aria-live="polite">
+      <div class="sd-map" id="sdMap"></div>
+      <div class="sd-head"><small id="sdPlace"></small><h2 id="sdName"></h2></div>
+      <dl class="sd-stats"><div><dt>Largo</dt><dd class="num" id="sdLen"></dd></div><div><dt>Curvas</dt><dd class="num" id="sdCorners"></dd></div><div><dt>Récord</dt><dd class="num" id="sdRec"></dd></div></dl>
+      <div class="sd-rank"><small>Mejores tiempos del circuito</small><ol id="sdRank"></ol></div>
+      <div class="sd-cta">
+        <p class="sd-note" id="sdNote"></p>
+        <button class="go sd-go" id="sdGo">Correr</button>
+      </div>
+    </aside>
+  </div>
+  <footer class="sel-keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span><span><kbd>C</kbd> cámara</span><span><kbd>Esc</kbd> volver acá</span></footer>
+</section>
 <div class="layer" id="layer">
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
@@ -342,7 +462,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
     <h1 id="ttl">Gran Premio<span id="ttlSub">de Rosario</span></h1>
     <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
     <div class="race-lobby hidden" id="raceLobby">
-      <div class="rl-head"><b>Modo carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span></div>
+      <div class="rl-head"><b>Modo carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span><a class="rl-back" id="rlBack" href="./">← Volver a Mejor vuelta</a></div>
       <div class="rl-circs" id="rlCircs" role="group" aria-label="Circuito de la carrera"></div>
       <ol class="rl-list hidden" id="rlList" aria-label="Pilotos en la sala"></ol>
       <p class="rl-msg" id="rlMsg"></p>
@@ -417,7 +537,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
       <div class="podium" id="podium"></div>
       <ol class="rlist" id="resList"></ol>
       <div class="next-box hidden" id="resNextBox" role="timer" aria-live="off">
-        <div class="nb-txt"><small id="resNextLbl">Próximo circuito</small><b id="resNextName"></b><span>Entrás a la grilla automáticamente.</span></div>
+        <div class="nb-txt"><small id="resNextLbl">Próximo circuito</small><b id="resNextName"></b><span id="resNextHint">Entrás a la grilla automáticamente.</span></div>
         <div class="nb-clock num" id="resNextClock"></div>
       </div>
       <div class="row-btns" id="resBtns"><button class="go" id="againBtn">Correr otra sesión</button><button class="ghost" id="homeBtn">Inicio</button></div>
@@ -433,7 +553,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 const GP_LAB = false, GP_LAB_START = '';
 // ===================== Circuits =====================
 // To add a circuit: add an entry to CIRCUITS with its own `version` (its lap times and records live in
-// Firebase under t/<version>/...; never reuse a version) and put its id in CIRCUIT_ROTATION.
+// Firebase under t/<version>/...; never reuse a version), put its id at the END of CIRCUIT_ROTATION and its date in CIRCUIT_ADDED.
 // Build and check it in the lab first (python3 build.py --lab <id>), with the tools in tools/.
 // Circuits are plain data. Each one keeps its own lap times in Firebase (t/<version>/...).
 //   segs:  straights ["S", length] and corners ["R"|"L", degrees, radius]; the loop must close (tools/cerrar_pista.js)
@@ -534,7 +654,12 @@ const CIRCUITS = {
 const CIRCUIT_DEFAULT = 'rosario';
 // One circuit per session, the same for everybody, taking turns in this order (session number modulo the list).
 // Cambiar la rotación no borra nada: los tiempos y récords de cada circuito siguen en Firebase (t/<versión>/...).
+// Order of the circuit selector. It is also the index stored when somebody picks a circuit (t/rotacion), so it must
+// never be reordered: new circuits go at the end. (It is no longer a rotation: since 2026-12-04 the first one to pick
+// chooses the circuit of the next session.)
 const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta'];
+// day each circuit went public: the selector shows a NUEVO badge for its first 2 days
+const CIRCUIT_ADDED = { mendoza: '2026-12-03', ushuaia: '2026-12-03', salta: '2026-12-03' };
 
 
 // ===================== Core: track geometry, physics, timing =====================
@@ -4671,37 +4796,45 @@ const Net = {
 };
 function serverNow() { return Date.now() + Net.offset; }
 function clockCycleAt(t) { const n = Math.floor(t / CYCLE_MS); return { id: String(n), startAt: n * CYCLE_MS, endAt: n * CYCLE_MS + SESSION_MS }; }
-// the session at time t (its podium included). Without a reset it is the plain clock (same ids as always).
+// The session at time t (its podium included). Since 2026-12-04 there is no rotation: a session exists only after
+// somebody picks a circuit in the selector (the "anchor" in t/rotacion: time + circuit). It lasts SESSION_MS plus the
+// podium; after that there is no session ('idle') until the next pick. The lab keeps the old clock sessions.
 function cycleAt(t) {
   const A = Net.anchor, R = rotationList();
-  if (GP_LAB || !A.start) { const c = clockCycleAt(t); c.circuit = R[((Number(c.id) % R.length) + R.length) % R.length]; return c; }
-  const k = Math.max(0, Math.floor((t - A.start) / CYCLE_MS)), startAt = A.start + k * CYCLE_MS, id = 'a' + Math.round(A.start / 1000) + 'k' + k;
-  const circuit = R[(A.first + k) % R.length]; Net.sidCircuit[id] = circuit;
-  return { id, k, startAt, endAt: startAt + SESSION_MS, circuit };
+  if (GP_LAB) { const c = clockCycleAt(t); c.circuit = R[((Number(c.id) % R.length) + R.length) % R.length]; return c; }
+  if (!A.start || t >= A.start + CYCLE_MS) return { id: 'idle', idle: true, startAt: 0, endAt: 0, circuit: CIRCUIT_ID };
+  const id = 'a' + Math.round(A.start / 1000) + 'k0', circuit = R[Math.min(R.length - 1, A.first)];
+  Net.sidCircuit[id] = circuit;
+  return { id, k: 0, startAt: A.start, endAt: A.start + SESSION_MS, circuit };
 }
 function rotationList() { const R = CIRCUIT_ROTATION.filter(id => CIRCUITS[id]); return R.length ? R : [CIRCUIT_DEFAULT]; }
-function circuitOfSession(n) { if (Net.sidCircuit[n]) return Net.sidCircuit[n]; const R = rotationList(); return R[((Number(n) % R.length) + R.length) % R.length]; }
+function circuitOfSession(n) { if (Net.sidCircuit[n]) return Net.sidCircuit[n]; if (n === 'idle' || isNaN(Number(n))) return CIRCUIT_ID; const R = rotationList(); return R[((Number(n) % R.length) + R.length) % R.length]; }
 // the circuit shown: the session's one (the podium still belongs to the session that ended)
 function circuitAt(t) { return cycleAt(t).circuit; }
 function circuitAfter(id) { const R = rotationList(), i = R.indexOf(id); return R[(i + 1) % R.length]; }
-function upcomingCircuit() { if (GP_LAB) return null; return Net.session ? cycleAt(Net.session.startAt + CYCLE_MS).circuit : null; }
-// vote passed: write the new anchor (the server stamps the time); everybody's sessions restart on that circuit
-function startCircuitNow(id) {
+function upcomingCircuit() { if (GP_LAB) return null; const c = cycleAt(serverNow()); return c.idle ? null : c.circuit; }   // somebody already picked the next one
+// somebody picked a circuit: a new anchor (the server stamps the time) starts a session there for everybody.
+// Resolves once the server's time is known here, so the session id is the same for all.
+async function startCircuitNow(id) {
   const R = rotationList(), first = Math.max(0, R.indexOf(id));
-  if (!Net.online || !Net.fb) { Net.anchor = { start: Math.round(serverNow()), first }; return Promise.resolve(); }
-  const { ref, set, serverTimestamp } = Net.fb;
-  return set(ref(Net.db, `${ROT_PATH}/${Net.uid}`), { pb: 13 + first, nick: 'reset', c: first, at: serverTimestamp() });
+  if (!Net.online || !Net.fb) { Net.anchor = { start: Math.round(serverNow()), first, by: Net.uid || 'me', nick: '' }; netRefresh(); return; }
+  const { ref, set, serverTimestamp } = Net.fb, r = ref(Net.db, `${ROT_PATH}/${Net.uid}`);
+  Net.myPick = true;
+  await set(r, { pb: 13 + first, nick: cleanNick(G.nick || myName()) || 'Piloto', c: first, at: serverTimestamp() });
+  const v = (await onceValue(r)).val();
+  if (v && typeof v.at === 'number' && (!Net.anchor.start || v.at >= Net.anchor.start)) { Net.anchor = { start: v.at, first, by: Net.uid, nick: v.nick }; Net.anchorKnown = true; }
+  netRefresh();
 }
 function parseAnchor(snap) {
   const R = rotationList(); let best = null;
-  snap.forEach(ch => { const v = ch.val(); if (v && typeof v.at === 'number' && typeof v.pb === 'number' && (!best || v.at > best.at)) best = v; });
-  return best ? { start: best.at, first: Math.max(0, Math.min(R.length - 1, Math.round(best.pb - 13))) } : { start: 0, first: 0 };
+  snap.forEach(ch => { const v = ch.val(); if (v && typeof v.at === 'number' && typeof v.pb === 'number' && (!best || v.at > best.at)) best = Object.assign({ by: ch.key }, v); });
+  return best ? { start: best.at, first: Math.max(0, Math.min(R.length - 1, Math.round(best.pb - 13))), by: best.by, nick: best.nick } : { start: 0, first: 0 };
 }
 function watchAnchor() {
   const { ref, onValue } = Net.fb;
   onValue(ref(Net.db, ROT_PATH), snap => {
     const a = parseAnchor(snap);
-    if (a.start !== Net.anchor.start || a.first !== Net.anchor.first) { const had = !!Net.anchorKnown; Net.anchor = a; Net.anchorChanged = had; netRefresh(); }
+    if (a.start !== Net.anchor.start || a.first !== Net.anchor.first) { const had = !!Net.anchorKnown; Net.anchor = a; Net.anchorChanged = had && a.by !== Net.uid; netRefresh(); }
     Net.anchorKnown = true;
   });
 }
@@ -4725,7 +4858,7 @@ function netRefresh() {
   const c = cycleAt(serverNow());
   if (!Net.session || c.id !== Net.session.id) {
     Net.session = c; Net.times = []; Net.prevBest = {};
-    if (Net.online) subscribeSession();
+    if (Net.online && !c.idle) subscribeSession();
     if (Net.H) Net.H.onSession();
   }
 }
@@ -5065,6 +5198,18 @@ function raceCreate(circuit) {
   const id = Math.round(serverNow());
   R.me = {};
   return raceWriteRoom({ circuit, phase: 'lobby', id, race: 0, at: 0, roster: '', grid: '' }).then(() => raceJoin());
+}
+// the race page opened from the selector's "Crear carrera": once the room and the presence are known, create the room
+// on that circuit, unless somebody else's room is already live (then this player just sees it and joins)
+function raceAutoCreate(id, create) {
+  const t0 = performance.now();
+  const tryIt = () => {
+    if (!Net.online || !R.roomLoaded || performance.now() - t0 < 1500) { if (performance.now() - t0 < 15000) setTimeout(tryIt, 300); return; }
+    if (!raceLive()) { if (create) raceCreate(id); }
+    else if (!raceJoined() && R.room.phase === 'lobby') raceJoin();   // "Unirse a la carrera" from the selector
+    raceRenderLobby();
+  };
+  tryIt();
 }
 function raceJoin() {
   if (!G.nick) { G.nick = ($('nick').value || '').trim().slice(0, 18) || 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
@@ -5486,6 +5631,189 @@ function raceSpectateCam(dt) {
   return true;
 }
 
+// ===================== Circuit selector (start screen of the normal mode) =====================
+// Since 2026-12-04 there is no rotation. When nobody is racing, whoever comes in sees this screen and picks a circuit
+// and a mode; the first pick starts a 10-minute session there for everybody (the others are taken to that circuit by
+// themselves and can go on track). While somebody is racing, the screen shows that session and only lets you join it.
+// "Carrera" mode opens the race page (?race) with the chosen circuit. The 3D scene is not drawn while this is open.
+const SEL = { built: false, open: false, id: null, mode: 'lap', top: {}, topAt: {}, maps: {}, sig: '' };
+
+function circuitLength(c) {   // from the segments (the smoothed track is a few metres shorter)
+  let L = 0; for (const s of c.segs || []) L += s[0] === 'S' ? s[1] : s[1] * Math.PI / 180 * s[2]; return L;
+}
+function isNewCircuit(id) {
+  const d = CIRCUIT_ADDED[id]; if (!d) return false;
+  return serverNow() < Date.parse(d + 'T00:00:00-03:00') + 2 * 86400000;
+}
+// outline of a circuit as an SVG (cached), with the start/finish line marked
+function circuitSvg(id, cls) {
+  const key = id + cls; if (SEL.maps[key]) return SEL.maps[key];
+  const c = CIRCUITS[id], pts = c.pts || turtlePts(c.segs, 4);
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const W = 240, H = 150, pad = 12, k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (z1 - z0));
+  const ox = (W - (x1 - x0) * k) / 2, oz = (H - (z1 - z0) * k) / 2, P = (x, z) => ((x - x0) * k + ox).toFixed(1) + ',' + ((z - z0) * k + oz).toFixed(1);
+  const line = pts.map(([x, z]) => P(x, z)).join(' ') + ' ' + P(pts[0][0], pts[0][1]);
+  const sx = c.sLine || 150, [lx, ly] = P(sx, 0).split(',').map(Number);
+  const svg = `<svg class="${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline class="m-edge" points="${line}"/><polyline class="m-road" points="${line}"/>` +
+    `<line class="m-start" x1="${lx}" y1="${ly - 6}" x2="${lx}" y2="${ly + 6}"/></svg>`;
+  return (SEL.maps[key] = svg);
+}
+
+// best times of a circuit (all-time, one per driver), read once a minute at most
+function selFetchTop(id) {
+  const ver = circuitVersion(id);
+  if (!Net.online || !Net.fb || (SEL.topAt[ver] && performance.now() - SEL.topAt[ver] < 60000)) return;
+  SEL.topAt[ver] = performance.now();
+  const { ref, query, orderByChild, limitToFirst } = Net.fb;
+  onceValue(query(ref(Net.db, `t/${ver}/records`), orderByChild('pb'), limitToFirst(5))).then(snap => {
+    const rows = []; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.pb === 'number' && v.pb > 12) rows.push({ id: ch.key, pb: v.pb, nick: cleanNick(v.nick) }); });
+    rows.sort((a, b) => a.pb - b.pb); SEL.top[ver] = rows; SEL.sig = ''; if (SEL.open) renderSelector();
+  }).catch(() => { });
+}
+
+// what is going on right now
+function liveLapSession() {   // a best-lap session with somebody on track
+  return !!Net.session && !Net.session.idle && sessionActive() && racersOnTrack() > 0;
+}
+function liveRace() {   // a race room with its host connected (read in the normal mode too)
+  const r = G.raceRoom; if (!r || !r.host || r.host === Net.uid) return null;
+  if (serverNow() - (r.hb || 0) > 20000) return null;
+  if (!Net.peers.some(p => p.by === r.host)) return null;
+  return r;
+}
+function watchRaceRoom() {
+  const go = () => { if (!Net.online || !Net.fb) { setTimeout(go, 500); return; } Net.fb.onValue(Net.fb.ref(Net.db, 'race/room'), s => { G.raceRoom = s.val(); if (SEL.open) renderSelector(); }); };
+  go();
+}
+
+function buildSelector() {
+  if (SEL.built) return; SEL.built = true;
+  const grid = $('selGrid');
+  for (const id of rotationList()) {
+    const c = CIRCUITS[id], b = document.createElement('button');
+    b.type = 'button'; b.className = 'sc'; b.dataset.id = id; b.setAttribute('role', 'radio');
+    b.innerHTML = circuitSvg(id, 'sc-map') + '<span class="sc-new">Nuevo</span><span class="sc-live">En pista</span>' +
+      `<span class="sc-txt"><small></small><b></b><span class="sc-meta"></span><span class="sc-rec num"></span></span>`;
+    b.querySelector('small').textContent = 'Gran Premio de';
+    b.querySelector('b').textContent = c.place || c.name;
+    b.querySelector('.sc-meta').textContent = c.corners + ' curvas · ' + (circuitLength(c) / 1000).toFixed(2).replace('.', ',') + ' km';
+    b.addEventListener('click', () => { if (b.classList.contains('locked')) return; SEL.id = id; store.set('gp-sel', id); SEL.sig = ''; renderSelector(); selFetchTop(id); });
+    b.addEventListener('dblclick', () => { if (!b.classList.contains('locked')) selGo(); });
+    grid.appendChild(b);
+  }
+  document.querySelectorAll('.sel-mode').forEach(m => m.addEventListener('click', () => { SEL.mode = m.dataset.mode; SEL.sig = ''; renderSelector(); }));
+  const nick = $('selNick');
+  nick.addEventListener('input', () => { G.nick = nick.value.trim().slice(0, 18); store.set('gp-nick', G.nick); $('nick').value = G.nick; });
+  nick.addEventListener('keydown', e => { if (e.key === 'Enter') { nick.blur(); selGo(); } });
+  $('sdGo').addEventListener('click', () => { $('sdGo').blur(); selGo(); });
+  setInterval(() => { if (SEL.open) renderSelector(); }, 1000);
+}
+
+function openSelector() {
+  if (RACE_MODE || GP_LAB) { $('lobby').classList.remove('hidden'); return; }
+  buildSelector();
+  SEL.open = true; G.selOpen = true; SEL.mode = 'lap'; SEL.sig = '';
+  if (!SEL.id || !CIRCUITS[SEL.id]) SEL.id = CIRCUITS[store.get('gp-sel')] ? store.get('gp-sel') : CIRCUIT_ID;
+  $('selNick').value = G.nick || '';
+  $('lobby').classList.add('hidden'); $('sel').classList.remove('hidden'); document.body.classList.add('in-sel');
+  for (const id of rotationList()) selFetchTop(id);
+  renderSelector();
+}
+function closeSelector() {
+  SEL.open = false; G.selOpen = false;
+  $('sel').classList.add('hidden'); document.body.classList.remove('in-sel');
+}
+
+function renderSelector() {
+  // a race that is being run takes over (everybody goes there); a room still being put together is only announced, so
+  // an idle host can never block the best-lap sessions
+  const lap = liveLapSession(), room = liveRace(), race = room && (room.phase === 'qualy' || room.phase === 'race') ? room : null, s = Net.session;
+  const lockTo = race ? race.circuit : lap ? s.circuit : null;
+  if (lockTo && CIRCUITS[lockTo]) SEL.id = lockTo;
+  const id = SEL.id, c = CIRCUITS[id], ver = circuitVersion(id), top = SEL.top[ver] || [];
+  const onTrack = racersOnTrack(), online = Net.peers.filter(p => !p.sameTab).length + 1;
+  // live banner
+  let live = '', clock = '';
+  const roomTxt = r => ` en el ${esc(CIRCUITS[r.circuit] ? CIRCUITS[r.circuit].name : '')} · anfitrión ${esc(cleanNick(r.nick) || 'Piloto')}`;
+  if (race) live = '<b>Carrera en curso</b>' + roomTxt(race);
+  else if (room && !lap) live = '<b>Sala de carrera armándose</b>' + roomTxt(room) + ' · <button type="button" class="sel-join" id="selJoinRace">Unirse a la sala</button>';
+  else if (lap) { live = `<b>Sesión en curso</b> en el ${esc(CIRCUITS[s.circuit].name)} · ${onTrack === 1 ? '1 piloto' : onTrack + ' pilotos'} en pista`; clock = fmtClock(s.endAt - serverNow()); }
+  else if (s && !s.idle && serverNow() >= s.endAt) live = `<b>Terminó la sesión</b> en el ${esc(CIRCUITS[s.circuit].name)}. Elegí el circuito de la próxima.`;
+  const sig = [id, SEL.mode, lockTo, live, !!room, clock, JSON.stringify(top), online, G.nick, Net.online, Object.keys(SEL.top).length].join('|');
+  if (sig === SEL.sig) return; SEL.sig = sig;
+  $('selLive').classList.toggle('hidden', !live); $('selLiveTxt').innerHTML = live; $('selLiveClock').textContent = clock;
+  $('selLive').classList.toggle('race', !!(race || (room && !lap)));
+  if ($('selJoinRace')) $('selJoinRace').onclick = () => selGoRace(room.circuit, false);
+  $('selOnline').textContent = !Net.online ? 'Sin conexión: jugás solo' : online === 1 ? 'Sos el único conectado' : online + ' conectados';
+  document.querySelectorAll('.sel-mode').forEach(m => { const on = m.dataset.mode === (race ? 'race' : SEL.mode); m.classList.toggle('on', on); m.setAttribute('aria-checked', String(on)); m.disabled = !!(race || lap); });
+  document.querySelectorAll('#selGrid .sc').forEach(b => {
+    const bid = b.dataset.id, on = bid === id, cv = SEL.top[circuitVersion(bid)];
+    b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+    b.classList.toggle('locked', !!lockTo && bid !== lockTo); b.classList.toggle('live', bid === lockTo);
+    b.classList.toggle('is-new', isNewCircuit(bid));
+    b.querySelector('.sc-rec').textContent = cv && cv.length ? 'Récord ' + fmt(cv[0].pb) : cv ? 'Sin récord todavía' : '';
+  });
+  // detail of the selected circuit
+  $('sdMap').innerHTML = circuitSvg(id, 'sd-svg');
+  $('sdPlace').textContent = (c.place || '') + (isNewCircuit(id) ? ' · nuevo' : '');
+  $('sdName').textContent = c.name;
+  $('sdLen').textContent = (circuitLength(c) / 1000).toFixed(2).replace('.', ',') + ' km';
+  $('sdCorners').textContent = c.corners;
+  $('sdRec').textContent = top.length ? fmt(top[0].pb) : '–';
+  const ol = $('sdRank'); ol.textContent = '';
+  if (!top.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = Net.online ? 'Todavía nadie marcó un tiempo acá.' : 'Sin conexión al ranking.'; ol.appendChild(li); }
+  top.forEach((r, i) => { const li = document.createElement('li'); if (r.id === Net.uid) li.className = 'me';
+    li.innerHTML = '<span class="num"></span><span></span><span class="num"></span>'; li.children[0].textContent = i + 1; li.children[1].textContent = displayName(r.id, r.nick) + (r.id === Net.uid ? ' (vos)' : ''); li.children[2].textContent = fmt(r.pb); ol.appendChild(li); });
+  // call to action
+  const go = $('sdGo'), note = $('sdNote'), full = onTrack >= MAX_RACERS;
+  go.disabled = false;
+  if (race) { go.textContent = 'Ir a la carrera'; note.textContent = 'Hay una carrera en el ' + CIRCUITS[race.circuit].name + ': la mirás y corrés la próxima.'; }
+  else if (SEL.mode === 'race' && room && !lap) { go.textContent = 'Unirse a la sala'; note.textContent = 'Ya hay una sala armándose en el ' + CIRCUITS[room.circuit].name + '.'; }
+  else if (lap && full) { go.textContent = 'Pista completa (10 de 10)'; go.disabled = true; note.textContent = 'Hay 10 pilotos corriendo. Entrá cuando se libere un lugar.'; }
+  else if (lap) { go.textContent = 'Unirse a la sesión'; note.textContent = 'Quedan ' + fmtClock(s.endAt - serverNow()) + ' de sesión. Gana la vuelta más rápida.'; }
+  else if (SEL.mode === 'race') { go.textContent = 'Crear carrera en ' + (c.place || c.name); note.textContent = 'Armás la sala: los demás se suman y vos largás cuando estén todos.'; }
+  else { go.textContent = 'Correr en ' + (c.place || c.name); note.textContent = 'Arrancan ' + SESSION_MIN + ' minutos para todos los que estén conectados.'; }
+}
+
+// the button: join what is live, or start a session / create a race on the selected circuit
+async function selGo() {
+  if (SEL.busy) return;
+  audio.init();
+  if (!G.nick) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('selNick').value = G.nick; $('nick').value = G.nick; store.set('gp-nick', G.nick); }
+  const room = liveRace(), race = room && (room.phase === 'qualy' || room.phase === 'race'), lap = liveLapSession(), id = SEL.id;
+  if (race || (SEL.mode === 'race' && !lap)) { selGoRace(room ? room.circuit : id, !room); return; }
+  SEL.busy = true;
+  try {
+    if (lap) {   // join the session on track
+      if (Net.session.circuit !== CIRCUIT_ID) { await new Promise(r => switchCircuit(Net.session.circuit, true, r)); }
+      else { loaderShow(CIRCUIT_ID, 'Entrando a la sesión'); setTimeout(() => loaderHide(), 50); }
+    } else {     // a new session here, for everybody
+      loaderShow(id, 'Cargando circuito', 'Arranca una sesión de ' + SESSION_MIN + ' minutos');
+      await Promise.race([startCircuitNow(id), new Promise(r => setTimeout(r, 6000))]);
+      if (id !== CIRCUIT_ID) await new Promise(r => switchCircuit(id, true, r));
+      else setTimeout(() => loaderHide(1200), 50);
+    }
+    closeSelector();
+    await enterRace();
+    if (G.mode === 'lobby') openSelector();   // could not enter (no session after all): back to choosing
+  } finally { SEL.busy = false; }
+}
+
+// to the race page (?race), creating the room on that circuit or joining the one that exists
+function selGoRace(id, create) {
+  if (!G.nick) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); store.set('gp-nick', G.nick); }
+  try { sessionStorage.setItem('gp-race-pick', JSON.stringify({ id, create, at: Date.now() })); } catch (e) { }
+  loaderShow(id, 'Modo carrera', create ? 'Armando la sala' : 'Entrando a la sala');
+  setTimeout(() => { location.href = location.pathname + '?race'; }, 350);
+}
+// race page opened from the selector: create the room on the chosen circuit (unless one is already live)
+function racePickFromSelector() {
+  let p = null; try { p = JSON.parse(sessionStorage.getItem('gp-race-pick') || 'null'); sessionStorage.removeItem('gp-race-pick'); } catch (e) { }
+  if (!p || !CIRCUITS[p.id] || Date.now() - (p.at || 0) > 60000) return null;
+  return p;
+}
+
 // ===================== Game =====================
 // the four car designs (livery.js); hex is the colour of the car's chip in the timing tower, the map and the name tags
 const CAR_COLORS = [
@@ -5526,12 +5854,17 @@ async function boot() {
     // so the first circuit built is the right one; with no answer in 9 s the computer's clock decides
     loaderShow(null);
     await Promise.all([Promise.race([netConnect(), new Promise(r => setTimeout(r, 9000))]), new Promise(r => setTimeout(r, 1200))]);   // at least 1.2 s, so it reads
-    selectCircuit(circuitAt(serverNow()));
+    // the circuit to build: the race page opened from the selector brings its own; a live session, its own; with
+    // nothing going on, the last one this person looked at (the selector opens on it)
+    G.racePick = RACE_MODE ? racePickFromSelector() : null;
+    const c = cycleAt(serverNow());
+    selectCircuit(G.racePick ? G.racePick.id : !c.idle ? c.circuit : CIRCUITS[store.get('gp-sel')] ? store.get('gp-sel') : CIRCUIT_DEFAULT);
   }
   if (GP_LAB) loaderShow(CIRCUIT_ID, 'Cargando circuito');
+  else if (RACE_MODE) loaderShow(CIRCUIT_ID, 'Modo carrera', G.racePick && G.racePick.create ? 'Armando la sala' : null);
   else { const c = cycleAt(serverNow()), left = c.endAt - serverNow();
-    loaderShow(CIRCUIT_ID, RACE_MODE ? 'Modo carrera' : left > 0 ? 'Sesión en curso' : 'Entrando al circuito',
-      !RACE_MODE && left > 0 ? 'Quedan ' + fmtClock(left) + ' de sesión' : null); }
+    if (!c.idle && left > 0) loaderShow(CIRCUIT_ID, 'Sesión en curso', 'Quedan ' + fmtClock(left) + ' de sesión');
+    else { loaderShow(null); $('ldPlace').textContent = 'Preparando los circuitos…'; } }
   try { await Promise.race([Promise.all([document.fonts.load('italic 800 60px Saira'), document.fonts.load('700 60px Saira')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
   liveryInit();
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
@@ -5570,9 +5903,11 @@ async function boot() {
   setupUI(); setupInput(); setupCircuitUI();
   drawLeaderScreen(world, CIRCUIT.name, 'Esperando pilotos');
   addEventListener('resize', onResize);
-  if (RACE_MODE) { Net.autoCycle = false; $('voteHint').classList.add('hidden'); }
+  $('voteHint').classList.add('hidden');   // no votes since there is no rotation (the first to pick chooses)
+  if (RACE_MODE) Net.autoCycle = false;
   netInit({ onSession: () => { if (!RACE_MODE) onSession(); }, onTimes, onPeers, onCircuit: id => { if (!RACE_MODE) switchCircuit(id); }, onStatus: () => { renderLobbyStatus(); renderRank(); } });
-  if (RACE_MODE) raceInit();
+  if (RACE_MODE) { raceInit(); if (G.racePick) { G.pickCirc = G.racePick.id; raceAutoCreate(G.racePick.id, G.racePick.create); } }
+  else if (!GP_LAB) { watchRaceRoom(); openSelector(); }
   let last = performance.now(), firstFrame = true;
   const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); if (firstFrame) { firstFrame = false; loaderHide(GP_LAB ? 650 : 1800); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -5634,16 +5969,20 @@ function disposeTree(root) {
 // next session's circuit (rotation): called by the network code when the podium starts
 // The rebuild takes a moment and freezes the page: the loading screen goes up first (two frames so it is painted),
 // then the world is swapped, then the screen fades out after the first frame of the new circuit.
-function switchCircuit(id, picked) {
-  if (GP_LAB || !CIRCUITS[id]) return;
+function switchCircuit(id, picked, then) {
+  if (GP_LAB || !CIRCUITS[id]) { if (then) then(); return; }
+  if (then) (G.switchThen = G.switchThen || []).push(then);
   if (G.switchTo) { G.switchTo = [id, picked]; return; }          // a change already on its way: it takes the latest
-  if (id === CIRCUIT_ID) return;
+  const done = () => { const t = G.switchThen || []; G.switchThen = []; t.forEach(f => f()); };
+  if (id === CIRCUIT_ID) { done(); return; }
   G.switchTo = [id, picked];
-  loaderShow(id, picked ? 'Cargando circuito' : 'Próximo circuito');
+  const by = !picked && Net.anchor && Net.anchor.nick && Net.anchor.by !== Net.uid ? cleanNick(Net.anchor.nick) : '';
+  loaderShow(id, picked ? 'Cargando circuito' : by ? by + ' eligió este circuito' : 'Próximo circuito');
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
     const [to, pk] = G.switchTo; G.switchTo = null;
     if (to !== CIRCUIT_ID) switchCircuitNow(to, pk);
-    requestAnimationFrame(() => requestAnimationFrame(loaderHide));
+    done();
+    requestAnimationFrame(() => requestAnimationFrame(() => loaderHide(1200)));
   }, 0)));
 }
 function switchCircuitNow(id, picked) {
@@ -5662,7 +6001,7 @@ function switchCircuitNow(id, picked) {
   G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null; G.lastRankSig = ''; G.wheelSplit = null;
   setupCircuitUI(); sizeMinimap(); renderLobbyStatus(); renderRank();
   if (keep) restartRun(true);
-  if (!picked && (G.mode === 'lobby' || G.mode === 'ended')) toast('Nueva sesión en el <b>' + esc(CIRCUIT.name) + '</b>', 4000);
+  if (SEL.open) { SEL.sig = ''; renderSelector(); }
 }
 function onResize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sizeMinimap(); }
 
@@ -5721,12 +6060,11 @@ function setupInput() {
     if (dirOf(e) && !typing) { e.preventDefault(); G.keys[dirOf(e)] = 1; }
     if (typing) { if (e.key === 'Enter' && G.mode === 'lobby') enterRace(); return; }
     if (!RACE_MODE && (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
-    if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) enterRace();
+    if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) { if (SEL.open) selGo(); else enterRace(); }
     if (e.key === 'Escape' && G.voteOpen) { hideVote(); return; }
     if (e.key === 'Escape' && RACE_MODE && (R.spect || R.onTrack || G.mode === 'ended')) { raceLeave(); return; }
     if (e.key === 'Escape' && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) toLobby();
     if ((e.key === 'c' || e.key === 'C') && !e.repeat) toggleCamera();
-    if ((e.key === 'v' || e.key === 'V') && !e.repeat && !RACE_MODE) voteKey();
     if ((e.key === 'n' || e.key === 'N') && !e.repeat && G.voteOpen) castVote(false);
     if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
@@ -5807,9 +6145,8 @@ function racersOnTrack() { return Net.peers.filter(p => !p.sameTab && onTrackPee
 function setupCircuitUI() {
   $('ttlSub').textContent = 'de ' + (CIRCUIT.place || CIRCUIT.name);
   document.title = CIRCUIT.name;
-  const next = upcomingCircuit();
-  $('brandTxt').textContent = CIRCUIT.corners + ' curvas' + (next && next !== CIRCUIT_ID ? ' · después: ' + CIRCUITS[next].name : '');
-  $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.' + (!GP_LAB && rotationList().length > 1 ? ' En cada sesión cambia el circuito.' : '');
+  $('brandTxt').textContent = CIRCUIT.corners + ' curvas';
+  $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.';
   const box = $('circPick');
   if (RACE_MODE) { $('leadTxt').textContent = 'Modo carrera: Qualy de ' + QUALY_LAPS + ' vueltas para armar la grilla y carrera a ' + RACE_LAPS + ' vueltas, con choques.'; $('brandTxt').textContent = CIRCUIT.corners + ' curvas · modo carrera'; }
   if (!GP_LAB) return;
@@ -5822,15 +6159,18 @@ function setupCircuitUI() {
   }
 }
 // the 20 s podium between two sessions: nobody can join, everybody waits for the next circuit
-function betweenSessions() { return Net.autoCycle && !!Net.session && !(Net.loading && Net.online) && !sessionActive(); }
-function nextSessionIn() { return Math.max(0, Net.session.startAt + CYCLE_MS - serverNow()); }
+function betweenSessions() { const s = Net.session; return Net.autoCycle && !!s && !s.idle && !(Net.loading && Net.online) && serverNow() >= s.endAt && serverNow() < s.endAt + PODIUM_MS; }
+function nextSessionIn() { const s = Net.session; return s && !s.idle ? Math.max(0, s.startAt + CYCLE_MS - serverNow()) : 0; }
 function nextCircuitName() { if (GP_LAB) return CIRCUIT.name; const n = upcomingCircuit(); return n ? CIRCUITS[n].name : null; }
 function renderNextBox() {
   if (!Net.session) return;
-  const nn = nextCircuitName();
-  $('resNextLbl').textContent = GP_LAB ? 'Próxima sesión' : nn ? 'Próximo circuito' : 'Fin de la rotación';
-  setText('resNextName', nn || 'Después elegís dónde seguir');
-  setText('resNextClock', fmtClock(sessionActive() ? 0 : nextSessionIn()));
+  if (GP_LAB) { $('resNextLbl').textContent = 'Próxima sesión'; setText('resNextName', CIRCUIT.name); setText('resNextClock', fmtClock(sessionActive() ? 0 : nextSessionIn())); return; }
+  // after the podium everybody goes back to the circuit selector (unless somebody already picked the next one)
+  const s = Net.session, picked = s && !s.idle && s.id !== G.sessionId;
+  $('resNextLbl').textContent = picked ? 'Próxima sesión' : 'Después';
+  setText('resNextName', picked ? CIRCUITS[s.circuit].name : 'Elegís el próximo circuito');
+  setText('resNextHint', picked ? 'Entrás a la grilla automáticamente.' : 'Volvés al selector de circuitos.');
+  setText('resNextClock', fmtClock(picked ? Math.max(0, s.startAt - serverNow()) : Math.max(0, (G.sessionEnd || 0) + PODIUM_MS - serverNow())));
 }
 function renderLobbyStatus() {
   if (RACE_MODE) { raceRenderLobby(); return; }
@@ -5955,9 +6295,10 @@ function onSession() {
   setupCircuitUI();
   if (Net.anchorChanged) {
     Net.anchorChanged = false;
-    toast('Se votó pasar de circuito: ahora se corre en el <b>' + esc(CIRCUIT.name) + '</b>', 5000); hideVote();
+    if (s && !s.idle) toast('<b>' + esc(cleanNick(Net.anchor.nick) || 'Un piloto') + '</b> eligió el <b>' + esc(CIRCUITS[s.circuit].name) + '</b>: arrancan ' + SESSION_MIN + ' minutos', 5000);
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') { setTimeout(() => { if (G.mode !== 'lobby') enterRace(); }, 0); }
   }
+  if (SEL.open) { SEL.sig = ''; renderSelector(); }
   if (s && s.id !== G.sessionId && sessionActive(s)) {
     const wasEnded = G.mode === 'ended';
     if (G.sessionId && (G.mode === 'ended' || G.mode === 'lobby')) toast('Empezó una sesión nueva de ' + SESSION_MIN + ' minutos');
@@ -6013,7 +6354,8 @@ async function enterRace() {
   $('goBtn').disabled = true; $('againBtn').disabled = true; G.entering = true;
   const s = await ensureSession(); G.entering = false;
   $('goBtn').disabled = false; $('againBtn').disabled = false; $('againBtn').textContent = 'Correr otra sesión';
-  if (!s) { toLobby(); return; }
+  if (!s || s.idle) { toLobby(); return; }
+  if (!GP_LAB) closeSelector();
   G.sessionEnd = s.endAt;
   if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.secDirty = false; }
   if (Net.myDoc && Net.myDoc.sid === s.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
@@ -6043,7 +6385,8 @@ function restartRun(first) {
 function toLobby() {
   if (RACE_MODE) { raceLeave(); return; }
   G.mode = 'lobby'; sim.locked = true; mine.group.visible = false; G.voteYes = false; G.voteSid = null; hideVote();
-  $('hud').classList.add('hidden'); $('results').classList.add('hidden'); $('lobby').classList.remove('hidden');
+  $('hud').classList.add('hidden'); $('results').classList.add('hidden');
+  if (GP_LAB) $('lobby').classList.remove('hidden'); else openSelector();
   sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false;
   renderLobbyStatus(); renderRank();
 }
@@ -6353,6 +6696,10 @@ function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
 
 // ---------- per frame ----------
 function frame(dt, now) {
+  // the selector covers the screen: no 3D at all while it is open (keeps the game light)
+  if (G.selOpen && G.mode === 'lobby') return;
+  // end of the podium with nobody having picked the next circuit: back to the selector
+  if (!GP_LAB && !RACE_MODE && G.mode === 'ended' && !G.entering && G.sessionEnd && serverNow() >= G.sessionEnd + PODIUM_MS && !(Net.session && !Net.session.idle && Net.session.id !== G.sessionId)) toLobby();
   // session end / countdown
   if ((G.mode === 'racing' || G.mode === 'countdown') && G.sessionEnd && serverNow() >= G.sessionEnd) endSession();
   if (G.mode === 'waiting' && !RACE_MODE) {
