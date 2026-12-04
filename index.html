@@ -5726,6 +5726,7 @@ function closeSelector() {
 }
 
 function renderSelector() {
+  if (Net.online) for (const cid of rotationList()) selFetchTop(cid);   // once connected, and again every minute
   // a race that is being run takes over (everybody goes there); a room still being put together is only announced, so
   // an idle host can never block the best-lap sessions
   const lap = liveLapSession(), room = liveRace(), race = room && (room.phase === 'qualy' || room.phase === 'race') ? room : null, s = Net.session;
