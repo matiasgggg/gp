@@ -382,6 +382,14 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
   .sel-top { grid-template-columns: 1fr auto; } .sel-modes { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; } .sel-mode { flex: 1; min-width: 0; }
   .sel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* phones and short windows: the selector scrolls as one page; nothing is squeezed to fit the height (the last cards and the
+   detail panel with its button used to end up out of reach) */
+@media (max-width: 820px), (max-height: 620px) {
+  .sel { overflow-y: auto; overflow-x: hidden; } .sel-body { flex: none; } .sel-grid { overflow: visible; grid-template-rows: none; grid-auto-rows: 190px; }
+  .sel-detail { overflow: visible; } .sd-map { height: 170px; flex: none; }
+}
+/* keyboard hints only make sense with a keyboard */
+@media (hover: none) and (pointer: coarse), (max-width: 820px) { .sel-keys, .lobby .keys { display: none; } }
 @media (max-width: 820px) {
   .sel { overflow: auto; } .sel-body { grid-template-columns: 1fr; } .sel-grid { overflow: visible; grid-template-rows: none; grid-auto-rows: 210px; } .sd-map { height: 200px; flex: none; }
   .sel-top { grid-template-columns: 1fr; } .sel-me { grid-template-columns: 1fr; }
@@ -389,6 +397,28 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .sc { transition: none; } .sel-dot { animation: none; } }
 .sel-join { margin-left: 6px; padding: 4px 12px; border: 0; border-radius: 8px; background: #ffd21a; color: #1a1300; font-size: 14px; font-weight: 800; font-style: italic; cursor: pointer; }
 .sel-join:hover { background: #ffe25a; }
+
+/* ---------- touch HUD (body.touchui, set when the main pointer is coarse) ----------
+   steering buttons in the bottom-left corner, brake / throttle in the bottom-right one, nothing on top of them;
+   compact tower (top 5 and you); landscape: small gauge under the right column, lap times between the buttons;
+   portrait: lap times and gauge stacked on the right above the pedals, options on the left above the steering */
+body.touchui .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: 0 12px; }
+body.touchui .touch button { width: 72px; height: 72px; }
+body.touchui .hud-bl { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+body.touchui .hud-bl .keys-hint, body.touchui .khint kbd { display: none; }
+body.touchui .khint { padding: 0 12px; } body.touchui .khint span { display: inline; }
+body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
+body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
+body.touchui .hud-bc .cur { font-size: 30px; } body.touchui .hud-bc { padding: 5px 12px; }
+body.touchui #gauge { --gsz: clamp(104px, 26vh, 170px); width: var(--gsz); height: var(--gsz); top: calc(var(--side-b, 90px) + 8px); bottom: auto; right: 12px; }
+@media (pointer: coarse) and (max-height: 520px) { body.touchui #minimap { display: none; } }
+@media (orientation: portrait) {
+  body.touchui .side-r { width: calc(100vw - 202px); max-width: 240px; right: 10px; }
+  body.touchui .hud-bc { left: auto; right: 12px; transform: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+  body.touchui #gauge { --gsz: 118px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 168px); }
+  body.touchui .hud-tc { top: calc(env(safe-area-inset-top, 0px) + 206px); }
+  body.touchui .hud-bl { bottom: calc(env(safe-area-inset-bottom, 0px) + 170px); }   /* left of the gauge, above the lap times row */
+}
 
 </style>
 </head>
@@ -6437,6 +6467,10 @@ function setupUI() {
   $('focusHint').addEventListener('click', () => { $('focusHint').classList.add('hidden'); G.focusLost = false; window.focus(); });
   buildGauge();
   if (matchMedia('(pointer: coarse)').matches) {
+    document.body.classList.add('touchui');   // touch layout of the HUD (style.css): buttons in the corners, small gauge, compact tower
+    // in landscape the gauge sits right under the right column (minimap / all-time record), whatever its height
+    const sideB = () => document.body.style.setProperty('--side-b', Math.round($('sideR').getBoundingClientRect().bottom) + 'px');
+    if (window.ResizeObserver) new ResizeObserver(sideB).observe($('sideR')); addEventListener('resize', sideB); sideB();
     $('touch').classList.remove('hidden');
     $('touch').querySelectorAll('button').forEach(b => {
       const k = b.dataset.k;
