@@ -294,13 +294,18 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 @keyframes ldRun { from { left: -40%; } to { left: 100%; } }
 .ld-step { margin: 8px 0 0; min-height: 1.3em; font-size: 13px; color: rgba(245, 248, 252, .55); letter-spacing: .02em; }
 @media (prefers-reduced-motion: reduce) { .ld-bar span { animation-duration: 2.4s; } .loader.ld-go .ld-map polyline { animation: none; stroke-dashoffset: 0; } }
+/* welcome screen before the circuit is known: a turning wheel instead of the track outline */
+.loader.ld-wait .ld-map { display: none; }
+.loader.ld-wait .ld-card::after { content: ''; order: 3; width: 64px; height: 64px; margin: 18px 0 14px; border-radius: 50%; border: 5px solid rgba(255,255,255,.14); border-top-color: #d7262e; border-right-color: #f5f8fc; animation: ldSpin .9s linear infinite; }
+.loader.ld-wait .ld-bar { order: 4; } .loader.ld-wait .ld-step { order: 5; }
+@keyframes ldSpin { to { transform: rotate(360deg); } }
 
 </style>
 </head>
 <body>
-<div class="loader" id="loader" role="status" aria-live="polite">
+<div class="loader ld-wait" id="loader" role="status" aria-live="polite">
   <div class="ld-card">
-    <p class="ld-lbl"><i aria-hidden="true"></i><span id="ldLbl">Cargando</span></p>
+    <p class="ld-lbl"><i aria-hidden="true"></i><span id="ldLbl">Bienvenido</span></p>
     <h2 class="ld-name" id="ldName">Gran Premio</h2>
     <p class="ld-place" id="ldPlace">Preparando el juego…</p>
     <svg class="ld-map" id="ldMap" viewBox="0 0 220 130" aria-hidden="true"><polyline id="ldTrack" pathLength="1" points=""/></svg>
@@ -4686,11 +4691,15 @@ function startCircuitNow(id) {
   const { ref, set, serverTimestamp } = Net.fb;
   return set(ref(Net.db, `${ROT_PATH}/${Net.uid}`), { pb: 13 + first, nick: 'reset', c: first, at: serverTimestamp() });
 }
+function parseAnchor(snap) {
+  const R = rotationList(); let best = null;
+  snap.forEach(ch => { const v = ch.val(); if (v && typeof v.at === 'number' && typeof v.pb === 'number' && (!best || v.at > best.at)) best = v; });
+  return best ? { start: best.at, first: Math.max(0, Math.min(R.length - 1, Math.round(best.pb - 13))) } : { start: 0, first: 0 };
+}
 function watchAnchor() {
-  const { ref, onValue } = Net.fb, R = rotationList();
+  const { ref, onValue } = Net.fb;
   onValue(ref(Net.db, ROT_PATH), snap => {
-    let best = null; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.at === 'number' && typeof v.pb === 'number' && (!best || v.at > best.at)) best = v; });
-    const a = best ? { start: best.at, first: Math.max(0, Math.min(R.length - 1, Math.round(best.pb - 13))) } : { start: 0, first: 0 };
+    const a = parseAnchor(snap);
     if (a.start !== Net.anchor.start || a.first !== Net.anchor.first) { const had = !!Net.anchorKnown; Net.anchor = a; Net.anchorChanged = had; netRefresh(); }
     Net.anchorKnown = true;
   });
@@ -4719,18 +4728,40 @@ function netRefresh() {
     if (Net.H) Net.H.onSession();
   }
 }
+// First contact, before any circuit is built (the loading screen is up meanwhile): sign in, wait for the connection,
+// then read the server clock and the rotation anchor once, so the first circuit built is the one being raced right now
+// (with only the computer's clock, a different circuit showed for a moment and then switched).
+function onceValue(r) {
+  return new Promise(res => { let done = false, un = null; un = Net.fb.onValue(r, snap => { if (done) return; done = true; res(snap); if (un) un(); else setTimeout(() => un && un(), 0); }); if (done && un) un(); });
+}
+function netConnect() {
+  if (Net.connectP) return Net.connectP;
+  Net.connectP = (async () => {
+    if (!configured()) return false;
+    try {
+      const [appM, authM, dbM] = await Promise.all([import(FIREBASE_SDK + 'firebase-app.js'), import(FIREBASE_SDK + 'firebase-auth.js'), import(FIREBASE_SDK + 'firebase-database.js')]);
+      const app = appM.initializeApp(fbConfig());
+      const auth = authM.getAuth(app), db = dbM.getDatabase(app);
+      Net.fb = dbM; Net.db = db;
+      const cred = await authM.signInAnonymously(auth);
+      Net.uid = cred.user.uid;
+      const { ref, onValue } = dbM;
+      await new Promise(res => { const t = setTimeout(res, 4000); let un = null, ok = false; un = onValue(ref(db, '.info/connected'), sn => { if (sn.val() && !ok) { ok = true; clearTimeout(t); res(); if (un) setTimeout(() => un(), 0); } }); });
+      Net.offset = (await onceValue(ref(db, '.info/serverTimeOffset'))).val() || 0;
+      Net.anchor = parseAnchor(await onceValue(ref(db, ROT_PATH))); Net.anchorKnown = true;
+      return true;
+    } catch (e) { console.warn('Firebase', e); Net.connectErr = e; return false; }
+  })();
+  return Net.connectP;
+}
 async function netInit(H) {
   Net.H = H; Net.session = cycleAt(serverNow());
   setInterval(netRefresh, 500);
   if (!configured()) { Net.loading = false; Net.dbError = 'config'; H.onStatus(); return; }
   try {
-    const [appM, authM, dbM] = await Promise.all([import(FIREBASE_SDK + 'firebase-app.js'), import(FIREBASE_SDK + 'firebase-auth.js'), import(FIREBASE_SDK + 'firebase-database.js')]);
-    const app = appM.initializeApp(fbConfig());
-    const auth = authM.getAuth(app);
-    const db = dbM.getDatabase(app);
-    Net.fb = dbM; Net.db = db;
-    const cred = await authM.signInAnonymously(auth);
-    Net.uid = cred.user.uid; Net.online = true; Net.canWrite = true;
+    if (!(await netConnect())) throw Net.connectErr || new Error('sin conexión');
+    const dbM = Net.fb, db = Net.db;
+    Net.online = true; Net.canWrite = true;
     const { ref, onValue, onDisconnect, query, orderByChild, limitToFirst } = dbM;
     onValue(ref(db, '.info/serverTimeOffset'), s => { Net.offset = s.val() || 0; netRefresh(); });
     Net.presRef = ref(db, 'presence/' + Net.uid + '/' + TAB_ID);
@@ -5490,9 +5521,16 @@ async function boot() {
   // circuit: production always runs the default one; the lab build lets you pick (#id in the address)
   if (GP_LAB) selectCircuit(CIRCUITS[location.hash.slice(1)] ? location.hash.slice(1) : (GP_LAB_START || CIRCUIT_DEFAULT));
   else {
-    selectCircuit(circuitAt(Date.now()));   // corrected with the server clock as soon as Firebase answers
+    // on entering: a welcome loading screen while we ask the server which session (and circuit) is on right now,
+    // so the first circuit built is the right one; with no answer in 9 s the computer's clock decides
+    loaderShow(null);
+    await Promise.all([Promise.race([netConnect(), new Promise(r => setTimeout(r, 9000))]), new Promise(r => setTimeout(r, 1200))]);   // at least 1.2 s, so it reads
+    selectCircuit(circuitAt(serverNow()));
   }
-  loaderShow(CIRCUIT_ID, 'Cargando circuito');
+  if (GP_LAB) loaderShow(CIRCUIT_ID, 'Cargando circuito');
+  else { const c = cycleAt(serverNow()), left = c.endAt - serverNow();
+    loaderShow(CIRCUIT_ID, RACE_MODE ? 'Modo carrera' : left > 0 ? 'Sesión en curso' : 'Entrando al circuito',
+      !RACE_MODE && left > 0 ? 'Quedan ' + fmtClock(left) + ' de sesión' : null); }
   try { await Promise.race([Promise.all([document.fonts.load('italic 800 60px Saira'), document.fonts.load('700 60px Saira')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
   liveryInit();
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
@@ -5535,18 +5573,27 @@ async function boot() {
   netInit({ onSession: () => { if (!RACE_MODE) onSession(); }, onTimes, onPeers, onCircuit: id => { if (!RACE_MODE) switchCircuit(id); }, onStatus: () => { renderLobbyStatus(); renderRank(); } });
   if (RACE_MODE) raceInit();
   let last = performance.now(), firstFrame = true;
-  const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); if (firstFrame) { firstFrame = false; loaderHide(); } requestAnimationFrame(loop); };
+  const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); if (firstFrame) { firstFrame = false; loaderHide(GP_LAB ? 650 : 1800); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 // ---------- circuits: the 3D world of the loaded one lives in its own group, so it can be swapped live ----------
 let worldRoot = null;
 // ---------- loading screen (first load and every circuit change): name, place, outline of the track and a moving bar ----------
 const LOADER = { shownAt: 0, timer: null, steps: null };
-function loaderShow(id, label) {
-  const c = CIRCUITS[id] || CIRCUIT, el = $('loader'); if (!el) return;
+function loaderShow(id, label, extra) {
+  const el = $('loader'); if (!el) return;
   clearTimeout(LOADER.hideT); el.classList.remove('ld-off', 'ld-fade', 'ld-go');
+  if (!id) {   // welcome screen: we don't know the circuit yet
+    $('ldLbl').textContent = 'Bienvenido'; $('ldName').textContent = 'Gran Premio'; $('ldPlace').textContent = 'Buscando la sesión en curso…';
+    $('ldTrack').setAttribute('points', ''); el.classList.add('ld-wait');
+    const st = ['Conectando con el servidor…', 'Buscando la sesión en curso…', 'Viendo quién está en pista…']; let n = 0; $('ldStep').textContent = st[0]; clearInterval(LOADER.timer);
+    LOADER.timer = setInterval(() => { n = Math.min(st.length - 1, n + 1); $('ldStep').textContent = st[n]; }, 900);
+    LOADER.shownAt = performance.now(); return;
+  }
+  el.classList.remove('ld-wait');
+  const c = CIRCUITS[id] || CIRCUIT;
   $('ldLbl').textContent = label || 'Cargando circuito';
-  $('ldName').textContent = c.name; $('ldPlace').textContent = (c.place ? c.place + ' · ' : '') + (c.corners ? c.corners + ' curvas' : '');
+  $('ldName').textContent = c.name; $('ldPlace').textContent = (c.place ? c.place + ' · ' : '') + (c.corners ? c.corners + ' curvas' : '') + (extra ? ' · ' + extra : '');
   try {   // outline from the circuit's own data (turtle segments or control points), fitted in the box
     const pts = c.pts || turtlePts(c.segs, 6); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -5559,9 +5606,9 @@ function loaderShow(id, label) {
   LOADER.timer = setInterval(() => { n = Math.min(steps.length - 1, n + 1); $('ldStep').textContent = steps[n]; }, 380);
   LOADER.shownAt = performance.now();
 }
-function loaderHide() {
+function loaderHide(minMs) {
   const el = $('loader'); if (!el || el.classList.contains('ld-off')) return;
-  const wait = Math.max(0, 650 - (performance.now() - LOADER.shownAt));   // long enough to be read, never a flash
+  const wait = Math.max(0, (minMs || 650) - (performance.now() - LOADER.shownAt));   // long enough to be read, never a flash
   clearTimeout(LOADER.hideT);
   LOADER.hideT = setTimeout(() => { clearInterval(LOADER.timer); $('ldStep').textContent = '¡Listo!'; el.classList.add('ld-fade'); LOADER.hideT = setTimeout(() => el.classList.add('ld-off'), 380); }, wait);
 }
