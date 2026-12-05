@@ -233,7 +233,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .vote.compact .vote-next { font-size: 18px; margin: 2px 0 6px; }
 @media (max-width: 720px) { .khint span { display: none; } .khint { padding: 0 6px; } .vote { top: calc(env(safe-area-inset-top, 0px) + 70px); } }
 
-/* race mode (?race): room in the lobby, info box on track */
+/* race mode (from the selector): room in the lobby, info box on track */
 .race-lobby { margin: 0 0 14px; }
 .race-lobby.hidden { display: none; }
 .rl-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -5612,7 +5612,7 @@ function p2pSend(s) {
 function p2pFresh(peer) { const d = P2P.data.get(peer); return d && Date.now() - d.recv < 400 ? d : null; }
 function p2pOpenCount() { let n = 0; for (const c of P2P.conns.values()) if (c.open) n++; return n; }
 
-// ===================== Race mode (?race in the address) =====================
+// ===================== Race mode (entered from the selector's "Carrera" tab) =====================
 // One shared room in Firebase (race/room, written by its host) plus one node per driver (race/players/<uid>).
 //  lobby: the first one in creates the room and picks the circuit; the others join; with 2+ drivers the host presses
 //         COMENZAR (the roster is frozen then: whoever joins later watches and goes into the next race).
@@ -5623,7 +5623,9 @@ function p2pOpenCount() { let n = 0; for (const c of P2P.conns.values()) if (c.o
 // Nothing of this touches the times of the normal sessions or the records. On track the presence goes out with
 // r = 2 (normal clients only draw r = 1), and the position array carries the race code (s[7]) and the distance
 // covered from the line (s[8]); r = 3 is "in the race lobby / watching".
-const RACE_MODE = !GP_LAB && (() => { try { return new URLSearchParams(location.search).has('race'); } catch (e) { return false; } })();
+// The selector leaves a one-shot mark in sessionStorage and reloads the page; the address is not read at all (a ?race in it
+// is ignored like any other parameter). Reloading during a race goes back to the selector.
+const RACE_MODE = !GP_LAB && (() => { try { const v = sessionStorage.getItem('gp-race-mode'); sessionStorage.removeItem('gp-race-mode'); return v === '1'; } catch (e) { return false; } })();
 const RACE_LAPS = 6, QUALY_LAPS = 2, QUALY_MAX_MS = 4 * 60000, RACE_TAIL_MS = 90000, RACE_MAX_MS = 20 * 60000;
 const ROOM_HB_MS = 5000, ROOM_STALE_MS = 20000, GRID_LEAD_MS = 6000;
 // countdowns before each stage: the qualy starts QUALY_LEAD_MS after COMENZAR; when it ends, "la carrera comienza en
@@ -5767,7 +5769,7 @@ function raceRenderLobby() {
       : 'Hay una carrera en curso: sumate y la mirás; entrás en la próxima.';
     btn = 'Sumarme a la carrera';
   } else if (ph === 'lobby') {
-    if (host) { msg = m.length < 2 ? 'Esperando pilotos: con 2 o más podés largar. Pasales el enlace con ?race.' : m.length + ' pilotos listos. Cuando quieras, largá.'; btn = 'COMENZAR'; dis = m.length < 2; }
+    if (host) { msg = m.length < 2 ? 'Esperando pilotos: con 2 o más podés largar. Avisales que entren en modo Carrera.' : m.length + ' pilotos listos. Cuando quieras, largá.'; btn = 'COMENZAR'; dis = m.length < 2; }
     else { msg = 'Estás adentro. Esperando que ' + (R.room.nick || 'el anfitrión') + ' largue la carrera.'; btn = 'Esperando al anfitrión'; dis = true; }
   } else if (ph === 'done') { msg = host ? 'Terminó la carrera. Podés armar otra (y cambiar el circuito).' : 'Terminó la carrera. Esperando que el anfitrión arme otra.'; btn = host ? 'Armar otra carrera' : 'Esperando al anfitrión'; dis = !host; }
   else { msg = raceInRoster() ? 'Tu carrera está en curso.' : 'Hay una carrera en curso: la estás mirando y entrás en la próxima.'; btn = raceInRoster() ? 'Volver a la pista' : 'Mirando la carrera'; dis = true; }
@@ -6139,7 +6141,7 @@ function raceSpectateCam(dt) {
 // Since 2026-12-04 there is no rotation. When nobody is racing, whoever comes in sees this screen and picks a circuit
 // and a mode; the first pick starts a 10-minute session there for everybody (the others are taken to that circuit by
 // themselves and can go on track). While somebody is racing, the screen shows that session and only lets you join it.
-// "Carrera" mode opens the race page (?race) with the chosen circuit. The 3D scene is not drawn while this is open.
+// "Carrera" mode reloads the page in race mode (a one-shot mark in sessionStorage) with the chosen circuit. The 3D scene is not drawn while this is open.
 const SEL = { built: false, open: false, id: null, mode: 'lap', top: {}, topAt: {}, maps: {}, sig: '' };
 
 function circuitLength(c) {   // from the segments (the smoothed track is a few metres shorter)
@@ -6307,14 +6309,14 @@ async function selGo() {
   } finally { SEL.busy = false; }
 }
 
-// to the race page (?race), creating the room on that circuit or joining the one that exists
+// to race mode (the page reloads with a one-shot mark), creating the room on that circuit or joining the one that exists
 function selGoRace(id, create) {
   if (!G.nick) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); store.set('gp-nick', G.nick); }
-  try { sessionStorage.setItem('gp-race-pick', JSON.stringify({ id, create, at: Date.now() })); } catch (e) { }
+  try { sessionStorage.setItem('gp-race-pick', JSON.stringify({ id, create, at: Date.now() })); sessionStorage.setItem('gp-race-mode', '1'); } catch (e) { }
   loaderShow(id, 'Modo carrera', create ? 'Armando la sala' : 'Entrando a la sala');
-  setTimeout(() => { location.href = location.pathname + '?race'; }, 350);
+  setTimeout(() => { location.href = location.pathname; }, 350);
 }
-// race page opened from the selector: create the room on the chosen circuit (unless one is already live)
+// race mode opened from the selector: create the room on the chosen circuit (unless one is already live)
 function racePickFromSelector() {
   let p = null; try { p = JSON.parse(sessionStorage.getItem('gp-race-pick') || 'null'); sessionStorage.removeItem('gp-race-pick'); } catch (e) { }
   if (!p || !CIRCUITS[p.id] || Date.now() - (p.at || 0) > 60000) return null;
