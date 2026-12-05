@@ -422,6 +422,18 @@ body.touchui #gauge { --gsz: clamp(104px, 26vh, 170px); width: var(--gsz); heigh
   body.touchui .hud-bl { bottom: calc(env(safe-area-inset-bottom, 0px) + 170px); }   /* left of the gauge, above the lap times row */
 }
 
+/* aerial intro over the circuit before getting in the car (selector -> track) */
+.intro { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12vh; gap: 10px; cursor: pointer;
+  background: linear-gradient(to top, rgba(6, 12, 24, 0.55), rgba(6, 12, 24, 0) 38%); }
+.intro.hidden { display: none; }
+.intro-box { display: flex; align-items: baseline; gap: 14px; padding: 12px 26px; border-radius: 14px; background: rgba(12, 18, 32, 0.72); backdrop-filter: blur(6px); color: #fff;
+  font-weight: 700; letter-spacing: 0.04em; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
+.intro-box span { font-size: 22px; text-transform: uppercase; opacity: 0.9; }
+.intro-box b { font-size: 44px; min-width: 1ch; text-align: center; color: #ffd24a; font-variant-numeric: tabular-nums; }
+.intro-skip { color: rgba(255, 255, 255, 0.75); font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+body.touchui .intro-skip { display: none; }
+@media (max-width: 600px) { .intro-box span { font-size: 16px; } .intro-box b { font-size: 34px; } }
+
 </style>
 </head>
 <body>
@@ -577,6 +589,7 @@ body.touchui #gauge { --gsz: clamp(104px, 26vh, 170px); width: var(--gsz); heigh
   </section>
 </div>
 <div class="race-cd hidden" id="raceCd" aria-live="assertive"><div class="rcd-card"><span id="rcdLbl"></span><b id="rcdNum"></b></div></div>
+<div class="intro hidden" id="intro" aria-live="polite"><div class="intro-box"><span>Comenzando en</span><b id="introN">4</b></div><small class="intro-skip">Enter para empezar ya</small></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="firebase-config.js"></script>
@@ -708,6 +721,23 @@ const CIRCUITS = {
     segs: [["S",304.951],["R",26.565,140],["S",205.59],["R",52.651,60],["S",155.182],["R",71.73,40],["S",123.17],["R",143.017,18],["S",108.63],["L",98.017,30],["S",90.27],["L",49.635,45],["S",168.27],["R",33.69,90],["S",163.21],["R",52.431,60],["S",117.39],["L",27.415,70],["S",89.21],["R",99.678,50],["S",67.43],["R",55.305,60],["S",150.56]],
     line:[-3.01,-3.01,-3,-2.98,-2.96,-2.94,-2.92,-2.91,-2.91,-2.91,-2.91,-2.92,-2.93,-2.94,-2.94,-2.94,-2.94,-2.93,-2.91,-2.9,-2.88,-2.86,-2.84,-2.83,-2.82,-2.8,-2.77,-2.74,-2.7,-2.67,-2.64,-2.62,-2.61,-2.61,-2.62,-2.62,-2.62,-2.6,-2.58,-2.56,-2.53,-2.48,-2.44,-2.4,-2.37,-2.33,-2.3,-2.26,-2.23,-2.2,-2.18,-2.15,-2.13,-2.12,-2.11,-2.09,-2.05,-2.01,-1.97,-1.93,-1.9,-1.86,-1.84,-1.82,-1.79,-1.77,-1.73,-1.69,-1.65,-1.62,-1.59,-1.55,-1.5,-1.46,-1.41,-1.36,-1.31,-1.25,-1.21,-1.17,-1.14,-1.09,-1.03,-0.97,-0.91,-0.84,-0.77,-0.71,-0.66,-0.63,-0.61,-0.58,-0.54,-0.49,-0.43,-0.35,-0.27,-0.19,-0.12,-0.06,0.01,0.08,0.15,0.22,0.29,0.35,0.41,0.48,0.54,0.6,0.67,0.74,0.83,0.91,0.98,1.06,1.13,1.21,1.28,1.35,1.43,1.52,1.62,1.72,1.8,1.87,1.95,2.02,2.09,2.17,2.26,2.36,2.46,2.55,2.63,2.71,2.8,2.89,2.97,3.06,3.15,3.25,3.34,3.44,3.52,3.6,3.69,3.78,3.86,3.96,4.06,4.18,4.3,4.41,4.5,4.58,4.65,4.71,4.75,4.78,4.81,4.84,4.86,4.88,4.89,4.9,4.9,4.9,4.9,4.89,4.87,4.85,4.82,4.8,4.77,4.73,4.7,4.66,4.61,4.55,4.49,4.43,4.35,4.27,4.17,4.06,3.96,3.86,3.76,3.66,3.57,3.48,3.4,3.32,3.23,3.14,3.05,2.96,2.87,2.77,2.67,2.58,2.5,2.41,2.31,2.22,2.12,2.03,1.92,1.82,1.72,1.63,1.54,1.46,1.37,1.29,1.21,1.13,1.05,0.96,0.87,0.78,0.7,0.6,0.5,0.4,0.31,0.23,0.16,0.08,0.02,-0.04,-0.09,-0.16,-0.23,-0.31,-0.39,-0.47,-0.57,-0.66,-0.76,-0.85,-0.93,-1.03,-1.12,-1.21,-1.3,-1.38,-1.46,-1.54,-1.62,-1.69,-1.77,-1.86,-1.95,-2.03,-2.12,-2.21,-2.3,-2.4,-2.5,-2.6,-2.69,-2.79,-2.88,-2.96,-3.02,-3.07,-3.1,-3.11,-3.1,-3.05,-2.98,-2.89,-2.78,-2.63,-2.46,-2.27,-2.06,-1.82,-1.55,-1.27,-0.95,-0.6,-0.22,0.2,0.65,1.12,1.59,2.05,2.48,2.88,3.23,3.55,3.83,4.08,4.29,4.47,4.62,4.73,4.81,4.86,4.88,4.87,4.82,4.74,4.63,4.49,4.31,4.1,3.86,3.58,3.26,2.91,2.52,2.1,1.68,1.26,0.85,0.48,0.13,-0.18,-0.45,-0.69,-0.91,-1.09,-1.24,-1.38,-1.49,-1.59,-1.68,-1.75,-1.81,-1.86,-1.92,-1.97,-2.02,-2.07,-2.13,-2.2,-2.27,-2.35,-2.45,-2.55,-2.66,-2.78,-2.89,-2.99,-3.08,-3.17,-3.25,-3.32,-3.4,-3.47,-3.55,-3.64,-3.74,-3.85,-3.97,-4.1,-4.23,-4.35,-4.46,-4.57,-4.66,-4.74,-4.8,-4.84,-4.87,-4.88,-4.89,-4.9,-4.9,-4.88,-4.84,-4.77,-4.67,-4.54,-4.39,-4.22,-4.03,-3.8,-3.55,-3.26,-2.94,-2.59,-2.21,-1.79,-1.33,-0.83,-0.29,0.29,0.89,1.49,2.06,2.59,3.05,3.46,3.8,4.08,4.31,4.48,4.6,4.67,4.7,4.68,4.61,4.5,4.35,4.15,3.91,3.61,3.26,2.86,2.41,1.9,1.33,0.72,0.07,-0.58,-1.2,-1.79,-2.32,-2.8,-3.23,-3.6,-3.93,-4.2,-4.43,-4.61,-4.75,-4.84,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.88,-4.87,-4.86,-4.85,-4.84,-4.83,-4.82,-4.81,-4.8,-4.8,-4.8,-4.8,-4.8,-4.81,-4.82,-4.83,-4.83,-4.84,-4.84,-4.83,-4.8,-4.73,-4.6,-4.4,-4.15,-3.82,-3.42,-2.94,-2.37,-1.71,-1,-0.27,0.43,1.08,1.66,2.18,2.65,3.08,3.47,3.82,4.12,4.38,4.58,4.73,4.83,4.88,4.86,4.77,4.58,4.28,3.87,3.34,2.7,1.95,1.12,0.27,-0.56,-1.31,-1.96,-2.51,-2.97,-3.33,-3.6,-3.77,-3.86,-3.86,-3.79,-3.64,-3.41,-3.14,-2.81,-2.45,-2.06,-1.64,-1.21,-0.77,-0.35,0.06,0.44,0.8,1.14,1.47,1.8,2.12,2.45,2.77,3.09,3.4,3.68,3.93,4.13,4.28,4.37,4.41,4.41,4.35,4.25,4.11,3.92,3.68,3.39,3.05,2.66,2.23,1.74,1.19,0.57,-0.09,-0.77,-1.42,-2.04,-2.58,-3.05,-3.44,-3.78,-4.06,-4.3,-4.5,-4.66,-4.77,-4.85,-4.88,-4.88,-4.84,-4.75,-4.61,-4.43,-4.19,-3.88,-3.49,-3.02,-2.48,-1.86,-1.2,-0.52,0.14,0.77,1.33,1.81,2.23,2.58,2.87,3.09,3.24,3.34,3.38,3.36,3.28,3.16,3.01,2.89,2.79,2.72,2.68,2.66,2.67,2.71,2.76,2.82,2.87,2.93,2.98,3.01,3.02,3.01,3,2.96,2.9,2.81,2.69,2.54,2.34,2.1,1.82,1.49,1.13,0.72,0.27,-0.2,-0.66,-1.11,-1.52,-1.89,-2.19,-2.45,-2.65,-2.79,-2.88,-2.92,-2.91,-2.85,-2.75,-2.59,-2.38,-2.12,-1.8,-1.43,-1,-0.55,-0.08,0.38,0.81,1.2,1.56,1.87,2.14,2.37,2.57,2.73,2.86,2.96,3.04,3.09,3.12,3.14,3.14,3.14,3.13,3.13,3.14,3.16,3.19,3.24,3.29,3.35,3.4,3.45,3.49,3.52,3.55,3.57,3.58,3.58,3.58,3.58,3.59,3.6,3.61,3.62,3.63,3.64,3.65,3.66,3.66,3.66,3.66,3.66,3.65,3.65,3.64,3.63,3.61,3.59,3.57,3.56,3.55,3.55,3.55,3.57,3.59,3.61,3.64,3.67,3.7,3.73,3.75,3.76,3.76,3.75,3.73,3.71,3.69,3.66,3.64,3.63,3.62,3.63,3.66,3.71,3.77,3.87,3.98,4.11,4.25,4.38,4.51,4.61,4.7,4.78,4.84,4.87,4.89,4.89,4.88,4.86,4.81,4.76,4.68,4.59,4.49,4.37,4.23,4.07,3.9,3.72,3.52,3.3,3.06,2.81,2.56,2.31,2.08,1.87,1.68,1.53,1.39,1.27,1.17,1.07,0.99,0.91,0.83,0.76,0.7,0.65,0.6,0.55,0.49,0.43,0.36,0.28,0.19,0.1,0.02,-0.06,-0.13,-0.21,-0.28,-0.35,-0.42,-0.49,-0.57,-0.65,-0.72,-0.79,-0.86,-0.94,-1.01,-1.08,-1.14,-1.2,-1.26,-1.32,-1.37,-1.43,-1.5,-1.59,-1.68,-1.78,-1.88,-1.98,-2.09,-2.18,-2.28,-2.37,-2.47,-2.57,-2.68,-2.77,-2.86,-2.94,-3,-3.03,-3.04,-3.01,-2.97,-2.89,-2.79,-2.66,-2.5,-2.31,-2.1,-1.86,-1.59,-1.29,-0.95,-0.59,-0.2,0.23,0.69,1.15,1.61,2.05,2.47,2.84,3.18,3.49,3.76,4,4.21,4.39,4.54,4.67,4.76,4.82,4.86,4.87,4.85,4.79,4.71,4.6,4.46,4.29,4.09,3.86,3.59,3.29,2.97,2.63,2.29,1.95,1.64,1.36,1.12,0.92,0.75,0.61,0.5,0.4,0.31,0.22,0.14,0.06,-0.01,-0.08,-0.14,-0.2,-0.25,-0.3,-0.34,-0.38,-0.42,-0.46,-0.51,-0.58,-0.65,-0.74,-0.82,-0.92,-1.01,-1.09,-1.17,-1.24,-1.3,-1.36,-1.42,-1.48,-1.55,-1.62,-1.69,-1.75,-1.8,-1.84,-1.87,-1.9,-1.93,-1.97,-2.03,-2.1,-2.19,-2.3,-2.44,-2.61,-2.81,-3.03,-3.28,-3.52,-3.77,-4,-4.2,-4.39,-4.54,-4.66,-4.76,-4.83,-4.87,-4.89,-4.88,-4.84,-4.78,-4.68,-4.56,-4.41,-4.25,-4.08,-3.91,-3.76,-3.63,-3.52,-3.43,-3.35,-3.29,-3.24,-3.21,-3.19,-3.18,-3.17,-3.18,-3.19,-3.2,-3.21,-3.22,-3.23,-3.24,-3.25,-3.26,-3.25,-3.24,-3.23,-3.2,-3.17,-3.12,-3.06,-2.99,-2.9,-2.8,-2.67,-2.52,-2.34,-2.14,-1.9,-1.63,-1.33,-0.99,-0.61,-0.2,0.25,0.73,1.22,1.69,2.14,2.55,2.91,3.24,3.52,3.77,3.99,4.18,4.34,4.47,4.58,4.67,4.74,4.78,4.82,4.84,4.86,4.86,4.86,4.86,4.84,4.81,4.77,4.72,4.65,4.57,4.47,4.36,4.23,4.08,3.91,3.72,3.51,3.28,3.02,2.73,2.42,2.08,1.71,1.32,0.9,0.47,0.06,-0.32,-0.66,-0.95,-1.19,-1.39,-1.55,-1.67,-1.77,-1.84,-1.89,-1.93,-1.95,-1.96,-1.96,-1.96,-1.96,-1.95,-1.94,-1.92,-1.89,-1.85,-1.79,-1.71,-1.6,-1.46,-1.29,-1.07,-0.82,-0.54,-0.21,0.17,0.57,0.99,1.4,1.79,2.16,2.5,2.8,3.08,3.33,3.55,3.75,3.91,4.04,4.15,4.23,4.28,4.3,4.29,4.26,4.19,4.1,3.98,3.83,3.64,3.43,3.19,2.92,2.61,2.27,1.91,1.53,1.16,0.8,0.47,0.18,-0.06,-0.27,-0.45,-0.6,-0.72,-0.83,-0.92,-1,-1.07,-1.12,-1.17,-1.21,-1.25,-1.3,-1.34,-1.39,-1.44,-1.49,-1.55,-1.6,-1.64,-1.68,-1.73,-1.77,-1.81,-1.87,-1.93,-1.99,-2.05,-2.1,-2.15,-2.19,-2.23,-2.26,-2.29,-2.32,-2.34,-2.36,-2.37,-2.38,-2.39,-2.42,-2.46,-2.49,-2.53,-2.55,-2.58,-2.6,-2.62,-2.63,-2.64,-2.65,-2.67,-2.7,-2.73,-2.77,-2.79,-2.81,-2.82,-2.82,-2.83,-2.83,-2.85,-2.87,-2.89,-2.92,-2.94,-2.97,-2.99,-3],
   },
+  pinamar: {
+    // "Los Médanos": recta principal sobre la playa (balnearios con sombrillas y carpas entre la pista y el mar), curva 1 rápida y
+    // la zona de los médanos: tres lomas ciegas (s ~420, ~640 y ~990; llegás arriba sin ver la curva que viene), "La Olla" (curva 4,
+    // cerrada, r 22, en el fondo de una hondonada entre médanos: se baja frenando y se sale subiendo) y la vuelta por el pinar.
+    name: 'Gran Premio de Pinamar', place: 'Pinamar', corners: 10, version: 120, sLine: 150, spawnBack: 42, stand: [20, 330],
+    mountains: 34, forest: 120, terrainSmooth: true,   // sin cerros: médanos y pinares en el horizonte
+    hills: [[0, 0], [340, 0], [420, 6], [490, 4], [560, 3.5], [640, 8.5], [722, 0.5], [790, 1.5], [880, 5], [990, 9], [1080, 4.5], [1200, 0]],
+    // médanos de arena clara al este de la recta A-B (los de La Olla más altos); el pinar queda al oeste
+    dunes: { a: [345, -10], b: [70, 430], blend: 45, height: 13, olla: { x: 378, z: 318, r: 85, h: 9 } },
+    // mar al norte de la recta principal (más lejos frente a la tribuna), playa de arena con balnearios
+    sea: { level: -1.4, clamp: 140, color: 0x1d5464, coast: [[-3400,-3400],[3400,-3400],[3400,-62],[2400,-62],[1800,-62],[1400,-65.7],[1388,-66.5],[1376,-65.2],[1364,-64.6],[1352,-63.6],[1340,-62.5],[1328,-63.5],[1316,-63.1],[1304,-64.4],[1292,-64.8],[1280,-64.5],[1268,-62.9],[1256,-61.0],[1244,-59.3],[1232,-58.0],[1220,-57.4],[1208,-57.3],[1196,-58.3],[1184,-59.5],[1172,-61.1],[1160,-62.6],[1148,-62.9],[1136,-61.9],[1124,-61.7],[1112,-62.1],[1100,-61.3],[1088,-62.8],[1076,-64.3],[1064,-65.3],[1052,-66.6],[1040,-67.2],[1028,-66.6],[1016,-64.8],[1004,-62.5],[992,-60.8],[980,-60.3],[968,-59.9],[956,-59.8],[944,-60.5],[932,-60.5],[920,-60.9],[908,-61.0],[896,-59.7],[884,-58.5],[872,-58.0],[860,-58.5],[848,-59.1],[836,-61.5],[824,-62.7],[812,-65.3],[800,-66.2],[788,-66.0],[776,-65.8],[764,-64.0],[752,-63.4],[740,-62.8],[728,-63.1],[716,-63.5],[704,-63.8],[692,-63.7],[680,-64.1],[668,-62.0],[656,-60.1],[644,-59.2],[632,-57.1],[620,-57.1],[608,-57.7],[596,-57.9],[584,-60.5],[572,-61.8],[560,-62.5],[548,-62.9],[536,-62.2],[524,-61.6],[512,-62.0],[500,-62.7],[488,-62.8],[476,-65.2],[464,-67.3],[452,-70.5],[440,-72.5],[428,-75.3],[416,-76.1],[404,-77.4],[392,-78.0],[380,-78.4],[368,-79.1],[356,-79.8],[344,-79.9],[332,-80.6],[320,-81.0],[308,-80.8],[296,-79.9],[284,-78.7],[272,-78.1],[260,-79.1],[248,-80.8],[236,-82.2],[224,-84.6],[212,-85.6],[200,-86.4],[188,-86.4],[176,-86.0],[164,-84.0],[152,-83.1],[140,-82.2],[128,-82.2],[116,-83.5],[104,-83.8],[92,-83.6],[80,-83.5],[68,-82.0],[56,-79.6],[44,-78.6],[32,-77.3],[20,-77.2],[8,-77.1],[-4,-78.8],[-16,-80.6],[-28,-82.0],[-40,-83.6],[-52,-83.0],[-64,-82.3],[-76,-79.8],[-88,-77.3],[-100,-74.3],[-112,-72.0],[-124,-69.7],[-136,-68.7],[-148,-67.7],[-160,-66.3],[-172,-65.3],[-184,-62.7],[-196,-61.3],[-208,-59.8],[-220,-58.8],[-232,-58.6],[-244,-59.2],[-256,-60.5],[-268,-60.8],[-280,-60.7],[-292,-60.6],[-304,-59.7],[-316,-58.9],[-328,-58.4],[-340,-60.0],[-352,-61.4],[-364,-62.7],[-376,-65.1],[-388,-67.1],[-400,-66.8],[-412,-65.8],[-424,-65.1],[-436,-63.4],[-448,-62.3],[-460,-62.6],[-472,-61.9],[-484,-63.4],[-496,-63.7],[-508,-62.9],[-520,-62.4],[-532,-60.5],[-544,-59.2],[-556,-57.5],[-568,-56.7],[-580,-56.7],[-592,-57.6],[-604,-59.3],[-616,-61.8],[-628,-62.5],[-640,-64.3],[-652,-63.5],[-664,-63.1],[-676,-63.2],[-688,-62.9],[-700,-62.8],[-712,-64.7],[-724,-65.5],[-736,-66.1],[-748,-66.9],[-760,-65.8],[-772,-64.8],[-784,-62.6],[-796,-60.7],[-808,-58.7],[-820,-58.3],[-832,-58.2],[-844,-59.1],[-856,-60.0],[-868,-61.5],[-880,-60.9],[-892,-59.7],[-904,-59.5],[-916,-59.0],[-928,-58.9],[-940,-60.7],[-952,-61.4],[-964,-64.2],[-976,-65.8],[-988,-66.3],[-1000,-67.5],[-1600,-62],[-2400,-62],[-3400,-62]] },
+    beach: { width: 58 },
+    gravel: [[438, 500, 8], [690, 760, 10], [880, 935, 8]],
+    chevrons: [[695, 745, -1]],
+    segs: [["S",302.495],["R",53.13,45],["S",93.95],["R",87.58,35],["S",66.43],["L",92.984,40],["S",76.07],["R",108.311,22],["S",144.85],["R",71.689,30],["S",94.2],["L",78.69,40],["S",123.17],["R",45.707,45],["S",141.04],["R",55.032,70],["S",132.503],["R",58.382,60],["S",117.79],["R",51.843,55],["S",148.27]],
+    line:[-3.78,-3.82,-3.86,-3.9,-3.94,-3.97,-3.99,-3.99,-4,-4.01,-4.02,-4.05,-4.08,-4.11,-4.15,-4.19,-4.22,-4.25,-4.27,-4.29,-4.29,-4.29,-4.29,-4.29,-4.3,-4.31,-4.32,-4.33,-4.34,-4.35,-4.36,-4.38,-4.39,-4.4,-4.41,-4.42,-4.42,-4.42,-4.42,-4.41,-4.41,-4.41,-4.42,-4.42,-4.42,-4.43,-4.43,-4.43,-4.44,-4.45,-4.46,-4.46,-4.46,-4.46,-4.46,-4.45,-4.44,-4.42,-4.4,-4.39,-4.37,-4.35,-4.33,-4.31,-4.29,-4.27,-4.25,-4.24,-4.23,-4.23,-4.22,-4.22,-4.2,-4.18,-4.14,-4.11,-4.07,-4.03,-3.99,-3.95,-3.92,-3.89,-3.87,-3.85,-3.85,-3.85,-3.84,-3.82,-3.81,-3.78,-3.76,-3.73,-3.71,-3.69,-3.67,-3.66,-3.65,-3.65,-3.65,-3.64,-3.64,-3.64,-3.64,-3.65,-3.68,-3.7,-3.74,-3.77,-3.8,-3.84,-3.87,-3.9,-3.93,-3.95,-3.98,-4.01,-4.04,-4.08,-4.14,-4.21,-4.3,-4.39,-4.48,-4.56,-4.64,-4.71,-4.77,-4.82,-4.86,-4.89,-4.89,-4.88,-4.84,-4.78,-4.69,-4.58,-4.44,-4.27,-4.08,-3.86,-3.61,-3.33,-3.03,-2.69,-2.32,-1.93,-1.5,-1.04,-0.55,-0.02,0.54,1.11,1.66,2.18,2.65,3.06,3.4,3.68,3.91,4.09,4.22,4.3,4.33,4.3,4.23,4.11,3.93,3.7,3.41,3.07,2.67,2.2,1.7,1.17,0.64,0.13,-0.35,-0.78,-1.17,-1.53,-1.87,-2.19,-2.5,-2.8,-3.1,-3.37,-3.62,-3.85,-4.05,-4.23,-4.38,-4.51,-4.62,-4.71,-4.78,-4.84,-4.88,-4.89,-4.9,-4.9,-4.88,-4.85,-4.78,-4.68,-4.55,-4.38,-4.19,-3.97,-3.73,-3.47,-3.2,-2.9,-2.57,-2.19,-1.77,-1.29,-0.77,-0.2,0.39,0.99,1.57,2.1,2.59,3.01,3.38,3.69,3.96,4.19,4.38,4.54,4.66,4.76,4.82,4.86,4.87,4.85,4.79,4.7,4.58,4.41,4.21,3.95,3.65,3.3,2.9,2.46,2,1.54,1.1,0.7,0.36,0.08,-0.15,-0.31,-0.43,-0.48,-0.47,-0.41,-0.29,-0.14,0.05,0.27,0.49,0.72,0.94,1.13,1.29,1.42,1.5,1.53,1.5,1.43,1.31,1.14,0.92,0.64,0.32,-0.06,-0.48,-0.92,-1.36,-1.78,-2.17,-2.53,-2.85,-3.14,-3.39,-3.62,-3.83,-4.02,-4.18,-4.33,-4.46,-4.57,-4.67,-4.76,-4.82,-4.86,-4.89,-4.89,-4.86,-4.81,-4.72,-4.6,-4.46,-4.28,-4.05,-3.78,-3.47,-3.1,-2.7,-2.27,-1.84,-1.42,-1.03,-0.69,-0.39,-0.14,0.07,0.24,0.36,0.45,0.49,0.5,0.46,0.38,0.26,0.08,-0.14,-0.38,-0.64,-0.89,-1.14,-1.36,-1.55,-1.69,-1.79,-1.84,-1.84,-1.79,-1.68,-1.52,-1.29,-1.01,-0.67,-0.26,0.21,0.74,1.34,1.95,2.54,3.09,3.57,3.97,4.28,4.51,4.67,4.78,4.84,4.86,4.84,4.77,4.65,4.48,4.25,3.95,3.57,3.1,2.54,1.89,1.19,0.46,-0.26,-0.93,-1.52,-2.04,-2.49,-2.87,-3.19,-3.44,-3.61,-3.7,-3.73,-3.74,-3.76,-3.78,-3.8,-3.82,-3.84,-3.85,-3.86,-3.87,-3.88,-3.9,-3.94,-3.99,-4.05,-4.11,-4.16,-4.19,-4.22,-4.23,-4.23,-4.23,-4.23,-4.23,-4.26,-4.3,-4.36,-4.42,-4.46,-4.47,-4.48,-4.48,-4.48,-4.49,-4.51,-4.54,-4.57,-4.61,-4.66,-4.7,-4.75,-4.81,-4.86,-4.89,-4.89,-4.86,-4.79,-4.68,-4.52,-4.32,-4.08,-3.8,-3.48,-3.11,-2.7,-2.23,-1.71,-1.13,-0.49,0.2,0.91,1.59,2.23,2.8,3.28,3.68,4.02,4.29,4.49,4.63,4.71,4.73,4.68,4.57,4.38,4.11,3.75,3.31,2.79,2.21,1.61,0.99,0.4,-0.15,-0.66,-1.13,-1.55,-1.92,-2.23,-2.49,-2.69,-2.83,-2.92,-2.96,-2.94,-2.87,-2.76,-2.61,-2.41,-2.18,-1.93,-1.65,-1.36,-1.08,-0.79,-0.51,-0.23,0.03,0.28,0.5,0.7,0.87,1,1.09,1.14,1.14,1.09,1,0.87,0.69,0.46,0.19,-0.13,-0.49,-0.9,-1.35,-1.82,-2.28,-2.72,-3.12,-3.48,-3.79,-4.07,-4.3,-4.49,-4.64,-4.75,-4.83,-4.87,-4.89,-4.87,-4.82,-4.75,-4.64,-4.49,-4.28,-4.03,-3.73,-3.38,-2.99,-2.55,-2.07,-1.54,-0.97,-0.37,0.24,0.83,1.38,1.88,2.32,2.71,3.04,3.31,3.53,3.69,3.8,3.87,3.89,3.87,3.81,3.72,3.6,3.46,3.31,3.16,2.99,2.82,2.65,2.47,2.29,2.11,1.93,1.77,1.61,1.46,1.31,1.15,0.99,0.81,0.62,0.41,0.2,-0.01,-0.21,-0.4,-0.58,-0.75,-0.88,-1,-1.1,-1.17,-1.2,-1.19,-1.14,-1.05,-0.92,-0.75,-0.55,-0.31,-0.03,0.28,0.64,1.04,1.48,1.94,2.42,2.88,3.31,3.69,4.01,4.27,4.47,4.63,4.74,4.79,4.8,4.75,4.65,4.48,4.27,3.99,3.66,3.27,2.83,2.36,1.88,1.39,0.92,0.48,0.07,-0.3,-0.64,-0.95,-1.22,-1.45,-1.65,-1.81,-1.95,-2.05,-2.13,-2.18,-2.22,-2.23,-2.23,-2.21,-2.18,-2.14,-2.11,-2.08,-2.07,-2.06,-2.07,-2.09,-2.13,-2.16,-2.19,-2.22,-2.23,-2.24,-2.23,-2.23,-2.23,-2.25,-2.27,-2.3,-2.34,-2.37,-2.41,-2.46,-2.5,-2.54,-2.59,-2.62,-2.65,-2.67,-2.69,-2.7,-2.7,-2.69,-2.66,-2.62,-2.55,-2.45,-2.32,-2.16,-1.97,-1.75,-1.5,-1.22,-0.91,-0.57,-0.19,0.21,0.64,1.08,1.52,1.93,2.32,2.67,2.99,3.29,3.56,3.8,4.02,4.21,4.37,4.52,4.63,4.72,4.79,4.83,4.85,4.85,4.81,4.76,4.67,4.57,4.44,4.28,4.1,3.89,3.66,3.4,3.11,2.8,2.45,2.08,1.69,1.29,0.91,0.56,0.24,-0.05,-0.3,-0.53,-0.72,-0.89,-1.03,-1.14,-1.22,-1.28,-1.31,-1.33,-1.34,-1.34,-1.35,-1.36,-1.38,-1.41,-1.44,-1.48,-1.52,-1.57,-1.62,-1.68,-1.74,-1.8,-1.87,-1.94,-2,-2.06,-2.13,-2.21,-2.28,-2.36,-2.43,-2.51,-2.58,-2.65,-2.71,-2.78,-2.85,-2.92,-2.99,-3.04,-3.09,-3.12,-3.12,-3.1,-3.04,-2.95,-2.84,-2.7,-2.53,-2.33,-2.09,-1.83,-1.54,-1.22,-0.87,-0.48,-0.06,0.38,0.84,1.31,1.76,2.19,2.58,2.94,3.26,3.56,3.82,4.05,4.25,4.42,4.56,4.67,4.76,4.81,4.84,4.84,4.8,4.74,4.65,4.52,4.37,4.19,3.97,3.72,3.44,3.13,2.78,2.39,1.97,1.53,1.08,0.64,0.22,-0.16,-0.51,-0.82,-1.09,-1.33,-1.54,-1.7,-1.84,-1.95,-2.03,-2.09,-2.13,-2.16,-2.18,-2.2,-2.23,-2.26,-2.3,-2.35,-2.42,-2.5,-2.59,-2.68,-2.79,-2.89,-3,-3.11,-3.23,-3.34,-3.45,-3.54,-3.63,-3.71,-3.78,-3.83,-3.86,-3.87,-3.85,-3.82,-3.75,-3.67,-3.55,-3.4,-3.23,-3.02,-2.78,-2.51,-2.21,-1.87,-1.5,-1.1,-0.67,-0.2,0.3,0.81,1.33,1.84,2.31,2.75,3.15,3.5,3.81,4.08,4.3,4.49,4.64,4.75,4.83,4.87,4.87,4.83,4.75,4.64,4.49,4.3,4.07,3.8,3.49,3.14,2.74,2.32,1.89,1.47,1.06,0.67,0.31,-0.01,-0.3,-0.55,-0.77,-0.96,-1.12,-1.26,-1.37,-1.47,-1.55,-1.61,-1.66,-1.7,-1.73,-1.77,-1.81,-1.86,-1.92,-1.98,-2.05,-2.13,-2.19,-2.25,-2.31,-2.37,-2.43,-2.49,-2.54,-2.6,-2.64,-2.67,-2.7,-2.72,-2.74,-2.75,-2.77,-2.79,-2.8,-2.82,-2.84,-2.86,-2.9,-2.95,-3.01,-3.08,-3.14,-3.19,-3.23,-3.26,-3.28,-3.29,-3.3,-3.31,-3.33,-3.36,-3.4,-3.44,-3.49,-3.53,-3.55,-3.57,-3.59,-3.6,-3.63,-3.65,-3.68,-3.71,-3.74]
+  },
   mardelplata: {
     // Estilo Monza, callejero nocturno: recta principal de 450 m, chicana (Rettifilo, suavizada: r 30), curva grande rápida, segunda chicana (Roggia, r 32),
     // dos curvas a la derecha (Lesmo; la segunda abierta, r 80), recta con un quiebre, zigzag rápido de cinco curvas (Ascari alargada),
@@ -731,11 +761,11 @@ const CIRCUIT_DEFAULT = 'rosario';
 // Order of the circuit selector. It is also the index stored when somebody picks a circuit (t/rotacion), so it must
 // never be reordered: new circuits go at the end. (It is no longer a rotation: since 2026-12-04 the first one to pick
 // chooses the circuit of the next session.)
-const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'rafaela', 'baires', 'bariloche'];
+const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'rafaela', 'baires', 'bariloche', 'pinamar'];
 // Order the circuits are SHOWN in (selector and race lobby). Only for display: it can be rearranged freely, unlike CIRCUIT_ROTATION.
-const CIRCUIT_ORDER = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'baires', 'bariloche', 'rafaela'];
+const CIRCUIT_ORDER = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'baires', 'bariloche', 'pinamar', 'rafaela'];
 // day each circuit went public: the selector shows a NUEVO badge for its first 2 days
-const CIRCUIT_ADDED = { mendoza: '2026-12-03', ushuaia: '2026-12-03', salta: '2026-12-03', rafaela: '2026-12-04', baires: '2026-12-04', bariloche: '2026-12-04' };
+const CIRCUIT_ADDED = { mendoza: '2026-12-03', ushuaia: '2026-12-03', salta: '2026-12-03', rafaela: '2026-12-04', baires: '2026-12-04', bariloche: '2026-12-04', pinamar: '2026-12-05' };
 
 
 // ===================== Core: track geometry, physics, timing =====================
@@ -1553,10 +1583,11 @@ function seaField(tr) {
     if (c > 0) v = Math.min(v, d[k - 1] + a); if (r > 0) { v = Math.min(v, d[k - gw] + a); if (c > 0) v = Math.min(v, d[k - gw - 1] + dg); if (c < gw - 1) v = Math.min(v, d[k - gw + 1] + dg); } d[k] = v; }
   for (let r = gh - 1; r >= 0; r--) for (let c = gw - 1; c >= 0; c--) { const k = r * gw + c; let v = d[k];
     if (c < gw - 1) v = Math.min(v, d[k + 1] + a); if (r < gh - 1) { v = Math.min(v, d[k + gw] + a); if (c < gw - 1) v = Math.min(v, d[k + gw + 1] + dg); if (c > 0) v = Math.min(v, d[k + gw - 1] + dg); } d[k] = v; }
-  for (let k = 0; k < gw * gh; k++) d[k] = Math.min(60, d[k] * cell) * (mask[k] ? 1 : -1);
+  const CL = S.clamp || 60;   // (a beach needs to know the distance further inland than the 60 m of a rocky shore)
+  for (let k = 0; k < gw * gh; k++) d[k] = Math.min(CL, d[k] * cell) * (mask[k] ? 1 : -1);
   const sd = (x, z) => {
     const fx = (x - X0) / cell, fz = (z - Z0) / cell;
-    if (fx < 0 || fz < 0 || fx >= gw - 1 || fz >= gh - 1) return inPoly(x, z) ? 60 : -60;
+    if (fx < 0 || fz < 0 || fx >= gw - 1 || fz >= gh - 1) return inPoly(x, z) ? CL : -CL;
     const i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j, k = j * gw + i;
     return (d[k] * (1 - tx) + d[k + 1] * tx) * (1 - tz) + (d[k + gw] * (1 - tx) + d[k + gw + 1] * tx) * tz;
   };
@@ -1579,6 +1610,19 @@ function makeTerrain(tr) {
     const dx = x - tr.P[bi * 2], dz = z - tr.P[bi * 2 + 1], side = dx * tr.N[bi * 2] + dz * tr.N[bi * 2 + 1] >= 0 ? 1 : -1;
     return { dd: Math.sqrt(best), i: bi, side, emin };
   };
+  // CIRCUIT.dunes: { a, b, blend, height, olla: { x, z, r, h } }: sand dunes east of the line a -> b (`blend` m to fade in),
+  // ridges elongated across the sea wind, rising from a few metres past the barrier; `olla` raises them round a hollow
+  const DU = typeof CIRCUIT !== 'undefined' && CIRCUIT.dunes, nzD = valueNoise2(29);
+  const duneW = DU ? (x, z) => { const [ax, az] = DU.a, [bx, bz] = DU.b, L = Math.hypot(bx - ax, bz - az), sdist = ((x - ax) * (bz - az) - (z - az) * (bx - ax)) / L;
+    const t = Math.min(1, Math.max(0, (sdist + DU.blend) / (2 * DU.blend))); return t * t * (3 - 2 * t); } : null;
+  const duneH = (x, z, dd, w0, flat) => {
+    const w = duneW(x, z); if (w <= 0) return 0;
+    const t = Math.min(1, Math.max(0, (dd - w0 - (flat ? 40 : 3)) / 26)), ramp = t * t * (3 - 2 * t); if (ramp <= 0) return 0;
+    const u = x * 0.8 + z * 0.6, v = -x * 0.6 + z * 0.8, n1 = nzD(u / 75, v / 160), n2 = nzD(u / 33 + 5.3, v / 70 + 2.1), r = 1 - Math.abs(2 * n1 - 1);
+    let A = DU.height * (0.35 + r * r * 0.8 + n2 * 0.4);
+    if (DU.olla) { const o = DU.olla, q = Math.hypot(x - o.x, z - o.z) / o.r; if (q < 1) A += o.h * (1 - q * q) * (1 - q * q); }
+    return A * w * ramp;
+  };
   const hills = (x, z) => { let a = 0, f = 1 / 170, amp = 1; for (let o = 0; o < 3; o++) { a += (nz(x * f + o * 17.3, z * f - o * 9.1) - 0.5) * amp; f *= 2.1; amp *= 0.5; } return a; };
   const height0 = (x, z) => {
     const { dd, i, side, emin } = info(x, z), w0 = (tr.wall ? tr.wall(i, side) : WALL) + 1.5;
@@ -1594,20 +1638,23 @@ function makeTerrain(tr) {
     let sw = 0, se = 0; for (let k = 0; k < m; k += 2) { const d2 = (x - cx[k]) ** 2 + (z - cz[k]) ** 2 + 1600, w = 1 / (d2 * Math.sqrt(d2)); sw += w; se += w * ce[k]; }
     const flat = flatS(i * tr.ds), Lb = flat ? 150 : 80, t = Math.min(1, (dd - w0) / Lb), wb = t * t * (3 - 2 * t);
     const g = Math.min(1, Math.max(0, (dd - (flat ? 90 : 20)) / 200)), amp = flat ? 30 * g * g : 14 + 30 * g;
-    return Math.min(cap + 0.26 + Math.max(0, dd - KERB_OUT - 9) * 0.5, eb + (se / sw + hills(x, z) * amp - eb) * wb);
+    return Math.min(cap + 0.26 + Math.max(0, dd - KERB_OUT - 9) * 0.5, eb + (se / sw + hills(x, z) * amp - eb) * wb + (DU ? duneH(x, z, dd, w0, flat) : 0));
   };
-  if (!(typeof CIRCUIT !== 'undefined' && CIRCUIT.sea)) return { info, height: height0 };
+  if (!(typeof CIRCUIT !== 'undefined' && CIRCUIT.sea)) return { info, height: height0, duneW };
   // sea: the seabed drops away from the coast (also under the pier, which has its own deck); on land a rocky bank
   // goes down to the water within 12 m of the coast, and inland the ground never dips under the water level
-  const SEA = seaField(tr), LV = SEA.level;
+  // CIRCUIT.beach: { width }: instead of the rocky bank, a sandy beach `width` m wide that slopes gently up from the water
+  const SEA = seaField(tr), LV = SEA.level, BW = CIRCUIT.beach ? CIRCUIT.beach.width : 0;
   const height = (x, z) => {
     const sd = SEA.sd(x, z);
     if (sd >= 0) return LV - 0.6 - Math.min(9, sd * 0.16);
     const h0 = height0(x, z);
+    if (BW) { if (sd > -BW) { if (info(x, z).dd <= WALL + 1.5) return h0; const t = -sd / BW, top = Math.max(h0, LV + 0.6); return LV + 0.12 + (top - LV - 0.12) * t * t * (3 - 2 * t) * 0.6 + (top - LV - 0.12) * t * 0.4; }
+      return Math.max(h0, LV + 0.6); }
     if (sd > -12) { if (info(x, z).dd <= WALL + 1.5) return h0; const t = -sd / 12, w = t * t * (3 - 2 * t); return (LV - 0.6) + (Math.max(h0, LV + 0.6) - (LV - 0.6)) * w; }
     return Math.max(h0, LV + 0.6 + Math.min(3, (-sd - 12) * 0.05));
   };
-  return { info, height };
+  return { info, height, duneW };
 }
 // ground mesh: 4 m cells over the circuit, 40 m cells further out (one grid, so no cracks)
 function terrainGeometry(tr, T) {
@@ -1816,7 +1863,7 @@ function buildWorld(scene, tr, renderer) {
   const grassTex = makeGrassTex(RG, aniso); grassTex.repeat.set(110, 110);
   const HILLS = typeof CIRCUIT !== 'undefined' && CIRCUIT.hills && !NIGHT;
   let groundGeo;
-  if (HILLS) { const T = makeTerrain(tr); W.groundH = T.height; W.trackInfo = T.info; groundGeo = terrainGeometry(tr, T); grassTex.repeat.set(groundGeo.userData.size / 29, groundGeo.userData.size / 29); }
+  if (HILLS) { const T = makeTerrain(tr); W.groundH = T.height; W.trackInfo = T.info; W.duneW = T.duneW; groundGeo = terrainGeometry(tr, T); grassTex.repeat.set(groundGeo.userData.size / 29, groundGeo.userData.size / 29); }
   else if (CITY) {   // one big quad with the docks (CIRCUIT.dock.pts) cut out, so the water can sit below the quays
     const S = 2800, sh = new THREE.Shape([[-S, -S], [S, -S], [S, S], [-S, S]].map(([x, y]) => new THREE.Vector2(x, y)));
     if (CIRCUIT.dock) sh.holes.push(new THREE.Path(CIRCUIT.dock.pts.map(([x, z]) => new THREE.Vector2(x, -z))));
@@ -2162,7 +2209,8 @@ function buildWorld(scene, tr, renderer) {
   // reflection (horizon colour at grazing angles, upper sky looking down) and the sun's glitter on small waves.
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.sea) {
     const SEA = seaField(tr), LV = SEA.level, RS = rng(20261220);
-    const prevIn = W.inLake; W.inLake = (x, z, pad) => prevIn(x, z, pad) || SEA.sd(x, z) > -(pad || 0) - 12;
+    const BW = CIRCUIT.beach ? CIRCUIT.beach.width : 12;   // nothing else on the beach (trees, houses...)
+    const prevIn = W.inLake; W.inLake = (x, z, pad) => prevIn(x, z, pad) || SEA.sd(x, z) > -(pad || 0) - BW;
     W.sea = SEA;
     const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v4 = new THREE.Vector3(), s4 = new THREE.Vector3();
     // waves: a tiling normal map from a few crossing swells and fine noise
@@ -2175,7 +2223,7 @@ function buildWorld(scene, tr, renderer) {
     wg.putImageData(wi, 0, 0);
     const wn = new THREE.CanvasTexture(wc); wn.wrapS = wn.wrapT = THREE.RepeatWrapping; wn.repeat.set(180, 180); wn.anisotropy = aniso;
     const SKYU = W.skyColors || { top: new THREE.Color(0x1f5fd6), hor: new THREE.Color(0xe4effb) };
-    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0f3550, roughness: 0.55, metalness: 0.0 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: CIRCUIT.sea.color || 0x0f3550, roughness: 0.55, metalness: 0.0 });
     const wu = { sHor: { value: SKYU.hor.clone().convertSRGBToLinear() }, sTop: { value: SKYU.top.clone().convertSRGBToLinear() }, sunV: { value: new THREE.Vector3() }, upV: { value: new THREE.Vector3(0, 1, 0) },
       wTex: { value: wn }, wOff: { value: new THREE.Vector4() } };
     waterMat.onBeforeCompile = sh => {
@@ -2252,6 +2300,7 @@ function buildWorld(scene, tr, renderer) {
     // rock armour along the coast (only where it is seen, near the circuit)
     const coastPts = []; const poly = CIRCUIT.sea.coast;
     for (let i = 0; i < poly.length; i++) { const a = poly[i], b2 = poly[(i + 1) % poly.length], L = Math.hypot(b2[0] - a[0], b2[1] - a[1]), k = Math.ceil(L / 1.6);
+      if (CIRCUIT.beach) break;   // a sandy beach: no rocks
       for (let q = 0; q < k; q++) { if (CIRCUIT.sea.rocks && q % Math.round(1 / CIRCUIT.sea.rocks)) continue;   // sea.rocks: fraction of the shore with rocks (a lake: few)
         const x = a[0] + (b2[0] - a[0]) * q / k, z = a[1] + (b2[1] - a[1]) * q / k; if (W.distToTrack(x, z) < 420) coastPts.push([x, z, (b2[0] - a[0]) / L, (b2[1] - a[1]) / L]); } }
     const rockG = new THREE.DodecahedronGeometry(1, 0), rockM = new THREE.MeshStandardMaterial({ color: 0x6d6a66, roughness: 0.95, flatShading: true });
@@ -2266,6 +2315,87 @@ function buildWorld(scene, tr, renderer) {
       m4.compose(v4, q4, s4); rocks.setMatrixAt(nr, m4); rcol.setHSL(0.08, 0.05 + RS() * 0.05, 0.32 + RS() * 0.16).convertSRGBToLinear(); rocks.setColorAt(nr, rcol); nr++;
     }
     rocks.count = nr; rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks);
+
+    // ---------- beach (CIRCUIT.beach): surf foam along the shore and the balnearios: rows of umbrellas, striped beach tents,
+    // a wooden parador and a lifeguard tower, each balneario in its own colour ----------
+    if (CIRCUIT.beach) {
+      const RB = rng(20261270), BWd = CIRCUIT.beach.width;
+      // the land side of the coast at a given x (the beach runs along x, the sea is towards -z)
+      const coastZ = x => { let lo = -400, hi = 60; if (SEA.sd(x, hi) > 0) return null; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (SEA.sd(x, m) > 0) lo = m; else hi = m; } return hi; };
+      // surf: a band of foam from just above the waterline out to 7 m, streaks drifting in
+      const fc = makeCanvas(128, 64), fg = fc.getContext('2d'); fg.clearRect(0, 0, 128, 64);
+      for (let k = 0; k < 900; k++) { const y = RB() * 64, a = Math.pow(1 - y / 64, 1.6) * (0.35 + RB() * 0.5); fg.fillStyle = `rgba(255,255,255,${a})`; fg.fillRect(RB() * 128, y, 3 + RB() * 14, 1 + RB() * 2); }
+      const g0 = fg.createLinearGradient(0, 0, 0, 10); g0.addColorStop(0, 'rgba(255,255,255,0.85)'); g0.addColorStop(1, 'rgba(255,255,255,0)'); fg.fillStyle = g0; fg.fillRect(0, 0, 128, 10);
+      const foamT = new THREE.CanvasTexture(fc); foamT.wrapS = THREE.RepeatWrapping; foamT.anisotropy = aniso;
+      const fpos = [], fuv = [], fidx = []; let along = 0, prev = null;
+      for (let x = tr.bounds.x0 - 900; x <= tr.bounds.x1 + 900; x += 4) { const zc = coastZ(x); if (zc == null) { prev = null; continue; }
+        if (prev) along += Math.hypot(x - prev[0], zc - prev[1]);
+        const b0 = fpos.length / 3; fpos.push(x, LV + 0.04, zc + 0.6, x, LV + 0.04, zc - 7); fuv.push(along / 22, 0, along / 22, 1);
+        if (prev) fidx.push(b0 - 2, b0, b0 - 1, b0 - 1, b0, b0 + 1); prev = [x, zc]; }
+      const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.Float32BufferAttribute(fpos, 3)); fgeo.setAttribute('uv', new THREE.Float32BufferAttribute(fuv, 2)); fgeo.setIndex(fidx); fgeo.computeVertexNormals();
+      const foamM = new THREE.MeshStandardMaterial({ map: foamT, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      const foam = new THREE.Mesh(fgeo, foamM); foam.renderOrder = 2;
+      foam.onBeforeRender = () => { const t = performance.now() / 1000; foamT.offset.set(t * 0.004, Math.sin(t * 0.9) * 0.09 - 0.05); foamM.opacity = 0.75 + 0.25 * Math.sin(t * 0.9 + 1.2); };
+      scene.add(foam);
+      // balnearios: 64 m of beach each with an 8 m gap, only where the beach is seen from the track and clear of it
+      const cols = [0x1f6fd1, 0xe8662a, 0xd8303a, 0x2a9a5a, 0xf2c230, 0x1aa3b0, 0x8a4fc8];
+      const ums = [], tents = [], huts = [], towers = [];
+      let bi = 0;
+      for (let x0 = tr.bounds.x0 - 520; x0 < tr.bounds.x1 + 520; x0 += 72) {
+        const col = cols[bi % cols.length], spot = (x, back) => { const zc = coastZ(x); if (zc == null) return null; const z = zc + back;
+          if (W.distToTrack(x, z) < WALL + 7 || isBlocked(x, z, 2) || W.distToTrack(x, z) > 420) return null; return [x, (W.groundH ? W.groundH(x, z) : 0), z]; };
+        let any = false;
+        for (let x = x0 + 3; x < x0 + 62; x += 4.6) for (const back of [10, 14.5, 19, 23.5]) { if (RB() < 0.12) continue; const q = spot(x + (RB() - 0.5) * 0.4, back); if (q) { ums.push([...q, col]); any = true; } }
+        for (let x = x0 + 4; x < x0 + 60; x += 3.4) { const q = spot(x, 30); if (q) tents.push([...q, bi % cols.length]); }
+        if (any) { const q = spot(x0 + 31, 42); if (q) huts.push(q); }
+        if (any && bi % 2 === 0) { const q = spot(x0 + 64, 6); if (q) towers.push(q); }
+        bi++;
+      }
+      const m4b = new THREE.Matrix4(), qb = new THREE.Quaternion(), sb = new THREE.Vector3(1, 1, 1), vb = new THREE.Vector3(), cb = new THREE.Color(), upB = new THREE.Vector3(0, 1, 0);
+      if (ums.length) {   // umbrella: white pole, canopy (eight panels) in the balneario's colour, tilted a little
+        const poleG = new THREE.CylinderGeometry(0.035, 0.035, 2.5, 5); poleG.translate(0, 1.25, 0);
+        const canG = new THREE.ConeGeometry(1.35, 0.55, 8, 1, true); canG.translate(0, 2.35, 0);
+        const poles = new THREE.InstancedMesh(poleG, new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.6 }), ums.length);
+        const cans = new THREE.InstancedMesh(canG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: THREE.DoubleSide }), ums.length);
+        ums.forEach(([x, y, z, c], k) => { qb.setFromEuler(new THREE.Euler((RB() - 0.5) * 0.12, RB() * 6.28, (RB() - 0.5) * 0.12)); vb.set(x, y - 0.1, z); m4b.compose(vb, qb, sb);
+          poles.setMatrixAt(k, m4b); cans.setMatrixAt(k, m4b); cb.set(c).convertSRGBToLinear().multiplyScalar(0.92 + RB() * 0.12); cans.setColorAt(k, cb); });
+        poles.castShadow = true; cans.castShadow = true; cans.receiveShadow = true; poles.userData.chunk = 300; cans.userData.chunk = 300; scene.add(poles); scene.add(cans);
+      }
+      if (tents.length) {   // beach tents (carpas): striped canvas walls and a little pyramid roof; white stripes and the balneario's colour
+        const tg = mergeParts([boxAt(2.5, 2.0, 2.5, 0, 1.0, 0), (() => { const g = new THREE.ConeGeometry(1.95, 0.7, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, 2.35, 0); return g; })()]);
+        const cv = makeCanvas(64, 8), cg = cv.getContext('2d'); for (let k = 0; k < 8; k++) { cg.fillStyle = k % 2 ? '#000' : '#fff'; cg.fillRect(k * 8, 0, 8, 8); }
+        const tt = new THREE.CanvasTexture(cv); tt.anisotropy = aniso;   // a mask: white = coloured stripe (one mesh for every balneario)
+        const tm = new THREE.MeshStandardMaterial({ map: tt, roughness: 0.85 });
+        tm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'float stripeK = texture2D(map, vUv).r;')
+          .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(0.92, 0.9, 0.85), vColor, stripeK);'); };
+        const im = new THREE.InstancedMesh(tg, tm, tents.length);
+        tents.forEach(([x, y, z, ci], k) => { qb.setFromAxisAngle(upB, (RB() - 0.5) * 0.06); vb.set(x, y - 0.05, z); m4b.compose(vb, qb, sb); im.setMatrixAt(k, m4b); cb.set(cols[ci]).convertSRGBToLinear(); im.setColorAt(k, cb); });
+        im.castShadow = true; im.receiveShadow = true; im.userData.chunk = 300; scene.add(im);
+      }
+      if (huts.length || towers.length) {   // paradores (wooden, on stilts, with a deck and a sun roof) and lifeguard towers
+        const wood = [], roofs = [], white = [], red = [];
+        for (const [x, y, z] of huts) {
+          for (const [px, pz] of [[-7, -4], [7, -4], [-7, 4], [7, 4], [0, -4], [0, 4], [-7, -9], [7, -9]]) wood.push(boxAt(0.3, 1.2, 0.3, x + px, y + 0.4, z + pz));
+          wood.push(boxAt(15, 0.25, 14, x, y + 1.05, z - 2.5));                            // deck
+          white.push(boxAt(13, 3.2, 7.5, x, y + 2.75, z + 0.5));                          // the building
+          roofs.push(boxAt(15.5, 0.35, 9.5, x, y + 4.55, z + 0.5));
+          roofs.push(boxAt(14, 0.2, 5.5, x, y + 3.9, z - 6.3));                           // sun roof over the deck
+          for (const px of [-6.6, 6.6]) wood.push(boxAt(0.18, 2.8, 0.18, x + px, y + 2.5, z - 8.8));
+          for (let px = -6.8; px <= 6.8; px += 1.7) wood.push(boxAt(0.08, 0.9, 0.08, x + px, y + 1.6, z - 9.4)); wood.push(boxAt(15, 0.1, 0.1, x, y + 2.05, z - 9.4));
+          blocked.push([x - 8, x + 8, z - 10, z + 5]);
+        }
+        for (const [x, y, z] of towers) {
+          for (const [px, pz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) wood.push(boxAt(0.16, 3.2, 0.16, x + px, y + 1.6, z + pz));
+          wood.push(boxAt(2.4, 0.15, 2.4, x, y + 3.2, z)); white.push(boxAt(1.8, 1.4, 1.8, x, y + 3.95, z + 0.2)); red.push(boxAt(2.3, 0.18, 2.3, x, y + 4.75, z + 0.2));
+          for (let k = 0; k < 6; k++) wood.push(boxAt(1.2, 0.08, 0.3, x, y + 0.4 + k * 0.5, z + 1.4 + k * 0.32));   // ladder
+          wood.push(boxAt(0.06, 3.0, 0.06, x + 1.0, y + 6.0, z - 1.0)); red.push(boxAt(0.9, 0.55, 0.04, x + 1.48, y + 7.2, z - 1.0));   // flag
+        }
+        const mk = (list, mat) => { if (!list.length) return; const m = new THREE.Mesh(mergeParts(list), mat); m.castShadow = true; m.receiveShadow = true; scene.add(m); };
+        mk(wood, new THREE.MeshStandardMaterial({ color: 0x9a7350, roughness: 0.9 })); mk(white, new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.85 }));
+        mk(roofs, new THREE.MeshStandardMaterial({ color: 0x5a6f7c, roughness: 0.7 })); mk(red, new THREE.MeshStandardMaterial({ color: 0xd2342c, roughness: 0.7 }));
+      }
+      W.beachCount = [ums.length, tents.length, huts.length, towers.length];
+    }
 
 
     // ---------- bridge (CIRCUIT.bridge: { s0, s1 }): stone deck under the whole width of the track over the water, parapets, pillars ----------
@@ -2493,6 +2623,32 @@ function buildWorld(scene, tr, renderer) {
           float st = 0.5 + 0.5 * sin(vWq.y * 0.35 + sin(vWq.x * 0.02) * 0.8);                                              // faint strata up the slopes
           vec3 soilC = mix(vec3(0.19, 0.06, 0.028), vec3(0.3, 0.13, 0.055), b) * (0.9 + 0.2 * st);
           diffuseColor.rgb = mix(diffuseColor.rgb, soilC * (0.7 + 1.5 * l), vSoil); }`);
+    };
+  }
+
+  // ---------- sand (CIRCUIT.beach / CIRCUIT.dunes): light sand on the beach and the dunes, wet and darker at the water's edge ----------
+  // Past the barriers only (the verge by the track stays grass, a little dry); fine wind ripples up close.
+  if (typeof CIRCUIT !== 'undefined' && (CIRCUIT.beach || CIRCUIT.dunes) && groundGeo.userData.world) {
+    const p = groundGeo.attributes.position, nv = p.count, sa = new Float32Array(nv), we = new Float32Array(nv), colA = groundGeo.attributes.color;
+    const SEA = CIRCUIT.sea ? seaField(tr) : null, BW = CIRCUIT.beach ? CIRCUIT.beach.width : 0, nzS = valueNoise2(31);
+    for (let k = 0; k < nv; k++) {
+      const x = p.getX(k), z = p.getZ(k), dt = W.distToTrack(x, z), sd = SEA ? SEA.sd(x, z) : -99, n = nzS(x / 38, z / 38);
+      const beachS = BW ? Math.min(1, Math.max(0, (sd + BW + 10 + n * 8) / 10)) : 0, duneS = W.duneW ? Math.min(1, W.duneW(x, z) * 1.6 - 0.15 + n * 0.3) : 0;
+      sa[k] = Math.max(beachS, Math.max(0, duneS)) * Math.min(1, Math.max(0, (dt - WALL - 0.5) / 4));
+      we[k] = Math.min(1, Math.max(0, (sd + 6) / 6));
+      if (colA) colA.setXYZ(k, colA.getX(k) * 1.06, colA.getY(k) * 0.98, colA.getZ(k) * 0.8);   // coastal grass: a little dry
+    }
+    groundGeo.setAttribute('sand', new THREE.BufferAttribute(sa, 1)); groundGeo.setAttribute('wet', new THREE.BufferAttribute(we, 1));
+    ground.material.onBeforeCompile = sh => {
+      sh.vertexShader = 'attribute float sand; attribute float wet; varying float vSand; varying float vWet; varying vec3 vWq;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSand = sand; vWet = wet; vWq = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying float vSand; varying float vWet; varying vec3 vWq;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        if (vSand > 0.002) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          float b = 0.5 + 0.25 * sin(vWq.x * 0.013 + sin(vWq.z * 0.009) * 2.0) + 0.25 * sin(vWq.z * 0.017 + vWq.x * 0.005);
+          float fade = clamp(1.0 - length(vWq - cameraPosition) / 160.0, 0.0, 1.0);
+          float rip = 0.5 + 0.5 * sin(dot(vWq.xz, vec2(0.6, 0.8)) * 2.4 + sin(vWq.x * 0.07 + vWq.z * 0.05) * 2.5);
+          vec3 sandC = mix(vec3(0.43, 0.33, 0.19), vec3(0.52, 0.41, 0.25), b) * (1.0 - 0.08 * rip * fade);
+          sandC = mix(sandC, vec3(0.25, 0.19, 0.11), vWet * 0.75);
+          diffuseColor.rgb = mix(diffuseColor.rgb, sandC * (0.8 + 1.0 * l), vSand); }`);
     };
   }
 
@@ -3653,6 +3809,7 @@ function buildWorld(scene, tr, renderer) {
   const treePos = [];
   const okTree = (x, z) => { const d = W.distToTrack(x, z);
     if (W.trackInfo) { const f = W.trackInfo(x, z); if (f.dd < tr.wall(f.i, f.side) + 9) return false; }
+    if (W.duneW && W.duneW(x, z) > 0.5) return false;   // open sand on the dunes
     return !(d < 22 || isBlocked(x, z, 2) || W.inLake(x, z, 3) || treePos.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 26)); };
   const pickKind = () => { let u = TR(); for (let k = 0; k < species.length; k++) { u -= species[k].share; if (u <= 0) return k; } return 0; };
   if (CITY) {   // jacarandá: lilac crown of many small blobs on a leaning trunk (Buenos Aires street tree)
@@ -3739,6 +3896,24 @@ function buildWorld(scene, tr, renderer) {
 
   }
 
+  // ---------- dune grass (CIRCUIT.dunes): tufts of beach grass scattered over the sand, thicker in the hollows ----------
+  if (W.duneW) {
+    const RD = rng(20261275), parts = [];
+    for (let k = 0; k < 4; k++) { const g = new THREE.ConeGeometry(0.09, 0.75 + k * 0.12, 3, 1); g.translate(0, 0.4 + k * 0.06, 0); g.rotateZ((k - 1.5) * 0.28); g.rotateY(k * 1.7); parts.push(g); }
+    const tuftG = mergeParts(parts), pts = [];
+    for (let tries = 0; pts.length < 900 && tries < 20000; tries++) {
+      const x = tr.bounds.x0 - 120 + RD() * (tr.bounds.x1 - tr.bounds.x0 + 240), z = tr.bounds.z0 - 120 + RD() * (tr.bounds.z1 - tr.bounds.z0 + 240);
+      const w = W.duneW(x, z), dt = W.distToTrack(x, z);
+      if (w < 0.5 || dt < WALL + 3 || dt > 170 || W.inLake(x, z, 0) || isBlocked(x, z, 1) || RD() > 0.35 + 0.65 * (1 - dt / 170)) continue;
+      for (let c = 0, nc = 1 + Math.floor(RD() * 5); c < nc; c++) pts.push([x + (RD() - 0.5) * 5, z + (RD() - 0.5) * 5, 0.7 + RD() * 0.9]);
+    }
+    const im = new THREE.InstancedMesh(tuftG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), pts.length);
+    const m4d = new THREE.Matrix4(), qd = new THREE.Quaternion(), sd3 = new THREE.Vector3(), vd = new THREE.Vector3(), cd = new THREE.Color(), upD = new THREE.Vector3(0, 1, 0);
+    pts.forEach(([x, z, sc], k) => { qd.setFromAxisAngle(upD, RD() * 6.28); sd3.set(sc, sc * (0.8 + RD() * 0.5), sc); vd.set(x, (W.groundH ? W.groundH(x, z) : 0) - 0.05, z); m4d.compose(vd, qd, sd3); im.setMatrixAt(k, m4d);
+      cd.setHSL(0.17 + RD() * 0.06, 0.35 + RD() * 0.2, 0.36 + RD() * 0.14).convertSRGBToLinear(); im.setColorAt(k, cd); });
+    im.castShadow = true; im.receiveShadow = true; im.userData.chunk = 160; scene.add(im);
+  }
+
   // ---------- desert plants (CIRCUIT.desert): cardón cacti and low shrubs instead of trees ----------
   if (DESERT) {
     const RF = rng(20261232), nonIdx = g => g.index ? g.toNonIndexed() : g;
@@ -3781,7 +3956,8 @@ function buildWorld(scene, tr, renderer) {
     // snow on the tops (CIRCUIT.snow, or CIRCUIT.snowCaps: only on the mountains, none on the ground), pinkish in the evening light
     const SNOW = typeof CIRCUIT !== 'undefined' && (CIRCUIT.snow || CIRCUIT.snowCaps), snowC = new THREE.Color(SUNSET ? 0xf6ece9 : 0xf4f7fa);
     const QB = [0xa8442c, 0xc8703c, 0x8a4a6a, 0xd9a35a, 0x6f7a4a, 0xb85a3a, 0x9c6a8a, 0xc98a52];   // Salta: coloured strata (Cerro de los Siete Colores)
-    const ring = (R0, depth, peak, haze, base, top, rocky) => {
+    const OPEN_SEA = typeof CIRCUIT !== 'undefined' && CIRCUIT.beach && W.sea;   // Pinamar: open sea on the horizon, no ridges over the water
+    const ring = (R0r, depth, peak, haze, base, top, rocky) => { const R0 = R0r;
       const NA = 360, NR = 7, ph = []; for (let k = 0; k < 10; k++) ph.push([2 + Math.floor(RM() * 16), RM() * 6.28, 0.4 + RM() * 0.6]);
       const ph2 = []; if (SNOW) { const RJ = rng(20261221 + Math.round(R0)); for (let k = 0; k < 14; k++) ph2.push([19 + Math.floor(RJ() * 70), RJ() * 6.28, 0.3 + RJ() * 0.7]); }
       const ridge = a => { let v = 0, w = 0; for (const [f, p, amp] of ph) { v += Math.sin(a * f + p) * amp / f; w += amp / f; } v = 0.5 + 0.5 * v / w;
@@ -3792,7 +3968,8 @@ function buildWorld(scene, tr, renderer) {
       for (let r = 0; r < NR; r++) for (let q = 0; q <= NA; q++) {
         const a = q / NA * Math.PI * 2, t = r / (NR - 1), rr = R0 + depth * t;
         const prof = t < 0.55 ? Math.sin(Math.PI / 2 * t / 0.55) : 1 - (t - 0.55) / 0.45 * 0.3;
-        const hh = peak * (0.3 + 0.7 * ridge(a)) * prof, x = tr.bounds.cx + Math.cos(a) * rr, z = tr.bounds.cz + Math.sin(a) * rr;
+        let hh = peak * (0.3 + 0.7 * ridge(a)) * prof; const x = tr.bounds.cx + Math.cos(a) * rr, z = tr.bounds.cz + Math.sin(a) * rr;
+        if (OPEN_SEA) { let land = 0; for (let j = -4; j <= 4; j++) { const aj = a + j * 0.03; land += W.sea.inPoly(tr.bounds.cx + Math.cos(aj) * R0r, tr.bounds.cz + Math.sin(aj) * R0r) ? 0 : 1; } hh *= land / 9; }
         const y0 = (W.groundH ? Math.min(W.groundH(tr.bounds.cx + Math.cos(a) * R0, tr.bounds.cz + Math.sin(a) * R0), 0) : 0) - 8;
         pos.push(x, y0 + hh, z);
         // height gradient (darker foot, lighter top), a touch of rock on high peaks, then the haze of the distance
@@ -6304,12 +6481,31 @@ async function selGo() {
       else setTimeout(() => loaderHide(1200), 50);
     }
     closeSelector();
+    await aerialIntro(4);   // a few seconds over the circuit before getting in the car
     await enterRace();
     if (G.mode === 'lobby') openSelector();   // could not enter (no session after all): back to choosing
   } finally { SEL.busy = false; }
 }
 
 // to race mode (the page reloads with a one-shot mark), creating the room on that circuit or joining the one that exists
+// ---------- aerial intro: entering a circuit from the selector, the camera circles over it for a few seconds first ----------
+// ("Comenzando en 4, 3, 2, 1"), so the whole place can be seen before the car view. Enter, a click or a tap skips it.
+function aerialIntro(sec) {
+  return new Promise(done => {
+    const el = $('intro'), n = $('introN'); let left = sec, t = null, started = false;
+    G.intro = true; G.orbit = Math.atan2(-track.bounds.cz, -track.bounds.cx) - 0.55;   // ends near the main straight's side
+    const finish = () => { if (!G.intro) return; G.intro = false; clearInterval(t); clearInterval(w); el.classList.add('hidden'); removeEventListener('keydown', key, true); el.removeEventListener('pointerdown', finish); done(); };
+    const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
+    const tick = () => { left--; if (left <= 0) finish(); else n.textContent = left; };
+    // the count starts once the loading screen is fading out (at most 9 s of waiting for it)
+    const t0 = performance.now(), w = setInterval(() => {
+      const ld = $('loader'); if (started || !(!ld || ld.classList.contains('ld-fade') || ld.classList.contains('ld-off') || performance.now() - t0 > 9000)) return;
+      started = true; clearInterval(w); n.textContent = left; el.classList.remove('hidden'); t = setInterval(tick, 1000);
+    }, 60);
+    addEventListener('keydown', key, true); el.addEventListener('pointerdown', finish);
+  });
+}
+
 function selGoRace(id, create) {
   if (!G.nick) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); store.set('gp-nick', G.nick); }
   try { sessionStorage.setItem('gp-race-pick', JSON.stringify({ id, create, at: Date.now() })); sessionStorage.setItem('gp-race-mode', '1'); } catch (e) { }
@@ -7350,7 +7546,7 @@ function updateCamera(dt) {
     const fov = 66 + Math.min(9, sp * 0.1);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
   } else {
-    G.orbit += dt * 0.045;
+    G.orbit += dt * (G.intro ? 0.1 : 0.045);
     const B = track.bounds, r = B.ext * 1.1 + 60, cx = B.cx, cz = B.cz;
     camera.position.set(cx + Math.cos(G.orbit) * r, B.ext * 0.42 + 20, cz + Math.sin(G.orbit) * r);
     camera.lookAt(cx, 0, cz);
