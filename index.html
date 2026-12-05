@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gran Premio Argentina</title>
-<meta name="description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Buenos Aires, Bariloche, Pinamar y Rafaela.">
+<meta name="description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Rafaela, Buenos Aires, Bariloche y Pinamar.">
 <meta name="application-name" content="Gran Premio Argentina">
 <meta name="apple-mobile-web-app-title" content="Gran Premio Argentina">
 <meta name="theme-color" content="#0b111c">
@@ -12,11 +12,11 @@
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="Gran Premio Argentina">
 <meta property="og:title" content="Gran Premio Argentina">
-<meta property="og:description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Buenos Aires, Bariloche, Pinamar y Rafaela.">
+<meta property="og:description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Rafaela, Buenos Aires, Bariloche y Pinamar.">
 <meta property="og:url" content="https://matiasgggg.github.io/gp/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Gran Premio Argentina">
-<meta name="twitter:description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Buenos Aires, Bariloche, Pinamar y Rafaela.">
+<meta name="twitter:description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Rafaela, Buenos Aires, Bariloche y Pinamar.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -630,6 +630,12 @@ const GP_LAB = false, GP_LAB_START = '';
 const CIRCUITS = {
   rosario: {
     name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 7, flatVersion: 6, sLine: 150, spawnBack: 42,
+    // paisaje (2026-12-05): ver CONTEXTO 5.12
+    waters: [{"pts":[[853.2,-2600],[862.5,-2560],[872.7,-2520],[881.1,-2480],[886.2,-2440],[887.4,-2400],[885.2,-2360],[881.4,-2320],[878.1,-2280],[877.0,-2240],[878.7,-2200],[882.8,-2160],[887.5,-2120],[890.8,-2080],[890.9,-2040],[886.8,-2000],[878.9,-1960],[868.8,-1920],[858.8,-1880],[851.2,-1840],[847.6,-1800],[848.1,-1760],[851.9,-1720],[857.1,-1680],[861.4,-1640],[863.4,-1600],[862.5,-1560],[859.5,-1520],[856.1,-1480],[854.3,-1440],[855.7,-1400],[861.1,-1360],[869.7,-1320],[879.7,-1280],[888.8,-1240],[894.8,-1200],[896.4,-1160],[893.8,-1120],[888.1,-1080],[881.5,-1040],[876.2,-1000],[873.4,-960],[873.7,-920],[876.0,-880],[878.5,-840],[879.3,-800],[876.9,-760],[870.9,-720],[862.4,-680],[853.2,-640],[845.6,-600],[841.8,-560],[842.5,-520],[847.4,-480],[854.9,-440],[862.7,-400],[868.8,-360],[871.9,-320],[871.9,-280],[869.8,-240],[867.7,-200],[867.3,-160],[870.0,-120],[875.9,-80],[883.7,-40],[891.5,0],[897.0,40],[898.5,80],[895.4,120],[888.4,160],[879.4,200],[870.7,240],[864.4,280],[861.5,320],[861.9,360],[864.3,400],[866.6,440],[867.1,480],[864.7,520],[859.5,560],[852.8,600],[846.7,640],[843.4,680],[844.3,720],[849.7,760],[858.3,800],[868.3,840],[877.2,880],[883.1,920],[885.1,960],[883.8,1000],[880.5,1040],[877.5,1080],[876.4,1120],[878.1,1160],[882.3,1200],[887.6,1240],[891.9,1280],[893.1,1320],[890.1,1360],[883.0,1400],[873.3,1440],[863.1,1480],[854.7,1520],[850.0,1560],[849.4,1600],[852.3,1640],[856.8,1680],[860.9,1720],[862.9,1760],[862.0,1800],[858.8,1840],[854.8,1880],[852.2,1920],[852.8,1960],[857.3,2000],[865.4,2040],[875.4,2080],[885.1,2120],[892.2,2160],[895.2,2200],[893.8,2240],[889.1,2280],[883.1,2320],[877.9,2360],[875.1,2400],[875.2,2440],[877.6,2480],[880.5,2520],[881.8,2560],[880.1,2600],[1558.8,2600],[1558.0,2560],[1553.3,2520],[1546.8,2480],[1540.9,2440],[1537.8,2400],[1538.4,2360],[1542.1,2320],[1546.8,2280],[1550.1,2240],[1549.6,2200],[1544.0,2160],[1533.5,2120],[1520.2,2080],[1506.6,2040],[1495.7,2000],[1489.5,1960],[1488.4,1920],[1491.5,1880],[1496.5,1840],[1500.9,1800],[1502.7,1760],[1501.4,1720],[1497.7,1680],[1493.8,1640],[1492.1,1600],[1494.9,1560],[1503.0,1520],[1515.7,1480],[1530.8,1440],[1545.4,1400],[1556.9,1360],[1563.5,1320],[1565.0,1280],[1562.8,1240],[1559.3,1200],[1557.1,1160],[1557.8,1120],[1562.0,1080],[1568.4,1040],[1574.8,1000],[1578.8,960],[1578.4,920],[1573.1,880],[1563.8,840],[1553.0,800],[1543.5,760],[1537.9,720],[1537.3,680],[1541.6,640],[1548.9,600],[1556.7,560],[1562.4,520],[1564.4,480],[1562.6,440],[1558.2,400],[1553.6,360],[1551.1,320],[1552.5,280],[1557.8,240],[1565.9,200],[1574.2,160],[1579.9,120],[1580.8,80],[1576.1,40],[1566.3,0],[1553.8,-40],[1541.2,-80],[1531.2,-120],[1525.0,-160],[1522.8,-200],[1522.9,-240],[1523.0,-280],[1520.8,-320],[1515.1,-360],[1505.9,-400],[1494.8,-440],[1484.4,-480],[1477.5,-520],[1475.9,-560],[1480.3,-600],[1489.4,-640],[1500.9,-680],[1511.9,-720],[1520.0,-760],[1524.1,-800],[1524.5,-840],[1523.1,-880],[1522.1,-920],[1523.9,-960],[1529.6,-1000],[1538.6,-1040],[1549.3,-1080],[1559.0,-1120],[1565.1,-1160],[1566.1,-1200],[1561.8,-1240],[1553.7,-1280],[1544.4,-1320],[1536.8,-1360],[1533.1,-1400],[1534.0,-1440],[1538.9,-1480],[1545.5,-1520],[1551.5,-1560],[1554.6,-1600],[1554.1,-1640],[1550.3,-1680],[1545.4,-1720],[1541.8,-1760],[1541.9,-1800],[1546.9,-1840],[1556.3,-1880],[1568.4,-1920],[1580.3,-1960],[1589.2,-2000],[1593.3,-2040],[1591.9,-2080],[1586.4,-2120],[1578.8,-2160],[1571.9,-2200],[1567.5,-2240],[1566.5,-2280],[1567.9,-2320],[1569.8,-2360],[1569.6,-2400],[1565.3,-2440],[1556.1,-2480],[1542.7,-2520],[1527.4,-2560],[1513.0,-2600]],"holes":[[[1291.3,-254.9],[1290.2,-171.7],[1279.4,-93.6],[1261.0,-36.8],[1240.9,-2.5],[1223.0,24.3],[1206.9,58.0],[1189.9,96.2],[1170.9,122.1],[1151.8,122.2],[1134.7,98.1],[1119.8,60.9],[1106.0,16.4],[1094.7,-39.6],[1089.3,-110.6],[1092.3,-189.9],[1101.5,-264.4],[1111.5,-329.1],[1118.6,-392.9],[1124.3,-466.4],[1133.5,-546.0],[1149.1,-612.1],[1169.4,-646.9],[1190.1,-650.2],[1208.9,-637.0],[1226.1,-620.4],[1242.4,-599.6],[1256.8,-565.0],[1267.1,-513.7],[1273.6,-453.4],[1279.2,-392.3],[1285.8,-328.7]],[[1345.2,814.9],[1352.1,889.7],[1347.4,957.7],[1333.5,1002.7],[1318.1,1030.2],[1305.4,1059.2],[1293.4,1095.2],[1278.1,1121.5],[1259.8,1121.8],[1241.1,1098.6],[1223.2,1064.4],[1205.9,1021.3],[1191.6,963.1],[1184.7,892.7],[1185.5,824.5],[1188.3,765.8],[1187.9,706.5],[1186.2,636.8],[1190.4,567.9],[1203.7,523.8],[1222.8,513.4],[1242.1,522.6],[1260.2,535.7],[1278.0,554.9],[1294.6,590.2],[1308.3,640.4],[1319.9,694.6],[1332.4,750.1]],[[1304.3,-1642.5],[1298.2,-1567.0],[1280.6,-1505.4],[1259.3,-1472.0],[1241.0,-1447.6],[1223.4,-1414.7],[1203.9,-1389.5],[1185.6,-1394.5],[1171.3,-1424.2],[1159.5,-1464.4],[1151.7,-1518.3],[1153.7,-1587.9],[1165.0,-1656.5],[1177.1,-1714.4],[1185.9,-1776.2],[1197.5,-1847.7],[1216.3,-1902.7],[1237.5,-1918.1],[1255.8,-1906.9],[1271.8,-1890.6],[1285.9,-1865.3],[1294.7,-1820.4],[1298.3,-1764.9],[1301.7,-1708.3]]],"color":8352855,"rough":0.35,"shore":{"color":13218954,"w":7}}],
+    islandTrees: {"boxes":[[1100,-700,1300,150],[1180,500,1350,1120],[1160,-1950,1310,-1400],[1600,-1400,2150,1400]],"n":300},
+    flagMonument: {"x":700,"z":-190,"rot":0},
+    cableBridge: {"z":-1050,"x0":520,"x1":1960,"p0":1045,"p1":1395,"h":44,"tower":112},
+    skyline: {"boxes":[[80,-1300,820,-560],[560,-560,820,-320]],"n":46,"hMax":115,"near":220},
     segs: [["S",520],["R",90,70],["S",332.758],["R",90,65],["S",67.381],["R",35,95],["S",10],["L",50,95],["S",10],["R",50,95],["S",10],["L",35,95],["S",90],["R",90,45],["S",90],["L",60,95],["S",90],["R",150,72],["S",60]],
     banks: [ { seg: 1, deg: 5 }, { seg: 3, deg: 5 }, { seg: 17, deg: 10 } ],
     gravel: [[1200,1283,7],[1293,1376,7],[1534,1604,12],[1694,1794,9]],
@@ -641,6 +647,11 @@ const CIRCUITS = {
     // chicana tipo Monza, una sola curva grande y rápida de 180°, S suave, diagonal sobre el puente, lazo de arriba,
     // bajada, curva a la derecha, recta en diagonal y la horquilla muy cerrada como última curva. Lago chico abajo a la izquierda.
     name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 24, sLine: 262, spawnAt: 6, spawnBack: 42,
+    // paisaje (2026-12-05): ver CONTEXTO 5.12
+    sierras: {"at":250,"peak":110,"dir":3.1416},
+    boulders: 70,
+    chalets: 14,
+    cuckoo: {"x":10,"z":222,"rot":3.1416},
     segs: [["S",420],["R",80,16],["S",4],["L",80,16],["S",40],["R",180,95],["S",50],["R",40,85],["S",25],["L",40,85],["S",35],["R",90,62],["S",338.757],["L",180,72],["S",100],["R",65,60],["S",146.284],["L",155,10.5],["S",90]],
     stand: [263,414],
     elev: [{"at":1234.2,"h":6.5,"flat":14,"ramp":130}],
@@ -656,6 +667,10 @@ const CIRCUITS = {
     // monumento en el medio, recta, curva 8 rápida a la recta principal (ya a nivel del piso).
     name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 60, sLine: 230, spawnAt: 40, stand: [20, 330],
     wall: 10, terrainSmooth: true,   // el suelo sube en pendiente entre los tramos a distinta altura
+    // paisaje (2026-12-05): ver CONTEXTO 5.12
+    vineyards: {"n":10},
+    andes: {"dir":3.141592653589793,"rad":1.35},
+    dry: [1.16, 0.97, 0.66],
     segs: [["S",360],["R",34.211,200],["S",146.604],["R",151.946,40],["S",283.583],["L",155.739,40],["S",195.59],["R",164.438,40],["S",502.482],["L",101.479,30],["S",12.0],["R",225.288,22],["S",12.0],["L",45.834,30],["S",184.142],["R",87.168,90],["S",43.798]],
     hills: [[0,0],[690,0],[700,0.03],[720,0.27],[740,0.76],[760,1.49],[780,2.45],[800,3.45],[820,4.45],[840,5.45],[860,6.45],[880,7.45],[900,8.45],[920,9.45],[940,10.45],[960,11.45],[980,12.45],[1000,13.35],[1020,14.13],[1040,14.79],[1060,15.33],[1080,15.83],[1100,16.37],[1120,17.04],[1140,17.84],[1160,18.75],[1180,19.75],[1200,20.75],[1220,21.75],[1240,22.75],[1260,23.75],[1280,24.75],[1300,25.68],[1320,26.48],[1340,27.17],[1360,27.73],[1380,28.23],[1400,28.72],[1420,29.12],[1440,29.39],[1460,29.54],[1480,29.58],[1500,29.58],[1520,29.58],[1540,29.58],[1560,29.58],[1580,29.58],[1600,29.58],[1620,29.58],[1640,29.58],[1660,29.58],[1680,29.58],[1700,29.58],[1720,29.58],[1740,29.58],[1760,29.58],[1780,29.58],[1800,29.58],[1820,29.58],[1840,29.57],[1860,29.43],[1880,29.02],[1900,28.36],[1920,27.43],[1940,26.39],[1960,25.34],[1980,24.3],[2000,23.25],[2020,22.21],[2040,21.16],[2060,20.12],[2080,19.07],[2100,18.03],[2120,16.98],[2140,15.94],[2160,14.89],[2180,13.85],[2200,12.8],[2220,11.76],[2240,10.71],[2260,9.67],[2280,8.62],[2300,7.58],[2320,6.53],[2340,5.49],[2360,4.44],[2380,3.4],[2400,2.35],[2420,1.38],[2440,0.67],[2460,0.21],[2480,0]],
     gravel: [[360,479,10],[626,732,10],[1320,1435,10],[2309,2446,12]],
@@ -765,6 +780,11 @@ const CIRCUITS = {
     searchlights: [[100, -1, 44], [135, -1, 46], [170, -1, 44], [205, -1, 46], [115, 1, 48], [190, 1, 48]],   // reflectores al cielo cerca de la meta [s, lado, distancia]
     chevrons: [[2175, 2645, -1]],   // franja de chevrones amarillos y negros en todo el lado izquierdo del curvón final
     tunnel: { s0: 2205, s1: 2605 },   // túnel a lo Mónaco bajo el hotel, en el curvón final
+    // paisaje (2026-12-05): ver CONTEXTO 5.12
+    waters: [{"pts":[[-2600,-3000],[2600,-3000],[2600,-129.2],[2570,-126.5],[2540,-124.1],[2510,-122.4],[2480,-121.7],[2450,-122.0],[2420,-122.7],[2390,-123.5],[2360,-123.7],[2330,-123.0],[2300,-121.2],[2270,-118.6],[2240,-115.6],[2210,-113.0],[2180,-111.4],[2150,-111.1],[2120,-112.1],[2090,-114.3],[2060,-117.0],[2030,-119.7],[2000,-121.7],[1970,-122.8],[1940,-122.8],[1910,-122.2],[1880,-121.3],[1850,-120.9],[1820,-121.3],[1790,-122.8],[1760,-125.1],[1730,-127.9],[1700,-130.6],[1670,-132.4],[1640,-133.0],[1610,-132.2],[1580,-130.1],[1550,-127.4],[1520,-124.5],[1490,-122.2],[1460,-120.8],[1430,-120.4],[1400,-120.9],[1370,-121.8],[1340,-122.4],[1310,-122.3],[1280,-121.2],[1250,-119.1],[1220,-116.5],[1190,-113.9],[1160,-111.9],[1130,-111.1],[1100,-111.6],[1070,-113.5],[1040,-116.2],[1010,-119.2],[980,-121.8],[950,-123.6],[920,-124.2],[890,-124.0],[860,-123.2],[830,-122.4],[800,-122.2],[770,-122.9],[740,-124.6],[710,-127.0],[680,-129.6],[650,-131.7],[620,-132.8],[590,-132.5],[560,-130.8],[530,-128.2],[500,-125.1],[470,-122.2],[440,-120.2],[410,-119.2],[380,-119.2],[350,-119.9],[320,-120.8],[290,-121.3],[260,-120.9],[230,-119.5],[200,-117.4],[170,-114.9],[140,-112.8],[110,-111.5],[80,-111.5],[50,-112.9],[20,-115.4],[-10,-118.6],[-40,-121.6],[-70,-124.0],[-100,-125.4],[-130,-125.6],[-160,-125.0],[-190,-124.0],[-220,-123.3],[-250,-123.4],[-280,-124.4],[-310,-126.3],[-340,-129.8],[-370,-139.4],[-400,-156.8],[-430,-161.0],[-460,-144.9],[-490,-131.6],[-520,-126.0],[-550,-122.6],[-580,-119.9],[-610,-118.2],[-640,-117.7],[-670,-118.1],[-700,-119.1],[-730,-120.0],[-760,-120.3],[-790,-119.7],[-820,-118.2],[-850,-116.0],[-880,-113.9],[-910,-112.3],[-940,-111.8],[-970,-112.7],[-1000,-114.8],[-1030,-117.9],[-1060,-121.2],[-1090,-124.1],[-1120,-126.1],[-1150,-127.0],[-1180,-126.7],[-1210,-125.8],[-1240,-124.8],[-1270,-124.1],[-1300,-124.4],[-1330,-125.5],[-1360,-127.4],[-1390,-129.5],[-1420,-131.2],[-1450,-131.9],[-1480,-131.3],[-1510,-129.4],[-1540,-126.4],[-1570,-123.1],[-1600,-120.0],[-1630,-117.6],[-1660,-116.5],[-1690,-116.5],[-1720,-117.3],[-1750,-118.5],[-1780,-119.4],[-1810,-119.5],[-1840,-118.7],[-1870,-117.1],[-1900,-115.2],[-1930,-113.4],[-1960,-112.5],[-1990,-112.8],[-2020,-114.5],[-2050,-117.3],[-2080,-120.6],[-2110,-123.9],[-2140,-126.5],[-2170,-128.0],[-2200,-128.2],[-2230,-127.5],[-2260,-126.3],[-2290,-125.2],[-2320,-124.7],[-2350,-125.1],[-2380,-126.4],[-2410,-128.2],[-2440,-129.9],[-2470,-131.0],[-2500,-130.9],[-2530,-129.5],[-2560,-127.0],[-2590,-123.7]],"color":1323087,"rough":0.2,"glow":662064,"shore":{"color":5986128,"w":10},"lamps":18}],
+    torreon: {"x":-420,"z":-150},
+    beacon: {"x":1120,"z":-122},
+    fishingBoats: {"x":760,"z":-170,"n":8},
     segs: [["S", 450], ["R", 60, 30], ["S", 8], ["L", 60, 30], ["S", 70], ["R", 80, 150], ["S", 144.073], ["L", 55, 32], ["S", 6], ["R", 55, 32], ["S", 34.132], ["R", 65, 70], ["S", 110], ["R", 65, 80], ["S", 180], ["L", 12, 300], ["S", 100], ["L", 30, 80], ["R", 55, 70], ["L", 43, 90], ["R", 40, 90], ["L", 40, 90], ["S", 212.252], ["R", 90, 90], ["R", 90, 200], ["S", 100]],
     line: [0.05,-0.04,-0.11,-0.17,-0.23,-0.29,-0.35,-0.42,-0.48,-0.55,-0.63,-0.72,-0.81,-0.89,-0.97,-1.03,-1.07,-1.12,-1.17,-1.23,-1.3,-1.36,-1.43,-1.5,-1.58,-1.66,-1.73,-1.8,-1.85,-1.9,-1.94,-1.97,-1.99,-2.03,-2.07,-2.12,-2.17,-2.23,-2.28,-2.33,-2.38,-2.42,-2.46,-2.51,-2.55,-2.6,-2.65,-2.7,-2.74,-2.79,-2.84,-2.87,-2.91,-2.95,-2.99,-3.03,-3.06,-3.09,-3.13,-3.16,-3.2,-3.24,-3.27,-3.31,-3.36,-3.4,-3.43,-3.46,-3.49,-3.52,-3.54,-3.57,-3.6,-3.62,-3.65,-3.68,-3.7,-3.71,-3.72,-3.73,-3.73,-3.74,-3.74,-3.75,-3.76,-3.77,-3.78,-3.79,-3.81,-3.82,-3.84,-3.85,-3.86,-3.86,-3.85,-3.84,-3.83,-3.82,-3.81,-3.8,-3.8,-3.8,-3.79,-3.79,-3.79,-3.79,-3.79,-3.79,-3.79,-3.79,-3.8,-3.8,-3.79,-3.78,-3.76,-3.73,-3.71,-3.69,-3.67,-3.66,-3.66,-3.65,-3.66,-3.66,-3.68,-3.69,-3.7,-3.7,-3.7,-3.69,-3.68,-3.67,-3.65,-3.64,-3.64,-3.64,-3.64,-3.64,-3.64,-3.64,-3.63,-3.62,-3.61,-3.61,-3.6,-3.59,-3.57,-3.55,-3.52,-3.49,-3.46,-3.42,-3.39,-3.37,-3.36,-3.35,-3.33,-3.31,-3.3,-3.28,-3.27,-3.25,-3.22,-3.19,-3.16,-3.11,-3.06,-3.01,-2.95,-2.9,-2.85,-2.8,-2.76,-2.73,-2.71,-2.69,-2.66,-2.63,-2.6,-2.56,-2.52,-2.48,-2.42,-2.36,-2.3,-2.23,-2.15,-2.08,-2.02,-1.97,-1.93,-1.9,-1.88,-1.86,-1.84,-1.83,-1.82,-1.8,-1.78,-1.75,-1.72,-1.68,-1.64,-1.6,-1.55,-1.49,-1.44,-1.39,-1.34,-1.31,-1.26,-1.19,-1.1,-0.98,-0.84,-0.65,-0.43,-0.18,0.12,0.45,0.83,1.24,1.7,2.2,2.72,3.23,3.71,4.12,4.45,4.69,4.82,4.87,4.85,4.77,4.6,4.34,4,3.57,3.05,2.44,1.75,1,0.21,-0.61,-1.42,-2.17,-2.84,-3.4,-3.85,-4.21,-4.48,-4.68,-4.81,-4.86,-4.85,-4.77,-4.58,-4.3,-3.91,-3.43,-2.89,-2.33,-1.77,-1.24,-0.77,-0.35,0.01,0.32,0.59,0.82,1.02,1.21,1.37,1.53,1.68,1.82,1.96,2.09,2.22,2.34,2.47,2.59,2.72,2.86,3.01,3.18,3.37,3.55,3.73,3.89,4.03,4.17,4.3,4.43,4.58,4.72,4.83,4.88,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.87,4.85,4.82,4.8,4.78,4.76,4.74,4.71,4.68,4.65,4.62,4.58,4.54,4.5,4.45,4.4,4.35,4.29,4.24,4.18,4.14,4.09,4.06,4.03,4.01,3.98,3.96,3.94,3.92,3.89,3.85,3.81,3.75,3.69,3.62,3.54,3.46,3.38,3.3,3.24,3.19,3.14,3.1,3.07,3.06,3.04,3.02,2.98,2.94,2.89,2.85,2.8,2.74,2.68,2.59,2.47,2.32,2.14,1.94,1.71,1.44,1.15,0.83,0.48,0.11,-0.31,-0.75,-1.22,-1.73,-2.26,-2.81,-3.33,-3.8,-4.21,-4.52,-4.73,-4.84,-4.88,-4.84,-4.71,-4.49,-4.19,-3.8,-3.33,-2.77,-2.13,-1.41,-0.65,0.15,0.91,1.63,2.27,2.83,3.3,3.68,3.96,4.17,4.29,4.35,4.32,4.22,4.04,3.77,3.43,3.04,2.62,2.2,1.82,1.49,1.2,0.97,0.79,0.66,0.58,0.55,0.57,0.64,0.75,0.91,1.11,1.36,1.64,1.94,2.25,2.56,2.86,3.13,3.39,3.61,3.82,3.99,4.15,4.29,4.42,4.53,4.63,4.71,4.78,4.83,4.86,4.88,4.89,4.87,4.84,4.8,4.73,4.65,4.56,4.44,4.31,4.16,3.99,3.8,3.59,3.36,3.12,2.85,2.56,2.25,1.92,1.57,1.21,0.86,0.53,0.22,-0.04,-0.27,-0.46,-0.62,-0.76,-0.88,-0.98,-1.08,-1.17,-1.25,-1.32,-1.39,-1.45,-1.52,-1.58,-1.64,-1.71,-1.78,-1.85,-1.93,-2,-2.08,-2.16,-2.24,-2.32,-2.4,-2.48,-2.57,-2.65,-2.74,-2.82,-2.9,-2.97,-3.05,-3.12,-3.18,-3.23,-3.25,-3.25,-3.23,-3.16,-3.07,-2.95,-2.79,-2.6,-2.38,-2.12,-1.83,-1.51,-1.15,-0.76,-0.35,0.06,0.47,0.86,1.22,1.57,1.89,2.2,2.5,2.77,3.03,3.27,3.49,3.69,3.87,4.04,4.19,4.32,4.44,4.55,4.64,4.71,4.77,4.81,4.84,4.85,4.85,4.83,4.8,4.74,4.68,4.59,4.5,4.38,4.25,4.1,3.94,3.75,3.56,3.34,3.11,2.86,2.59,2.3,1.99,1.67,1.36,1.05,0.76,0.51,0.3,0.11,-0.05,-0.19,-0.3,-0.38,-0.44,-0.49,-0.54,-0.57,-0.61,-0.66,-0.71,-0.77,-0.82,-0.88,-0.95,-1.02,-1.09,-1.17,-1.25,-1.34,-1.43,-1.51,-1.59,-1.66,-1.71,-1.77,-1.81,-1.86,-1.91,-1.97,-2.03,-2.1,-2.17,-2.23,-2.29,-2.35,-2.41,-2.48,-2.54,-2.6,-2.67,-2.73,-2.78,-2.83,-2.89,-2.95,-3.02,-3.08,-3.14,-3.19,-3.25,-3.29,-3.34,-3.38,-3.43,-3.49,-3.55,-3.61,-3.67,-3.72,-3.77,-3.8,-3.83,-3.86,-3.9,-3.93,-3.98,-4.02,-4.07,-4.12,-4.17,-4.22,-4.26,-4.32,-4.37,-4.42,-4.48,-4.54,-4.6,-4.67,-4.74,-4.81,-4.87,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.87,-4.85,-4.83,-4.81,-4.78,-4.75,-4.72,-4.69,-4.66,-4.63,-4.6,-4.57,-4.54,-4.51,-4.46,-4.41,-4.34,-4.27,-4.23,-4.2,-4.19,-4.18,-4.17,-4.16,-4.16,-4.16,-4.15,-4.14,-4.13,-4.12,-4.1,-4.08,-4.05,-4.02,-4,-3.98,-3.97,-3.97,-3.98,-4.01,-4.05,-4.09,-4.15,-4.21,-4.29,-4.38,-4.48,-4.58,-4.68,-4.77,-4.84,-4.88,-4.89,-4.89,-4.85,-4.79,-4.7,-4.56,-4.39,-4.18,-3.93,-3.63,-3.28,-2.89,-2.45,-1.95,-1.4,-0.81,-0.21,0.4,0.98,1.51,2,2.45,2.85,3.21,3.54,3.83,4.08,4.29,4.47,4.62,4.73,4.81,4.87,4.89,4.88,4.84,4.77,4.67,4.54,4.37,4.17,3.93,3.65,3.33,2.97,2.56,2.1,1.58,1.02,0.42,-0.18,-0.78,-1.34,-1.86,-2.34,-2.77,-3.16,-3.51,-3.81,-4.08,-4.31,-4.5,-4.65,-4.77,-4.84,-4.88,-4.9,-4.89,-4.86,-4.79,-4.7,-4.57,-4.4,-4.2,-3.96,-3.68,-3.36,-2.99,-2.58,-2.13,-1.63,-1.09,-0.51,0.1,0.7,1.27,1.81,2.31,2.75,3.16,3.52,3.83,4.11,4.34,4.53,4.68,4.79,4.86,4.89,4.9,4.89,4.85,4.77,4.64,4.47,4.26,4.01,3.71,3.37,2.98,2.55,2.08,1.56,1.01,0.43,-0.16,-0.73,-1.26,-1.75,-2.2,-2.6,-2.96,-3.28,-3.57,-3.82,-4.03,-4.22,-4.38,-4.51,-4.62,-4.71,-4.79,-4.84,-4.88,-4.89,-4.89,-4.86,-4.82,-4.76,-4.67,-4.57,-4.44,-4.3,-4.14,-3.95,-3.76,-3.56,-3.36,-3.17,-3,-2.84,-2.72,-2.61,-2.54,-2.48,-2.45,-2.44,-2.44,-2.46,-2.49,-2.53,-2.56,-2.6,-2.63,-2.66,-2.67,-2.68,-2.69,-2.7,-2.71,-2.71,-2.71,-2.71,-2.71,-2.7,-2.68,-2.67,-2.66,-2.66,-2.66,-2.67,-2.69,-2.72,-2.75,-2.78,-2.8,-2.83,-2.86,-2.89,-2.91,-2.93,-2.95,-2.96,-2.97,-2.98,-2.99,-2.99,-3,-3,-3,-2.99,-2.98,-2.97,-2.96,-2.95,-2.95,-2.96,-2.97,-2.97,-2.98,-2.99,-3,-3,-3.01,-3.01,-3.01,-3.01,-3.01,-3,-2.99,-2.98,-2.96,-2.94,-2.92,-2.91,-2.9,-2.89,-2.89,-2.89,-2.9,-2.92,-2.93,-2.95,-2.96,-2.96,-2.95,-2.93,-2.89,-2.83,-2.75,-2.66,-2.55,-2.41,-2.25,-2.07,-1.86,-1.62,-1.36,-1.07,-0.76,-0.42,-0.06,0.31,0.68,1.04,1.38,1.7,2,2.29,2.55,2.8,3.03,3.24,3.43,3.61,3.78,3.92,4.06,4.18,4.28,4.38,4.46,4.53,4.59,4.64,4.68,4.72,4.74,4.76,4.78,4.79,4.8,4.81,4.81,4.81,4.82,4.82,4.82,4.82,4.82,4.82,4.83,4.83,4.83,4.83,4.83,4.83,4.83,4.83,4.82,4.82,4.81,4.8,4.78,4.77,4.75,4.72,4.7,4.67,4.64,4.6,4.56,4.51,4.46,4.4,4.34,4.27,4.19,4.11,4.02,3.93,3.83,3.73,3.63,3.53,3.45,3.38,3.34,3.31,3.3,3.3,3.32,3.36,3.41,3.48,3.55,3.65,3.75,3.88,4.02,4.16,4.31,4.47,4.63,4.77,4.86,4.89,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.87,4.8,4.7,4.58,4.45,4.33,4.2,4.08,3.97,3.87,3.79,3.7,3.61,3.52,3.44,3.36,3.27,3.18,3.08,2.98,2.88,2.77,2.64,2.51,2.4,2.28,2.17,2.06,1.96,1.88,1.81,1.74,1.67,1.59,1.5,1.39,1.28,1.18,1.08,1,0.91,0.83,0.75,0.68,0.62,0.56,0.49,0.41,0.33,0.24,0.15],
   },
@@ -779,7 +799,7 @@ const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushua
 // Order the circuits are SHOWN in (selector and race lobby). Only for display: it can be rearranged freely, unlike CIRCUIT_ROTATION.
 // the game's name (page title, welcome screen, selector); each circuit keeps its own 'Gran Premio de …' name
 const GAME_NAME = 'Gran Premio Argentina';
-const CIRCUIT_ORDER = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'baires', 'bariloche', 'pinamar', 'rafaela'];
+const CIRCUIT_ORDER = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'rafaela', 'baires', 'bariloche', 'pinamar'];
 // day each circuit went public: the selector shows a NUEVO badge for its first 2 days
 const CIRCUIT_ADDED = { mendoza: '2026-12-03', ushuaia: '2026-12-03', salta: '2026-12-03', rafaela: '2026-12-04', baires: '2026-12-04', bariloche: '2026-12-04', pinamar: '2026-12-05' };
 
@@ -1909,6 +1929,7 @@ function buildWorld(scene, tr, renderer) {
   const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: CITY ? W.cityTex : grassTex, roughness: 1, metalness: 0, vertexColors: !NIGHT && !CITY }));
   if (!HILLS) { ground.rotation.x = -Math.PI / 2; ground.position.y = CITY ? -0.12 : -0.04; }
   if (CITY) { ground.material.polygonOffset = true; ground.material.polygonOffsetFactor = 2; ground.material.polygonOffsetUnits = 2; }   // the pavement never wins over what lies on it, even from far away
+  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.dry) ground.material.color.setRGB(...CIRCUIT.dry);   // Mendoza: dry foothill grass (factors on the grass colour)
   ground.receiveShadow = true; ground.userData.chunkCell = 520; scene.add(ground);   // ground: big pieces (it is all round the camera anyway; fewer draw calls)
   if (tr.grav && tr.grav.some(v => v)) addGravel(scene, tr, RG, aniso);
 
@@ -2219,6 +2240,289 @@ function buildWorld(scene, tr, renderer) {
     }
   };
   for (const LK of [].concat((typeof CIRCUIT !== 'undefined' && CIRCUIT.lake) || [])) buildLake(LK);
+
+  // ===================== landscape touches for the first four circuits (2026-12-05) =====================
+  // Rosario: the Paraná (brown water, islands, the Rosario–Victoria bridge), the Monumento a la Bandera and the towers of the
+  // riverside; Córdoba: sierras close by, granite boulders, chalets and the cuckoo clock of Carlos Paz; Mar del Plata: the sea with
+  // the lit Rambla, the Torreón del Monje, a lighthouse sweeping the night and the yellow fishing boats; Mendoza: vineyards,
+  // rows of poplars and the Andes with snow to the west. Each piece is optional (CIRCUIT.waters, .flagMonument, ...).
+  const CI = typeof CIRCUIT !== 'undefined' ? CIRCUIT : {}, RL = rng(20261205 + 77);
+  const gH = (x, z) => (W.groundH ? W.groundH(x, z) : 0);
+  const stdM = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.85 }, o || {}));
+  const addMerged = (list, mat, shadow) => { if (!list.length) return null; const m = new THREE.Mesh(mergeParts(list), mat); m.castShadow = !!shadow; m.receiveShadow = true; scene.add(m); return m; };
+  const inPolyXZ = (pts, x, z) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, zi] = pts[i], [xj, zj] = pts[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  const distPolyXZ = (pts, x, z) => { let b = 1e9; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[j], [bx, bz] = pts[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
+  // a simple broadleaf tree (willows, ceibos, the islands' monte): trunk + low-poly crown, both instanced
+  const simpleTrees = (list, crownCols) => {
+    if (!list.length) return;
+    const trG = new THREE.CylinderGeometry(0.25, 0.4, 1, 5); trG.translate(0, 0.5, 0);
+    const crG = new THREE.IcosahedronGeometry(1, 0); crG.translate(0, 0, 0);
+    const tm = new THREE.InstancedMesh(trG, stdM(0x5b4632), list.length), cm = new THREE.InstancedMesh(crG, stdM(0xffffff, { flatShading: true }), list.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
+    list.forEach(([x, z, h], k) => { const y = gH(x, z), r = h * (0.32 + RL() * 0.12);
+      v.set(x, y, z); s.set(1.2, h * 0.55, 1.2); q.identity(); m4.compose(v, q, s); tm.setMatrixAt(k, m4);
+      v.set(x, y + h * 0.62, z); s.set(r, r * (0.75 + RL() * 0.25), r); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), RL() * 6.28); m4.compose(v, q, s); cm.setMatrixAt(k, m4);
+      c.set(crownCols[Math.floor(RL() * crownCols.length)]).convertSRGBToLinear().multiplyScalar(0.85 + RL() * 0.3); cm.setColorAt(k, c); });
+    for (const m of [tm, cm]) { m.castShadow = true; m.receiveShadow = true; m.userData.chunk = 1000; scene.add(m); }   // far away: big chunks, few draw calls
+  };
+
+  // ---------- flat water bodies (CIRCUIT.waters: [{ pts, holes, color, shore: { color, w }, lamps }]): a river or the sea on flat ground ----------
+  W.waters = [];
+  for (const WA of [].concat(CI.waters || [])) {
+    const shape = new THREE.Shape(WA.pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+    for (const h of WA.holes || []) shape.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))));
+    const g = new THREE.ShapeGeometry(shape); g.rotateX(-Math.PI / 2);
+    const wm = new THREE.Mesh(g, stdM(WA.color, { roughness: WA.rough != null ? WA.rough : 0.3, metalness: 0.1, emissive: WA.glow || 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    wm.position.y = -0.012; wm.receiveShadow = true; wm.renderOrder = 1; scene.add(wm);
+    // the shore: a strip of sand (river) or of the promenade's pavement (the sea at Mar del Plata) along every edge on the land side
+    const sw = WA.shore ? WA.shore.w : 0, rings = [WA.pts].concat(WA.holes || []);
+    if (sw) {
+      const pos = [], idx = [];
+      for (const ring of rings) { const n = ring.length, isHole = ring !== WA.pts;
+        // the land side: outside the water polygon, inside a hole (island)
+        let area = 0; for (let i = 0; i < n; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n]; area += ax * bz - bx * az; }
+        const out = (area > 0 ? 1 : -1) * (isHole ? -1 : 1);
+        for (let i = 0; i <= n; i++) { const [px, pz] = ring[i % n], [qx, qz] = ring[(i + 1) % n], [ox, oz] = ring[(i - 1 + n) % n];
+          let tx = qx - ox, tz = qz - oz; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L; const nx = tz * out, nz = -tx * out;
+          const b0 = pos.length / 3; pos.push(px - nx * 1.5, -0.026, pz - nz * 1.5, px + nx * sw, -0.026, pz + nz * sw);
+          if (i) idx.push(b0 - 2, b0 - 1, b0, b0, b0 - 1, b0 + 1); } }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals();
+      const nrm = sg.attributes.normal; for (let k = 0; k < nrm.count; k++) nrm.setXYZ(k, 0, 1, 0);
+      const sm = new THREE.Mesh(sg, stdM(WA.shore.color, { roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sm.receiveShadow = true; sm.renderOrder = 1; scene.add(sm);
+    }
+    // street lamps along the promenade, every `lamps` metres (warm globes that glow at night)
+    if (WA.lamps) {
+      const lp = [];
+      for (const ring of rings) for (let i = 0; i < ring.length; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], L = Math.hypot(bx - ax, bz - az);
+        for (let t = 0; t < L; t += WA.lamps) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L; if (W.distToTrack(x, z) < 40 || Math.abs(x - tr.bounds.cx) > tr.bounds.ext + 900) continue; const nx = (bz - az) / L, nz = -(bx - ax) / L, o = sw - 2, p1 = [x + nx * o, z + nz * o], p2 = [x - nx * o, z - nz * o]; lp.push(inPolyXZ(WA.pts, p1[0], p1[1]) ? p2 : p1); } }
+      if (lp.length) {
+        const postG = new THREE.CylinderGeometry(0.09, 0.12, 4.2, 5); postG.translate(0, 2.1, 0);
+        const globeG = new THREE.SphereGeometry(0.65, 8, 6); globeG.translate(0, 4.5, 0);
+        const posts = new THREE.InstancedMesh(postG, stdM(0x1c1d20), lp.length), globes = new THREE.InstancedMesh(globeG, new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false }), lp.length);
+        const m4 = new THREE.Matrix4(); lp.forEach(([x, z], k) => { m4.makeTranslation(x, 0, z); posts.setMatrixAt(k, m4); globes.setMatrixAt(k, m4); });
+        for (const m of [posts, globes]) { m.userData.chunk = 400; scene.add(m); }
+      }
+    }
+    W.waters.push(WA);
+  }
+  if (W.waters.length) {
+    const prevW = W.inLake;
+    W.inLake = (x, z, pad) => prevW(x, z, pad) || W.waters.some(WA => {
+      const p = (pad || 0) + (WA.shore ? WA.shore.w : 0) + 2, inHole = (WA.holes || []).some(h => inPolyXZ(h, x, z) && distPolyXZ(h, x, z) > p);
+      if (inHole) return false;
+      return inPolyXZ(WA.pts, x, z) || distPolyXZ(WA.pts, x, z) < p || (WA.holes || []).some(h => distPolyXZ(h, x, z) < p);
+    });
+    W.inWater = (x, z) => W.waters.some(WA => inPolyXZ(WA.pts, x, z) && !(WA.holes || []).some(h => inPolyXZ(h, x, z)));
+  }
+  // trees on the islands and the far bank (CIRCUIT.islandTrees: { boxes: [[x0, z0, x1, z1], ...], n })
+  if (CI.islandTrees) {
+    const list = [], IT = CI.islandTrees;
+    for (let t = 0; t < IT.n * 8 && list.length < IT.n; t++) { const bx = IT.boxes[Math.floor(RL() * IT.boxes.length)], x = bx[0] + RL() * (bx[2] - bx[0]), z = bx[1] + RL() * (bx[3] - bx[1]);
+      if ((W.inWater && W.inWater(x, z)) || W.inLake(x, z, 3)) continue; list.push([x, z, 7 + RL() * 7]); }
+    simpleTrees(list, ['#4f7a35', '#5d8a3a', '#6b8f45', '#46703a', '#7a9a52']);
+  }
+
+  // ---------- Monumento a la Bandera (CIRCUIT.flagMonument: { x, z, rot }): the 70 m tower, the prow towards the river, the propylaeum ----------
+  if (CI.flagMonument) {
+    const { x: mx, z: mz, rot = 0 } = CI.flagMonument, y0 = gH(mx, mz), stone = [], dark = [], put = (g) => { g.rotateY(rot); g.translate(mx, y0, mz); return g; };
+    stone.push(put(boxAt(96, 2.2, 46, 0, 1.1, 0)));                                  // the platform
+    stone.push(put(boxAt(80, 1.2, 36, 0, 2.8, 0)));                                  // steps up
+    { const sh = new THREE.Shape(); sh.moveTo(-14, -9); sh.lineTo(14, -9); sh.lineTo(30, 0); sh.lineTo(14, 9); sh.lineTo(-14, 9); sh.lineTo(-14, -9);   // the prow (the ship), towards +x
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 7, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(14, 3.4, 0); stone.push(put(g)); }
+    // the tower: a square shaft with ribbed corners, a lookout band near the top and a flat crown (not a pointed obelisk)
+    stone.push(put(boxAt(10, 64, 10, -8, 3.4 + 32, 0)));
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) stone.push(put(boxAt(2.2, 66, 2.2, -8 + sx * 5, 3.4 + 33, sz * 5)));
+    stone.push(put(boxAt(13, 3, 13, -8, 3.4 + 67.5, 0))); stone.push(put(boxAt(8, 2.4, 8, -8, 3.4 + 70.2, 0)));
+    for (let k = 0; k < 15; k++) stone.push(put(boxAt(1.6, 13, 1.6, -34, 3.4 + 6.5, -21 + k * 3)));   // propylaeum: a row of columns
+    stone.push(put(boxAt(4, 2, 46, -34, 3.4 + 14, 0)));                              // its lintel
+    for (const [sx, sz, w, d] of [[0, 5.06, 7, 0.1], [0, -5.06, 7, 0.1], [5.06, 0, 0.1, 7], [-5.06, 0, 0.1, 7]]) {
+      dark.push(put(boxAt(w, 3.2, d, -8 + sx, 3.4 + 61, sz)));                     // the lookout windows
+      for (let k = 0; k < 3; k++) dark.push(put(boxAt(sx ? 0.1 : 1.2, 40, sz ? 0.1 : 1.2, -8 + sx + (sz ? (k - 1) * 2.4 : 0), 3.4 + 30, sz + (sx ? (k - 1) * 2.4 : 0)))); }   // vertical slots
+    addMerged(stone, stdM(0xd9ccb0, { roughness: 0.9 }), true); addMerged(dark, stdM(0x3a3530));
+    // the flag on a tall pole by the prow: celeste, white with the sun, celeste
+    const fc = makeCanvas(96, 64), fq = fc.getContext('2d'); fq.fillStyle = '#74acdf'; fq.fillRect(0, 0, 96, 64); fq.fillStyle = '#ffffff'; fq.fillRect(0, 21, 96, 22);
+    fq.fillStyle = '#f6b40e'; fq.beginPath(); fq.arc(48, 32, 7, 0, 7); fq.fill();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 30, 6), stdM(0xe8e8e8, { metalness: 0.4 })); pole.position.set(0, 15, 0);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(9, 6, 8, 1), new THREE.MeshStandardMaterial({ map: texFrom(fc, 1, 1, aniso), side: THREE.DoubleSide, roughness: 0.9 }));
+    flag.position.set(4.6, 26.5, 0);
+    const fpos = flag.geometry.attributes.position, fx0 = Float32Array.from(fpos.array);
+    flag.onBeforeRender = () => { const t = performance.now() / 1000; for (let k = 0; k < fpos.count; k++) { const u = (fx0[k * 3] + 4.5) / 9; fpos.setZ(k, Math.sin(u * 5 - t * 4) * 0.5 * u); } fpos.needsUpdate = true; };
+    const fg = new THREE.Group(); fg.add(pole, flag); fg.position.set(mx + Math.cos(rot) * 50, y0, mz - Math.sin(rot) * 50); fg.rotation.y = rot; scene.add(fg);
+    blocked.push([mx - 55, mx + 55, mz - 55, mz + 55]);
+  }
+
+  // ---------- cable-stayed bridge across the river (CIRCUIT.cableBridge: { z, x0, x1, p0, p1, h, tower }) ----------
+  if (CI.cableBridge) {
+    const B = CI.cableBridge, deckY = x => { const r0 = B.p0 - 260, r1 = B.p1 + 260; if (x < r0) return B.h * Math.max(0, (x - B.x0) / (r0 - B.x0)); if (x > r1) return B.h * Math.max(0, (B.x1 - x) / (B.x1 - r1)); return B.h; };
+    const conc = [], deck = [], step = 20;
+    for (let x = B.x0; x < B.x1; x += step) { const ya = deckY(x), yb = deckY(x + step), L = Math.hypot(step, yb - ya), g = new THREE.BoxGeometry(L, 1.6, 16);
+      g.rotateZ(Math.atan2(yb - ya, step)); g.translate(x + step / 2, (ya + yb) / 2, B.z); deck.push(g);
+      if ((x - B.x0) % 60 === 0 && ya > 4 && Math.abs(x - B.p0) > 30 && Math.abs(x - B.p1) > 30) conc.push(boxAt(3, ya, 6, x, ya / 2 - 0.8, B.z)); }   // piers of the viaducts
+    for (const px of [B.p0, B.p1]) {   // H pylons with a cross beam under the deck
+      for (const sz of [-1, 1]) { const g = new THREE.BoxGeometry(5, B.tower, 4); g.translate(px, B.tower / 2 - 6, B.z + sz * 11); conc.push(g); }
+      conc.push(boxAt(5, 4, 26, px, B.h - 3.5, B.z)); conc.push(boxAt(4, 3, 26, px, B.tower - 14, B.z)); }
+    addMerged(conc, stdM(0xc9c7c0), true); addMerged(deck, stdM(0x8e8f93), true);
+    const cab = [];   // fans of stay cables from each pylon to the deck, on both edges
+    for (const px of [B.p0, B.p1]) for (const sz of [-1, 1]) for (let k = 1; k <= 11; k++) for (const dir of [-1, 1]) {
+      const ax = px + dir * k * 15; cab.push(px, B.tower - 10 - k * 1.5, B.z + sz * 10, ax, deckY(ax) + 0.8, B.z + sz * 7.6); }
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cab, 3));
+    scene.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0xf0f0f0 })));
+  }
+
+  // ---------- towers of a city (CIRCUIT.skyline: { boxes: [[x0, z0, x1, z1], ...], n, hMax }): light facades, by day ----------
+  if (CI.skyline) {
+    const SK = CI.skyline, cv = makeCanvas(128, 128), q = cv.getContext('2d');
+    q.fillStyle = '#ffffff'; q.fillRect(0, 0, 128, 128);   // white base: each building takes its tint from the vertex colour
+    for (let r = 0; r < 4; r++) { q.fillStyle = '#7f93a6'; q.fillRect(0, r * 32 + 9, 128, 14);   // ribbon windows per floor
+      q.fillStyle = 'rgba(255,255,255,0.35)'; for (let c = 0; c < 128; c += 21) q.fillRect(c, r * 32 + 9, 2, 14); }
+    q.fillStyle = '#d8d4cc'; q.fillRect(0, 0, 2, 2);
+    const ft = texFrom(cv, 1, 1, aniso), list = [], tint = [];
+    for (let t = 0; t < SK.n * 10 && list.length < SK.n; t++) {
+      const bx = SK.boxes[Math.floor(RL() * SK.boxes.length)], x = bx[0] + RL() * (bx[2] - bx[0]), z = bx[1] + RL() * (bx[3] - bx[1]);
+      const w = 16 + RL() * 14, d = 16 + RL() * 14; if (W.distToTrack(x, z) < (SK.near || 120) || isBlocked(x, z, 20) || W.inLake(x, z, 12) || list.some(b => Math.hypot(b[0] - x, b[1] - z) < 30)) continue;
+      const h = 22 + Math.pow(RL(), 1.8) * (SK.hMax - 22); list.push([x, z, w, d, h]);
+    }
+    const parts = [];
+    const cols = [], tints = ['#efe9dd', '#e2ddd3', '#d9d2c4', '#c9d3dc', '#ede3cf', '#bfc8cf'], tc = new THREE.Color();
+    for (const [x, z, w, d, h] of list) {
+      const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, p = g.attributes.position, nrm = g.attributes.normal;
+      tc.set(tints[Math.floor(RL() * tints.length)]).convertSRGBToLinear(); for (let k = 0; k < p.count; k++) cols.push(tc.r, tc.g, tc.b);
+      for (let k = 0; k < uv.count; k++) { if (Math.abs(nrm.getY(k)) > 0.5) { uv.setXY(k, 0.005, 0.995); continue; }
+        const along = Math.abs(nrm.getX(k)) > 0.5 ? p.getZ(k) + d / 2 : p.getX(k) + w / 2; uv.setXY(k, along / 28, (p.getY(k) + h / 2) / 13); }
+      g.translate(x, h / 2 - 0.5, z); parts.push(g);
+    }
+    ft.repeat.set(1, 1); const sk = addMerged(parts, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.75, vertexColors: true }), false);
+    if (sk) sk.geometry.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    W.skylineCount = list.length;
+  }
+
+  // ---------- Córdoba: granite boulders, chalets with red tile roofs and the cuckoo clock of Villa Carlos Paz ----------
+  if (CI.boulders) {
+    const list = [];
+    for (let t = 0; t < CI.boulders * 20 && list.length < CI.boulders; t++) { const a = RL() * 6.28, r = tr.bounds.ext * 0.5 + 40 + RL() * 360, x = tr.bounds.cx + Math.cos(a) * r, z = tr.bounds.cz + Math.sin(a) * r;
+      const dt = W.distToTrack(x, z); if (dt < 26 || isBlocked(x, z, 4) || W.inLake(x, z, 4)) continue; list.push([x, z, 1.2 + RL() * RL() * 4.5]); }
+    const g = new THREE.DodecahedronGeometry(1, 0), im = new THREE.InstancedMesh(g, stdM(0xffffff, { flatShading: true, roughness: 0.95 }), list.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
+    list.forEach(([x, z, r], k) => { q.setFromEuler(new THREE.Euler(RL() * 3, RL() * 6.28, RL() * 3)); s.set(r * (1 + RL() * 0.6), r * (0.55 + RL() * 0.3), r); v.set(x, gH(x, z) + r * 0.2, z); m4.compose(v, q, s); im.setMatrixAt(k, m4);
+      c.setHSL(0.08, 0.06 + RL() * 0.05, 0.5 + RL() * 0.14).convertSRGBToLinear(); im.setColorAt(k, c); });
+    im.castShadow = true; im.receiveShadow = true; im.userData.chunk = 300; scene.add(im);
+  }
+  const chalet = (x, z, rot, w, d, walls, roofs, wood) => {
+    const y = gH(x, z), put = g => { g.rotateY(rot); g.translate(x, y, z); return g; };
+    walls.push(put(boxAt(w, 3.4, d, 0, 1.7, 0)));
+    const rg = new THREE.CylinderGeometry(0.01, Math.hypot(w, d) * 0.5 + 0.8, 2.6, 4, 1); rg.rotateY(Math.PI / 4); rg.scale(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414); rg.translate(0, 3.4 + 1.3, 0); roofs.push(put(rg));
+    wood.push(put(boxAt(1.1, 2.1, 0.12, 0, 1.05, d / 2 + 0.05)));
+  };
+  if (CI.chalets) {
+    const walls = [], roofs = [], wood = []; let n = 0;
+    for (let t = 0; t < 4000 && n < CI.chalets; t++) { const a = RL() * 6.28, r = tr.bounds.ext * 0.5 + 60 + RL() * 300, x = tr.bounds.cx + Math.cos(a) * r, z = tr.bounds.cz + Math.sin(a) * r;
+      const dt = W.distToTrack(x, z); if (dt < 45 || isBlocked(x, z, 12) || W.inLake(x, z, 8)) continue;
+      chalet(x, z, RL() * 6.28, 8 + RL() * 4, 7 + RL() * 3, walls, roofs, wood); blocked.push([x - 8, x + 8, z - 8, z + 8]); n++; }
+    addMerged(walls, stdM(0xf2ede2), true); addMerged(roofs, stdM(0xa8452c, { roughness: 0.8 }), true); addMerged(wood, stdM(0x6b4a2e));
+  }
+  if (CI.cuckoo) {   // a big Swiss-style chalet with the clock face in the gable; the bird comes out on the hour (here: every 20 s)
+    const { x: cx, z: cz, rot = 0 } = CI.cuckoo, SC = 1.7, y = gH(cx, cz), walls = [], roofs = [], wood = [], put = g => { g.scale(SC, SC, SC); g.rotateY(rot); g.translate(cx, y, cz); return g; };
+    wood.push(put(boxAt(13, 1, 10, 0, 0.5, 0)));
+    walls.push(put(boxAt(10, 7, 7, 0, 4.5, 0)));
+    { const sh = new THREE.Shape(); sh.moveTo(-6.6, 0); sh.lineTo(6.6, 0); sh.lineTo(0, 5.2); sh.lineTo(-6.6, 0);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 9.4, bevelEnabled: false }); g.translate(0, 8, -4.7); roofs.push(put(g)); }
+    { const sh = new THREE.Shape(); sh.moveTo(-5, 0); sh.lineTo(5, 0); sh.lineTo(0, 3.9); sh.lineTo(-5, 0);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 9.7, bevelEnabled: false }); g.translate(0, 8, -4.85); walls.push(put(g)); }   // the gable, in front of the roof
+    for (const sx of [-1, 1]) wood.push(put(boxAt(0.5, 7, 0.5, sx * 5, 4.5, 3.6)));
+    wood.push(put(boxAt(10.6, 0.5, 0.6, 0, 8, 3.6)));
+    addMerged(walls, stdM(0xf0e6cf), true); addMerged(roofs, stdM(0x6e3a22), true); addMerged(wood, stdM(0x7a5232), true);
+    // the clock face and hands, facing +z of the chalet
+    const cc = makeCanvas(128, 128), q = cc.getContext('2d'); q.fillStyle = '#fbf6e8'; q.beginPath(); q.arc(64, 64, 62, 0, 7); q.fill();
+    q.strokeStyle = '#5a3a20'; q.lineWidth = 6; q.stroke(); q.fillStyle = '#3a2a1a'; q.font = 'bold 20px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle';
+    for (let k = 1; k <= 12; k++) { const a = k / 12 * Math.PI * 2; q.fillText(String(k), 64 + Math.sin(a) * 46, 64 - Math.cos(a) * 46); }
+    const face = new THREE.Mesh(new THREE.CircleGeometry(2.6, 28), new THREE.MeshStandardMaterial({ map: texFrom(cc, 1, 1, aniso), roughness: 0.6 }));
+    const hands = new THREE.Group(), hm = stdM(0x1e1a16), hh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.5, 0.06), hm), mh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 0.06), hm);
+    hh.geometry.translate(0, 0.7, 0); mh.geometry.translate(0, 1.0, 0); hh.position.z = mh.position.z = 0.04; hands.add(hh, mh);
+    const bird = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), stdM(0xd7a92a)); bird.scale.set(1, 0.8, 1.4);
+    const g = new THREE.Group(); face.position.set(0, 9.9, 4.9); hands.position.set(0, 9.9, 4.93); bird.position.set(0, 11.6, 4.5); g.add(face, hands, bird);
+    face.onBeforeRender = () => { const d = new Date(), t = performance.now() / 1000; mh.rotation.z = -(d.getMinutes() + d.getSeconds() / 60) / 60 * Math.PI * 2; hh.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2;
+      const c = t % 20; bird.position.z = 4.5 + (c < 3 ? Math.sin(c / 3 * Math.PI) * 1.4 : 0); };
+    g.scale.setScalar(SC); g.rotation.y = rot; g.position.set(cx, y, cz); scene.add(g);
+    blocked.push([cx - 16, cx + 16, cz - 16, cz + 16]);
+  }
+
+  // ---------- Mar del Plata: the Torreón del Monje, a lighthouse sweeping the night sky and the yellow fishing boats ----------
+  if (CI.torreon) {
+    const { x: tx, z: tz } = CI.torreon, stone = [], dark = [], red = [], rk = [];
+    for (let k = 0; k < 14; k++) { const a = RL() * 6.28, r = 4 + RL() * 14, g = new THREE.DodecahedronGeometry(3 + RL() * 4, 0); g.scale(1, 0.5, 1); g.translate(tx + Math.cos(a) * r, 0.6, tz - 8 + Math.sin(a) * r * 0.7); rk.push(g); }
+    addMerged(rk, stdM(0x3d3a36, { flatShading: true }), true);
+    stone.push(boxAt(18, 7, 12, tx, 3.5, tz - 6));                                   // the hall on the rocks
+    { const g = new THREE.CylinderGeometry(4.2, 4.6, 22, 12); g.translate(tx - 6, 11, tz - 10); stone.push(g); }   // the round tower
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; stone.push(boxAt(1.1, 1.4, 1.1, tx - 6 + Math.cos(a) * 4.2, 22.7, tz - 10 + Math.sin(a) * 4.2)); }   // battlements
+    for (let k = 0; k < 9; k++) stone.push(boxAt(1, 1.2, 1, tx - 8 + k * 2, 7.6, tz - 0.5));
+    { const g = new THREE.ConeGeometry(4.6, 6, 12); g.translate(tx - 6, 26.4, tz - 10); red.push(g); }
+    for (let k = 0; k < 5; k++) dark.push(boxAt(1.2, 2.2, 0.2, tx - 8 + k * 2.4, 4, tz + 0.05));   // lit arched windows
+    addMerged(stone, stdM(0xb9a888, { roughness: 0.95 }), true); addMerged(red, stdM(0x8a3a2a), true);
+    addMerged(dark, new THREE.MeshBasicMaterial({ color: 0xffc777, toneMapped: false }));
+    blocked.push([tx - 22, tx + 22, tz - 26, tz + 6]);
+  }
+  if (CI.beacon) {   // lighthouse: red and white bands, a lamp and a beam turning round the sky
+    const { x: lx, z: lz } = CI.beacon, red = [], white = [];
+    for (let k = 0; k < 6; k++) { const r0 = 3.4 - k * 0.22, r1 = 3.4 - (k + 1) * 0.22, g = new THREE.CylinderGeometry(r1, r0, 5, 16); g.translate(lx, 2.5 + k * 5, lz); (k % 2 ? white : red).push(g); }
+    { const g = new THREE.CylinderGeometry(2.5, 2.5, 0.4, 16); g.translate(lx, 30.2, lz); red.push(g); const c = new THREE.ConeGeometry(1.7, 1.6, 12); c.translate(lx, 33.4, lz); red.push(c); }
+    addMerged(red, stdM(0xb3201f, { roughness: 0.6 }), true); addMerged(white, stdM(0xf1efe8, { roughness: 0.6 }), true);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xfff2c8, toneMapped: false })); lamp.position.set(lx, 31.5, lz); scene.add(lamp);
+    const bc = makeCanvas(256, 16), bq = bc.getContext('2d'), gr = bq.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(255,240,200,0.9)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); bq.fillStyle = gr; bq.fillRect(0, 0, 256, 16);
+    const beamG = new THREE.ConeGeometry(14, 420, 16, 1, true); beamG.translate(0, -210, 0); beamG.rotateZ(Math.PI / 2);
+    const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    beam.position.set(lx, 31.5, lz); beam.rotation.z = 0.05; beam.onBeforeRender = () => { beam.rotation.y = performance.now() / 1000 * 0.9; }; scene.add(beam);
+    blocked.push([lx - 8, lx + 8, lz - 8, lz + 8]);
+  }
+  if (CI.fishingBoats) {   // the lanchas amarillas of the port: yellow hull, red band, white wheelhouse
+    const { x: bx, z: bz, n } = CI.fishingBoats, yel = [], redB = [], wh = [];
+    for (let k = 0; k < n; k++) { const x = bx + (k % 4) * 16 + RL() * 4, z = bz - Math.floor(k / 4) * 13 - RL() * 3, ry = 0.3 + (RL() - 0.5) * 0.4;
+      const hull = new THREE.CylinderGeometry(1.8, 1.2, 12, 10, 1); hull.rotateZ(Math.PI / 2); hull.scale(1, 0.6, 1); hull.rotateY(ry); hull.translate(x, 0.5, z); yel.push(hull);
+      redB.push(boxAt(11, 0.3, 3.2, 0, 1.25, 0).rotateY(ry).translate(x, 0, z)); wh.push(boxAt(3, 2.2, 2.4, 0, 2.4, 0).rotateY(ry).translate(x - Math.cos(ry) * 1.5, 0, z + Math.sin(ry) * 1.5));
+      wh.push(boxAt(0.15, 5, 0.15, 0, 3.8, 0).rotateY(ry).translate(x + Math.cos(ry) * 3, 0, z - Math.sin(ry) * 3)); }
+    addMerged(yel, stdM(0xf2c21a, { roughness: 0.5 }), true); addMerged(redB, stdM(0xc0281e), false); addMerged(wh, stdM(0xf0f0ea), true);
+  }
+
+  // ---------- Mendoza: vineyards (rows of vines on wires) and rows of poplars along their edges ----------
+  if (CI.vineyards) {
+    const blocks = [], VY = CI.vineyards;
+    for (let t = 0; t < 3000 && blocks.length < VY.n; t++) {
+      const a = RL() * 6.28, r = tr.bounds.ext * 0.55 + 60 + RL() * 420, cx = tr.bounds.cx + Math.cos(a) * r, cz = tr.bounds.cz + Math.sin(a) * r, w = 90 + RL() * 60, d = 60 + RL() * 40, rot = (RL() < 0.5 ? 0 : Math.PI / 2) + (RL() - 0.5) * 0.1;
+      const corners = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2], [0, 0]].map(([u, v]) => [cx + u * Math.cos(rot) - v * Math.sin(rot), cz + u * Math.sin(rot) + v * Math.cos(rot)]);
+      if (corners.some(([x, z]) => W.distToTrack(x, z) < 34 || isBlocked(x, z, 6) || W.inLake(x, z, 4))) continue;
+      if (blocks.some(b => Math.hypot(b.cx - cx, b.cz - cz) < (Math.max(w, d) + Math.max(b.w, b.d)) / 2 + 14)) continue;
+      blocks.push({ cx, cz, w, d, rot }); blocked.push([cx - Math.max(w, d) / 2, cx + Math.max(w, d) / 2, cz - Math.max(w, d) / 2, cz + Math.max(w, d) / 2]);
+    }
+    const segs = [], pops = [], SEG = 8;
+    for (const b of blocks) {
+      const ca = Math.cos(b.rot), sa = Math.sin(b.rot), P = (u, v) => [b.cx + u * ca - v * sa, b.cz + u * sa + v * ca];
+      for (let v = -b.d / 2 + 1.5; v <= b.d / 2 - 1.5; v += 2.6) for (let u = -b.w / 2; u < b.w / 2 - 0.5; u += SEG) { const [x, z] = P(u + SEG / 2, v); segs.push([x, z, b.rot]); }
+      // poplars along one long edge (and sometimes a short one): the windbreaks of the Mendoza farms
+      for (let u = -b.w / 2; u <= b.w / 2; u += 4.2) { const [x, z] = P(u, -b.d / 2 - 5); pops.push([x, z]); }
+      if (RL() < 0.5) for (let v = -b.d / 2; v <= b.d / 2; v += 4.2) { const [x, z] = P(b.w / 2 + 5, v); pops.push([x, z]); }
+    }
+    if (segs.length) {   // a vine row: a hedge of leaves on a wire, its soil strip under it
+      const vg = new THREE.BoxGeometry(SEG, 1.5, 0.9); vg.translate(0, 0.9, 0);
+      const vm = new THREE.InstancedMesh(vg, stdM(0xffffff, { roughness: 0.95 }), segs.length), sg = new THREE.PlaneGeometry(SEG, 1.7); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.05, 0);
+      const so = new THREE.InstancedMesh(sg, stdM(0x8a6a4a, { roughness: 1 }), segs.length);
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
+      segs.forEach(([x, z, rot], k) => { q.setFromAxisAngle(up, -rot); v.set(x, gH(x, z), z); m4.compose(v, q, s); vm.setMatrixAt(k, m4); so.setMatrixAt(k, m4);
+        c.setHSL(0.24 + RL() * 0.04, 0.45, 0.27 + RL() * 0.06).convertSRGBToLinear(); vm.setColorAt(k, c); });
+      vm.castShadow = true; vm.receiveShadow = true; so.receiveShadow = true; vm.userData.chunk = 300; so.userData.chunk = 300; scene.add(vm); scene.add(so);
+    }
+    if (pops.length) {   // poplar: a slim trunk and a tall narrow crown
+      const tg = new THREE.CylinderGeometry(0.18, 0.3, 1, 5); tg.translate(0, 0.5, 0);
+      const cg = new THREE.SphereGeometry(1, 7, 6); cg.scale(1, 4.2, 1);
+      const tm = new THREE.InstancedMesh(tg, stdM(0x8a8070), pops.length), cm = new THREE.InstancedMesh(cg, stdM(0xffffff, { flatShading: true }), pops.length);
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
+      pops.forEach(([x, z], k) => { const h = 15 + RL() * 6, y = gH(x, z); v.set(x, y, z); s.set(1, h * 0.4, 1); m4.compose(v, q, s); tm.setMatrixAt(k, m4);
+        const r = 1.5 + RL() * 0.5; v.set(x, y + h * 0.58, z); s.set(r, h / 2 / 4.2, r); m4.compose(v, q, s); cm.setMatrixAt(k, m4);
+        c.setHSL(0.2 + RL() * 0.05, 0.45, 0.3 + RL() * 0.07).convertSRGBToLinear(); cm.setColorAt(k, c); });
+      for (const m of [tm, cm]) { m.castShadow = true; m.receiveShadow = true; m.userData.chunk = 300; scene.add(m); }
+    }
+    W.vineyardCount = [blocks.length, segs.length, pops.length];
+  }
+
 
   // ---------- sea (CIRCUIT.sea), pier deck (CIRCUIT.pier) and lighthouse (CIRCUIT.lighthouse) ----------
   // The water is one big plane at the sea level; the terrain drops under it (makeTerrain). Its shader adds the sky's
@@ -3520,6 +3824,7 @@ function buildWorld(scene, tr, renderer) {
     for (let gx = tr.bounds.cx - ext; gx <= tr.bounds.cx + ext; gx += cell) for (let gz2 = tr.bounds.cz - ext; gz2 <= tr.bounds.cz + ext; gz2 += cell) {
       const x = gx + (RC() - 0.5) * 8, z = gz2 + (RC() - 0.5) * 8, w = 18 + RC() * 20, d = 18 + RC() * 20, half = Math.hypot(w, d) / 2;
       const dt = W.distToTrack(x, z); if (dt < WALL + 9 + half || isBlocked(x, z, half + 6)) continue;
+      if (W.waters.length && W.inLake(x, z, half + 4)) continue;   // not in the sea (Mar del Plata)
       if (dt > 230 && RC() < 0.5) continue;   // far from the track only every other block (they are dark shapes against the sky)
       const far = Math.min(1, Math.max(0, (dt - 60) / 400));
       let h = 10 + RC() * 26 + far * RC() * 90; if (RC() < 0.06 + far * 0.12) h = 90 + RC() * 110;   // a few towers, taller further away
@@ -3970,10 +4275,11 @@ function buildWorld(scene, tr, renderer) {
     const MH = typeof CIRCUIT !== 'undefined' && CIRCUIT.mountains != null ? CIRCUIT.mountains : 70, RM = rng(20261210);
     const sky = new THREE.Color(SUNSET ? 0xd9a690 : 0xb3cbe2), tmp = new THREE.Color(), lo = new THREE.Color(), hi = new THREE.Color(), rock = new THREE.Color(0x9a9c96);
     // snow on the tops (CIRCUIT.snow, or CIRCUIT.snowCaps: only on the mountains, none on the ground), pinkish in the evening light
-    const SNOW = typeof CIRCUIT !== 'undefined' && (CIRCUIT.snow || CIRCUIT.snowCaps), snowC = new THREE.Color(SUNSET ? 0xf6ece9 : 0xf4f7fa);
+    const ANDES = typeof CIRCUIT !== 'undefined' && CIRCUIT.andes;   // Mendoza: the Andes to the west (CIRCUIT.andes: { dir: angle of the range, rad })
+    const SNOW = typeof CIRCUIT !== 'undefined' && (CIRCUIT.snow || CIRCUIT.snowCaps || ANDES), snowC = new THREE.Color(SUNSET ? 0xf6ece9 : 0xf4f7fa);
     const QB = [0xa8442c, 0xc8703c, 0x8a4a6a, 0xd9a35a, 0x6f7a4a, 0xb85a3a, 0x9c6a8a, 0xc98a52];   // Salta: coloured strata (Cerro de los Siete Colores)
     const OPEN_SEA = typeof CIRCUIT !== 'undefined' && CIRCUIT.beach && W.sea;   // Pinamar: open sea on the horizon, no ridges over the water
-    const ring = (R0r, depth, peak, haze, base, top, rocky) => { const R0 = R0r;
+    const ring = (R0r, depth, peak, haze, base, top, rocky, dirF) => { const R0 = R0r;
       const NA = 360, NR = 7, ph = []; for (let k = 0; k < 10; k++) ph.push([2 + Math.floor(RM() * 16), RM() * 6.28, 0.4 + RM() * 0.6]);
       const ph2 = []; if (SNOW) { const RJ = rng(20261221 + Math.round(R0)); for (let k = 0; k < 14; k++) ph2.push([19 + Math.floor(RJ() * 70), RJ() * 6.28, 0.3 + RJ() * 0.7]); }
       const ridge = a => { let v = 0, w = 0; for (const [f, p, amp] of ph) { v += Math.sin(a * f + p) * amp / f; w += amp / f; } v = 0.5 + 0.5 * v / w;
@@ -3985,13 +4291,15 @@ function buildWorld(scene, tr, renderer) {
         const a = q / NA * Math.PI * 2, t = r / (NR - 1), rr = R0 + depth * t;
         const prof = t < 0.55 ? Math.sin(Math.PI / 2 * t / 0.55) : 1 - (t - 0.55) / 0.45 * 0.3;
         let hh = peak * (0.3 + 0.7 * ridge(a)) * prof; const x = tr.bounds.cx + Math.cos(a) * rr, z = tr.bounds.cz + Math.sin(a) * rr;
+        if (dirF) hh *= dirF(a);
+        if (W.inWater) { let land = 0; for (let j = -4; j <= 4; j++) { const aj = a + j * 0.03; land += W.inWater(tr.bounds.cx + Math.cos(aj) * R0r, tr.bounds.cz + Math.sin(aj) * R0r) ? 0 : 1; } hh *= land / 9; }
         if (OPEN_SEA) { let land = 0; for (let j = -4; j <= 4; j++) { const aj = a + j * 0.03; land += W.sea.inPoly(tr.bounds.cx + Math.cos(aj) * R0r, tr.bounds.cz + Math.sin(aj) * R0r) ? 0 : 1; } hh *= land / 9; }
         const y0 = (W.groundH ? Math.min(W.groundH(tr.bounds.cx + Math.cos(a) * R0, tr.bounds.cz + Math.sin(a) * R0), 0) : 0) - 8;
         pos.push(x, y0 + hh, z);
         // height gradient (darker foot, lighter top), a touch of rock on high peaks, then the haze of the distance
         const up = Math.min(1, Math.max(0, hh / Math.max(25, peak)));
         tmp.copy(lo).lerp(hi, up); if (rocky) tmp.lerp(rock, Math.max(0, up - 0.6) * 1.5);
-        if (SNOW) { const sn = Math.min(1, Math.max(0, (up - (rocky ? 0.48 : 0.62)) / 0.16)); tmp.lerp(snowC, sn * (0.75 + 0.25 * ridge(a * 3.1))); }
+        if (SNOW) { const sn = Math.min(1, Math.max(0, (up - (rocky ? (ANDES ? 0.34 : 0.48) : 0.62)) / 0.16)); tmp.lerp(snowC, sn * (0.75 + 0.25 * ridge(a * 3.1))); }
         if (DESERT) { const band = Math.floor((hh + 6 * Math.sin(a * 9 + r) + 40) / Math.max(6, peak * 0.09)); tmp.set(QB[(band + (rocky ? 0 : 3)) % QB.length]).lerp(lo, 0.25); if (rocky && up > 0.85) tmp.lerp(snowC, 0.6); }
         tmp.lerp(sky, Math.min(0.85, haze * (0.75 + 0.5 * up))).convertSRGBToLinear(); col.push(tmp.r, tmp.g, tmp.b);
       }
@@ -4005,6 +4313,12 @@ function buildWorld(scene, tr, renderer) {
     if (DESERT) {   // Salta: coloured layered ridges, red sandstone closer in
       ring(R0 + 300, 600, MH, 0.35, 0x8a5a5a, 0xb07a6a, true);
       ring(R0, 380, MH * 0.5, 0.15, 0x7a3a2a, 0xa85a3a, false);
+    } else if (ANDES) {   // Mendoza: the Andes to the west, grey-brown rock and snow, the precordillera in front, low dry hills all round
+      const dA = ANDES.dir != null ? ANDES.dir : Math.PI, wA = ANDES.rad || 1.3;
+      const f = lo0 => a => { let d = Math.abs(a - dA) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; const t = Math.max(0, 1 - d / wA); return lo0 + (1 - lo0) * t * t * (3 - 2 * t); };
+      ring(R0 + 380, 650, MH * 3.4, 0.16, 0x655e5a, 0xa39b94, true, f(0.05));
+      ring(R0 + 120, 420, MH * 0.85, 0.18, 0x7a6650, 0xa08a6c, true, f(0.12));
+      ring(R0, 380, MH * 0.24, 0.2, 0x6f7446, 0x8f8a5c, false);
     } else if (SNOW && !SUNSET) {   // Bariloche: the Andes by day, a high range far back (Tronador), dark forest below, grey rock and snow on top
       ring(R0 + 900, 500, MH * 1.35, 0.3, 0x52607a, 0x8a93a6, true);
       ring(R0 + 300, 600, MH, 0.16, 0x2c4636, 0x7d8594, true);
@@ -4015,6 +4329,9 @@ function buildWorld(scene, tr, renderer) {
     } else {
     ring(R0 + 300, 600, MH, 0.5, 0x4f7457, 0x6f8c76, MH > 110);   // far ridges: taller, bluish and hazy
     ring(R0, 380, MH * 0.5, 0.22, 0x3f6a3a, 0x5f8752, false);     // near rolling hills, greener
+    // Córdoba (CIRCUIT.sierras: { at, peak }): the first slopes of the sierras close by, green scrub and grey granite
+    if (typeof CIRCUIT !== 'undefined' && CIRCUIT.sierras) { const SI = CIRCUIT.sierras, dS = SI.dir != null ? SI.dir : Math.PI;
+      ring(tr.bounds.ext + SI.at, 330, SI.peak, 0.1, 0x55633a, 0x8c8a6a, true, a => { let d = Math.abs(a - dS) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; return 0.18 + 0.82 * Math.pow(Math.max(0, Math.cos(d / 2)), 2.2); }); }
     }
   }
   chunkInstances(scene, 150);
