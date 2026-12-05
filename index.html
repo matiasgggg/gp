@@ -589,7 +589,7 @@ body.touchui .intro-skip { display: none; }
   </section>
 </div>
 <div class="race-cd hidden" id="raceCd" aria-live="assertive"><div class="rcd-card"><span id="rcdLbl"></span><b id="rcdNum"></b></div></div>
-<div class="intro hidden" id="intro" aria-live="polite"><div class="intro-box"><span>Comenzando en</span><b id="introN">4</b></div><small class="intro-skip">Enter para empezar ya</small></div>
+<div class="intro hidden" id="intro" aria-live="polite"><div class="intro-box"><span>Comenzando en</span><b id="introN">6</b></div><small class="intro-skip">Enter para empezar ya</small></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="firebase-config.js"></script>
@@ -6481,7 +6481,7 @@ async function selGo() {
       else setTimeout(() => loaderHide(1200), 50);
     }
     closeSelector();
-    await aerialIntro(4);   // a few seconds over the circuit before getting in the car
+    await aerialIntro(6);   // a few seconds over the circuit before getting in the car
     await enterRace();
     if (G.mode === 'lobby') openSelector();   // could not enter (no session after all): back to choosing
   } finally { SEL.busy = false; }
@@ -6489,11 +6489,11 @@ async function selGo() {
 
 // to race mode (the page reloads with a one-shot mark), creating the room on that circuit or joining the one that exists
 // ---------- aerial intro: entering a circuit from the selector, the camera circles over it for a few seconds first ----------
-// ("Comenzando en 4, 3, 2, 1"), so the whole place can be seen before the car view. Enter, a click or a tap skips it.
+// ("Comenzando en 6, 5, … 1"), so the whole place can be seen before the car view. Enter, a click or a tap skips it.
 function aerialIntro(sec) {
   return new Promise(done => {
     const el = $('intro'), n = $('introN'); let left = sec, t = null, started = false;
-    G.intro = true; G.orbit = Math.atan2(-track.bounds.cz, -track.bounds.cx) - 0.55;   // ends near the main straight's side
+    G.intro = true; G.orbit = Math.atan2(-track.bounds.cz, -track.bounds.cx) - 0.75;   // ends near the main straight's side
     const finish = () => { if (!G.intro) return; G.intro = false; clearInterval(t); clearInterval(w); el.classList.add('hidden'); removeEventListener('keydown', key, true); el.removeEventListener('pointerdown', finish); done(); };
     const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
     const tick = () => { left--; if (left <= 0) finish(); else n.textContent = left; };
