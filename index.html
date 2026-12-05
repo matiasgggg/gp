@@ -7193,9 +7193,15 @@ function ghostCar(ci) {
     car.group.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     if (car.blob) car.blob.visible = false;   // no contact shadow: it is not really there
     scene.add(car.group); GHOST.car = car;
+    GHOST.orig = new Map(); car.group.traverse(o => { if (o.isMesh) GHOST.orig.set(o, o.material); });
   }
-  if (GHOST.ci !== ci) {   // its own see-through copy of every material (the livery decals too)
-    GHOST.ci = ci; setLivery(GHOST.car, CAR_COLORS[ci].livery);
+  if (GHOST.ci !== ci) {   // the livery of whoever did the lap; its own see-through copy of every material (the livery decals too)
+    GHOST.ci = ci;
+    // back to the car's own materials first, so the new livery paints them (the see-through copies used to keep the colours of
+    // the first livery: the ghost of a lap by somebody else came out in the colours of the first one shown)
+    GHOST.car.group.traverse(o => { if (o.isMesh && GHOST.orig.has(o)) o.material = GHOST.orig.get(o); });
+    for (const m of GHOST.mats || []) m.dispose();
+    setLivery(GHOST.car, CAR_COLORS[ci].livery);
     const mm = new Map(); GHOST.car.group.traverse(o => { if (o.isMesh) { const k = o.material; if (!mm.has(k)) { const c = k.clone(); c.transparent = true; c.depthWrite = false; c.opacity = GHOST_OP; mm.set(k, c); } o.material = mm.get(k); } });
     GHOST.mats = [...mm.values()];
   }
