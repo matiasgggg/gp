@@ -1017,9 +1017,9 @@ CarSim.prototype.place = function (tr, s) {
 };
 CarSim.prototype.step = function (dt, inp, tr) {
   this.px = this.x; this.pz = this.z; this.ph = this.h;
-  // steering input smoothing (keyboard -> analog)
+  // steering input smoothing (keyboard -> analog); a controller stick already moves progressively, so it is followed faster
   const target = inp.steer !== undefined ? inp.steer : (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-  const rate = target === 0 ? 7 : (this.steer * target < 0 ? 9 : 4.2);
+  const rate = inp.pad ? 10 : target === 0 ? 7 : (this.steer * target < 0 ? 9 : 4.2);
   const ds = target - this.steer; this.steer += Math.max(-rate * dt, Math.min(rate * dt, ds));
 
   const nr0 = trackNearest(tr, this.ti, this.x, this.z, 30);
@@ -1047,15 +1047,17 @@ CarSim.prototype.step = function (dt, inp, tr) {
   vl = this.vx * fx + this.vz * fz; let vt = this.vx * rx + this.vz * rz;
 
   // longitudinal
-  let a = 0; const up = inp.up && !this.locked, down = inp.down && !this.locked;
-  this.throttle = up ? 1 : 0; this.braking = 0;
+  // throttle and brake go from 0 to 1 (keys give 1, the controller triggers anything in between)
+  let a = 0; const thr = this.locked ? 0 : Math.min(1, +inp.up || 0), brk = this.locked ? 0 : Math.min(1, +inp.down || 0);
+  const up = thr > 0, down = brk > 0;
+  this.throttle = thr; this.braking = 0;
   if (up) {
-    if (vl >= -0.5) a += PH.engine(Math.abs(vl)) * (this.shiftT > 0 ? 0.55 : 1) * (this.surface === 3 ? 0.35 : this.surface === 2 ? 0.75 : 1);
-    else a += PH.brake * 0.8;
+    if (vl >= -0.5) a += PH.engine(Math.abs(vl)) * thr * (this.shiftT > 0 ? 0.55 : 1) * (this.surface === 3 ? 0.35 : this.surface === 2 ? 0.75 : 1);
+    else a += PH.brake * 0.8 * thr;
   }
   if (down) {
-    if (vl > 0.8) { a -= PH.brake * (this.surface >= 2 ? 0.55 : 1); this.braking = 1; }
-    else if (!up) a -= 9;
+    if (vl > 0.8) { a -= PH.brake * brk * (this.surface >= 2 ? 0.55 : 1); this.braking = brk; }
+    else if (!up) a -= 9 * brk;
   }
   const sg = vl >= 0 ? 1 : -1;
   a -= sg * PH.drag(Math.abs(vl));
@@ -7212,7 +7214,30 @@ function setupInput() {
   addEventListener('focus', () => { G.focusLost = false; $('focusHint').classList.add('hidden'); });
   $('gl').addEventListener('pointerdown', () => { window.focus(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
 }
-function input() { const k = G.keys, t = G.touch; return { up: k.up || t.up, down: k.down || t.down, left: k.left || t.left, right: k.right || t.right }; }
+// Xbox controller (any pad with the standard layout): nothing to set up and no messages. The browser shows a pad to the
+// page once one of its buttons or sticks is touched; from then on it is read every frame. RT throttle and LT brake, both
+// progressive; the left stick steers progressively (small dead zone, finer near the centre); the D-pad works like the arrows.
+let padSeen = false;
+addEventListener('gamepadconnected', () => { padSeen = true; });
+function padInput() {
+  if (!padSeen) return null;
+  let p = null;
+  for (const g of navigator.getGamepads()) if (g && g.connected && (!p || g.mapping === 'standard')) p = g;
+  if (!p) return null;
+  const b = i => p.buttons[i], on = i => b(i) && b(i).pressed ? 1 : 0;
+  const trig = i => { const v = b(i) ? b(i).value : 0; return v < 0.05 ? 0 : Math.min(1, (v - 0.05) / 0.9); };
+  const x = p.axes[0] || 0, ax = Math.abs(x), st = ax < 0.1 ? 0 : Math.pow(Math.min(1, (ax - 0.1) / 0.85), 1.4) * Math.sign(x);
+  return { up: Math.max(trig(7), on(12)), down: Math.max(trig(6), on(13)), left: on(14), right: on(15), steer: st };
+}
+function input() {
+  const k = G.keys, t = G.touch, p = padInput();
+  const i = { up: k.up || t.up, down: k.down || t.down, left: k.left || t.left, right: k.right || t.right };
+  if (p) {
+    i.up = Math.max(i.up, p.up); i.down = Math.max(i.down, p.down); i.left = i.left || p.left; i.right = i.right || p.right;
+    if (p.steer && !i.left && !i.right) { i.steer = p.steer; i.pad = 1; }
+  }
+  return i;
+}
 
 function toast(html, ms) {
   const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; $('toasts').appendChild(el);
@@ -8024,7 +8049,7 @@ function updateGauge(now, kmh) {
   const racing = G.mode === 'racing', inp = racing ? (G.inp || {}) : {};
   // keyboard input is all-or-nothing: the arcs ease in and out so pressing and releasing is visible
   const k = Math.min(1, dt * 14);
-  G.gThr += ((inp.up ? 1 : 0) - G.gThr) * k; G.gBrk += ((inp.down ? 1 : 0) - G.gBrk) * k;
+  G.gThr += ((+inp.up || 0) - G.gThr) * k; G.gBrk += ((+inp.down || 0) - G.gBrk) * k;
   const sp = Math.min(100, kmh / GAUGE.MAX * 100).toFixed(1), th = (G.gThr * 100).toFixed(1), br = (G.gBrk * 100).toFixed(1);
   if (G.hudCache.gSpd !== sp) { G.hudCache.gSpd = sp; $('gSpd').setAttribute('stroke-dasharray', sp + ' 100'); }
   if (G.hudCache.gThr !== th) { G.hudCache.gThr = th; $('gThr').setAttribute('stroke-dasharray', th + ' 100'); }
