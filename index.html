@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gran Premio de Rosario</title>
+<title>Gran Premio Argentina</title>
+<meta name="description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Buenos Aires, Bariloche, Pinamar y Rafaela.">
+<meta name="application-name" content="Gran Premio Argentina">
+<meta name="apple-mobile-web-app-title" content="Gran Premio Argentina">
+<meta name="theme-color" content="#0b111c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Gran Premio Argentina">
+<meta property="og:title" content="Gran Premio Argentina">
+<meta property="og:description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Buenos Aires, Bariloche, Pinamar y Rafaela.">
+<meta property="og:url" content="https://matiasgggg.github.io/gp/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Gran Premio Argentina">
+<meta name="twitter:description" content="Juego de Fórmula 1 multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos o corré carreras contra tus amigos en 10 circuitos argentinos: Rosario, Córdoba, Mar del Plata, Mendoza, Ushuaia, Salta, Buenos Aires, Bariloche, Pinamar y Rafaela.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,7 +295,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .loader.ld-off { display: none; }
 .ld-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 26px 34px 22px; width: min(640px, calc(100vw - 40px)); }
 .ld-lbl { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; font-style: italic; font-stretch: 75%; letter-spacing: .14em; text-transform: uppercase; color: #ffd21a; }
-.ld-lbl i { width: 28px; height: 4px; background: linear-gradient(90deg, #d7262e 0 33%, #f4f4f2 33% 66%, #d7262e 66%); border-radius: 2px; }
+/* the game's brand mark: the Argentine flag (celeste, white with the sun, celeste) */
+.ld-lbl i { width: 28px; height: 6px; background: radial-gradient(circle at 50% 50%, #f6b40e 0 1.4px, transparent 1.9px), linear-gradient(90deg, #74acdf 0 33%, #f4f4f2 33% 66%, #74acdf 66%); border-radius: 2px; }
 .ld-name { margin: 2px 0 0; font-size: clamp(30px, 6vw, 46px); line-height: 1.02; font-weight: 900; font-style: italic; font-stretch: 70%; letter-spacing: -.01em; }
 .ld-place { margin: 0; font-size: 15px; color: rgba(245, 248, 252, .66); font-weight: 600; }
 .ld-map { width: min(300px, 70vw); height: auto; margin: 14px 0 8px; overflow: visible; }
@@ -308,7 +322,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .sel-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; }
 .sel-brand { display: flex; align-items: center; gap: 14px; }
-.sel-brand > i { width: 10px; height: 54px; border-radius: 3px; background: linear-gradient(#d7262e 0 33%, #f4f4f2 33% 66%, #d7262e 66%); }
+.sel-brand > i { width: 10px; height: 54px; border-radius: 3px; background: radial-gradient(circle at 50% 50%, #f6b40e 0 2.6px, transparent 3.2px), linear-gradient(#74acdf 0 33%, #f4f4f2 33% 66%, #74acdf 66%); }
 .sel-brand small { display: block; font-size: 15px; font-weight: 800; font-style: italic; font-stretch: 75%; letter-spacing: .16em; text-transform: uppercase; color: #ffd21a; }
 .sel-brand h1 { margin: 0; font-size: clamp(30px, 2.6vw, 42px); line-height: 1; font-weight: 900; font-style: italic; font-stretch: 70%; }
 .sel-modes { justify-self: center; display: flex; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); }
@@ -440,7 +454,7 @@ body.touchui .intro-skip { display: none; }
 <div class="loader ld-wait" id="loader" role="status" aria-live="polite">
   <div class="ld-card">
     <p class="ld-lbl"><i aria-hidden="true"></i><span id="ldLbl">Bienvenido</span></p>
-    <h2 class="ld-name" id="ldName">Gran Premio</h2>
+    <h2 class="ld-name" id="ldName">Gran Premio Argentina</h2>
     <p class="ld-place" id="ldPlace">Preparando el juego…</p>
     <svg class="ld-map" id="ldMap" viewBox="0 0 220 130" aria-hidden="true"><polyline id="ldTrack" pathLength="1" points=""/></svg>
     <div class="ld-bar" aria-hidden="true"><span></span></div>
@@ -452,7 +466,7 @@ body.touchui .intro-skip { display: none; }
      circuit starts a 10-minute session there for everybody -->
 <section class="sel hidden" id="sel" aria-labelledby="selTtl">
   <header class="sel-top">
-    <div class="sel-brand"><i aria-hidden="true"></i><div><small>Gran Premio</small><h1 id="selTtl">Elegí dónde correr</h1></div></div>
+    <div class="sel-brand"><i aria-hidden="true"></i><div><small>Gran Premio Argentina</small><h1 id="selTtl">Elegí dónde correr</h1></div></div>
     <div class="sel-modes" role="radiogroup" aria-label="Modo de juego">
       <button type="button" class="sel-mode on" data-mode="lap" role="radio" aria-checked="true"><b>Mejor vuelta</b><span>10 minutos · gana la vuelta más rápida</span></button>
       <button type="button" class="sel-mode" data-mode="race" role="radio" aria-checked="false"><b>Carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span></button>
@@ -503,7 +517,7 @@ body.touchui .intro-skip { display: none; }
   <section class="lobby" id="lobby" aria-labelledby="ttl">
     <p class="brand"><i aria-hidden="true"></i><span id="brandTxt">8 curvas</span></p>
     <div class="circ hidden" id="circPick" role="group" aria-label="Circuito"></div>
-    <h1 id="ttl">Gran Premio<span id="ttlSub">de Rosario</span></h1>
+    <h1 id="ttl">Gran Premio<span id="ttlSub">Argentina</span></h1>
     <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
     <div class="race-lobby hidden" id="raceLobby">
       <div class="rl-head"><b>Modo carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span><a class="rl-back" id="rlBack" href="./">← Volver a Mejor vuelta</a></div>
@@ -763,6 +777,8 @@ const CIRCUIT_DEFAULT = 'rosario';
 // chooses the circuit of the next session.)
 const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'rafaela', 'baires', 'bariloche', 'pinamar'];
 // Order the circuits are SHOWN in (selector and race lobby). Only for display: it can be rearranged freely, unlike CIRCUIT_ROTATION.
+// the game's name (page title, welcome screen, selector); each circuit keeps its own 'Gran Premio de …' name
+const GAME_NAME = 'Gran Premio Argentina';
 const CIRCUIT_ORDER = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'baires', 'bariloche', 'pinamar', 'rafaela'];
 // day each circuit went public: the selector shows a NUEVO badge for its first 2 days
 const CIRCUIT_ADDED = { mendoza: '2026-12-03', ushuaia: '2026-12-03', salta: '2026-12-03', rafaela: '2026-12-04', baires: '2026-12-04', bariloche: '2026-12-04', pinamar: '2026-12-05' };
@@ -2939,7 +2955,7 @@ function buildWorld(scene, tr, renderer) {
   gSteelP.push(boxAt(LPW, LPH, 0.55, 0, LPY, 0), boxAt(0.25, 0.9, 0.25, -3, LPY + LPH / 2 + 0.45, 0), boxAt(0.25, 0.9, 0.25, 3, LPY + LPH / 2 + 0.45, 0));
   gant.add(new THREE.Mesh(mergeParts(gSteelP), gSteel), new THREE.Mesh(mergeParts(redParts), gRed), new THREE.Mesh(mergeParts(whiteParts), gWhite));
   // banner on both faces of the beam: Grand Prix name, red flash and chequered edge
-  const gpName = (typeof CIRCUIT !== 'undefined' ? CIRCUIT.name : 'Gran Premio de Rosario').toUpperCase();
+  const gpName = (typeof CIRCUIT !== 'undefined' ? CIRCUIT.name : GAME_NAME).toUpperCase();
   const bc = makeCanvas(2048, 224), b2 = bc.getContext('2d');
   { const gr = b2.createLinearGradient(0, 0, 0, 224); gr.addColorStop(0, '#151a22'); gr.addColorStop(1, '#07090c'); b2.fillStyle = gr; b2.fillRect(0, 0, 2048, 224);
     b2.fillStyle = '#d2141e'; b2.beginPath(); b2.moveTo(0, 0); b2.lineTo(250, 0); b2.lineTo(170, 224); b2.lineTo(0, 224); b2.fill();
@@ -6658,7 +6674,7 @@ function loaderShow(id, label, extra) {
   const el = $('loader'); if (!el) return;
   clearTimeout(LOADER.hideT); el.classList.remove('ld-off', 'ld-fade', 'ld-go');
   if (!id) {   // welcome screen: we don't know the circuit yet
-    $('ldLbl').textContent = 'Bienvenido'; $('ldName').textContent = 'Gran Premio'; $('ldPlace').textContent = 'Buscando la sesión en curso…';
+    $('ldLbl').textContent = 'Bienvenido'; $('ldName').textContent = GAME_NAME; $('ldPlace').textContent = 'Buscando la sesión en curso…';
     $('ldTrack').setAttribute('points', ''); el.classList.add('ld-wait');
     const st = ['Conectando con el servidor…', 'Buscando la sesión en curso…', 'Viendo quién está en pista…']; let n = 0; $('ldStep').textContent = st[0]; clearInterval(LOADER.timer);
     LOADER.timer = setInterval(() => { n = Math.min(st.length - 1, n + 1); $('ldStep').textContent = st[n]; }, 900);
@@ -6886,7 +6902,6 @@ function racersOnTrack() { return Net.peers.filter(p => !p.sameTab && onTrackPee
 
 function setupCircuitUI() {
   $('ttlSub').textContent = 'de ' + (CIRCUIT.place || CIRCUIT.name);
-  document.title = CIRCUIT.name;
   $('brandTxt').textContent = CIRCUIT.corners + ' curvas';
   $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.';
   const box = $('circPick');
