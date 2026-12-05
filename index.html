@@ -4076,6 +4076,8 @@ function loftBody(sections, opt) {
   if (opt.capB) res.capB = cap(rows - 1, true);
   return res;
 }
+// hinge of the rear wing's upper flap (DRS): near its trailing edge, so opening lifts the leading edge and opens the slot
+const DRS_PIVOT = [0, 1.058, -2.566], DRS_OPEN = -0.43;   // -0.43 rad: almost level (closed pitch 0.45 -> 0.02), the leading edge never above the trailing edge
 // Wing element swept along span through stations {x, y, z (leading edge), c (chord), p (pitch, + = trailing edge up), t (thickness/chord), cam, r (roll about z)}
 function wingGeo(st, nc) {
   nc = Math.max(5, Math.round((nc || 14) * CAR_Q));
@@ -4254,7 +4256,7 @@ function carGeometry(q, nd) {
   if (CAR_SHARED[key]) return CAR_SHARED[key];
   CAR_Q = q;
   try {
-  const P = { paint: [], accent: [], gold: [], carbon: [], dark: [], visor: [], metal: [], suit: [] };
+  const P = { paint: [], accent: [], gold: [], carbon: [], dark: [], visor: [], metal: [], suit: [], flapC: [], flapA: [] };
   const mirrorX = g => { const m = g.clone(); m.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const ix = m.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } m.computeVertexNormals(); return m; };
   const both = (list, g) => { list.push(g, mirrorX(g)); };
 
@@ -4421,9 +4423,15 @@ function carGeometry(q, nd) {
 
   // ---- rear wing (2026): wide flat main plane + flap, big curved painted endplates, slim struts down to the diffuser ----
   {
-    P.carbon.push(wingGeo(wingFn(40, u => ({ x: -0.565 + u * 1.13, y: 0.875, z: -2.12, c: 0.36, p: 0.1, t: 0.1, cam: 0.06 })), 16));
-    P.carbon.push(wingGeo(wingFn(36, u => ({ x: -0.56 + u * 1.12, y: 0.985, z: -2.415, c: 0.21, p: 0.45, t: 0.09, cam: 0.06 })), 14));
-    P.accent.push(wingGeo(wingFn(36, u => ({ x: -0.56 + u * 1.12, y: 0.987, z: -2.417, c: 0.022, p: 0.45, t: 0.14, cam: 0 })), 6));
+    // two elements from endplate to endplate: the main plane (fixed) and the upper flap, which is a separate piece (P.flapC /
+    // P.flapA, kept relative to its hinge DRS_PIVOT near the trailing edge) so the DRS can open it (car.setDRS)
+    P.carbon.push(wingGeo(wingFn(40, u => ({ x: -0.566 + u * 1.132, y: 0.875, z: -2.12, c: 0.36, p: 0.1, t: 0.1, cam: 0.06 })), 16));
+    const [px, py, pz] = DRS_PIVOT, rel = g => { g.translate(-px, -py, -pz); return g; };
+    P.flapC.push(rel(wingGeo(wingFn(36, u => ({ x: -0.564 + u * 1.128, y: 0.985, z: -2.415, c: 0.21, p: 0.45, t: 0.09, cam: 0.06 })), 14)));
+    P.flapA.push(rel(wingGeo(wingFn(36, u => ({ x: -0.564 + u * 1.128, y: 0.987, z: -2.417, c: 0.022, p: 0.45, t: 0.14, cam: 0 })), 6)));
+    // DRS actuator: a slim pod on the main plane in the middle, and its arm up to the flap (the arm moves with the flap)
+    P.carbon.push(plateGeo([[-2.25, 0.905], [-2.44, 0.925], [-2.46, 0.96], [-2.3, 0.955]], 0.03, 0));
+    P.flapC.push(rel(plateGeo([[-2.43, 0.955], [-2.47, 0.95], [-2.49, 1.03], [-2.45, 1.02]], 0.016, 0)));
     for (const s of [-1, 1]) {
       // endplate: tall panel, front edge almost vertical, curving inwards towards the bottom (seen from behind), rounded corners
       P.paint.push(wingGeo(wingFn(24, t => {
@@ -4464,10 +4472,15 @@ function buildCar(hex, opts) {
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = false; m.receiveShadow = false; grp.add(m); return m; };
   const mPaint = add(G.paint, paint), mAccent = add(G.accent, accent), mCarbon = add(G.carbon, S.carbon), mDark = add(G.dark, S.dark);
   const mVisor = add(G.visor, S.visor), mMetal = add(G.metal, S.metal), mSuit = add(G.suit, S.suit), mGold = add(G.gold, S.gold);
-  const hi = grp.children.slice(), lo = [];
+  // the rear wing's upper flap hangs from its hinge: car.setDRS(k) turns it (0 closed, 1 open)
+  const drs = new THREE.Group(); drs.position.set(...DRS_PIVOT); grp.add(drs);
+  const addF = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = false; m.receiveShadow = false; drs.add(m); return m; };
+  const flapHi = [addF(G.flapC, S.carbon), addF(G.flapA, accent)];
+  const hi = grp.children.filter(o => o !== drs).concat(flapHi), lo = [];
   if (opts && opts.lod) {
     const L = carGeometry(0.35), mats = { paint, accent, carbon: S.carbon, dark: S.dark, visor: S.visor, metal: S.metal, suit: S.suit, gold: S.gold };
     for (const k in mats) if (L[k]) { const m = add(L[k], mats[k]); m.visible = false; lo.push(m); }
+    for (const m of [addF(L.flapC, S.carbon), addF(L.flapA, accent)]) { m.visible = false; lo.push(m); }
   }
   // wheels
   const wheels = [], steerers = [], tyres = [];
@@ -4499,11 +4512,31 @@ function buildCar(hex, opts) {
   }
   const gg = new THREE.Mesh(S.groundGlowGeo, S.groundGlowMat); gg.position.set(0, 0.06, -3.25); gg.renderOrder = 5; gg.userData.op0 = 0.45; grp.add(gg); lit.push(gg);
   for (const o of lit) o.visible = false;
-  const car = { group: grp, wheels, steerers, materials: [paint, accent], paint, accent, body: [mPaint, mAccent, mCarbon, mDark], blob, helmet: null, lit, lightsOn: false, detail: true };
+  const car = { group: grp, wheels, steerers, materials: [paint, accent], paint, accent, body: [mPaint, mAccent, mCarbon, mDark], blob, helmet: null, lit, lightsOn: false, detail: true, drs, drsK: 0 };
+  car.setDRS = k => { if (k !== car.drsK) { car.drsK = k; drs.rotation.x = DRS_OPEN * k; } };
   const byKey = { paint: mPaint, accent: mAccent, carbon: mCarbon, dark: mDark, visor: mVisor, metal: mMetal, suit: mSuit, gold: mGold };
   car.setCockpitBody = on => { car.cockpitOn = on; const g = on ? carGeometry(1, true) : G; for (const k in byKey) { byKey[k].geometry = g[k] || G[k]; byKey[k].visible = !!g[k]; } for (const m of car.liveryParts || []) m.visible = !on; };
   car.setDetail = near => { if (!lo.length || near === car.detail) return; car.detail = near; for (const m of hi) m.visible = near; for (const m of lo) m.visible = !near; for (const t of tyres) t.geometry = near ? S.tyreGeo : S.tyreGeoLo; };
   return car;
+}
+// ---------- DRS (drawn only: the physics does not change, so lap times stay comparable) ----------
+// Zones: every straight of at least 220 m (radius over 400 m), from 30 m after it starts to 25 m before it ends.
+function drsZones(tr) {
+  if (tr.drs) return tr.drs;
+  const n = tr.n, st = new Uint8Array(n), z = new Uint8Array(n), w = 5;
+  for (let i = 0; i < n; i++) { let m = 0; for (let q = -w; q <= w; q++) m = Math.max(m, Math.abs(tr.K[(i + q + n) % n])); st[i] = m < 1 / 400 ? 1 : 0; }
+  let i0 = st.indexOf(0); if (i0 < 0) { z.fill(1); return (tr.drs = z); }
+  const a = Math.round(30 / tr.ds), b = Math.round(25 / tr.ds), minLen = Math.round(220 / tr.ds);
+  for (let k = 0; k < n; ) { const i = (i0 + k) % n; if (!st[i]) { k++; continue; }
+    let len = 0; while (len < n && st[(i + len) % n]) len++;
+    if (len >= minLen) for (let q = a; q < len - b; q++) z[(i + q) % n] = 1;
+    k += len; }
+  return (tr.drs = z);
+}
+// the flap opens in a zone at speed with the throttle down, and closes at once when braking or when the zone ends
+function updateCarDRS(car, open, dt) {
+  const k = car.drsK + Math.max(-dt / 0.18, Math.min(dt / 0.3, (open ? 1 : 0) - car.drsK));
+  car.setDRS(Math.abs(k - (open ? 1 : 0)) < 0.002 ? (open ? 1 : 0) : k);
 }
 // rear-light state machine shared by my car and the rivals: off by default; while "active"
 // they blink like the F1 rear light (starting lit, so the change is seen at once)
@@ -7284,6 +7317,7 @@ function updateRemote(dt) {
       rc.upAt = p.updatedAt; rc.lastV = s[3];
     }
     updateCarLights(rc.car, Math.abs(s[3]) < 0.3 || (rc.acc != null && rc.acc < -1.2 && rc.acc > -18), performance.now() / 1000);
+    updateCarDRS(rc.car, drsZones(track)[rc.ti] === 1 && s[3] > 42 && !(rc.acc != null && rc.acc < -12), dt);
     rc.spin += s[3] * dt / 0.35; rc.car.wheels.forEach(w => w.rotation.x = rc.spin);
     rc.car.steerers.forEach(w => w.rotation.y = -s[4] * 0.35);
     // ghost when close to camera or overlapping my car
@@ -7466,6 +7500,7 @@ function frame(dt, now) {
     // rear lights: blink when lifting off (no throttle, no brake) or when stopped; never while braking
     const inp = G.inp || {}, stopped = Math.hypot(sim.vx, sim.vz) < 0.3;
     updateCarLights(mine, stopped || (!inp.up && !inp.down), now / 1000);
+    updateCarDRS(mine, G.mode === 'racing' && drsZones(track)[sim.ti] === 1 && sim.vl > 42 && inp.up && !inp.down, dt);
     if (G.mode === 'racing') checkSparks();
     if (G.cockpit && cockpit) cockpit.update(dt, sim, G.inp || {});
   }
