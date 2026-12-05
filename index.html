@@ -112,9 +112,6 @@ body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 .status .clock { margin-left: auto; font-size: 22px; }
 label.f { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
 .field { width: 100%; height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 17px; padding: 0 12px; margin-bottom: 12px; }
-.swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-.swatches button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); padding: 0; }
-.swatches button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(0,0,0,0.15); }
 .go { width: 100%; height: 56px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font-size: 22px; font-style: italic; font-weight: 800; font-stretch: 72%; cursor: pointer; transition: background .15s, transform .1s; }
 .go:hover { background: var(--red-hover); }
 .go:active { transform: translateY(1px); }
@@ -212,7 +209,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 @media (max-width: 760px) {
   .tw-list li { height: 24px; } .tw-code, .tw-time { font-size: 13px; } .tw-head { height: 34px; } .tw-clock { font-size: 20px; } .tower { min-width: 160px; }
   #minimap { display: none; } .side-r { width: 190px; } .delta { font-size: 30px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
-  .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; } .hud-bl .keys-hint { display: none; }
+  .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
 @media (max-width: 560px) { .lobby { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .side-r { right: 8px; } }
@@ -423,7 +420,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 body.touchui .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: 0 12px; }
 body.touchui .touch button { width: 72px; height: 72px; }
 body.touchui .hud-bl { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
-body.touchui .hud-bl .keys-hint, body.touchui .khint kbd { display: none; }
+body.touchui .khint kbd { display: none; }
 body.touchui .khint { padding: 0 12px; } body.touchui .khint span { display: inline; }
 body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
@@ -462,7 +459,7 @@ body.touchui .intro-skip { display: none; }
     <p class="ld-lbl"><i aria-hidden="true"></i><span id="ldLbl">Bienvenido</span></p>
     <h2 class="ld-name" id="ldName">Gran Premio Argentina</h2>
     <p class="ld-place" id="ldPlace">Preparando el juego…</p>
-    <svg class="ld-map" id="ldMap" viewBox="0 0 220 130" aria-hidden="true"><polyline id="ldTrack" pathLength="1" points=""/></svg>
+    <svg class="ld-map" viewBox="0 0 220 130" aria-hidden="true"><polyline id="ldTrack" pathLength="1" points=""/></svg>
     <div class="ld-bar" aria-hidden="true"><span></span></div>
     <p class="ld-step" id="ldStep">Cargando el motor gráfico…</p>
   </div>
@@ -486,7 +483,7 @@ body.touchui .intro-skip { display: none; }
   <div class="sel-live hidden" id="selLive" role="status" aria-live="polite"><span class="sel-dot" aria-hidden="true"></span><span id="selLiveTxt"></span><b class="num" id="selLiveClock"></b></div>
   <div class="sel-body">
     <div class="sel-grid" id="selGrid" role="radiogroup" aria-label="Circuitos"></div>
-    <aside class="sel-detail" id="selDetail" aria-live="polite">
+    <aside class="sel-detail" aria-live="polite">
       <div class="sd-map" id="sdMap"></div>
       <div class="sd-head"><small id="sdPlace"></small><h2 id="sdName"></h2></div>
       <dl class="sd-stats"><div><dt>Largo</dt><dd class="num" id="sdLen"></dd></div><div><dt>Curvas</dt><dd class="num" id="sdCorners"></dd></div><div><dt>Récord</dt><dd class="num" id="sdRec"></dd></div></dl>
@@ -506,7 +503,7 @@ body.touchui .intro-skip { display: none; }
        lobby and moves to the top-left corner while racing -->
   <div class="side-r" id="sideR">
     <canvas id="minimap" aria-label="Mapa de la pista"></canvas>
-    <div class="rec-top" id="rankRec">
+    <div class="rec-top">
       <span class="rec-lbl">Récord histórico</span>
       <span class="rec-who" id="recWho">Todavía sin récord</span>
       <b class="num rec-t" id="recTime"></b>
@@ -526,7 +523,7 @@ body.touchui .intro-skip { display: none; }
     <h1 id="ttl">Gran Premio<span id="ttlSub">Argentina</span></h1>
     <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
     <div class="race-lobby hidden" id="raceLobby">
-      <div class="rl-head"><b>Modo carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span><a class="rl-back" id="rlBack" href="./">← Volver a Mejor vuelta</a></div>
+      <div class="rl-head"><b>Modo carrera</b><span>Qualy de 2 vueltas · carrera a 6 · con choques</span><a class="rl-back" href="./">← Volver a Mejor vuelta</a></div>
       <div class="rl-circs" id="rlCircs" role="group" aria-label="Circuito de la carrera"></div>
       <ol class="rl-list hidden" id="rlList" aria-label="Pilotos en la sala"></ol>
       <p class="rl-msg" id="rlMsg"></p>
@@ -1177,11 +1174,6 @@ function mergeGeos(list) {
   if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return out;
 }
-function colorize(g, hex) {
-  const c = new THREE.Color(hex).convertSRGBToLinear(), n = g.attributes.position.count, a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
-}
 
 // ribbon along the track between lateral offsets d0..d1 (offFn lets it follow the racing line)
 function trackRibbon(tr, d0, d1, y, opts) {
@@ -1324,11 +1316,11 @@ function paintBrand(g, x0, w, h, key) {
 }
 
 
-// ===================== asphalt proposals (A: clean modern, B: well-used) =====================
+// ===================== asphalt: a well-used track (aggregate tile, skid marks, marbles, cracks, patches) =====================
 function seamless(g, S, fn) { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } }
-function makeAsphaltTex(R, aniso, style) {
+function makeAsphaltTex(R, aniso) {
   const S = 1024, c = makeCanvas(S, S), g = c.getContext('2d');
-  g.fillStyle = style === 'B' ? '#43464c' : '#3f4248'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#43464c'; g.fillRect(0, 0, S, S);
   // mid-scale tonal blotches (seamless)
   for (let i = 0; i < 260; i++) {
     const x = R() * S, y = R() * S, r = 25 + R() * 110, light = R() < 0.5;
@@ -1353,16 +1345,16 @@ function vnoise(seed) {
 }
 // large-scale variation baked in vertex colours: lighter dusty edges, darker worn band around the racing line,
 // slow changes along the lap (different paving batches)
-function tintRoad(geo, tr, tile, style) {
+function tintRoad(geo, tr, tile) {
   const uv = geo.attributes.uv, n = uv.count, col = new Float32Array(n * 3), nA = vnoise(1), nB = vnoise(2), nC = vnoise(3);
   for (let k = 0; k < n; k++) {
     const s = uv.getY(k) * tile, d = -KERB_OUT + uv.getX(k) * KERB_OUT * 2;
     const i = Math.min(tr.n - 1, Math.max(0, Math.round(s / tr.ds)));
     const fromLine = Math.abs(d - tr.off[i]);
     let f = 1 + (nA(s / 60) - 0.5) * 0.14 + (nB(s / 13 + d * 0.3) - 0.5) * 0.08;
-    f *= 1 - 0.16 * Math.max(0, 1 - fromLine / (style === 'B' ? 4.2 : 3.2));       // polished / rubbered lane
+    f *= 1 - 0.16 * Math.max(0, 1 - fromLine / 4.2);       // polished / rubbered lane
     f *= 1 + 0.12 * Math.max(0, (Math.abs(d) - (ROAD_HALF - 1.6)) / 1.6);          // dusty, unused edges
-    if (style === 'B') f *= 1 + (nC(s / 31) > 0.72 ? -0.07 : 0);                     // older, darker stretches
+    f *= 1 + (nC(s / 31) > 0.72 ? -0.07 : 0);                     // older, darker stretches
     col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = Math.max(0.6, Math.min(1.25, f));
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -1422,36 +1414,35 @@ function speckTex(R, density) {   // marbles: little bits of rubber
   for (let i = 0; i < density; i++) { const k = 120 + (R() * 135 | 0); g.fillStyle = `rgb(${k},${k},${k})`; const x = R() * S, y = R() * S, r = 0.6 + R() * 1.6; g.beginPath(); g.ellipse(x, y, r, r * (0.6 + R() * 0.6), R() * 3, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-function addTrackMarks(scene, tr, R, aniso, style) {
+function addTrackMarks(scene, tr, R, aniso) {
   const n = tr.n, ds = tr.ds, off = k => tr.off[((k % n) + n) % n], { zones } = brakingZones(tr);
   const brakeAcc = { pos: [], uv: [], idx: [] }, exitAcc = { pos: [], uv: [], idx: [] }, marbleAcc = { pos: [], uv: [], idx: [] };
   const TRACK = 0.78, TW = 0.17;   // half the distance between the tyres, half a tyre's width
   for (const z of zones) {
     const drop = z.v0 - z.v1, lenM = (z.b - z.a) * ds;
     // braking: pairs of streaks (front tyres) ending at the turn-in, more and longer the harder the stop
-    const passes = style === 'B' ? Math.min(9, 2 + Math.round(drop / 6)) : Math.min(3, 1 + Math.round(drop / 18));
+    const passes = Math.min(9, 2 + Math.round(drop / 6));
     for (let p = 0; p < passes; p++) {
-      const jit = (R() - 0.5) * (style === 'B' ? 1.3 : 0.8), endK = z.b - Math.round(R() * 6 / ds);
-      const lk = Math.max(8, lenM * (style === 'B' ? 0.35 + R() * 0.55 : 0.25 + R() * 0.3)) / ds, startK = Math.max(z.a, endK - Math.round(lk));
-      for (const side of [-1, 1]) if (style === 'B' || R() < 0.85) stripGeo(tr, startK, endK, k => off(k) + jit + side * TRACK - TW, k => off(k) + jit + side * TRACK + TW, 'len', brakeAcc);
+      const jit = (R() - 0.5) * 1.3, endK = z.b - Math.round(R() * 6 / ds);
+      const lk = Math.max(8, lenM * (0.35 + R() * 0.55)) / ds, startK = Math.max(z.a, endK - Math.round(lk));
+      for (const side of [-1, 1]) stripGeo(tr, startK, endK, k => off(k) + jit + side * TRACK - TW, k => off(k) + jit + side * TRACK + TW, 'len', brakeAcc);
     }
     // marbles on the outside of the corner, from the apex on
     const out = Math.sign(tr.K[z.apex % n]) || 1;   // outside of the corner is +N * sign(K)
     const kA = z.b, kB = z.apex + Math.round(60 / ds);
     stripGeo(tr, kA, kB, k => out > 0 ? off(k) + 2.2 : -ROAD_HALF + 0.35, k => out > 0 ? ROAD_HALF - 0.35 : off(k) - 2.2, 'tile', marbleAcc);
     // slow corners: wheelspin at the exit (rear tyres)
-    if (z.v1 < 30 && (style === 'B' || z.v1 < 22)) {
-      const ex = style === 'B' ? 3 : 1;
+    if (z.v1 < 30) {
+      const ex = 3;
       for (let p = 0; p < ex; p++) {
-        const jit = (R() - 0.5) * 0.6, k0 = z.apex + Math.round((2 + R() * 6) / ds), k1 = k0 + Math.round((style === 'B' ? 18 + R() * 16 : 14) / ds);
+        const jit = (R() - 0.5) * 0.6, k0 = z.apex + Math.round((2 + R() * 6) / ds), k1 = k0 + Math.round((18 + R() * 16) / ds);
         for (const side of [-1, 1]) stripGeo(tr, k0, k1, k => off(k) + jit + side * TRACK - TW * 1.2, k => off(k) + jit + side * TRACK + TW * 1.2, 'len', exitAcc);
       }
     }
   }
-  markMesh(scene, brakeAcc, streakTex(R, 'brake'), 0x0b0b0c, style === 'B' ? 0.55 : 0.38, 3);
-  markMesh(scene, exitAcc, streakTex(R, 'exit'), 0x0b0b0c, style === 'B' ? 0.6 : 0.4, 3);
-  markMesh(scene, marbleAcc, speckTex(R, style === 'B' ? 1400 : 700), 0x101012, style === 'B' ? 0.85 : 0.7, 3);
-  if (style !== 'B') return;
+  markMesh(scene, brakeAcc, streakTex(R, 'brake'), 0x0b0b0c, 0.55, 3);
+  markMesh(scene, exitAcc, streakTex(R, 'exit'), 0x0b0b0c, 0.6, 3);
+  markMesh(scene, marbleAcc, speckTex(R, 1400), 0x101012, 0.85, 3);
   // B: sealed cracks, repaired patches and a paving seam
   const cc = makeCanvas(512, 1024), c2 = cc.getContext('2d'); c2.fillStyle = '#000'; c2.fillRect(0, 0, 512, 1024);
   c2.strokeStyle = '#fff'; c2.lineCap = 'round';
@@ -1897,11 +1888,9 @@ function buildWorld(scene, tr, renderer) {
   }
 
   // ---------- ground ----------
-  const gc = makeCanvas(512, 512), g2 = gc.getContext('2d');
-  g2.fillStyle = '#4f8a35'; g2.fillRect(0, 0, 512, 512);
-  g2.fillStyle = '#5a9a3c'; g2.fillRect(0, 0, 256, 512);
-  for (let i = 0; i < 26000; i++) { const v = R(); g2.fillStyle = v < 0.5 ? `rgba(30,70,20,${0.10 + R() * 0.12})` : `rgba(170,210,110,${0.06 + R() * 0.10})`; g2.fillRect(R() * 512, R() * 512, 1 + R() * 2, 1 + R() * 3); }
-  // (the old canvas above still draws, so the scenery's random stream keeps the trees where they were)
+  // an old grass canvas used to be drawn here, never shown: its random numbers are still taken (6 per speck, 26000 specks)
+  // so every tree, house and stand keeps its place on every circuit
+  for (let i = 0; i < 26000 * 6; i++) R();
   const RG = rng(20261201);
   const grassTex = makeGrassTex(RG, aniso); grassTex.repeat.set(110, 110);
   const HILLS = typeof CIRCUIT !== 'undefined' && CIRCUIT.hills && !NIGHT;
@@ -1941,29 +1930,18 @@ function buildWorld(scene, tr, renderer) {
   if (tr.grav && tr.grav.some(v => v)) addGravel(scene, tr, RG, aniso);
 
   // ---------- road ----------
-  const ac = makeCanvas(512, 512), a2 = ac.getContext('2d');
-  a2.fillStyle = '#45484e'; a2.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 60000; i++) { const g = 40 + Math.floor(R() * 70); a2.fillStyle = `rgba(${g},${g},${g + 4},${0.25 + R() * 0.35})`; a2.fillRect(R() * 512, R() * 512, 1 + R() * 1.6, 1 + R() * 1.6); }
-  for (let i = 0; i < 18; i++) { a2.fillStyle = `rgba(20,22,26,${0.02 + R() * 0.03})`; a2.beginPath(); a2.ellipse(R() * 512, R() * 512, 30 + R() * 90, 10 + R() * 40, R() * 3, 0, 7); a2.fill(); }
-  // asphalt look: 'B' (well-used track: skid marks, marbles, sealed cracks, patches) is the one in use;
-  // 'A' (clean modern track) and 'actual' (the old single tile) stay available for the lab (const ASPHALT_STYLE)
-  const STYLE = typeof ASPHALT_STYLE !== 'undefined' ? ASPHALT_STYLE : 'B';
+  // the old single-tile asphalt canvas is gone; its random numbers are still taken (6 per grain and per stain) so nothing moves
+  for (let i = 0; i < (60000 + 18) * 6; i++) R();
+  // asphalt: a well-used track (fine aggregate tile every 5 m, skid marks, marbles, sealed cracks, patches)
   const RA = rng(20261130);   // own random stream, so the trees and the rest of the scenery keep their places
-  let asphalt = texFrom(ac, 1, 1, aniso), roadMat, road;
-  if (STYLE === 'actual') {
-    roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    road = new THREE.Mesh(trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: KERB_OUT * 2 }), roadMat);
-  } else {
-    const TILE = 5;   // metres per texture tile: fine aggregate instead of one 14 m stretched tile
-    asphalt = makeAsphaltTex(RA, aniso, STYLE);
-    asphalt.repeat.set(KERB_OUT * 2 / TILE, 1);
-    roadMat = new THREE.MeshStandardMaterial({ map: asphalt, bumpMap: asphalt, bumpScale: 0.5, roughness: 0.93, metalness: 0.0, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const rg = trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: TILE });
-    tintRoad(rg, tr, TILE, STYLE);
-    road = new THREE.Mesh(rg, roadMat);
-  }
+  const TILE = 5, asphalt = makeAsphaltTex(RA, aniso);
+  asphalt.repeat.set(KERB_OUT * 2 / TILE, 1);
+  const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, bumpMap: asphalt, bumpScale: 0.5, roughness: 0.93, metalness: 0.0, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const rg = trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: TILE });
+  tintRoad(rg, tr, TILE);
+  const road = new THREE.Mesh(rg, roadMat);
   road.receiveShadow = true; scene.add(road);
-  if (STYLE !== 'actual') addTrackMarks(scene, tr, RA, aniso, STYLE);
+  addTrackMarks(scene, tr, RA, aniso);
 
   // white edge lines
   const lineMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
@@ -1995,9 +1973,6 @@ function buildWorld(scene, tr, renderer) {
   rl.renderOrder = 2; scene.add(rl);
 
   // kerbs (candy cane)
-  const kc = makeCanvas(64, 256), k2 = kc.getContext('2d');
-  for (let i = 0; i < 4; i++) { k2.fillStyle = i % 2 ? '#f4f4f2' : '#d7262e'; k2.fillRect(0, i * 64, 64, 64); }
-  k2.fillStyle = 'rgba(0,0,0,0.12)'; k2.fillRect(0, 0, 6, 256);
   const kerbTex = makeKerbTex(RG, aniso), kerbBump = makeKerbBump(aniso);
   const kerbMat = new THREE.MeshStandardMaterial({ map: kerbTex, bumpMap: kerbBump, bumpScale: 0.6, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   // the textures run from the asphalt (u = 0) to the grass (u = 1); on the -N side the ribbon's u runs the other way
@@ -4453,7 +4428,6 @@ function strutGeo(a, b, w, t) {
   const g = new THREE.CylinderGeometry(1, 1, len, 10, 1, true); g.translate(0, len / 2, 0); g.scale(w / 2, 1, t / 2);
   g.applyMatrix4(new THREE.Matrix4().makeBasis(side, dir, nrm)); g.translate(A.x, A.y, A.z); return g;
 }
-function rodGeo(a, b, r) { return strutGeo(a, b, r * 2, r * 2); }
 // thin plate from a 2D outline in the (z, y) plane, extruded along x
 function plateGeo(pts, th, x, round) {
   const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
@@ -5233,12 +5207,6 @@ function cpRoundBox(sx, sy, sz, p) {
   g.computeVertexNormals(); return g;
 }
 // tube through points with round ends
-function cpLimb(pts, r, rEnd) {
-  const curve = new THREE.CatmullRomCurve3(pts), tg = new THREE.TubeGeometry(curve, Math.max(6, pts.length * 4), r, 10, false);
-  const e0 = new THREE.SphereGeometry(r, 10, 8); e0.translate(pts[0].x, pts[0].y, pts[0].z);
-  const p1 = pts[pts.length - 1], e1 = new THREE.SphereGeometry(rEnd || r, 10, 8); e1.translate(p1.x, p1.y, p1.z);
-  return mergeGeos([tg, e0, e1]);
-}
 
 function buildCockpit(car) {
   const S = carShared(); carGeometry(1, true); const T = CAR_SHARED.tub;
@@ -5571,44 +5539,51 @@ function buildCockpit(car) {
   };
 }
 
-// ===================== Audio: F1 V6-turbo style engine, tyres, wind, other cars =====================
-// The engine is synthesised firing by firing in an AudioWorklet: every combustion makes an exhaust
-// pressure pulse (slightly different per cylinder and per cycle), the pulses run through two exhaust
-// pipes (tube resonances) and a soft saturation. Without AudioWorklet it falls back to oscillators.
+// ===================== Audio: F1 V6 turbo hybrid engine, tyres, wind, kerbs, gravel, other cars =====================
+// The engine is synthesised firing by firing in an AudioWorklet (the "V6 turbo híbrido" the user picked from four options on
+// 2026-12-05): every combustion makes an exhaust pressure pulse (slightly different per cylinder and per cycle), the pulses
+// run through two short exhaust pipes (tube resonances) and a saturation; on top, the turbo whistle (spools with load and
+// revs), the blow-off valve when lifting at high boost, the MGU-K electric whine that follows road speed, the ignition cut
+// with a crack on every upshift and crackles on the overrun.
 const ENGINE_WORKLET = `
 class F1Engine extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [
-    { name: 'rpm', defaultValue: 5500, minValue: 500, maxValue: 20000, automationRate: 'k-rate' },
+    { name: 'rpm', defaultValue: 6500, minValue: 300, maxValue: 20000, automationRate: 'k-rate' },
     { name: 'load', defaultValue: 0, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
+    { name: 'speed', defaultValue: 0, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
     { name: 'gain', defaultValue: 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' },
   ]; }
   constructor() {
     super();
-    this.phase = 0; this.cyl = 0; this.pulses = []; this.pops = 0;
-    this.bias = [1.0, 0.84, 1.1, 0.92, 1.14, 0.88];
+    this.phase = 0; this.cyl = 0; this.pulses = []; this.pops = 0; this.cut = 0; this.crack = 0;
+    this.bias = [1.0, 0.82, 1.12, 0.9, 1.16, 0.86];
     this.buf = [new Float32Array(4096), new Float32Array(4096)]; this.wi = 0;
-    this.D = [Math.round(sampleRate * 0.0048), Math.round(sampleRate * 0.0056)];
+    this.D = [Math.round(sampleRate * 0.0033), Math.round(sampleRate * 0.0039)];
     this.lp = [0, 0]; this.dcx = [0, 0]; this.dcy = [0, 0]; this.tone = [0, 0];
-    this.rpm = 5500; this.load = 0; this.gain = 0; this.nlp = 0; this.na = 1 - Math.exp(-2 * Math.PI * 1600 / sampleRate);
-    this.port.onmessage = e => { if (e.data && e.data.pop) this.pops += e.data.pop; };
+    this.rpm = 6500; this.load = 0; this.speed = 0; this.gain = 0; this.nlp = 0; this.na = 1 - Math.exp(-2 * Math.PI * 2400 / sampleRate);
+    this.boost = 0; this.wph = 0; this.kph = 0; this.bov = 0; this.bovLp = 0; this.prevLoad = 0;
+    this.port.onmessage = e => { const d = e.data || {}; if (d.pop) this.pops += d.pop; if (d.cut) { this.cut = d.cut; this.crack = 1; } };
   }
   process(inputs, outputs, params) {
     const out = outputs[0], L = out[0], R = out[1] || out[0], n = L.length, sr = sampleRate;
-    const rT = params.rpm[0], lT = params.load[0], gT = params.gain[0];
+    const rT = params.rpm[0], lT = params.load[0], sT = params.speed[0], gT = params.gain[0];
     for (let i = 0; i < n; i++) {
-      this.rpm += (rT - this.rpm) * 0.004; this.load += (lT - this.load) * 0.004; this.gain += (gT - this.gain) * 0.002;
+      this.rpm += (rT - this.rpm) * 0.006; this.load += (lT - this.load) * 0.004; this.speed += (sT - this.speed) * 0.0005; this.gain += (gT - this.gain) * 0.002;
       const fireHz = this.rpm / 60 * 3;                 // V6: three firings per crank turn
       this.phase += fireHz / sr;
+      if (this.cut > 0) this.cut -= 1 / sr;
       if (this.phase >= 1) {
         this.phase -= 1;
         const b = this.bias[this.cyl]; this.cyl = (this.cyl + 1) % 6;
         const ld = this.load;
-        let amp = (0.3 + 0.7 * ld) * b * (1 + (Math.random() - 0.5) * 0.3);
-        let nz = 0.18 + 0.42 * ld;
-        if (ld < 0.25 && this.rpm > 7200 && Math.random() < 0.05) { amp *= 2.4; nz = 1.6; }   // overrun burble
-        if (this.pops > 0) { this.pops--; amp *= 2.6; nz = 2.0; }
-        this.pulses.push({ t: 0, amp, nz, tau: 0.3 / fireHz });
-        if (this.pulses.length > 8) this.pulses.shift();
+        let amp = (0.28 + 0.72 * ld) * b * (1 + (Math.random() - 0.5) * 0.32);
+        let nz = 0.22 + 0.5 * ld;
+        if (this.cut > 0) { amp *= 0.06; nz *= 0.2; }                                    // ignition cut while upshifting
+        if (this.crack > 0 && this.cut <= 0) { this.crack = 0; amp *= 2.2; nz = 2.2; }    // ...and the crack of the first firing after it
+        if (ld < 0.25 && this.rpm > 8000 && Math.random() < 0.06) { amp *= 2.4; nz = 1.8; }   // overrun crackle
+        if (this.pops > 0) { this.pops--; amp *= 2.8; nz = 2.4; }
+        this.pulses.push({ t: 0, amp, nz, tau: 0.24 / fireHz });
+        if (this.pulses.length > 10) this.pulses.shift();
       }
       this.nlp += ((Math.random() * 2 - 1) - this.nlp) * this.na;   // combustion noise, band-limited
       let x = 0;
@@ -5618,21 +5593,33 @@ class F1Engine extends AudioWorkletProcessor {
         const env = u * u * Math.exp(2 - 2 * u);
         x += p.amp * env + p.nz * env * this.nlp * 0.9;
       }
+      // turbo: spools up slowly with load and revs and whistles; lifting at high boost opens the blow-off valve
+      const bT = this.load * Math.min(1, Math.max(0, (this.rpm - 6500) / 6500));
+      this.boost += (bT - this.boost) * (bT > this.boost ? 0.00006 : 0.00012);
+      if (this.prevLoad > 0.6 && this.load < 0.35 && this.boost > 0.45) this.bov = this.boost;
+      this.prevLoad = this.load;
+      this.wph += (2600 + 5200 * this.boost) / sr; if (this.wph > 1) this.wph -= 1;
+      let extra = Math.sin(this.wph * 6.2832) * this.boost * this.boost * 0.05;
+      if (this.bov > 0.001) { this.bovLp += ((Math.random() * 2 - 1) - this.bovLp) * 0.55; extra += (Math.random() * 2 - 1 - this.bovLp) * this.bov * 0.09; this.bov *= 0.99985; }
+      // MGU-K: a clean whine that follows road speed, louder when deploying (throttle) or harvesting (lifting at speed)
+      this.kph += (500 + 4200 * this.speed) / sr; if (this.kph > 1) this.kph -= 1;
+      const kl = 0.35 + 0.65 * Math.max(this.load, this.load < 0.2 ? 0.7 * this.speed : 0);
+      extra += (Math.sin(this.kph * 6.2832) + 0.3 * Math.sin(this.kph * 12.566)) * kl * 0.012;
       for (let c = 0; c < 2; c++) {
         const buf = this.buf[c], rd = buf[(this.wi - this.D[c] + 4096) & 4095];
-        this.lp[c] += (rd - this.lp[c]) * 0.42;            // damping inside the pipe
-        const y = x + this.lp[c] * 0.6;
+        this.lp[c] += (rd - this.lp[c]) * 0.5;             // damping inside the pipe
+        const y = x + this.lp[c] * 0.68;
         buf[this.wi] = y;
         const d = y - this.dcx[c] + 0.996 * this.dcy[c]; this.dcx[c] = y; this.dcy[c] = d;   // remove DC
-        this.tone[c] += (d - this.tone[c]) * 0.3;            // gentle top-end roll-off
-        const s = Math.tanh(this.tone[c] * 1.4) * this.gain;
+        this.tone[c] += (d - this.tone[c]) * 0.42;            // top-end roll-off
+        const s = (Math.tanh(this.tone[c] * 1.8) + extra) * this.gain * 1.15;
         if (c === 0) L[i] = s; else R[i] = s;
       }
       this.wi = (this.wi + 1) & 4095;
     }
     if (!isFinite(L[n - 1]) || !isFinite(this.lp[0]) || !isFinite(this.rpm)) {   // self-heal after a bad value
-      this.pulses = []; this.buf[0].fill(0); this.buf[1].fill(0); this.lp = [0, 0]; this.dcx = [0, 0]; this.dcy = [0, 0]; this.tone = [0, 0]; this.nlp = 0;
-      if (!isFinite(this.rpm)) this.rpm = 5500; if (!isFinite(this.load)) this.load = 0; if (!isFinite(this.gain)) this.gain = 0;
+      this.pulses = []; this.buf[0].fill(0); this.buf[1].fill(0); this.lp = [0, 0]; this.dcx = [0, 0]; this.dcy = [0, 0]; this.tone = [0, 0]; this.nlp = 0; this.boost = 0; this.bov = 0; this.bovLp = 0;
+      if (!isFinite(this.rpm)) this.rpm = 6500; if (!isFinite(this.load)) this.load = 0; if (!isFinite(this.speed)) this.speed = 0; if (!isFinite(this.gain)) this.gain = 0;
       L.fill(0); R.fill(0);
     }
     return true;
@@ -5642,13 +5629,13 @@ registerProcessor('f1-engine', F1Engine);
 `;
 
 function GameAudio() {
-  this.ctx = null; this.volume = 0.4; this.muted = false; this.prevThr = 0; this.popsUntil = 0; this.nextPop = 0;
+  this.ctx = null; this.volume = 0.4; this.muted = false; this.prevThr = 0;
 }
 GameAudio.prototype.volGain = function () { return this.muted ? 0 : Math.pow(this.volume, 1.6); };
 GameAudio.prototype.setVolume = function (v) { this.volume = Math.max(0, Math.min(1, v)); if (this.ctx) this.out.gain.setTargetAtTime(this.volGain(), this.ctx.currentTime, 0.05); };
 GameAudio.prototype.setMuted = function (m) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(this.volGain(), this.ctx.currentTime, 0.05); };
 
-// V6 harmonic "orders" on the engine-cycle frequency (2 crank turns): harmonics 6, 12, 18... dominate.
+// the rivals' engines (cheap oscillators): V6 harmonic "orders" on the engine-cycle frequency (2 crank turns): 6, 12, 18... dominate.
 function makeEngineWave(ctx, seed) {
   const N = 60, re = new Float32Array(N + 1), im = new Float32Array(N + 1);
   let s = seed || 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -5661,8 +5648,8 @@ function makeEngineWave(ctx, seed) {
   }
   return ctx.createPeriodicWave(re, im);
 }
-// game rpm (4200..12500) -> sound rpm 5500..12500, so gear changes drop like a real F1 (stays high)
-function soundRpm(rpm) { return 5500 + Math.max(0, rpm - PH.idle) / (PH.redline - PH.idle) * 7000; }
+// game rpm (4200..12500, 6 gears) -> sound rpm 6500..13000: an upshift drops ~2.000 rpm, like an F1 (it stays high)
+function soundRpm(rpm) { return 6500 + Math.max(0, rpm - PH.idle) / (PH.redline - PH.idle) * 6500; }
 
 GameAudio.prototype.init = function () {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -5681,26 +5668,21 @@ GameAudio.prototype.init = function () {
 
   // engine bus: tone control (opens with load/rpm) + a little low-mid body
   this.engTone = ctx.createBiquadFilter(); this.engTone.type = 'lowpass'; this.engTone.Q.value = 0.7; this.engTone.frequency.value = 2500;
-  const body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 220; body.Q.value = 0.8; body.gain.value = 4;
-  const deHarsh = ctx.createBiquadFilter(); deHarsh.type = 'highshelf'; deHarsh.frequency.value = 4000; deHarsh.gain.value = -8;
+  const body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 220; body.Q.value = 0.8; body.gain.value = 3;
+  const deHarsh = ctx.createBiquadFilter(); deHarsh.type = 'highshelf'; deHarsh.frequency.value = 4000; deHarsh.gain.value = -5;
   this.engBus = ctx.createGain(); this.engBus.gain.value = 1;
   this.engTone.connect(body); body.connect(deHarsh); deHarsh.connect(this.engBus); this.engBus.connect(this.master);
   this.engineReady = false;
-  const fallback = () => this.buildFallbackEngine();
   try {
-    if (ctx.audioWorklet && window.AudioWorkletNode) {
+    if (ctx.audioWorklet && window.AudioWorkletNode) {   // (every current browser; without it there is no engine sound)
       const url = URL.createObjectURL(new Blob([ENGINE_WORKLET], { type: 'application/javascript' }));
       ctx.audioWorklet.addModule(url).then(() => {
         this.eng = new AudioWorkletNode(ctx, 'f1-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
         this.eng.connect(this.engTone); this.engineReady = 'worklet';
         this.eng.onprocessorerror = () => this.rebuild();
-      }).catch(fallback);
-    } else fallback();
-  } catch (e) { fallback(); }
-
-  // intake roar (subtle, under load)
-  const intake = noise(); this.intakeBP = ctx.createBiquadFilter(); this.intakeBP.type = 'bandpass'; this.intakeBP.Q.value = 1.2; this.intakeBP.frequency.value = 500;
-  this.intakeG = ctx.createGain(); this.intakeG.gain.value = 0; intake.connect(this.intakeBP); this.intakeBP.connect(this.intakeG); this.intakeG.connect(this.engTone);
+      }).catch(e => console.warn('motor', e));
+    }
+  } catch (e) { console.warn('motor', e); }
 
   const loopN = (type, f, q) => { const s = noise(); const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.master); return { g, fl }; };
   this.tyre = loopN('bandpass', 1000, 8); this.wind = loopN('lowpass', 500, 0.6); this.grass = loopN('lowpass', 260, 1);
@@ -5726,17 +5708,6 @@ GameAudio.prototype.init = function () {
     o.connect(lp); lp.connect(g); g.connect(p); p.connect(this.master); o.start();
     this.others.push({ o, lp, g, p });
   }
-};
-GameAudio.prototype.buildFallbackEngine = function () {
-  if (this.engineReady) return; const ctx = this.ctx;
-  // oscillators on the cycle frequency + an exhaust-pipe comb (delay with feedback)
-  const sum = ctx.createGain(); sum.gain.value = 0;
-  this.fbOsc = [];
-  [[-0.2, -4, this.wave], [0.2, 4, this.waveB]].forEach(([pan, det, w]) => { const o = ctx.createOscillator(); o.setPeriodicWave(w); o.detune.value = det; const p = ctx.createStereoPanner(); p.pan.value = pan; o.connect(p); p.connect(sum); o.start(); this.fbOsc.push(o); });
-  const dly = ctx.createDelay(0.05); dly.delayTime.value = 0.0052; const fb = ctx.createGain(); fb.gain.value = 0.5; const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 2200;
-  const mix = ctx.createGain(); sum.connect(mix); mix.connect(dly); dly.connect(damp); damp.connect(fb); fb.connect(mix);
-  const sh = ctx.createWaveShaper(); const cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; cv[i] = Math.tanh(x * 1.8); } sh.curve = cv;
-  mix.connect(sh); sh.connect(this.engTone); this.fbGain = sum; this.engineReady = 'fallback';
 };
 GameAudio.prototype.burst = function (dur, type, freq, gain, q, when) {
   if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime + (when || 0);
@@ -5777,23 +5748,14 @@ GameAudio.prototype.update = function (car, active, dt) {
   const vol = active ? 0.55 + 0.2 * r : 0;
   if (this.engineReady === 'worklet') {
     const P = this.eng.parameters;
-    P.get('rpm').setValueAtTime(srpm, t);
-    if (car.shifted > 0) { P.get('load').setValueAtTime(0.15, t); P.get('load').setValueAtTime(thr, t + 0.045); } // ignition cut while shifting
-    else P.get('load').setValueAtTime(thr, t);
-    P.get('gain').setValueAtTime(vol, t);
+    P.get('rpm').setValueAtTime(srpm, t); P.get('load').setValueAtTime(thr, t); P.get('gain').setValueAtTime(vol, t);
+    P.get('speed').setValueAtTime(Math.min(1, Math.hypot(car.vx, car.vz) / PH.vTop), t);
+    if (car.shifted > 0) this.eng.port.postMessage({ cut: 0.035 });       // upshift: ignition cut and crack
     if (car.shifted < 0) this.eng.port.postMessage({ pop: 2 });            // downshift blip
     if (this.prevThr && !thr && car.rpm > 8500) this.eng.port.postMessage({ pop: 2 });
-  } else if (this.engineReady === 'fallback') {
-    const fc = srpm / 120;
-    for (const o of this.fbOsc) o.frequency.setTargetAtTime(fc, t, car.shifted ? 0.006 : 0.02);
-    this.fbGain.gain.setTargetAtTime(vol * (0.45 + 0.55 * thr), t, 0.03);
-    if (this.prevThr && !thr && car.rpm > 8500) this.popsUntil = performance.now() + 500;
-    if (performance.now() < this.popsUntil && performance.now() > this.nextPop) { this.burst(0.05, 'bandpass', 700 + Math.random() * 600, 0.35, 1.2); this.nextPop = performance.now() + 50 + Math.random() * 120; }
   }
   this.prevThr = thr;
-  this.engTone.frequency.setTargetAtTime(thr ? 2600 + r * 3400 : 1300 + r * 900, t, 0.05);
-  this.intakeBP.frequency.setTargetAtTime(srpm / 60 * 3 * 1.5, t, 0.04);
-  this.intakeG.gain.setTargetAtTime(active ? thr * (0.04 + 0.06 * r) : 0, t, 0.05);
+  this.engTone.frequency.setTargetAtTime(1800 + 5200 * thr * (0.5 + 0.5 * r), t, 0.05);
   const sp = Math.hypot(car.vx, car.vz);
   this.tyre.g.gain.setTargetAtTime(active ? Math.min(0.18, Math.max(0, car.slip - 1.0) * 0.04) : 0, t, 0.05);
   this.tyre.fl.frequency.setTargetAtTime(850 + Math.min(400, car.slip * 40), t, 0.05);
@@ -5894,7 +5856,6 @@ function watchAnchor() {
 }
 function sessionActive(s) { s = s || Net.session; return !!s && serverNow() >= s.startAt && serverNow() < s.endAt; }
 function displayName(id, nick) { return nick || ('Piloto ' + String(id || '').slice(-3).toUpperCase()); }
-function resolveNames() { }
 function cleanNick(v) { return typeof v === 'string' ? v.slice(0, 18) : ''; }
 function validTime(id, d, sid) {
   if (!d || typeof d.best !== 'number' || !(d.best > 12 && d.best < 600)) return null;
@@ -6161,7 +6122,6 @@ function p2pSend(s) {
 }
 // a direct position of this peer if it is fresh: { s, recv, half }
 function p2pFresh(peer) { const d = P2P.data.get(peer); return d && Date.now() - d.recv < 400 ? d : null; }
-function p2pOpenCount() { let n = 0; for (const c of P2P.conns.values()) if (c.open) n++; return n; }
 
 // ===================== Race mode (entered from the selector's "Carrera" tab) =====================
 // One shared room in Firebase (race/room, written by its host) plus one node per driver (race/players/<uid>).
