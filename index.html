@@ -448,6 +448,15 @@ body.touchui #gauge { --gsz: clamp(104px, 26vh, 170px); width: var(--gsz); heigh
 body.touchui .intro-skip { display: none; }
 @media (max-width: 600px) { .intro-box span { font-size: 16px; } .intro-box b { font-size: 34px; } }
 
+/* ghost car toggle (Z): lit when on */
+.khint.ghost.on { background: rgba(120, 190, 255, 0.28); border-color: rgba(150, 205, 255, 0.7); }
+.khint.ghost.on kbd { background: rgba(150, 205, 255, 0.35); }
+/* live gap to the ghost car, above the lap time */
+.ggap { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 3px 12px; border-radius: 999px;
+  background: rgba(150, 30, 40, 0.82); color: #fff; font-size: 16px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.18); }
+.ggap.ahead { background: rgba(22, 130, 70, 0.85); }
+.ggap i { font-style: normal; font-weight: 600; font-size: 12px; opacity: 0.85; margin-right: 4px; text-transform: uppercase; letter-spacing: .06em; }
+
 </style>
 </head>
 <body>
@@ -491,7 +500,7 @@ body.touchui .intro-skip { display: none; }
       </div>
     </aside>
   </div>
-  <footer class="sel-keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span><span><kbd>C</kbd> cámara</span><span><kbd>Esc</kbd> volver acá</span></footer>
+  <footer class="sel-keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span><span><kbd>C</kbd> cámara</span><span><kbd>Z</kbd> fantasma</span><span><kbd>Esc</kbd> volver acá</span></footer>
 </section>
 <div class="layer" id="layer">
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
@@ -569,11 +578,13 @@ body.touchui .intro-skip { display: none; }
       </button>
         <div class="keyhints" aria-label="Teclas">
           <button type="button" class="khint" id="camHint" title="Cambiar la cámara"><kbd>C</kbd><span>Cámara</span></button>
+          <button type="button" class="khint ghost" id="ghostHint" title="Mostrar u ocultar el auto fantasma (mejor vuelta de la sesión)"><kbd>Z</kbd><span>Fantasma</span></button>
           <button type="button" class="khint" id="voteHint" title="Votar para pasar al próximo circuito"><kbd>V</kbd><span>Votar</span></button>
         </div>
       </div>
     </div>
     <div class="hud-bc">
+      <div class="ggap num hidden" id="ghostGap" aria-live="off"></div>
       <div class="cur num" id="lapCur">0:00.000</div>
       <div class="row"><span>Mejor</span><b class="num" id="lapBest">–</b></div>
       <div class="row"><span>Última</span><b class="num" id="lapLast">–</b></div>
@@ -5893,7 +5904,7 @@ function validTime(id, d, sid) {
   if (!d || typeof d.best !== 'number' || !(d.best > 12 && d.best < 600)) return null;
   // s: that driver's best time in each sector of the session (optional, for the purple sectors)
   const sec = []; for (let k = 0; k < N_CP; k++) { const v = d.s && d.s[k]; sec.push(typeof v === 'number' && v > 1 && v < 300 ? v : null); }
-  return { id, sid, best: d.best, pb: d.best, sec, nick: cleanNick(d.nick), c: Math.abs(d.c | 0) % CAR_COLORS.length };
+  return { id, sid, best: d.best, pb: d.best, sec, nick: cleanNick(d.nick), c: Math.abs(d.c | 0) % CAR_COLORS.length, g: typeof d.g === 'string' && d.g.length < 16000 ? d.g : null };
 }
 function fbConfig() { if (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG) return FIREBASE_CONFIG; if (typeof firebaseConfig === 'object' && firebaseConfig) return firebaseConfig; return null; }
 function configured() { const c = fbConfig(); return !!(c && typeof c.apiKey === 'string' && c.apiKey && !/PEG/i.test(c.apiKey) && c.databaseURL); }
@@ -6022,6 +6033,7 @@ function submitTime(rec) {
   const ver = GP_LAB ? TRACK_VERSION : circuitVersion(circuitOfSession(rec.sid));
   const doc = { best: rec.best, nick, c: rec.c | 0, at: serverTimestamp() };
   if (rec.sec) { const s = {}; rec.sec.forEach((v, k) => { if (typeof v === 'number') s[k] = Math.round(v * 1000) / 1000; }); if (Object.keys(s).length) doc.s = s; }
+  const gh = typeof ghostFor === 'function' ? ghostFor(rec.sid) : null; if (gh && gh.length < 16000) doc.g = gh;   // my best lap, for the ghost car
   set(ref(Net.db, `t/${ver}/sessions/${rec.sid}/${Net.uid}`), doc).catch(e => console.warn('tiempo', e));
   if (ver === TRACK_VERSION && rec.pb != null && (Net.myPb === undefined || rec.pb <= Net.myPb)) set(ref(Net.db, `t/${TRACK_VERSION}/records/${Net.uid}`), { pb: rec.pb, nick, c: rec.c | 0, at: serverTimestamp() }).catch(e => console.warn('récord', e));
 }
@@ -6914,6 +6926,122 @@ function fmt(t, withMin) {
 function fmtClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function myName() { return G.nick || (Net.me && Net.me.name) || 'Vos'; }
+
+// ===================== ghost car (key Z): the best lap of the session, replayed as a see-through car =====================
+// While I drive, every physics step of the lap is noted (time, x, z, heading). When a lap is my best of the session it is
+// resampled every 0.2 s, packed into a short string (~2-3 KB) and sent with my session time (field `g`; the database
+// rules already accept extra fields there). The ghost shown is the best lap of the session, whoever drove it; it starts
+// when I cross the line and runs one lap. It is only drawn: no collisions, nothing changes in the physics.
+const GHOST = { on: store.get('gp-ghost') !== '0',   // on unless the player turned it off (Z)
+   rec: [], recT: -1, mineStr: null, mineSid: null, mineBest: null, src: null, cur: null, key: '', cache: new Map(), car: null, ci: -1, ti: 0, lastTl: -1, spin: 0 };
+const GHOST_OP = 0.25, GHOST_DT = 0.2, GH_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function ghostEncode(T, pts) {   // pts: [x, z, h, x, z, h, ...] every GHOST_DT; x, z in 5 cm, h in mrad; deltas, zigzag, 5 bits a char
+  let out = '', prev = [0, 0, 0];
+  for (let k = 0; k < pts.length; k += 3) for (let j = 0; j < 3; j++) {
+    const q = Math.round(pts[k + j] * (j < 2 ? 20 : 1000)); let v = q - prev[j]; prev[j] = q; v = v < 0 ? -2 * v - 1 : 2 * v;
+    do { let c = v & 31; v = Math.floor(v / 32); if (v > 0) c |= 32; out += GH_ALPHA[c]; } while (v > 0);
+  }
+  return '1:' + Math.round(T * 1000) + ':' + out;
+}
+function ghostDecode(str) {
+  const m = /^1:(\d+):([A-Za-z0-9_-]+)$/.exec(str || ''); if (!m) return null;
+  const T = +m[1] / 1000, s = m[2], vals = [], prev = [0, 0, 0]; let i = 0, j = 0;
+  while (i < s.length) { let v = 0, mul = 1, c; do { c = GH_ALPHA.indexOf(s[i++]); if (c < 0) return null; v += (c & 31) * mul; mul *= 32; } while (c & 32 && i < s.length);
+    v = v & 1 ? -(v + 1) / 2 : v / 2; prev[j] += v; vals.push(prev[j] / (j < 2 ? 20 : 1000)); j = (j + 1) % 3; }
+  if (vals.length < 30 || vals.length % 3) return null;
+  return { T, p: Float32Array.from(vals), n: vals.length / 3 };
+}
+function ghostRecordStep(tl) {   // after a physics step during a lap (tl: time into the lap)
+  if (tl < GHOST.recT) GHOST.rec.length = 0;   // a new lap started
+  GHOST.recT = tl; if (GHOST.rec.length < 4 * 60 * 600) GHOST.rec.push(tl, sim.x, sim.z, sim.h);
+}
+function ghostFinishLap(T, improved) {   // at the 'lap' event: keep it if it is my best of the session
+  const r = GHOST.rec; r.push(T, sim.x, sim.z, sim.h);
+  if (!improved || r.length < 40) return;
+  const pts = []; let k = 0, hPrev = r[3], unw = 0;
+  for (let t = 0; t <= T + 1e-6; t += GHOST_DT) {
+    while (k + 4 < r.length && r[k + 4] < t) k += 4;
+    const t0 = r[k], t1 = r[k + 4] != null ? r[k + 4] : t0, f = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 0;
+    let h0 = r[k + 3], h1 = r[k + 7] != null ? r[k + 7] : h0; while (h1 - h0 > Math.PI) h1 -= 2 * Math.PI; while (h1 - h0 < -Math.PI) h1 += 2 * Math.PI;
+    let h = h0 + (h1 - h0) * f; while (h - hPrev > Math.PI) { h -= 2 * Math.PI; } while (h - hPrev < -Math.PI) { h += 2 * Math.PI; } hPrev = h;
+    pts.push(r[k + 1] + ((r[k + 5] != null ? r[k + 5] : r[k + 1]) - r[k + 1]) * f, r[k + 2] + ((r[k + 6] != null ? r[k + 6] : r[k + 2]) - r[k + 2]) * f, h);
+  }
+  GHOST.mineStr = ghostEncode(T, pts); GHOST.mineSid = G.sessionId; GHOST.mineBest = T;
+}
+function ghostFor(sid) { return GHOST.mineStr && GHOST.mineSid === sid ? GHOST.mineStr : null; }   // sent with my session time
+// the best lap of the session that has a ghost: mine or anybody's
+function ghostSource() {
+  const sid = Net.session && Net.session.id; let best = null;
+  if (GHOST.mineStr && GHOST.mineSid === G.sessionId && G.sessionBest != null) best = { key: 'me' + GHOST.mineBest, best: GHOST.mineBest, str: GHOST.mineStr, name: myName(), c: G.colorIdx };
+  if (Net.online && !Net.localSession) for (const t of Net.times) if (t.sid === sid && t.g && t.id !== Net.uid && (!best || t.best < best.best)) best = { key: t.id + t.best, best: t.best, str: t.g, name: displayName(t.id, t.nick), c: t.c };
+  if (best && !GHOST.cache.has(best.key)) { GHOST.cache.set(best.key, ghostDecode(best.str)); if (GHOST.cache.size > 8) GHOST.cache.delete(GHOST.cache.keys().next().value); }
+  return best && GHOST.cache.get(best.key) ? best : null;
+}
+function ghostCar(ci) {
+  if (!GHOST.car) {
+    const car = buildCar(LIVERIES[CAR_COLORS[ci].livery].paint, { lod: true }); car.setDetail(false);
+    car.group.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    if (car.blob) car.blob.visible = false;   // no contact shadow: it is not really there
+    scene.add(car.group); GHOST.car = car;
+  }
+  if (GHOST.ci !== ci) {   // its own see-through copy of every material (the livery decals too)
+    GHOST.ci = ci; setLivery(GHOST.car, CAR_COLORS[ci].livery);
+    const mm = new Map(); GHOST.car.group.traverse(o => { if (o.isMesh) { const k = o.material; if (!mm.has(k)) { const c = k.clone(); c.transparent = true; c.depthWrite = false; c.opacity = GHOST_OP; mm.set(k, c); } o.material = mm.get(k); } });
+    GHOST.mats = [...mm.values()];
+  }
+  return GHOST.car;
+}
+// distance along the lap of every sample (once per ghost), to tell how far ahead or behind it I am
+function ghostProgress(d) {
+  if (!d || d.ls) return d;
+  const L = track.L, ls = new Float32Array(d.n); let hint = Math.round(track.sLine / track.ds) % track.n, top = 0;
+  for (let k = 0; k < d.n; k++) { const nr = trackNearest(track, hint, d.p[k * 3], d.p[k * 3 + 1], 30); hint = nr.i;
+    let r = timer.rel(nr.s); if (k > d.n / 2 && r < L / 2) r += L; else if (k <= d.n / 2 && r > L / 2) r -= L;   // just before the line at the start
+    top = Math.max(top, r); ls[k] = top; }
+  d.ls = ls; return d;
+}
+// the live gap to the ghost under the lap time: − ahead of it (green), + behind it (red)
+function ghostGap(g, tl) {
+  const el = $('ghostGap'); if (!el) return;
+  if (!g || !g.d.ls) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
+  const ls = g.d.ls, t = G.t - timer.lapStart; let me = timer.rel(sim.s); if (t < 10 && me > track.L / 2) me -= track.L;
+  if (t < 0.5 || me > ls[ls.length - 1]) { el.classList.add('hidden'); return; }
+  let lo = 0, hi = ls.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ls[m] < me) lo = m; else hi = m; }
+  const f = ls[hi] > ls[lo] ? (me - ls[lo]) / (ls[hi] - ls[lo]) : 0, tg = (lo + Math.min(1, Math.max(0, f))) * GHOST_DT, gap = t - tg;
+  if (performance.now() - (GHOST.gapAt || 0) < 100) return; GHOST.gapAt = performance.now();
+  el.classList.remove('hidden'); el.classList.toggle('ahead', gap < 0);
+  el.innerHTML = `<i>Fantasma</i> ${gap < 0 ? '−' : '+'}${Math.abs(gap).toFixed(2)}`;
+}
+function toggleGhost() {
+  if (RACE_MODE) return;
+  GHOST.on = !GHOST.on; store.set('gp-ghost', GHOST.on ? '1' : '0'); $('ghostHint').classList.toggle('on', GHOST.on);
+  const src = ghostSource();
+  // turned on in the middle of a lap: the ghost joins this lap at once, where the best lap was at this same lap time
+  const midLap = GHOST.on && src && G.mode === 'racing' && timer.state === 'lap';
+  if (midLap) { GHOST.cur = { d: ghostProgress(GHOST.cache.get(src.key)), c: src.c }; GHOST.ti = null; }
+  // (no message: the lit button says whether it is on)
+}
+function updateGhost(dt) {
+  const tl = G.mode === 'racing' && timer.state === 'lap' ? G.t - STEP + G.acc - timer.lapStart : -1;   // the time my car is drawn at
+  if (tl >= 0 && (tl < GHOST.lastTl || GHOST.lastTl < 0)) {   // crossing the line: this lap's ghost is the best lap of the session right now
+    const src = GHOST.on && !RACE_MODE ? ghostSource() : null; GHOST.cur = src ? { d: ghostProgress(GHOST.cache.get(src.key)), c: src.c } : null; GHOST.ti = sim.ti;
+  }
+  GHOST.lastTl = tl;
+  const g = GHOST.cur && GHOST.on && tl >= 0 && tl <= GHOST.cur.d.T ? GHOST.cur : null;
+  ghostGap(g, tl);
+  if (!g) { if (GHOST.car) GHOST.car.group.visible = false; return; }
+  const car = ghostCar(g.c), d = g.d, f = Math.min(d.n - 1.001, tl / GHOST_DT), i = Math.floor(f), u = f - i, P = d.p;
+  const at = (k, j) => P[Math.max(0, Math.min(d.n - 1, k)) * 3 + j];
+  const cr = j => { const p0 = at(i - 1, j), p1 = at(i, j), p2 = at(i + 1, j), p3 = at(i + 2, j);   // Catmull-Rom between the samples
+    return 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u); };
+  const x = cr(0), z = cr(1), h = at(i, 2) + (at(i + 1, 2) - at(i, 2)) * u;
+  const nr = nearestAny(x, z, GHOST.ti); GHOST.ti = nr.i;
+  poseOnTrack(car.group, x, z, h, nr, 0, 0); car.group.visible = true;
+  const sp = Math.hypot(at(i + 1, 0) - at(i, 0), at(i + 1, 1) - at(i, 1)) / GHOST_DT; GHOST.spin += sp * dt / 0.35; car.wheels.forEach(w => w.rotation.x = GHOST.spin);
+  // see-through (the user's choice: the original look, a little fainter); it only fades more when it passes through the camera
+  const dc = camera.position.distanceTo(car.group.position), op = GHOST_OP * Math.min(1, Math.max(0.2, (dc - 1.5) / 4));
+  for (const m of GHOST.mats) m.opacity = op;
+}
 function colorCss(i) { return '#' + new THREE.Color(CAR_COLORS[i % CAR_COLORS.length].hex).getHexString(); }
 
 // ---------- boot ----------
@@ -7091,6 +7219,7 @@ function setupUI() {
   // options behind the cog (bottom-left): volume, restart, exit
   const blurBtn = e => { if (e && e.currentTarget) e.currentTarget.blur(); window.focus(); };
   $('camHint').addEventListener('click', e => { blurBtn(e); toggleCamera(); });
+  $('ghostHint').addEventListener('click', e => { blurBtn(e); toggleGhost(); }); $('ghostHint').classList.toggle('on', GHOST.on); if (RACE_MODE) $('ghostHint').classList.add('hidden');
   $('voteHint').addEventListener('click', e => { blurBtn(e); voteKey(); });
   $('voteYes').addEventListener('click', e => { blurBtn(e); castVote(true); });
   $('voteNo').addEventListener('click', e => { blurBtn(e); castVote(false); });
@@ -7140,6 +7269,7 @@ function setupInput() {
     if (e.key === 'Escape' && RACE_MODE && (R.spect || R.onTrack || G.mode === 'ended')) { raceLeave(); return; }
     if (e.key === 'Escape' && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) toLobby();
     if ((e.key === 'c' || e.key === 'C') && !e.repeat) toggleCamera();
+    if ((e.key === 'z' || e.key === 'Z') && !e.repeat) toggleGhost();
     if ((e.key === 'n' || e.key === 'N') && !e.repeat && G.voteOpen) castVote(false);
     if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
@@ -7522,6 +7652,7 @@ function onTimerEvent(e) {
     if (improved) cls = (ob == null || t < ob) ? 'best' : 'pb';
     // the difference, like in F1, is against the best lap of the session
     const sub = rsub ? rsub : ob == null ? 'Primera vuelta de la sesión' : t < ob ? '−' + (ob - t).toFixed(3) + ', mejor de la sesión' : '+' + (t - ob).toFixed(3) + ' del mejor de la sesión';
+    if (!RACE_MODE) ghostFinishLap(t, improved);
     if (improved) {
       G.sessionBest = t; G.bestSplits = e.splits;
       if (!RACE_MODE && (G.pb == null || t < G.pb)) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
@@ -7802,7 +7933,7 @@ function frame(dt, now) {
     let maxImpact = 0, shifted = 0;
     while (G.acc >= STEP) {
       const sPrev = sim.s; sim.step(STEP, inp, track);
-      if (G.mode === 'racing') { const ev = timer.update(sPrev, sim.s, G.t, STEP); for (const e of ev) onTimerEvent(e); }
+      if (G.mode === 'racing') { const ev = timer.update(sPrev, sim.s, G.t, STEP); for (const e of ev) onTimerEvent(e); if (timer.state === 'lap') ghostRecordStep(G.t + STEP - timer.lapStart); }
       maxImpact = Math.max(maxImpact, sim.impact); if (sim.shifted > 0) shifted = 1;
       G.t += STEP; G.acc -= STEP;
     }
@@ -7839,6 +7970,7 @@ function frame(dt, now) {
   sparks.update(dt);
   updateRemote(dt);
   updateCamera(dt);
+  updateGhost(dt);
   updateTags();
   // world life
   const t = now / 1000;
