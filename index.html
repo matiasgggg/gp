@@ -451,11 +451,6 @@ body.touchui .intro-skip { display: none; }
 /* ghost car toggle (Z): lit when on */
 .khint.ghost.on { background: rgba(120, 190, 255, 0.28); border-color: rgba(150, 205, 255, 0.7); }
 .khint.ghost.on kbd { background: rgba(150, 205, 255, 0.35); }
-/* live gap to the ghost car, above the lap time */
-.ggap { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 3px 12px; border-radius: 999px;
-  background: rgba(150, 30, 40, 0.82); color: #fff; font-size: 16px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.18); }
-.ggap.ahead { background: rgba(22, 130, 70, 0.85); }
-.ggap i { font-style: normal; font-weight: 600; font-size: 12px; opacity: 0.85; margin-right: 4px; text-transform: uppercase; letter-spacing: .06em; }
 
 </style>
 </head>
@@ -584,7 +579,6 @@ body.touchui .intro-skip { display: none; }
       </div>
     </div>
     <div class="hud-bc">
-      <div class="ggap num hidden" id="ghostGap" aria-live="off"></div>
       <div class="cur num" id="lapCur">0:00.000</div>
       <div class="row"><span>Mejor</span><b class="num" id="lapBest">–</b></div>
       <div class="row"><span>Última</span><b class="num" id="lapLast">–</b></div>
@@ -6991,44 +6985,22 @@ function ghostCar(ci) {
   }
   return GHOST.car;
 }
-// distance along the lap of every sample (once per ghost), to tell how far ahead or behind it I am
-function ghostProgress(d) {
-  if (!d || d.ls) return d;
-  const L = track.L, ls = new Float32Array(d.n); let hint = Math.round(track.sLine / track.ds) % track.n, top = 0;
-  for (let k = 0; k < d.n; k++) { const nr = trackNearest(track, hint, d.p[k * 3], d.p[k * 3 + 1], 30); hint = nr.i;
-    let r = timer.rel(nr.s); if (k > d.n / 2 && r < L / 2) r += L; else if (k <= d.n / 2 && r > L / 2) r -= L;   // just before the line at the start
-    top = Math.max(top, r); ls[k] = top; }
-  d.ls = ls; return d;
-}
-// the live gap to the ghost under the lap time: − ahead of it (green), + behind it (red)
-function ghostGap(g, tl) {
-  const el = $('ghostGap'); if (!el) return;
-  if (!g || !g.d.ls) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; }
-  const ls = g.d.ls, t = G.t - timer.lapStart; let me = timer.rel(sim.s); if (t < 10 && me > track.L / 2) me -= track.L;
-  if (t < 0.5 || me > ls[ls.length - 1]) { el.classList.add('hidden'); return; }
-  let lo = 0, hi = ls.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ls[m] < me) lo = m; else hi = m; }
-  const f = ls[hi] > ls[lo] ? (me - ls[lo]) / (ls[hi] - ls[lo]) : 0, tg = (lo + Math.min(1, Math.max(0, f))) * GHOST_DT, gap = t - tg;
-  if (performance.now() - (GHOST.gapAt || 0) < 100) return; GHOST.gapAt = performance.now();
-  el.classList.remove('hidden'); el.classList.toggle('ahead', gap < 0);
-  el.innerHTML = `<i>Fantasma</i> ${gap < 0 ? '−' : '+'}${Math.abs(gap).toFixed(2)}`;
-}
 function toggleGhost() {
   if (RACE_MODE) return;
   GHOST.on = !GHOST.on; store.set('gp-ghost', GHOST.on ? '1' : '0'); $('ghostHint').classList.toggle('on', GHOST.on);
   const src = ghostSource();
   // turned on in the middle of a lap: the ghost joins this lap at once, where the best lap was at this same lap time
   const midLap = GHOST.on && src && G.mode === 'racing' && timer.state === 'lap';
-  if (midLap) { GHOST.cur = { d: ghostProgress(GHOST.cache.get(src.key)), c: src.c }; GHOST.ti = null; }
+  if (midLap) { GHOST.cur = { d: GHOST.cache.get(src.key), c: src.c }; GHOST.ti = null; }
   // (no message: the lit button says whether it is on)
 }
 function updateGhost(dt) {
   const tl = G.mode === 'racing' && timer.state === 'lap' ? G.t - STEP + G.acc - timer.lapStart : -1;   // the time my car is drawn at
   if (tl >= 0 && (tl < GHOST.lastTl || GHOST.lastTl < 0)) {   // crossing the line: this lap's ghost is the best lap of the session right now
-    const src = GHOST.on && !RACE_MODE ? ghostSource() : null; GHOST.cur = src ? { d: ghostProgress(GHOST.cache.get(src.key)), c: src.c } : null; GHOST.ti = sim.ti;
+    const src = GHOST.on && !RACE_MODE ? ghostSource() : null; GHOST.cur = src ? { d: GHOST.cache.get(src.key), c: src.c } : null; GHOST.ti = sim.ti;
   }
   GHOST.lastTl = tl;
   const g = GHOST.cur && GHOST.on && tl >= 0 && tl <= GHOST.cur.d.T ? GHOST.cur : null;
-  ghostGap(g, tl);
   if (!g) { if (GHOST.car) GHOST.car.group.visible = false; return; }
   const car = ghostCar(g.c), d = g.d, f = Math.min(d.n - 1.001, tl / GHOST_DT), i = Math.floor(f), u = f - i, P = d.p;
   const at = (k, j) => P[Math.max(0, Math.min(d.n - 1, k)) * 3 + j];
