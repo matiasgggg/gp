@@ -29,7 +29,7 @@
   --ink: #0f1b2d; --ink-2: #4a5a70; --surface: rgba(255, 255, 255, 0.88); --surface-2: rgba(15, 27, 45, 0.06); --line: rgba(15, 27, 45, 0.14);
   --red: #d7262e; --red-hover: #bd1d25; --pine: #1e6b47; --gold: #e9a923; --better: #2f7bff; --worse: #ff4848; --best: #a35bff;
   /* F1 timing colours, dark enough for white text: session best, personal best, no improvement */
-  --f1-purple: #8e2bd6; --f1-green: #128a3e; --f1-yellow: #c4a500;
+  --f1-purple: #8e2bd6; --f1-green: #128a3e; --f1-yellow: #ffe100;
   --hud: rgba(9, 16, 28, 0.66); --hud-ink: #f5f8fc; --hud-ink-2: rgba(245, 248, 252, 0.66); --hud-line: rgba(255, 255, 255, 0.14);
   --bg: #dcebfb; --focus: #2f7bff;
   --font: "Saira", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
@@ -137,8 +137,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .delta.pb, .lapflash .big.pb { background: var(--f1-green); }
 .delta.slow, .lapflash .big.slow { background: var(--f1-yellow); }
 .delta.best, .delta.pb, .delta.slow, .lapflash .big { text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
-/* the yellow is light: a firmer dark edge keeps the white digits readable */
-.delta.slow, .lapflash .big.slow { text-shadow: 0 1px 2px rgba(60,45,0,0.75), 0 0 1px rgba(60,45,0,0.9), 0 0 8px rgba(60,45,0,0.35); }
+/* bright yellow: dark digits for contrast */
+.delta.slow, .lapflash .big.slow { color: #16181c; text-shadow: none; }
 .delta small { font-size: 14px; font-style: normal; font-weight: 600; opacity: 0.92; font-stretch: 90%; }
 .delta em { font-size: 17px; font-style: normal; font-weight: 700; opacity: 0.92; }
 .banner { font-size: 22px; font-weight: 800; font-stretch: 72%; color: #fff; background: var(--red); padding: 6px 18px; border-radius: 10px; }
@@ -5658,7 +5658,7 @@ function buildCockpit(car) {
     g.font = '700 54px Saira, Arial, sans-serif'; g.fillText(String(kmh), W * 0.16, H * 0.45);
     g.font = '600 19px Saira, Arial, sans-serif'; g.fillStyle = '#8d949e'; g.fillText('KM/H', W * 0.16, H * 0.66);
     // right: the last sector against the best of the session (same number and colour as the split box), kept until the next one
-    const sp = typeof G !== 'undefined' ? G.wheelSplit : null, col = { best: '#b85cff', pb: '#2fe06a', slow: '#ffd21a' };
+    const sp = typeof G !== 'undefined' ? G.wheelSplit : null, col = { best: '#b85cff', pb: '#2fe06a', slow: '#ffe100' };
     let fs = 40; g.font = `700 ${fs}px Saira, Arial, sans-serif`;
     const txt = sp ? sp.txt : '—'; while (fs > 22 && g.measureText(txt).width > W * 0.3) { fs -= 2; g.font = `700 ${fs}px Saira, Arial, sans-serif`; }
     g.fillStyle = sp ? (col[sp.cls] || '#ffffff') : '#5b616b'; g.fillText(txt, W * 0.84, H * 0.45);
