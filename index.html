@@ -423,7 +423,7 @@ body.touchui .intro-skip { display: none; }
      circuit starts a 10-minute session there for everybody -->
 <section class="sel hidden" id="sel" aria-labelledby="selTtl">
   <header class="sel-top">
-    <div class="sel-brand"><i aria-hidden="true"></i><div><h1 id="selTtl">Gran Premio Argentina</h1><p>¡Elegí un circuito y hacé el mejor tiempo!</p></div></div>
+    <div class="sel-brand"><i aria-hidden="true"></i><div><h1 id="selTtl">Gran Premio Argentina</h1><p>¡Elegí un circuito, hacé la mejor vuelta y ganale al récord histórico!</p></div></div>
     <div class="sel-me">
       <label for="selNick">Tu nombre de piloto</label>
       <input class="field" id="selNick" maxlength="18" autocomplete="nickname" spellcheck="false" placeholder="Ej: Checo">
@@ -788,8 +788,9 @@ const CIRCUITS = {
     // valle sanjuanino: tierra roja, cardones y cerros de franjas de colores (como el Valle de la Luna), viñedos con álamos y piedras
     desert: true, terrainSmooth: true, mountains: 240, hills: [[0, 0], [1000, 0]],   // (el desierto necesita el suelo de terreno: pista plana)
     vineyards: { n: 8 }, boulders: 40,
-    gravel: [[340, 395, 10], [772, 825, 6], [1298, 1356, 10]],                       // leca afuera de las tres curvas lentas
-    chevrons: [[340, 387, -1], [772, 819, 1], [1298, 1350, -1]],                      // chevrones del lado de afuera de las mismas
+    gravel: [[328, 402, 28], [762, 833, 22], [1288, 1362, 30]],                      // escapes muy amplios afuera de las tres curvas lentas
+    paint: true,                                                                      // todo pintado de celeste hasta los carteles (como Abu Dabi): ni pasto ni leca
+    chevrons: [[328, 394, -1], [762, 825, 1], [1288, 1354, -1]],                      // chevrones del lado de afuera de las mismas
     line:[1.86,1.79,1.72,1.63,1.53,1.43,1.33,1.25,1.15,1.06,0.97,0.89,0.81,0.73,0.65,0.58,0.53,0.47,0.39,0.3,0.21,0.11,0.02,-0.07,-0.16,-0.24,-0.32,-0.39,-0.48,-0.57,-0.66,-0.74,-0.81,-0.88,-0.94,-0.99,-1.03,-1.07,-1.12,-1.19,-1.26,-1.33,-1.41,-1.5,-1.58,-1.66,-1.73,-1.79,-1.84,-1.89,-1.94,-1.98,-2.02,-2.08,-2.14,-2.21,-2.27,-2.33,-2.38,-2.43,-2.47,-2.51,-2.54,-2.59,-2.65,-2.71,-2.77,-2.83,-2.88,-2.94,-2.99,-3.04,-3.09,-3.14,-3.19,-3.24,-3.28,-3.33,-3.38,-3.44,-3.5,-3.56,-3.61,-3.65,-3.69,-3.72,-3.74,-3.77,-3.79,-3.82,-3.85,-3.89,-3.93,-3.97,-4.01,-4.05,-4.08,-4.12,-4.16,-4.2,-4.25,-4.3,-4.34,-4.39,-4.44,-4.47,-4.51,-4.53,-4.56,-4.58,-4.59,-4.6,-4.61,-4.63,-4.64,-4.67,-4.69,-4.72,-4.75,-4.78,-4.81,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.88,-4.88,-4.87,-4.86,-4.86,-4.85,-4.85,-4.85,-4.85,-4.85,-4.85,-4.85,-4.86,-4.86,-4.87,-4.87,-4.88,-4.88,-4.88,-4.87,-4.83,-4.74,-4.58,-4.35,-4.04,-3.65,-3.17,-2.59,-1.94,-1.2,-0.43,0.32,1.03,1.68,2.27,2.79,3.25,3.65,4,4.27,4.49,4.65,4.76,4.84,4.87,4.87,4.82,4.7,4.48,4.18,3.78,3.25,2.58,1.76,0.81,-0.2,-1.19,-2.07,-2.81,-3.4,-3.86,-4.23,-4.53,-4.74,-4.86,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.88,-4.82,-4.7,-4.56,-4.39,-4.19,-3.96,-3.69,-3.38,-3.03,-2.63,-2.18,-1.69,-1.17,-0.63,-0.07,0.48,1.04,1.58,2.09,2.57,3.01,3.4,3.75,4.05,4.31,4.52,4.69,4.81,4.87,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.89,4.89,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.89,4.88,4.87,4.85,4.84,4.83,4.81,4.8,4.79,4.78,4.78,4.78,4.78,4.79,4.8,4.8,4.81,4.81,4.81,4.8,4.8,4.79,4.78,4.77,4.76,4.75,4.74,4.73,4.71,4.7,4.69,4.69,4.68,4.67,4.66,4.64,4.62,4.6,4.57,4.54,4.51,4.48,4.45,4.42,4.4,4.38,4.38,4.38,4.4,4.41,4.42,4.44,4.45,4.45,4.44,4.37,4.26,4.08,3.86,3.58,3.24,2.82,2.34,1.77,1.13,0.41,-0.38,-1.22,-2.07,-2.84,-3.52,-4.06,-4.45,-4.67,-4.76,-4.77,-4.75,-4.71,-4.66,-4.63,-4.64,-4.66,-4.66,-4.62,-4.52,-4.36,-4.12,-3.8,-3.37,-2.82,-2.13,-1.34,-0.47,0.38,1.14,1.75,2.21,2.55,2.79,2.95,3.05,3.11,3.13,3.11,3.06,2.98,2.9,2.8,2.69,2.58,2.46,2.35,2.27,2.23,2.22,2.22,2.23,2.25,2.26,2.27,2.26,2.22,2.15,2.03,1.88,1.74,1.62,1.56,1.54,1.56,1.59,1.6,1.6,1.58,1.54,1.49,1.44,1.38,1.31,1.22,1.12,1.04,0.96,0.9,0.86,0.82,0.78,0.75,0.72,0.69,0.66,0.62,0.58,0.52,0.45,0.39,0.33,0.28,0.23,0.19,0.15,0.11,0.07,0.03,-0.01,-0.05,-0.11,-0.19,-0.28,-0.37,-0.46,-0.53,-0.59,-0.61,-0.61,-0.57,-0.5,-0.4,-0.25,-0.07,0.16,0.42,0.72,1.05,1.4,1.75,2.1,2.42,2.71,2.97,3.21,3.42,3.62,3.79,3.94,4.08,4.19,4.29,4.37,4.43,4.49,4.53,4.56,4.58,4.6,4.61,4.62,4.63,4.64,4.66,4.67,4.69,4.71,4.74,4.76,4.79,4.81,4.83,4.85,4.86,4.87,4.88,4.88,4.87,4.86,4.84,4.81,4.77,4.72,4.66,4.59,4.52,4.42,4.32,4.2,4.07,3.92,3.76,3.58,3.38,3.18,2.95,2.71,2.45,2.18,1.88,1.57,1.26,0.98,0.73,0.54,0.38,0.26,0.16,0.08,0.01,-0.06,-0.12,-0.18,-0.23,-0.28,-0.31,-0.35,-0.39,-0.43,-0.46,-0.5,-0.54,-0.57,-0.6,-0.62,-0.65,-0.67,-0.7,-0.73,-0.78,-0.85,-0.92,-1,-1.05,-1.1,-1.14,-1.18,-1.22,-1.25,-1.26,-1.27,-1.26,-1.24,-1.22,-1.2,-1.2,-1.23,-1.27,-1.32,-1.39,-1.46,-1.55,-1.62,-1.66,-1.68,-1.68,-1.66,-1.64,-1.61,-1.59,-1.57,-1.55,-1.53,-1.51,-1.51,-1.54,-1.59,-1.65,-1.71,-1.75,-1.78,-1.79,-1.78,-1.72,-1.62,-1.48,-1.27,-1.01,-0.69,-0.3,0.14,0.63,1.19,1.81,2.44,3.05,3.58,4.02,4.35,4.58,4.75,4.85,4.89,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.89,4.87,4.82,4.74,4.61,4.43,4.19,3.9,3.52,3.05,2.49,1.85,1.14,0.41,-0.33,-1.04,-1.72,-2.34,-2.9,-3.38,-3.78,-4.11,-4.39,-4.6,-4.75,-4.85,-4.88,-4.85,-4.77,-4.61,-4.4,-4.13,-3.78,-3.34,-2.81,-2.19,-1.5,-0.77,-0.06,0.62,1.23,1.77,2.25,2.65,3,3.29,3.53,3.71,3.85,3.94,4,4.04,4.05,4.05,4.04,4.05,4.09,4.14,4.19,4.23,4.26,4.3,4.35,4.39,4.44,4.49,4.53,4.56,4.59,4.62,4.65,4.67,4.69,4.7,4.72,4.73,4.74,4.75,4.75,4.76,4.76,4.77,4.78,4.8,4.81,4.83,4.84,4.85,4.87,4.88,4.89,4.89,4.9,4.9,4.9,4.89,4.88,4.85,4.84,4.84,4.85,4.87,4.88,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.88,4.83,4.74,4.62,4.5,4.39,4.28,4.18,4.08,4,3.92,3.84,3.75,3.66,3.57,3.47,3.37,3.27,3.17,3.09,3.02,2.95,2.86,2.77,2.67,2.57,2.46,2.35,2.25,2.16,2.09,2.01,1.93],
     segs: [["S", 340], ["R", 180, 15], ["S", 45], ["L", 30, 100], ["S", 10], ["R", 30, 100], ["S", 225], ["L", 180, 15], ["S", 185], ["R", 110, 65], ["S", 169.183], ["R", 150, 20], ["S", 10], ["L", 80, 30], ["S", 139.785], ["R", 180, 150], ["S", 60]],
   },
@@ -955,6 +956,9 @@ function buildTrack(THREE) {
   const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve, bank, inside, elev, slope, bridge, wallP, wallM, grav };
   track.wall = (i, side) => side > 0 ? wallP[i] : wallM[i];
   track.wallMax = Math.max(...wallP, ...wallM);
+  // CIRCUIT.paint (Abu Dhabi style): everything from the white line to the barriers is painted asphalt (light blue; grey bands
+  // where the run-offs open out), with no grass and no gravel; it barely slows the car
+  track.paint = !!CIRCUIT.paint;
   track.gravelIn = KERB_OUT + 1.4;   // a strip of grass between the kerb and the gravel
   track.isGravel = (i, d) => grav[i] !== 0 && Math.sign(d) === grav[i] && Math.abs(d) > track.gravelIn;
   // bank angle and surface height at a distance s along the track and lateral offset d
@@ -1027,8 +1031,9 @@ CarSim.prototype.step = function (dt, inp, tr) {
 
   const nr0 = trackNearest(tr, this.ti, this.x, this.z, 30);
   const ad = Math.abs(nr0.d);
-  this.surface = ad <= ROAD_HALF ? 0 : (ad <= KERB_OUT && nr0.kerb ? 1 : (ad <= KERB_OUT ? 0 : (tr.isGravel && tr.isGravel(nr0.i, nr0.d) ? 3 : 2)));
-  const grip = this.surface === 3 ? 0.45 : this.surface === 2 ? 0.62 : this.surface === 1 ? 0.96 : 1;
+  // surfaces: 0 asphalt, 1 kerb, 2 grass, 3 gravel, 4 painted run-off (CIRCUIT.paint)
+  this.surface = ad <= ROAD_HALF ? 0 : (ad <= KERB_OUT && nr0.kerb ? 1 : tr.paint ? 4 : (ad <= KERB_OUT ? 0 : (tr.isGravel && tr.isGravel(nr0.i, nr0.d) ? 3 : 2)));
+  const grip = this.surface === 3 ? 0.45 : this.surface === 2 ? 0.62 : this.surface === 1 ? 0.96 : this.surface === 4 ? 0.98 : 1;
 
   let fx = Math.sin(this.h), fz = Math.cos(this.h), rx = -Math.cos(this.h), rz = Math.sin(this.h);
   let vl = this.vx * fx + this.vz * fz;
@@ -1059,7 +1064,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
     else a += PH.brake * 0.8 * thr;
   }
   if (down) {
-    if (vl > 0.8) { a -= PH.brake * brk * (this.surface >= 2 ? 0.55 : 1); this.braking = brk; }
+    if (vl > 0.8) { a -= PH.brake * brk * (this.surface === 2 || this.surface === 3 ? 0.55 : 1); this.braking = brk; }
     else if (!up) a -= 9 * brk;
   }
   const sg = vl >= 0 ? 1 : -1;
@@ -1068,6 +1073,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
   if (!up && !down) a -= sg * 1.4;
   if (this.surface === 2) a -= sg * (5 + 0.012 * vl * vl);
   if (this.surface === 3) a -= sg * (3.5 + 0.016 * vl * vl);   // gravel trap: digs in hard at speed (~6 g at 200 km/h); flat out you crawl back at ~50 km/h
+  if (this.surface === 4) a -= sg * (0.15 + 0.00012 * vl * vl);   // painted run-off: a very light drag (~0.05 g at 200 km/h), hardly felt
   let nvl = vl + a * dt;
   if (!down || vl > 0.8) { if (vl > 0 && nvl < 0 && !(down && !up)) nvl = 0; }
   if (vl < 0 && nvl > 0 && !up) nvl = 0;
@@ -1724,23 +1730,38 @@ function terrainGeometry(tr, T) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals(); g.userData.world = true; g.userData.size = X1 - X0; return g;
 }
-// gravel traps: beige gravel from a strip of grass after the kerb to the barrier, on the outside of the big corners
-function addGravel(scene, tr, R, aniso) {
-  const c = makeCanvas(512, 512), g = c.getContext('2d');
-  g.fillStyle = '#c4ae86'; g.fillRect(0, 0, 512, 512);
-  for (let k = 0; k < 26000; k++) { const v = R(); g.fillStyle = v < 0.35 ? `rgba(120,100,72,${0.25 + R() * 0.35})` : v < 0.7 ? `rgba(236,224,200,${0.25 + R() * 0.4})` : `rgba(160,140,108,${0.3 + R() * 0.3})`;
-    const x = R() * 512, y = R() * 512, r = 0.8 + R() * 1.8; g.beginPath(); g.ellipse(x, y, r, r * (0.6 + R() * 0.5), R() * 3, 0, 7); g.fill(); }
-  for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(90,74,52,${0.04 + R() * 0.05})`; g.beginPath(); g.ellipse(R() * 512, R() * 512, 40 + R() * 90, 20 + R() * 50, R() * 3, 0, 7); g.fill(); }
-  const tex = texFrom(c, 1, 1, aniso); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  const mat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.8, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+// run-offs: beige gravel on the outside of the big corners, from a strip of grass after the kerb to the barrier or, on circuits with
+// CIRCUIT.paint, light-blue painted asphalt all round from the kerb line to the barriers (as Abu Dhabi), with dark grey bands
+// that follow the edge of the track 3 m and more from it, so they only show where the run-offs open out
+function paintTex(R, bands, aniso) {
+  // 8 m across (u) x 8 m along (v): light-blue paint with fine grain and a little wear; bands: two dark grey stripes along v
+  const S = 256, c = makeCanvas(S, S), g = c.getContext('2d');
+  g.fillStyle = '#1a98a8'; g.fillRect(0, 0, S, S);
+  if (bands) { g.fillStyle = '#464b51'; g.fillRect(S * 0.375, 0, S * 0.175, S); g.fillRect(S * 0.8, 0, S * 0.175, S); }
+  for (let k = 0; k < 9000; k++) { g.fillStyle = R() < 0.5 ? `rgba(0,40,50,${0.04 + R() * 0.07})` : `rgba(255,255,255,${0.03 + R() * 0.06})`; g.fillRect(R() * S, R() * S, 1 + R() * 2, 1 + R() * 2); }
+  for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(20,30,34,${0.03 + R() * 0.05})`; g.beginPath(); g.ellipse(R() * S, R() * S, 10 + R() * 40, 30 + R() * 90, 0, 0, 7); g.fill(); }
+  const tex = texFrom(c, 1, 1, aniso); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
+}
+function addRunoff(scene, tr, R, aniso) {
+  let mat;
+  if (tr.paint) mat = new THREE.MeshStandardMaterial({ map: paintTex(R, true, aniso), roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  else {
+    const c = makeCanvas(512, 512), g = c.getContext('2d');
+    g.fillStyle = '#c4ae86'; g.fillRect(0, 0, 512, 512);
+    for (let k = 0; k < 26000; k++) { const v = R(); g.fillStyle = v < 0.35 ? `rgba(120,100,72,${0.25 + R() * 0.35})` : v < 0.7 ? `rgba(236,224,200,${0.25 + R() * 0.4})` : `rgba(160,140,108,${0.3 + R() * 0.3})`;
+      const x = R() * 512, y = R() * 512, r = 0.8 + R() * 1.8; g.beginPath(); g.ellipse(x, y, r, r * (0.6 + R() * 0.5), R() * 3, 0, 7); g.fill(); }
+    for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(90,74,52,${0.04 + R() * 0.05})`; g.beginPath(); g.ellipse(R() * 512, R() * 512, 40 + R() * 90, 20 + R() * 50, R() * 3, 0, 7); g.fill(); }
+    const tex = texFrom(c, 1, 1, aniso); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    mat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.8, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  }
   const n = tr.n, pos = [], uv = [], idx = [];
   for (const side of [-1, 1]) {
     let prev = -1;
     for (let k = 0; k <= n; k++) {
-      const i = k % n; if (tr.grav[i] !== side) { prev = -1; continue; }
-      const base = pos.length / 3, d0 = tr.gravelIn, d1 = tr.wall(i, side) - 0.3;
+      const i = k % n; if (!tr.paint && tr.grav[i] !== side) { prev = -1; continue; }
+      const base = pos.length / 3, d0 = tr.paint ? KERB_OUT : tr.gravelIn, d1 = tr.wall(i, side) - 0.3;
       for (let q = 0; q <= 4; q++) { const d = d0 + (d1 - d0) * q / 4, x = tr.P[i * 2] + tr.N[i * 2] * side * d, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d;
-        pos.push(x, tr.height(i, side * d) + 0.012, z); uv.push(x / 7, z / 7); }
+        pos.push(x, tr.height(i, side * d) + 0.012, z); if (tr.paint) uv.push((d - d0) / 8, k * tr.ds / 8); else uv.push(x / 7, z / 7); }
       if (prev >= 0) for (let q = 0; q < 4; q++) { const a = prev + q, b = base + q; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); }
       prev = base;
     }
@@ -1949,7 +1970,7 @@ function buildWorld(scene, tr, renderer) {
   if (CITY) { ground.material.polygonOffset = true; ground.material.polygonOffsetFactor = 2; ground.material.polygonOffsetUnits = 2; }   // the pavement never wins over what lies on it, even from far away
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.dry) ground.material.color.setRGB(...CIRCUIT.dry);   // Mendoza: dry foothill grass (factors on the grass colour)
   ground.receiveShadow = true; ground.userData.chunkCell = 520; scene.add(ground);   // ground: big pieces (it is all round the camera anyway; fewer draw calls)
-  if (tr.grav && tr.grav.some(v => v)) addGravel(scene, tr, RG, aniso);
+  if (tr.paint || (tr.grav && tr.grav.some(v => v))) addRunoff(scene, tr, RG, aniso);
 
   // ---------- road ----------
   // the old single-tile asphalt canvas is gone; its random numbers are still taken (6 per grain and per stain) so nothing moves
@@ -2004,8 +2025,16 @@ function buildWorld(scene, tr, renderer) {
     const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.032, { filter: i => tr.kerb[i], vScale: 4 }), s < 0 ? kerbMatL : kerbMat);
     m.receiveShadow = true; scene.add(m);
   }
+  // CIRCUIT.paint: light-blue paint instead of bare asphalt between the white line and the kerb line, where there is no kerb
+  // (it runs a sample under the kerbs, so no gap shows where they meet)
+  if (tr.paint) {
+    const pm = new THREE.MeshStandardMaterial({ map: paintTex(RG, false, aniso), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    pm.map.repeat.set(1.2 / 8, 1);
+    const n = tr.n, off = i => !tr.kerb[i] || !tr.kerb[(i + 1) % n] || !tr.kerb[(i - 1 + n) % n];
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.028, { filter: off, vScale: 8 }), pm); m.receiveShadow = true; scene.add(m); }
+  }
 
-  if (!NIGHT && !CITY && !PORT) addGrassWear(scene, tr, RG);
+  if (!NIGHT && !CITY && !PORT && !tr.paint) addGrassWear(scene, tr, RG);   // (a painted circuit has no grass inside the barriers)
 
   // start / finish chequered line
   const cc = makeCanvas(128, 32), c2 = cc.getContext('2d');
