@@ -4904,8 +4904,7 @@ function carGeometry(q, nd) {
     { z: -0.7, y: 0.735, w: 0.19 + d, ht: 0.18 + d, hb: 0.37 + d, et: 2.1, eb: 3.2 },
     { z: -1.05, y: 0.63, w: 0.18 + d, ht: 0.18 + d, hb: 0.32 + d, et: 2.3, eb: 3.4 },
     { z: -1.45, y: 0.54, w: 0.135 + d, ht: 0.15 + d, hb: 0.25 + d, et: 2.4, eb: 3.2 },
-    { z: -1.85, y: 0.49, w: 0.095 + d, ht: 0.11 + d, hb: 0.19 + d, et: 2.4, eb: 2.8 },
-    { z: -2.15, y: 0.475, w: 0.06 + d, ht: 0.075 + d, hb: 0.15 + d, et: 2.4, eb: 2.6 },
+    { z: -1.84, y: 0.49, w: 0.095 + d, ht: 0.11 + d, hb: 0.19 + d, et: 2.4, eb: 2.8 },
   ], 6);
   const e1 = loftBody(ecKeys(0), { radial: 44, parts: [[0, 0.14, 'c'], [0.14, 0.86, 'p'], [0.86, 1, 'c']], capF: true, capB: true });
   P.carbon.push(e1.c, e1.capB); P.paint.push(e1.p, e1.capF);
@@ -4942,8 +4941,6 @@ function carGeometry(q, nd) {
   }
   // small shark fin along the spine
   P.paint.push(plateGeo(shapePts([['M', -0.6, 0.92], ['L', -1.55, 0.66], ['L', -1.66, 0.69], ['Q', -1.1, 0.86, -0.6, 0.95]], 8), 0.01, 0));
-  // cooling outlet at the back of the spine
-  { const co = loftBody([{ z: -1.62, y: 0.6, w: 0.07, ht: 0.03, hb: 0.03, et: 2.5, eb: 2.5 }, { z: -1.64, y: 0.6, w: 0.075, ht: 0.035, hb: 0.035, et: 2.5, eb: 2.5 }], { radial: 20, capB: true }); P.dark.push(co.capB); }
 
   // ---- sidepods (custom section, not a superellipse): flat top with a crisp outer edge, short outer face, then a deep
   //      concave undercut that sweeps in to the floor; inlet set high and forward, steep downwash ramp, coke bottle ----
@@ -5044,34 +5041,53 @@ function carGeometry(q, nd) {
 
   // ---- gearbox / rear crash structure (rain light at its end) ----
   { const cs = loftBody(smoothKeys([
-      { z: -1.95, y: 0.37, w: 0.085, ht: 0.09, hb: 0.09, et: 3, eb: 3 }, { z: -2.3, y: 0.36, w: 0.07, ht: 0.08, hb: 0.075, et: 4, eb: 4 }, { z: -2.45, y: 0.36, w: 0.07, ht: 0.075, hb: 0.072, et: 6, eb: 6 },
+      { z: -1.95, y: 0.37, w: 0.085, ht: 0.065, hb: 0.09, et: 3, eb: 3 }, { z: -2.3, y: 0.36, w: 0.07, ht: 0.075, hb: 0.075, et: 4, eb: 4 }, { z: -2.45, y: 0.36, w: 0.07, ht: 0.075, hb: 0.072, et: 6, eb: 6 },
     ], 3), { radial: 24, capB: true }); P.carbon.push(cs.all, cs.capB); }
-  // rear bodywork: the sidepods end in two muscular shoulders either side of the spine, each cut off in a big dark cooling
-  // outlet; between the two outlets the exhaust comes out of the cavity
+  // rear bodywork (2026 cars seen from behind): the sidepods and the spine end in one wide body cut off in a big dark cooling
+  // outlet. Each half of the mouth is arched on top and nearly flat underneath with a tighter lower outer corner; the spine
+  // comes down between the halves as a narrow blade and the exhaust comes out of the middle of the same cavity. Thin lip.
   {
-    const ring = (k, n) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), up = s >= 0, e = up ? k.et : k.eb;
-      o.push([(k.x || 0) + k.w * Math.sign(c) * Math.pow(Math.abs(c), 2 / e), k.y + (up ? k.ht : k.hb) * Math.sign(s) * Math.pow(Math.abs(s), 2 / e)]); } return o; };
-    for (const s of [-1, 1]) {
-      const SH = [
-        { z: -1.3, x: s * 0.165, y: 0.5, w: 0.15, ht: 0.11, hb: 0.14, et: 2.4, eb: 2.8 },
-        { z: -1.6, x: s * 0.175, y: 0.505, w: 0.158, ht: 0.12, hb: 0.15, et: 2.4, eb: 2.8 },
-        { z: -1.88, x: s * 0.172, y: 0.495, w: 0.15, ht: 0.112, hb: 0.14, et: 2.5, eb: 2.9 },
-        { z: -2.1, x: s * 0.165, y: 0.485, w: 0.14, ht: 0.102, hb: 0.125, et: 2.6, eb: 3 },
-      ];
-      const sh = loftBody(smoothKeys(SH, 4), { radial: 36, parts: [[0, 0.12, 'c'], [0.12, 0.88, 'p'], [0.88, 1, 'c']] });
-      P.carbon.push(sh.c); P.paint.push(sh.p);
-      const E = SH[SH.length - 1], I = { z: E.z, x: s * 0.163, y: 0.48, w: 0.115, ht: 0.074, hb: 0.094, et: 2.6, eb: 3 };
-      const N = Math.max(14, Math.round(40 * CAR_Q)), A = ring(E, N), B = ring(I, N), ps = [], ix = [];
-      for (let i = 0; i < N; i++) ps.push(A[i][0], A[i][1], E.z, B[i][0], B[i][1], E.z);
-      for (let i = 0; i < N; i++) { const a = i * 2, b = a + 1, c = ((i + 1) % N) * 2, d = c + 1; ix.push(a, b, c, b, d, c); }
-      const fr = new THREE.BufferGeometry(); fr.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); fr.setIndex(ix); fr.computeVertexNormals(); P.paint.push(fr);
-      // the outlet: a deep dark recess with a back wall
-      const ca = loftBody([I, Object.assign({}, I, { z: E.z + 0.16, w: 0.09, ht: 0.06, hb: 0.075 })], { radial: 36, capB: true }); P.hole.push(ca.all, ca.capB);
-    }
-    // exhaust: a bigger pipe out of the back wall of the cavity, reaching back past the wing pylons, with a rolled lip and a dark bore
-    const ex = new THREE.CylinderGeometry(0.06, 0.062, 0.4, 24, 1, true); ex.rotateX(Math.PI / 2); ex.translate(0, 0.497, -2.19); P.metal.push(ex);
-    const lip = new THREE.TorusGeometry(0.06, 0.008, 6, 24); lip.translate(0, 0.497, -2.39); P.metal.push(lip);
-    const bore = new THREE.CircleGeometry(0.055, 24); bore.rotateY(Math.PI); bore.translate(0, 0.497, -2.35); P.dark.push(bore);
+    const ZE = -2.0, DEPTH = 0.14, S = Math.max(2, Math.round(4 * CAR_Q));
+    // half outline (x >= 0): from the bottom centre along the nearly flat floor, rising a little to the rounded lower outer corner,
+    // up the outer side, over a broad arch whose top sits halfway out, and down into the gully beside the spine. LOBE is that
+    // shape in units of the half width and of the height from the floor to the top of the arch
+    const LOBE = [[0, 0], [0.5, 0.02], [0.8, 0.11], [0.97, 0.27], [1, 0.47], [0.94, 0.72], [0.81, 0.91], [0.63, 1], [0.43, 0.99], [0.27, 0.91]];
+    const lobe = (X, Yb, Yt) => LOBE.map(([u, v]) => [u * X, Yb + v * (Yt - Yb)]);
+    const half = (X, Yb, Yt, Ys) => lobe(X, Yb, Yt).concat([[0.05, Ys - 0.03], [0.032, Ys - 0.012], [0.016, Ys - 0.003], [0, Ys]]);
+    const full = h => h.concat(h.slice(1, -1).reverse().map(p => [-p[0], p[1]]));
+    const ringPts = keys => { const n = keys.length, o = [];
+      for (let i = 0; i < n; i++) { const p0 = keys[(i + n - 1) % n], p1 = keys[i], p2 = keys[(i + 1) % n], p3 = keys[(i + 2) % n];
+        for (let k = 0; k < S; k++) { const t = k / S, t2 = t * t, t3 = t2 * t;
+          o.push([0, 1].map(c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); } }
+      return o; };
+    // strip between two rings (same point count); carbon on the underside (outline segments 0, 1, 24, 25)
+    const strip = (rows, under) => { const M = rows[0][0].length, ps = [], pi = [], ci = [];
+      for (const [r, z] of rows) for (const q of r) ps.push(q[0], q[1], z);
+      for (let k = 0; k < rows.length - 1; k++) for (let j = 0; j < M; j++) { const a = k * M + j, b = k * M + (j + 1) % M, c = a + M, d = b + M, sg = Math.floor(j / S);
+        (under && (sg < 2 || sg > 23) ? ci : pi).push(a, b, c, b, d, c); }
+      const mk = ix => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+      return { p: mk(pi), c: ci.length ? mk(ci) : null }; };
+    const ST = [
+      { z: -1.0, X: 0.25, Yb: 0.42, Yt: 0.55, Ys: 0.6 },
+      { z: -1.3, X: 0.3, Yb: 0.38, Yt: 0.61, Ys: 0.635 },
+      { z: -1.6, X: 0.33, Yb: 0.372, Yt: 0.635, Ys: 0.645 },
+      { z: -1.85, X: 0.318, Yb: 0.39, Yt: 0.632, Ys: 0.635 },
+      { z: ZE, X: 0.302, Yb: 0.403, Yt: 0.627, Ys: 0.625 },
+    ];
+    const rows = smoothKeys(ST, 4).map(k => [ringPts(full(half(k.X, k.Yb, k.Yt, k.Ys))), k.z]);
+    const body = strip(rows, true); P.paint.push(body.p); P.carbon.push(body.c);
+    // the mouth: arches, flat floor, the spine blade ending just over the exhaust
+    const MO = full(lobe(0.29, 0.415, 0.615).concat([[0.052, 0.583], [0.03, 0.579], [0.016, 0.577], [0, 0.576]]));
+    const mouth = ringPts(MO), back = mouth.map(q => [q[0] * 0.8, 0.5 + (q[1] - 0.5) * 0.78]);
+    P.paint.push(strip([[rows[rows.length - 1][0], ZE], [mouth, ZE]]).p);   // the lip
+    P.hole.push(strip([[mouth, ZE], [back, ZE + DEPTH]]).p);                  // the recess
+    { const ps = [0, 0.5, ZE + DEPTH], ix = [], M = back.length; for (const q of back) ps.push(q[0], q[1], ZE + DEPTH);
+      for (let j = 0; j < M; j++) ix.push(0, 1 + j, 1 + (j + 1) % M);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setIndex(ix); g.computeVertexNormals(); P.hole.push(g); }
+    // exhaust: out of the back wall of the cavity, through the middle of the mouth and back past the wing pylons; rolled lip, dark bore
+    const ex = new THREE.CylinderGeometry(0.06, 0.06, 0.53, 24, 1, true); ex.rotateX(Math.PI / 2); ex.translate(0, 0.505, -2.125); P.metal.push(ex);
+    const lip = new THREE.TorusGeometry(0.06, 0.008, 6, 24); lip.translate(0, 0.505, -2.39); P.metal.push(lip);
+    const bore = new THREE.CircleGeometry(0.055, 24); bore.rotateY(Math.PI); bore.translate(0, 0.505, -2.35); P.dark.push(bore);
   }
 
   // ---- front wing: thin elements in a cascade (main plane + second element fixed, two active flaps on top), flat neutral
@@ -5127,7 +5143,7 @@ function carGeometry(q, nd) {
     W([0.12, 0.47, 1.82], [0.63, 0.52, 1.58]); W([0.17, 0.57, 1.34], [0.63, 0.52, 1.58]);
     W([0.65, 0.21, 1.62], [0.16, 0.54, 1.46], 0.034); W([0.13, 0.36, 1.8], [0.65, 0.34, 1.73], 0.034);
     W([0.14, 0.2, -1.42], [0.58, 0.18, -1.8]); W([0.09, 0.24, -2.1], [0.58, 0.18, -1.8]);
-    W([0.33, 0.5, -1.55], [0.57, 0.53, -1.82]); W([0.31, 0.49, -2.05], [0.57, 0.53, -1.82]);   // upper arms end on the side of the rear bodywork
+    W([0.31, 0.45, -1.55], [0.57, 0.53, -1.82]); W([0.285, 0.45, -1.95], [0.57, 0.53, -1.82]);   // upper arms end on the side of the rear bodywork
     W([0.56, 0.5, -1.86], [0.16, 0.2, -1.95], 0.034); W([0.09, 0.31, -2.08], [0.58, 0.32, -1.98], 0.034);
     // driveshaft
     const ds = new THREE.CylinderGeometry(0.028, 0.028, 0.46, 10); ds.rotateZ(Math.PI / 2); ds.translate(s * 0.34, 0.345, -1.8); P.metal.push(ds);
@@ -5141,7 +5157,6 @@ function carGeometry(q, nd) {
   CAR_SHARED[key] = geo; return geo;
   } finally { CAR_Q = 1; }
 }
-
 // opts.lod: also build a light version of the body, shown when the car is far away (rivals); car.setDetail(near) switches
 function buildCar(hex, opts) {
   const S = carShared(), G = carGeometry(1);
@@ -5297,7 +5312,7 @@ const LIVERIES = {
     name: 'Azul · 3', paint: 0x1b2442, matte: true, accent: 0xd31f2d,
     decals: [
       { tex: 'nose', p: [0, 0.21, 2.78], n: [0, 0.3, 1], up: [0, 1, 0], w: 0.16, h: 0.13, d: 0.3, facing: -1 },
-      { tex: 'x_redbull', p: [0.3, 0.74, -1.05], n: [1, 0.3, 0], up: [0, 1, 0], w: 1.3, h: 0.535, d: 0.5, mirror: true },
+      { tex: 'x_redbull', p: [0.19, 0.72, -0.85], n: [1, 0.12, 0], up: [0, 1, 0.2], w: 0.52, h: 0.214, d: 0.12, mirror: true },
       { tex: 'x_redbull', p: [0, 0.455, 2.0], n: [0, 1, 0.15], up: [0, 0, 1], w: 0.3, h: 0.124, d: 0.15 },
       { tex: 'num:3:#ffffff:#d31f2d', p: [0, 0.36, 2.36], n: [0, 1, 0.35], up: [0, 0, -1], w: 0.3, h: 0.19, d: 0.2 },
       { tex: 'x_oracle_w', p: [0.745, 0.55, 0.05], n: [1, 0, 0], up: [0, 1, 0], w: 0.9, h: 0.117, d: 0.2, mirror: true },
@@ -5312,7 +5327,7 @@ const LIVERIES = {
   ROJO: {   // red car: red with white details, HP, Shell and Santander, number 44
     name: 'Rojo · 44', paint: 0xd0101c, matte: false, accent: 0xf4f5f7,
     decals: [
-      { tex: 'x_hp_w', p: [0.3, 0.76, -1.05], n: [1, 0.3, 0], up: [0, 1, 0], w: 0.56, h: 0.56, d: 0.5, mirror: true },
+      { tex: 'x_hp_w', p: [0.19, 0.72, -0.83], n: [1, 0.12, 0], up: [0, 1, 0.2], w: 0.2, h: 0.2, d: 0.12, mirror: true },
       { tex: 'x_santander_w', p: [0.745, 0.55, 0.05], n: [1, 0, 0], up: [0, 1, 0], w: 0.8, h: 0.143, d: 0.2, mirror: true },
       { tex: 'x_santander_w', p: [0, 0.981, -2.499], n: [0, -0.765, -0.644], up: [0, 0.644, -0.765], w: 0.56, h: 0.1, d: 0.018, flap: true },
       { tex: 'x_shell', p: [0.17, 0.42, 1.55], n: [1, 0.6, 0], up: [0, 1, 0.15], w: 0.17, h: 0.158, mirror: true },
@@ -5332,7 +5347,7 @@ const LIVERIES = {
       { tex: 'x_alpine_navy', p: [0, 0.27, 2.68], n: [0, 1, 0.3], up: [0, 0, -1], w: 0.17, h: 0.09, d: 0.2, over: true },
       { tex: 'solid:#ff6fbf', p: [0.745, 0.56, 0.5], n: [1, 0, 0], up: [0, 1, 0], w: 0.26, h: 0.3, d: 0.2, mirror: true },
       { tex: 'x_msc_w', p: [0.745, 0.55, -0.02], n: [1, 0, 0], up: [0, 1, 0], w: 0.5, h: 0.169, d: 0.2, mirror: true },
-      { tex: 'x_alpine_w', p: [0.3, 0.78, -1.0], n: [1, 0.3, 0], up: [0, 1, 0], w: 0.72, h: 0.384, d: 0.5, mirror: true },
+      { tex: 'x_alpine_w', p: [0.19, 0.72, -0.85], n: [1, 0.12, 0], up: [0, 1, 0.2], w: 0.38, h: 0.203, d: 0.12, mirror: true },
       { tex: 'x_alpine_txt', p: [0, 0.981, -2.499], n: [0, -0.765, -0.644], up: [0, 0.644, -0.765], w: 0.828, h: 0.072, d: 0.018, flap: true },
       { tex: 'num:43:#14213f:#ffffff:#ff6fbf', p: [0.565, 0.83, -2.33], n: [1, -0.2, 0], up: [0, 1, 0], w: 0.5, h: 0.31, d: 0.2, mirror: true, outer: true, layers: ['paint', 'dark', 'carbon'] },
       { tex: 'solid:#ff6fbf', p: [0.985, 0.2, 2.5], n: [1, 0, 0], up: [0, 1, 0], w: 0.62, h: 0.36, d: 0.08, mirror: true, outer: true },
