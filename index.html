@@ -5025,7 +5025,8 @@ function carGeometry(q, nd) {
     const mm = new THREE.Matrix4().makeTranslation(s * MI.x, 0, 0.61 + MI.z).multiply(new THREE.Matrix4().makeRotationY(s * MI.toe));
     for (const g of [mh.all, mh.capF, mh.capB]) g.applyMatrix4(mm);
     P.paint.push(mh.all, mh.capF); (nd ? P.dark : P.metal).push(mh.capB);
-    if (!nd) P.carbon.push(strutGeo([s * 0.5, 0.66, 0.66], [s * 0.56, 0.765, 0.62], 0.04, 0.012), strutGeo([s * 0.3, 0.69, 0.64], [s * 0.51, 0.78, 0.6], 0.03, 0.012));
+    // the two stalks stand on the top of the pod, behind the inlet lip (the pod starts at z 0.62), leaning forward up to the mirror
+    if (!nd) P.carbon.push(strutGeo([s * 0.52, 0.655, 0.5], [s * 0.56, 0.765, 0.6], 0.04, 0.012), strutGeo([s * 0.37, 0.665, 0.53], [s * 0.51, 0.778, 0.59], 0.03, 0.012));
     else P.carbon.push(strutGeo([s * 0.272, 0.585, 0.6], [s * (MI.x - 0.05), MI.y - 0.01, 0.61 + MI.z], 0.035, 0.012), strutGeo([s * 0.42, 0.56, 0.74], [s * (MI.x - 0.01), MI.y - 0.02, 0.62 + MI.z], 0.025, 0.01));
     // 2026 floor board: rooted at the front of the floor under the pod, a tall vertical trailing post, the board's top edge
     // falling toward the front, and a cascade of thin slats under it that run forward and down to a small foot plate
@@ -5142,9 +5143,7 @@ function carGeometry(q, nd) {
     for (const s of [-1, 1]) {
       // endplate: flat panel, straight front edge, rounded top corner, the lower rear corner cut away
       const ep = shapePts([['M', -2.06, 0.62], ['L', -2.06, 0.98], ['Q', -2.06, 1.03, -2.12, 1.03], ['L', -2.54, 1.03], ['Q', -2.585, 1.03, -2.585, 0.98], ['L', -2.585, 0.78], ['Q', -2.585, 0.72, -2.5, 0.68], ['L', -2.2, 0.56], ['Q', -2.08, 0.54, -2.06, 0.62]], 8);
-      P.paint.push(plateGeo(ep, 0.016, s * 0.558, true));
-      // louvres cut in the top front corner of the endplate
-      for (let i = 0; i < 4; i++) { const y = 0.99 - i * 0.032, lv = new THREE.PlaneGeometry(0.11, 0.01); lv.rotateY(Math.PI / 2); lv.translate(s * (0.558 + s * 0.0095), y, -2.15 - i * 0.004); P.dark.push(lv); }
+      P.paint.push(plateGeo(ep, 0.012, s * 0.558, true));
       // swan-neck pylon: rises from the gearbox and hooks over the main plane's top
       P.carbon.push(plateGeo(shapePts([['M', -2.18, 0.42], ['L', -2.32, 0.44], ['Q', -2.36, 0.72, -2.28, 0.86], ['Q', -2.2, 0.9, -2.1, 0.84], ['L', -2.12, 0.815], ['Q', -2.2, 0.845, -2.25, 0.8], ['Q', -2.28, 0.66, -2.18, 0.42]], 8), 0.016, s * 0.078));
     }
@@ -5217,18 +5216,42 @@ function buildCar(hex, opts) {
   const ledOn = new THREE.Mesh(S.ledGeo, S.ledOnMat); ledOn.position.set(0, 0.36, -2.458); ledOn.renderOrder = 6; grp.add(ledOn); lit.push(ledOn);
   const g0 = new THREE.Sprite(S.glowMat); g0.position.set(0, 0.36, -2.565); g0.scale.set(0.6, 0.9, 1); g0.renderOrder = 7; grp.add(g0); lit.push(g0);
   for (const s of [-1, 1]) {
-    const so = new THREE.Mesh(S.stripGeo, S.stripOffMat); so.position.set(s * 0.558, 0.88, -2.597); grp.add(so);
-    const sn = new THREE.Mesh(S.stripGeo, S.stripOnMat); sn.position.set(s * 0.558, 0.88, -2.6); grp.add(sn); lit.push(sn);
+    const so = new THREE.Mesh(S.stripGeo, S.stripOffMat); so.position.set(s * 0.558, 0.88, -2.595); grp.add(so);
+    const sn = new THREE.Mesh(S.stripGeo, S.stripOnMat); sn.position.set(s * 0.558, 0.88, -2.598); grp.add(sn); lit.push(sn);
     const gs = new THREE.Sprite(S.glowMat); gs.position.set(s * 0.558, 0.88, -2.66); gs.scale.set(0.16, 0.42, 1); gs.renderOrder = 7; grp.add(gs); lit.push(gs);
   }
   const gg = new THREE.Mesh(S.groundGlowGeo, S.groundGlowMat); gg.position.set(0, 0.06, -3.115); gg.renderOrder = 5; gg.userData.op0 = 0.45; grp.add(gg); lit.push(gg);
   for (const o of lit) o.visible = false;
   const car = { group: grp, wheels, steerers, materials: [paint, accent], paint, accent, body: [mPaint, mAccent, mCarbon, mDark], blob, helmet: null, lit, lightsOn: false, detail: true, drs, drsK: 0 };
   car.setDRS = k => { if (k !== car.drsK) { car.drsK = k; drs.rotation.x = DRS_OPEN * k; fw.rotation.x = FW_OPEN * k; } };
+  // backfire: a sharp burst of flame out of the exhaust (my car: into top gear, and after three quick downshifts); four see-through
+  // glows in a row behind the tip, full size at once, stretching back and fading in FIRE_T; made the first time it is used, so the
+  // rivals and the ghost carry nothing
+  car.backfire = () => {
+    if (!car.fire) {
+      const m = new THREE.SpriteMaterial({ map: S.flameTex || (S.flameTex = flameTex()), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      car.fire = { m, t: 0, r: 1, s: [0, 1, 2, 3].map(() => { const sp = new THREE.Sprite(m); sp.renderOrder = 8; sp.visible = false; grp.add(sp); return sp; }) };
+    }
+    car.fire.t = FIRE_T; car.fire.r = 0.85 + Math.random() * 0.35;
+  };
+  car.updateFire = dt => {
+    const F = car.fire; if (!F || F.t <= 0) return;
+    F.t = Math.max(0, F.t - dt); const u = 1 - F.t / FIRE_T, on = F.t > 0;
+    F.m.opacity = Math.min(1, (1 - u) * 2.5);
+    F.s.forEach((sp, k) => { sp.visible = on; const sc = (0.36 - k * 0.065) * F.r * (0.85 + 0.45 * Math.sqrt(u)) * (0.85 + 0.3 * Math.random());
+      sp.scale.set(sc, sc * 0.85, 1); sp.position.set((Math.random() - 0.5) * 0.025, 0.505 + (Math.random() - 0.5) * 0.025, -2.43 - (k + 0.8) * (0.07 + 0.13 * u)); });
+  };
   const byKey = { paint: mPaint, accent: mAccent, carbon: mCarbon, dark: mDark, visor: mVisor, metal: mMetal, suit: mSuit, gold: mGold, helmet: mHelmet, hvisor: mHVisor, ers: mErs, hole: mHole };
   car.setCockpitBody = on => { car.cockpitOn = on; const g = on ? carGeometry(1, true) : G; for (const k in byKey) { const geo = g[k] || G[k]; if (geo) byKey[k].geometry = geo; byKey[k].visible = !!g[k]; } mHelmetOv.visible = !on && !!G.helmet; for (const m of car.liveryParts || []) m.visible = !on; };
   car.setDetail = near => { if (!lo.length || near === car.detail) return; car.detail = near; for (const m of hi) m.visible = near && m.geometry.attributes.position !== undefined; for (const m of lo) m.visible = !near && m.geometry.attributes.position !== undefined; for (const t of tyres) t.geometry = near ? S.tyreGeo : S.tyreGeoLo; };
   return car;
+}
+const FIRE_T = 0.11;   // seconds a backfire lasts
+// the backfire glow: white-yellow core, orange, a red edge that fades out
+function flameTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,252,225,1)'); gr.addColorStop(0.22, 'rgba(255,214,110,0.95)'); gr.addColorStop(0.5, 'rgba(255,120,30,0.55)'); gr.addColorStop(0.78, 'rgba(200,40,10,0.18)'); gr.addColorStop(1, 'rgba(120,20,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; return tx;
 }
 // ---------- DRS (drawn only: the physics does not change, so lap times stay comparable) ----------
 // Zones: every straight of at least 220 m (radius over 400 m), from 30 m after it starts to 25 m before it ends.
@@ -6720,8 +6743,10 @@ function updateGhost(dt) {
   const nr = nearestAny(x, z, GHOST.ti); GHOST.ti = nr.i;
   poseOnTrack(car.group, x, z, h, nr, 0, 0); car.group.visible = true;
   const sp = Math.hypot(at(i + 1, 0) - at(i, 0), at(i + 1, 1) - at(i, 1)) / GHOST_DT; GHOST.spin += sp * dt / 0.35; car.wheels.forEach(w => w.rotation.x = GHOST.spin);
-  // see-through (the user's choice: the original look, a little fainter); it only fades more when it passes through the camera
-  const dc = camera.position.distanceTo(car.group.position), op = GHOST_OP * Math.min(1, Math.max(0.2, (dc - 1.5) / 4));
+  // see-through (the user's choice: the original look, a little fainter); it fades more when it passes through the camera, and
+  // close to my car (within 10 m, down to a third of it when they overlap), so the two are not confused when running together
+  const dc = camera.position.distanceTo(car.group.position), dm = Math.hypot(x - mine.group.position.x, z - mine.group.position.z);
+  const op = GHOST_OP * Math.min(1, Math.max(0.2, (dc - 1.5) / 4), 0.35 + 0.65 * Math.min(1, Math.max(0, (dm - 2) / 8)));
   for (const m of GHOST.mats) m.opacity = op;
 }
 function colorCss(i) { return '#' + new THREE.Color(CAR_COLORS[i % CAR_COLORS.length].hex).getHexString(); }
@@ -7640,14 +7665,19 @@ function frame(dt, now) {
     G.acc += dt;
     const inp = (G.mode === 'ended' || G.focusLost || G.exitAsk || turnAsk()) ? { up: 0, down: 0, left: 0, right: 0 } : input();
     sim._rev = inp.up; G.inp = inp;
-    let maxImpact = 0, shifted = 0;
+    let maxImpact = 0, shifted = 0, bang = 0;
     while (G.acc >= STEP) {
       const sPrev = sim.s; sim.step(STEP, inp, track);
       if (G.mode === 'racing') { const ev = timer.update(sPrev, sim.s, G.t, STEP); for (const e of ev) onTimerEvent(e); if (timer.state === 'lap') ghostRecordStep(G.t + STEP - timer.lapStart); }
-      maxImpact = Math.max(maxImpact, sim.impact); if (sim.shifted > 0) shifted = 1;
+      maxImpact = Math.max(maxImpact, sim.impact);
+      // backfire (a burst of flame out of the exhaust with a bang): on the shift into top gear, and on the third downshift in a row
+      // (within 2 s, braking hard; downshifts closer than 0.1 s, as when the car stops against a wall, count as one)
+      if (sim.shifted > 0) { shifted = 1; if (sim.gear === PH.gearTop.length) bang = 1; }
+      else if (sim.shifted < 0 && G.t - (G.downS || -9) > 0.1) { G.downs = (G.t - G.downS < 2 ? G.downs : 0) + 1; G.downS = G.t; if (G.downs >= 3) { G.downs = 0; bang = 1; } }
       G.t += STEP; G.acc -= STEP;
     }
     sim.impact = maxImpact; sim.shifted = shifted;
+    if (bang && G.mode === 'racing') { mine.backfire(); if (audio.engineReady === 'worklet') audio.eng.port.postMessage({ pop: 5 }); }
     if (maxImpact > 2) G.shakeKick = Math.min(1, maxImpact * 0.06);
     audio.update(sim, G.mode !== 'ended', dt); G.carSound = true;
     if (timer.back > 25 && G.mode === 'racing') banner('Sentido contrario', 400);
@@ -7677,6 +7707,7 @@ function frame(dt, now) {
     updateCarLights(mine, stopped || (!inp.up && !inp.down), now / 1000);
     updateCarDRS(mine, G.mode === 'racing' && drsZones(track)[sim.ti] === 1 && sim.vl > 42 && inp.up && !inp.down, dt);
     if (G.mode === 'racing') checkSparks();
+    mine.updateFire(dt);
     if (G.cockpit && cockpit) cockpit.update(dt, sim, G.inp || {});
   }
   sparks.update(dt);
