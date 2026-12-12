@@ -4723,6 +4723,7 @@ function carShared() {
   S.metal = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.35, metalness: 0.8, envMap: S.env || null, envMapIntensity: 0.35 });
   S.suit = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.8 });
   S.ersMat = new THREE.MeshBasicMaterial({ color: 0x3dff6e, toneMapped: false });
+  S.holeMat = new THREE.MeshBasicMaterial({ color: 0x020203, side: THREE.DoubleSide });   // deep openings (cooling outlets): unlit black
   S.gold = new THREE.MeshPhysicalMaterial({ color: 0xf2a91c, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide });
   for (const k of ['tyreMat', 'rimMat', 'stripeMat', 'hvisorMat', 'rimInMat', 'carbon', 'dark', 'visor', 'metal', 'suit', 'gold']) S[k].color.convertSRGBToLinear();
   // soft contact shadow under the car (car silhouette, blurred)
@@ -4759,7 +4760,7 @@ function carShared() {
   S.glowMat = new THREE.SpriteMaterial({ map: S.glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   S.groundGlowMat = new THREE.MeshBasicMaterial({ map: S.glowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
   S.ledGeo = new THREE.PlaneGeometry(0.14, 0.14); S.ledGeo.rotateY(Math.PI); S.ledGeo.userData.shared = true;
-  S.stripGeo = new THREE.PlaneGeometry(0.016, 0.2); S.stripGeo.rotateY(Math.PI); S.stripGeo.userData.shared = true;
+  S.stripGeo = new THREE.PlaneGeometry(0.016, 0.26); S.stripGeo.rotateY(Math.PI); S.stripGeo.userData.shared = true;
   S.groundGlowGeo = new THREE.PlaneGeometry(1.5, 2.2); S.groundGlowGeo.rotateX(-Math.PI / 2); S.groundGlowGeo.userData.shared = true;
   S.ready = true; return S;
 }
@@ -4815,7 +4816,7 @@ function carGeometry(q, nd) {
   CAR_Q = q;
   try {
   // flapC/flapA: rear wing flaps (hang from DRS_PIVOT); fwC/fwA: front wing flaps (hang from FW_PIVOT)
-  const P = { paint: [], accent: [], gold: [], carbon: [], dark: [], visor: [], metal: [], suit: [], flapC: [], flapA: [], fwC: [], fwA: [], helmet: [], hvisor: [], ers: [] };
+  const P = { paint: [], accent: [], gold: [], carbon: [], dark: [], visor: [], metal: [], suit: [], flapC: [], flapA: [], fwC: [], fwA: [], helmet: [], hvisor: [], ers: [], hole: [] };
   const mirrorX = g => { const m = g.clone(); m.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const ix = m.index ? m.index.array : null; if (ix) for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } m.computeVertexNormals(); return m; };
   const both = (list, g) => { list.push(g, mirrorX(g)); };
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -5041,12 +5042,37 @@ function carGeometry(q, nd) {
     for (const x of [-0.28, -0.11, 0.11, 0.28]) P.carbon.push(plateGeo([[-1.5, 0.06], [-2.2, 0.06], [-2.2, 0.33], [-1.85, 0.18], [-1.5, 0.09]], 0.008, x));
   }
 
-  // ---- gearbox / rear crash structure (rain light at its end) and a slim central exhaust ----
+  // ---- gearbox / rear crash structure (rain light at its end) ----
   { const cs = loftBody(smoothKeys([
-      { z: -1.95, y: 0.37, w: 0.085, ht: 0.09, hb: 0.09, et: 3, eb: 3 }, { z: -2.3, y: 0.36, w: 0.07, ht: 0.08, hb: 0.075, et: 4, eb: 4 }, { z: -2.585, y: 0.36, w: 0.07, ht: 0.075, hb: 0.072, et: 6, eb: 6 },
+      { z: -1.95, y: 0.37, w: 0.085, ht: 0.09, hb: 0.09, et: 3, eb: 3 }, { z: -2.3, y: 0.36, w: 0.07, ht: 0.08, hb: 0.075, et: 4, eb: 4 }, { z: -2.45, y: 0.36, w: 0.07, ht: 0.075, hb: 0.072, et: 6, eb: 6 },
     ], 3), { radial: 24, capB: true }); P.carbon.push(cs.all, cs.capB); }
-  { const ex = new THREE.CylinderGeometry(0.048, 0.044, 0.2, 18, 1, true); ex.rotateX(Math.PI / 2); ex.translate(0, 0.5, -2.43); P.metal.push(ex);
-    const ei = new THREE.CircleGeometry(0.044, 18); ei.rotateY(Math.PI); ei.translate(0, 0.5, -2.528); P.dark.push(ei); }
+  // rear bodywork: the sidepods end in two muscular shoulders either side of the spine, each cut off in a big dark cooling
+  // outlet; between the two outlets the exhaust comes out of the cavity
+  {
+    const ring = (k, n) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), up = s >= 0, e = up ? k.et : k.eb;
+      o.push([(k.x || 0) + k.w * Math.sign(c) * Math.pow(Math.abs(c), 2 / e), k.y + (up ? k.ht : k.hb) * Math.sign(s) * Math.pow(Math.abs(s), 2 / e)]); } return o; };
+    for (const s of [-1, 1]) {
+      const SH = [
+        { z: -1.3, x: s * 0.165, y: 0.5, w: 0.15, ht: 0.11, hb: 0.14, et: 2.4, eb: 2.8 },
+        { z: -1.6, x: s * 0.175, y: 0.505, w: 0.158, ht: 0.12, hb: 0.15, et: 2.4, eb: 2.8 },
+        { z: -1.88, x: s * 0.172, y: 0.495, w: 0.15, ht: 0.112, hb: 0.14, et: 2.5, eb: 2.9 },
+        { z: -2.1, x: s * 0.165, y: 0.485, w: 0.14, ht: 0.102, hb: 0.125, et: 2.6, eb: 3 },
+      ];
+      const sh = loftBody(smoothKeys(SH, 4), { radial: 36, parts: [[0, 0.12, 'c'], [0.12, 0.88, 'p'], [0.88, 1, 'c']] });
+      P.carbon.push(sh.c); P.paint.push(sh.p);
+      const E = SH[SH.length - 1], I = { z: E.z, x: s * 0.163, y: 0.48, w: 0.115, ht: 0.074, hb: 0.094, et: 2.6, eb: 3 };
+      const N = Math.max(14, Math.round(40 * CAR_Q)), A = ring(E, N), B = ring(I, N), ps = [], ix = [];
+      for (let i = 0; i < N; i++) ps.push(A[i][0], A[i][1], E.z, B[i][0], B[i][1], E.z);
+      for (let i = 0; i < N; i++) { const a = i * 2, b = a + 1, c = ((i + 1) % N) * 2, d = c + 1; ix.push(a, b, c, b, d, c); }
+      const fr = new THREE.BufferGeometry(); fr.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); fr.setIndex(ix); fr.computeVertexNormals(); P.paint.push(fr);
+      // the outlet: a deep dark recess with a back wall
+      const ca = loftBody([I, Object.assign({}, I, { z: E.z + 0.16, w: 0.09, ht: 0.06, hb: 0.075 })], { radial: 36, capB: true }); P.hole.push(ca.all, ca.capB);
+    }
+    // exhaust: a bigger pipe out of the back wall of the cavity, reaching back past the wing pylons, with a rolled lip and a dark bore
+    const ex = new THREE.CylinderGeometry(0.06, 0.062, 0.4, 24, 1, true); ex.rotateX(Math.PI / 2); ex.translate(0, 0.497, -2.19); P.metal.push(ex);
+    const lip = new THREE.TorusGeometry(0.06, 0.008, 6, 24); lip.translate(0, 0.497, -2.39); P.metal.push(lip);
+    const bore = new THREE.CircleGeometry(0.055, 24); bore.rotateY(Math.PI); bore.translate(0, 0.497, -2.35); P.dark.push(bore);
+  }
 
   // ---- front wing: thin elements in a cascade (main plane + second element fixed, two active flaps on top), flat neutral
   //      centre under the nose, rising toward the endplates ----
@@ -5087,11 +5113,10 @@ function carGeometry(q, nd) {
       // endplate: flat panel, straight front edge, rounded top corner, the lower rear corner cut away
       const ep = shapePts([['M', -2.06, 0.62], ['L', -2.06, 0.98], ['Q', -2.06, 1.03, -2.12, 1.03], ['L', -2.54, 1.03], ['Q', -2.585, 1.03, -2.585, 0.98], ['L', -2.585, 0.78], ['Q', -2.585, 0.72, -2.5, 0.68], ['L', -2.2, 0.56], ['Q', -2.08, 0.54, -2.06, 0.62]], 8);
       P.paint.push(plateGeo(ep, 0.016, s * 0.558, true));
-      // louvres cut in the top front corner of the endplate, and a thin gurney strip along its trailing edge
+      // louvres cut in the top front corner of the endplate
       for (let i = 0; i < 4; i++) { const y = 0.99 - i * 0.032, lv = new THREE.PlaneGeometry(0.11, 0.01); lv.rotateY(Math.PI / 2); lv.translate(s * (0.558 + s * 0.0095), y, -2.15 - i * 0.004); P.dark.push(lv); }
-      P.accent.push(plateGeo([[-2.578, 1.025], [-2.592, 1.025], [-2.592, 0.74], [-2.578, 0.74]], 0.018, s * 0.558));
       // swan-neck pylon: rises from the gearbox and hooks over the main plane's top
-      P.carbon.push(plateGeo(shapePts([['M', -2.18, 0.42], ['L', -2.32, 0.44], ['Q', -2.36, 0.72, -2.28, 0.86], ['Q', -2.2, 0.9, -2.1, 0.84], ['L', -2.12, 0.815], ['Q', -2.2, 0.845, -2.25, 0.8], ['Q', -2.28, 0.66, -2.18, 0.42]], 8), 0.016, s * 0.055));
+      P.carbon.push(plateGeo(shapePts([['M', -2.18, 0.42], ['L', -2.32, 0.44], ['Q', -2.36, 0.72, -2.28, 0.86], ['Q', -2.2, 0.9, -2.1, 0.84], ['L', -2.12, 0.815], ['Q', -2.2, 0.845, -2.25, 0.8], ['Q', -2.28, 0.66, -2.18, 0.42]], 8), 0.016, s * 0.078));
     }
   }
 
@@ -5102,8 +5127,8 @@ function carGeometry(q, nd) {
     W([0.12, 0.47, 1.82], [0.63, 0.52, 1.58]); W([0.17, 0.57, 1.34], [0.63, 0.52, 1.58]);
     W([0.65, 0.21, 1.62], [0.16, 0.54, 1.46], 0.034); W([0.13, 0.36, 1.8], [0.65, 0.34, 1.73], 0.034);
     W([0.14, 0.2, -1.42], [0.58, 0.18, -1.8]); W([0.09, 0.24, -2.1], [0.58, 0.18, -1.8]);
-    W([0.13, 0.5, -1.5], [0.57, 0.53, -1.82]); W([0.09, 0.48, -2.1], [0.57, 0.53, -1.82]);
-    W([0.56, 0.5, -1.86], [0.11, 0.24, -1.95], 0.034); W([0.09, 0.31, -2.08], [0.58, 0.32, -1.98], 0.034);
+    W([0.33, 0.5, -1.55], [0.57, 0.53, -1.82]); W([0.31, 0.49, -2.05], [0.57, 0.53, -1.82]);   // upper arms end on the side of the rear bodywork
+    W([0.56, 0.5, -1.86], [0.16, 0.2, -1.95], 0.034); W([0.09, 0.31, -2.08], [0.58, 0.32, -1.98], 0.034);
     // driveshaft
     const ds = new THREE.CylinderGeometry(0.028, 0.028, 0.46, 10); ds.rotateZ(Math.PI / 2); ds.translate(s * 0.34, 0.345, -1.8); P.metal.push(ds);
     // rear brake duct drum with a small winglet on top
@@ -5126,7 +5151,7 @@ function buildCar(hex, opts) {
   const add = (geo, mat, parent) => { const m = new THREE.Mesh(geo || new THREE.BufferGeometry(), mat); m.visible = !!geo; m.castShadow = false; m.receiveShadow = false; (parent || grp).add(m); return m; };
   const mPaint = add(G.paint, paint), mAccent = add(G.accent, accent), mCarbon = add(G.carbon, S.carbon), mDark = add(G.dark, S.dark);
   const mVisor = add(G.visor, S.visor), mMetal = add(G.metal, S.metal), mSuit = add(G.suit, S.suit), mGold = add(G.gold, S.gold);
-  const mHelmet = add(G.helmet, paint), mHelmetOv = add(G.helmet, S.helmetOvMat), mHVisor = add(G.hvisor, S.hvisorMat), mErs = add(G.ers, S.ersMat);
+  const mHelmet = add(G.helmet, paint), mHelmetOv = add(G.helmet, S.helmetOvMat), mHVisor = add(G.hvisor, S.hvisorMat), mErs = add(G.ers, S.ersMat), mHole = add(G.hole, S.holeMat);
   mHelmetOv.renderOrder = 1;
   // active aero: the rear wing's two flaps hang from DRS_PIVOT and the front wing's flaps from FW_PIVOT; car.setDRS(k) turns both (0 closed, 1 open)
   const drs = new THREE.Group(); drs.position.set(...DRS_PIVOT); grp.add(drs);
@@ -5134,7 +5159,7 @@ function buildCar(hex, opts) {
   const flapHi = [add(G.flapC, S.carbon, drs), add(G.flapA, accent, drs), add(G.fwC, S.carbon, fw), add(G.fwA, paint, fw)];
   const hi = grp.children.filter(o => o !== drs && o !== fw).concat(flapHi), lo = [];
   if (opts && opts.lod) {
-    const L = carGeometry(0.35), mats = { paint, accent, carbon: S.carbon, dark: S.dark, visor: S.visor, metal: S.metal, suit: S.suit, gold: S.gold, helmet: paint, hvisor: S.hvisorMat, ers: S.ersMat };
+    const L = carGeometry(0.35), mats = { paint, accent, carbon: S.carbon, dark: S.dark, visor: S.visor, metal: S.metal, suit: S.suit, gold: S.gold, helmet: paint, hvisor: S.hvisorMat, ers: S.ersMat, hole: S.holeMat };
     if (L.helmet) { const m = add(L.helmet, S.helmetOvMat); m.visible = false; m.renderOrder = 1; lo.push(m); }
     for (const k in mats) if (L[k]) { const m = add(L[k], mats[k]); m.visible = false; lo.push(m); }
     for (const m of [add(L.flapC, S.carbon, drs), add(L.flapA, accent, drs), add(L.fwC, S.carbon, fw), add(L.fwA, paint, fw)]) { m.visible = false; lo.push(m); }
@@ -5159,19 +5184,19 @@ function buildCar(hex, opts) {
   blob.position.y = 0.055; blob.renderOrder = 4; blob.userData.blob = true; blob.userData.op0 = 0.68; grp.add(blob);
   // rear lights: rain light on the crash structure and LED strips on the trailing edge of the wing endplates
   const lit = [];
-  const ledOff = new THREE.Mesh(S.ledGeo, S.ledOffMat); ledOff.position.set(0, 0.36, -2.589); grp.add(ledOff);
-  const ledOn = new THREE.Mesh(S.ledGeo, S.ledOnMat); ledOn.position.set(0, 0.36, -2.593); ledOn.renderOrder = 6; grp.add(ledOn); lit.push(ledOn);
-  const g0 = new THREE.Sprite(S.glowMat); g0.position.set(0, 0.36, -2.7); g0.scale.set(0.6, 0.9, 1); g0.renderOrder = 7; grp.add(g0); lit.push(g0);
+  const ledOff = new THREE.Mesh(S.ledGeo, S.ledOffMat); ledOff.position.set(0, 0.36, -2.454); grp.add(ledOff);
+  const ledOn = new THREE.Mesh(S.ledGeo, S.ledOnMat); ledOn.position.set(0, 0.36, -2.458); ledOn.renderOrder = 6; grp.add(ledOn); lit.push(ledOn);
+  const g0 = new THREE.Sprite(S.glowMat); g0.position.set(0, 0.36, -2.565); g0.scale.set(0.6, 0.9, 1); g0.renderOrder = 7; grp.add(g0); lit.push(g0);
   for (const s of [-1, 1]) {
     const so = new THREE.Mesh(S.stripGeo, S.stripOffMat); so.position.set(s * 0.558, 0.88, -2.597); grp.add(so);
     const sn = new THREE.Mesh(S.stripGeo, S.stripOnMat); sn.position.set(s * 0.558, 0.88, -2.6); grp.add(sn); lit.push(sn);
     const gs = new THREE.Sprite(S.glowMat); gs.position.set(s * 0.558, 0.88, -2.66); gs.scale.set(0.16, 0.42, 1); gs.renderOrder = 7; grp.add(gs); lit.push(gs);
   }
-  const gg = new THREE.Mesh(S.groundGlowGeo, S.groundGlowMat); gg.position.set(0, 0.06, -3.25); gg.renderOrder = 5; gg.userData.op0 = 0.45; grp.add(gg); lit.push(gg);
+  const gg = new THREE.Mesh(S.groundGlowGeo, S.groundGlowMat); gg.position.set(0, 0.06, -3.115); gg.renderOrder = 5; gg.userData.op0 = 0.45; grp.add(gg); lit.push(gg);
   for (const o of lit) o.visible = false;
   const car = { group: grp, wheels, steerers, materials: [paint, accent], paint, accent, body: [mPaint, mAccent, mCarbon, mDark], blob, helmet: null, lit, lightsOn: false, detail: true, drs, drsK: 0 };
   car.setDRS = k => { if (k !== car.drsK) { car.drsK = k; drs.rotation.x = DRS_OPEN * k; fw.rotation.x = FW_OPEN * k; } };
-  const byKey = { paint: mPaint, accent: mAccent, carbon: mCarbon, dark: mDark, visor: mVisor, metal: mMetal, suit: mSuit, gold: mGold, helmet: mHelmet, hvisor: mHVisor, ers: mErs };
+  const byKey = { paint: mPaint, accent: mAccent, carbon: mCarbon, dark: mDark, visor: mVisor, metal: mMetal, suit: mSuit, gold: mGold, helmet: mHelmet, hvisor: mHVisor, ers: mErs, hole: mHole };
   car.setCockpitBody = on => { car.cockpitOn = on; const g = on ? carGeometry(1, true) : G; for (const k in byKey) { const geo = g[k] || G[k]; if (geo) byKey[k].geometry = geo; byKey[k].visible = !!g[k]; } mHelmetOv.visible = !on && !!G.helmet; for (const m of car.liveryParts || []) m.visible = !on; };
   car.setDetail = near => { if (!lo.length || near === car.detail) return; car.detail = near; for (const m of hi) m.visible = near && m.geometry.attributes.position !== undefined; for (const m of lo) m.visible = !near && m.geometry.attributes.position !== undefined; for (const t of tyres) t.geometry = near ? S.tyreGeo : S.tyreGeoLo; };
   return car;
