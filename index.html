@@ -4855,7 +4855,7 @@ function carGeometry(q, nd) {
     const ck = shapePts([['M', 0.74, 0], ['Q', 0.62, 0.2, 0.3, 0.235], ['L', -0.12, 0.24], ['Q', -0.26, 0.24, -0.27, 0]], 10);
     const ckFull = ck.concat(ck.slice(0, -1).reverse().map(p => [p[0], -p[1]]));
     const s = new THREE.Shape(); ckFull.forEach((p, i) => i ? s.lineTo(p[1], -p[0]) : s.moveTo(p[1], -p[0]));
-    const og = new THREE.ShapeGeometry(s); og.rotateX(-Math.PI / 2); og.translate(0, 0.676, 0);
+    const og = new THREE.ShapeGeometry(s); og.rotateX(-Math.PI / 2); og.translate(0, 0.684, 0);   // just over the monocoque top
     P.dark.push(og);
     P.carbon.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ckFull.map(p => new THREE.Vector3(p[1], 0.676, p[0])), true), 60, 0.02, 8, true));
     for (const s of [-1, 1]) {
@@ -4866,8 +4866,6 @@ function carGeometry(q, nd) {
       ], 4), { radial: 16, capF: true, capB: true });
       P.carbon.push(pad.all, pad.capF, pad.capB);
     }
-    // steering wheel rim just visible over the cockpit edge
-    const sw = new THREE.TorusGeometry(0.13, 0.016, 6, 20, Math.PI); sw.rotateX(-0.35); sw.translate(0, 0.66, 0.52); P.carbon.push(sw);
   }
   // ---- driver: shoulders and helmet ----
   if (!nd) { const sh2 = new THREE.SphereGeometry(0.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); sh2.scale(1, 0.35, 0.55); sh2.translate(0, 0.676, -0.02); P.suit.push(sh2); const nk = new THREE.CylinderGeometry(0.075, 0.1, 0.09, 16); nk.translate(0, 0.72, -0.01); P.suit.push(nk); }
