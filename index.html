@@ -6243,7 +6243,8 @@ function validTime(id, d, sid) {
   if (!d || typeof d.best !== 'number' || !(d.best > 12 && d.best < 600)) return null;
   // s: that driver's best time in each sector of the session (optional, for the purple sectors)
   const sec = []; for (let k = 0; k < N_CP; k++) { const v = d.s && d.s[k]; sec.push(typeof v === 'number' && v > 1 && v < 300 ? v : null); }
-  return { id, sid, best: d.best, pb: d.best, sec, nick: cleanNick(d.nick), c: Math.abs(d.c | 0) % CAR_COLORS.length };
+  // g: the path of that best lap (for the session ghost), when it came with it
+  return { id, sid, best: d.best, pb: d.best, sec, g: typeof d.g === 'string' && d.g.length < 16000 ? d.g : null, nick: cleanNick(d.nick), c: Math.abs(d.c | 0) % CAR_COLORS.length };
 }
 function fbConfig() { if (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG) return FIREBASE_CONFIG; if (typeof firebaseConfig === 'object' && firebaseConfig) return firebaseConfig; return null; }
 function configured() { const c = fbConfig(); return !!(c && typeof c.apiKey === 'string' && c.apiKey && !/PEG/i.test(c.apiKey) && c.databaseURL); }
@@ -6374,12 +6375,14 @@ function submitTime(rec) {
   const ver = GP_LAB ? TRACK_VERSION : circuitVersion(circuitOfSession(rec.sid));
   const doc = { best: rec.best, nick, c: rec.c | 0, at: serverTimestamp() };
   if (rec.sec) { const s = {}; rec.sec.forEach((v, k) => { if (typeof v === 'number') s[k] = Math.round(v * 1000) / 1000; }); if (Object.keys(s).length) doc.s = s; }
+  if (typeof rec.g === 'string') doc.g = rec.g;   // the path of that lap, for the session ghost
   set(ref(Net.db, `t/${ver}/sessions/${rec.sid}/${Net.uid}`), doc).catch(e => console.warn('tiempo', e));
   if (ver === TRACK_VERSION && rec.pb != null && (Net.myPb === undefined || rec.pb <= Net.myPb)) set(ref(Net.db, `t/${TRACK_VERSION}/records/${Net.uid}`), { pb: rec.pb, nick, c: rec.c | 0, at: serverTimestamp() }).catch(e => console.warn('récord', e));
 }
-// all-time bests of the circuit, t/<version>/best: `lap` = the fastest lap whose path is saved (t, nick, c, at, g: the path, for
-// the ghost car) and `s0` `s1` `s2` = the best time ever of each sector (t, nick, c, at). The database rules only let a value in
-// when it is faster than the one there, and nobody can delete them. Kept here at once too (the lab has no database).
+// all-time bests of the circuit, t/<version>/best: `s0` `s1` `s2` = the best time ever of each sector (t, nick, c, at). The database
+// rules only let a value in when it is faster than the one there, and nobody can delete them. Kept here at once too (the lab has
+// no database). (`lap`, the fastest lap with its path, fed the old all-time ghost until 2026-12-12: no longer written, its time
+// still counts as a reference in histLap.)
 function submitBest(key, doc) {
   Net.best = Object.assign({}, Net.best, { [key]: Object.assign({}, doc, { at: serverNow() }) });
   if (!Net.online || !Net.uid || Net.recVersion !== TRACK_VERSION) return;
@@ -6601,11 +6604,12 @@ function fmtClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function myName() { return G.nick || (Net.me && Net.me.name) || 'Vos'; }
 
-// ===================== ghost car (key Z): the fastest lap ever saved on the circuit, replayed as a see-through car =====================
-// While I drive, every physics step of the lap is noted (time, x, z, heading). When a lap is faster than the fastest saved
-// path of the circuit it is resampled every 0.2 s, packed into a short string (~1-3 KB) and saved as the circuit's best lap
-// (t/<version>/best/lap, see submitBest in net_fb.js). The ghost shown is that lap, whoever drove it, in their livery; it starts
-// when I cross the line and runs one lap. It is only drawn: no collisions, nothing changes in the physics.
+// ===================== ghost car (key Z): the fastest lap of the session, replayed as a see-through car =====================
+// While I drive, every physics step of the lap is noted (time, x, z, heading). When a lap is my best of the session it is
+// resampled every 0.2 s, packed into a short string (~1-3 KB), kept (G.ghostMine) and sent with my session time (`g`). The ghost
+// shown is the fastest lap of the session with a path, mine or anybody's, in the livery of whoever drove it; it starts when I
+// cross the line and runs one lap. The first lap of the session has no ghost, and nothing carries over to the next session.
+// It is only drawn: no collisions, nothing changes in the physics.
 const GHOST = { on: store.get('gp-ghost') !== '0',   // on unless the player turned it off (Z)
    rec: [], recT: -1, cur: null, cache: new Map(), car: null, ci: -1, ti: 0, lastTl: -1, spin: 0 };
 const GHOST_OP = 0.25, GHOST_DT = 0.2, GH_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -6642,12 +6646,19 @@ function ghostLapPath(T) {   // at the 'lap' event: this lap's path, packed (nul
   }
   return ghostEncode(T, pts);
 }
-// the circuit's fastest saved lap (Net.best.lap), decoded once
+// the fastest lap of this session with a path (my own kept here, or one sent with a session time), decoded once
 function ghostSource() {
-  const b = Net.best.lap; if (!b || typeof b.g !== 'string' || typeof b.t !== 'number') return null;
+  let b = G.ghostMine && G.ghostMine.sid === G.sessionId ? G.ghostMine : null;
+  for (const r of Net.times) if (r.g && r.sid === G.sessionId && (!b || r.best < b.t)) b = { t: r.best, g: r.g, c: r.c };
+  if (!b) return null;
   const key = b.t + ':' + b.g.length;
   if (!GHOST.cache.has(key)) { GHOST.cache.set(key, ghostDecode(b.g)); if (GHOST.cache.size > 4) GHOST.cache.delete(GHOST.cache.keys().next().value); }
   const d = GHOST.cache.get(key); return d ? { d, c: Math.abs(b.c | 0) % CAR_COLORS.length } : null;
+}
+// the path of my best lap of this session: the one kept here, or the one already sent (back in the same session after reloading)
+function myGhostPath() {
+  if (G.ghostMine && G.ghostMine.sid === G.sessionId) return G.ghostMine.g;
+  const r = Net.times.find(x => x.id === Net.uid && x.sid === G.sessionId); return r && r.g && r.best === G.sessionBest ? r.g : null;
 }
 function ghostCar(ci) {
   if (!GHOST.car) {
@@ -7231,7 +7242,7 @@ async function enterRace() {
   if (!s || s.idle) { toLobby(); return; }
   if (!GP_LAB) closeSelector();
   G.sessionEnd = s.endAt;
-  if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.secDirty = false; }
+  if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.secDirty = false; G.ghostMine = null; }
   if (Net.myDoc && Net.myDoc.sid === s.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
   const myRow = Net.times.find(t => t.id === Net.uid && t.sid === s.id);   // back in the same session (e.g. after reloading)
   if (myRow) myRow.sec.forEach((v, k) => { if (v != null && (G.bestSec[k] == null || v < G.bestSec[k])) G.bestSec[k] = v; });
@@ -7339,17 +7350,15 @@ function onTimerEvent(e) {
     const cls = record ? 'best' : improved ? 'pb' : 'slow';
     // the difference is against the all-time record of the circuit
     const sub = ref == null ? 'Primera vuelta del circuito' : record ? '−' + (ref - t).toFixed(3) + ', ¡nuevo récord histórico!' : '+' + (t - ref).toFixed(3) + ' del récord histórico';
-    // faster than the fastest saved path: this lap becomes the circuit's ghost
-    const saved = Net.best.lap && typeof Net.best.lap.t === 'number' ? Net.best.lap.t : null;
-    const path = ghostLapPath(t);
-    if (inTime && path && path.length < 16000 && (saved == null || t < saved)) submitBest('lap', { t, nick: G.nick, c: G.colorIdx, g: path });
     if (improved) {
       G.sessionBest = t; G.bestSplits = e.splits;
+      // my best lap of the session: its path is the ghost (if it is the fastest of the session) and goes with my session time
+      const path = ghostLapPath(t); G.ghostMine = path && path.length < 16000 ? { sid: G.sessionId, t, g: path, c: G.colorIdx } : null;
       if (G.pb == null || t < G.pb) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
       audio.chime(true);
     } else audio.chime(false);
     // the session time carries my best sectors too (they come back after reloading the page)
-    if (inTime && (improved || G.secDirty)) { submitTime({ sid: G.sessionId, trk: TRACK_VERSION, best: G.sessionBest, sec: G.bestSec.slice(), nick: G.nick, c: G.colorIdx, pb: improved ? G.pb : null, at: Date.now() }); G.secDirty = false; }
+    if (inTime && (improved || G.secDirty)) { submitTime({ sid: G.sessionId, trk: TRACK_VERSION, best: G.sessionBest, sec: G.bestSec.slice(), g: myGhostPath(), nick: G.nick, c: G.colorIdx, pb: improved ? G.pb : null, at: Date.now() }); G.secDirty = false; }
     showLapFlash(t, sub, cls);
     renderRank();
   } else if (e.type === 'invalid') {
