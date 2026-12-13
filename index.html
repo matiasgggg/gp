@@ -146,24 +146,28 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lights { display: flex; gap: 10px; padding: 10px 14px; background: rgba(5, 7, 10, 0.82); border-radius: 12px; }
 .lights i { width: 34px; height: 34px; border-radius: 50%; background: #2a0b0b; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.6); transition: background .05s; }
 .lights i.on { background: radial-gradient(circle at 40% 35%, #ff8a80, #ff1a1a 55%, #b00000); box-shadow: 0 0 18px 4px rgba(255, 30, 30, 0.55); }
-.delta { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 40px; line-height: 1; padding: 8px 22px 9px; border-radius: 12px; color: #fff; background: rgba(5, 7, 10, 0.7); }
-.delta.hidden { display: none; }
-.delta.best, .lapflash .big.best { background: var(--f1-purple); }
-.delta.pb, .lapflash .big.pb { background: var(--f1-green); }
-.delta.slow, .lapflash .big.slow { background: var(--f1-yellow); }
-.delta.best, .delta.pb, .delta.slow, .lapflash .big { text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
-/* bright yellow: dark digits for contrast */
-.delta.slow, .lapflash .big.slow { color: #16181c; text-shadow: none; }
-.delta small { font-size: 14px; font-style: normal; font-weight: 600; opacity: 0.92; font-stretch: 90%; }
-.delta em { font-size: 17px; font-style: normal; font-weight: 700; opacity: 0.92; }
 .banner { font-size: 22px; font-weight: 800; font-stretch: 72%; color: #fff; background: var(--red); padding: 6px 18px; border-radius: 10px; }
-.lapflash { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.55); pointer-events: none; }
-.lapflash .big { display: inline-block; font-size: clamp(48px, 9vw, 86px); line-height: 1; padding: 6px 26px 8px; border-radius: 16px; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.28); }
-.lapflash .sub { font-size: 18px; font-weight: 700; margin-top: 8px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9); }
-.hud-bc { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); background: var(--hud); color: var(--hud-ink); border: 1px solid var(--hud-line); border-radius: 16px; padding: 8px 18px 10px; display: grid; grid-template-columns: auto auto; gap: 2px 22px; align-items: end; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.hud-bc .cur { font-size: 44px; line-height: 1; grid-row: span 2; }
-.hud-bc .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--hud-ink-2); }
-.hud-bc .row b { color: var(--hud-ink); font-size: 18px; }
+/* lap timer, F1 broadcast style (bottom centre) */
+.hud-bc { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); }
+.lt { width: 350px; border-radius: 7px; overflow: hidden; color: #fff; background: #131b2e; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); --car: #2b4db8; }
+.lt-top { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 8px; background: #070a12; border-bottom: 3px solid var(--car); }
+.lt-car { width: 4px; height: 18px; border-radius: 1px; background: var(--car); }
+.lt-name { flex: 1; font-size: 19px; font-weight: 800; font-stretch: 85%; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-tyre { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #ffd21e; color: #ffd21e; font-size: 12px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+.lt-mid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 12px 0 14px; }
+.lt-cur { font-size: 40px; font-weight: 700; line-height: 1; }
+.lt-flash { position: absolute; left: 6px; top: 7px; bottom: 7px; max-width: calc(100% - 104px); display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 5px; color: #fff; }
+.lt-flash.hidden { display: none; }
+.lt-flash b { font-size: 31px; line-height: 1; } .lt-flash span { font-size: 14px; font-weight: 700; opacity: 0.92; white-space: nowrap; }
+.lt-flash.best { background: var(--f1-purple); } .lt-flash.pb { background: var(--f1-green); } .lt-flash.slow { background: var(--f1-yellow); color: #16181c; }
+.lt-rec { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-width: 0; }
+.lt-rec b { font-size: 20px; font-weight: 700; line-height: 1.05; }
+.lt-rec span { font-size: 12px; font-weight: 700; font-stretch: 85%; color: #aab2c4; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.lt-secs { display: flex; gap: 6px; padding: 0 10px 8px; }
+.lt-s { flex: 1; display: flex; flex-direction: column; gap: 3px; --sc: #6b7282; }
+.lt-s span { font-size: 11px; font-weight: 800; color: var(--sc); padding-left: 1px; line-height: 1; }
+.lt-s i { display: block; height: 4px; border-radius: 1px; background: var(--sc); }
+.lt-s.best { --sc: #b14dff; } .lt-s.pb { --sc: #19c35a; } .lt-s.slow { --sc: #ffe100; }
 .hud-br { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); right: 14px; }
 /* F1-style gauge: speed on the outer blue ring, throttle (green, left) and brake (red, right), speed and gear inside */
 .f1g { width: 236px; height: 236px; pointer-events: none; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45)); }
@@ -220,8 +224,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 
 @media (max-width: 760px) {
   .tw-list li { height: 24px; } .tw-code, .tw-time { font-size: 13px; } .tw-head { height: 34px; } .tw-clock { font-size: 20px; } .tower { min-width: 160px; }
-  #minimap { display: none; } .side-r { width: 190px; } .delta { font-size: 30px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
-  .hud-bc .cur { font-size: 32px; } .hud-bc { padding: 6px 12px; }
+  #minimap { display: none; } .side-r { width: 190px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
+  .lt { width: 280px; } .lt-cur { font-size: 32px; } .lt-mid { height: 48px; } .lt-flash b { font-size: 28px; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
 @media (max-width: 560px) { .lobby { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .side-r { right: 8px; } }
@@ -364,7 +368,7 @@ body.touchui .hud-bl { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
 body.touchui .hbtn kbd { display: none; }
 body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
-body.touchui .hud-bc .cur { font-size: 30px; } body.touchui .hud-bc { padding: 5px 12px; }
+body.touchui .lt { width: 260px; } body.touchui .lt-top { height: 28px; } body.touchui .lt-name { font-size: 16px; } body.touchui .lt-cur { font-size: 30px; } body.touchui .lt-mid { height: 44px; } body.touchui .lt-flash b { font-size: 26px; } body.touchui .lt-rec b { font-size: 17px; }
 body.touchui #gauge { --gsz: clamp(104px, 26vh, 170px); width: var(--gsz); height: var(--gsz); top: calc(var(--side-b, 90px) + 8px); bottom: auto; right: 12px; }
 @media (pointer: coarse) and (max-height: 520px) { body.touchui #minimap { display: none; } }
 /* phones: notice to turn the phone while playing in portrait (body.play: on the track from a touch screen) */
@@ -471,10 +475,8 @@ body.touchui .intro-skip { display: none; }
   <div id="hud" class="hidden">
     <div class="hud-tc">
       <div class="lights hidden" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="delta num hidden" id="delta"></div>
       <div class="banner hidden" id="banner"></div>
     </div>
-    <div class="lapflash hidden" id="lapflash"><div class="big num" id="lfBig"></div><div class="sub" id="lfSub"></div></div>
     <!-- bottom-left: minimap and, to its right, the settings (volume, camera, ghost, restart, exit) behind the cog -->
     <div class="hud-bl">
       <canvas id="minimap" aria-label="Mapa de la pista"></canvas>
@@ -491,10 +493,16 @@ body.touchui .intro-skip { display: none; }
         </button>
       </div>
     </div>
-    <div class="hud-bc">
-      <div class="cur num" id="lapCur">0:00.000</div>
-      <div class="row"><span>Mejor</span><b class="num" id="lapBest">–</b></div>
-      <div class="row"><span>Última</span><b class="num" id="lapLast">–</b></div>
+    <!-- lap timer, F1 broadcast style: car colour, name and tyre; the running lap (or, for a few seconds, the
+         difference of a sector or the lap just done); the all-time record with its driver; the three sectors -->
+    <div class="hud-bc lt" id="lapBox">
+      <div class="lt-top"><i class="lt-car"></i><b class="lt-name" id="ltName"></b><span class="lt-tyre" title="Neumático medio">M</span></div>
+      <div class="lt-mid">
+        <div class="lt-cur num" id="ltCur">0:00.0</div>
+        <div class="lt-flash hidden" id="ltFlash"><b class="num" id="ltFBig"></b><span class="num" id="ltFSub"></span></div>
+        <div class="lt-rec"><b class="num" id="ltRec">–</b><span id="ltRecWho"></span></div>
+      </div>
+      <div class="lt-secs"><div class="lt-s" id="ltS0"><span>S1</span><i></i></div><div class="lt-s" id="ltS1"><span>S2</span><i></i></div><div class="lt-s" id="ltS2"><span>S3</span><i></i></div></div>
     </div>
     <div class="hud-br f1g" id="gauge" role="img" aria-label="Velocímetro"></div>
     <div class="touch hidden" id="touch">
@@ -6369,7 +6377,8 @@ function submitBest(key, doc) {
   set(ref(Net.db, `t/${TRACK_VERSION}/best/${key}`), Object.assign({}, doc, { nick: cleanNick(doc.nick), c: doc.c | 0, at: serverTimestamp() })).catch(() => { });   // somebody was faster meanwhile: theirs stays
 }
 // the all-time references: lap = the record (the best of the records or of the saved paths), sector k = best of that sector ever
-function histLap() { const a = Net.record ? Net.record.pb : null, b = Net.best.lap && typeof Net.best.lap.t === 'number' ? Net.best.lap.t : null; return a == null ? b : b == null ? a : Math.min(a, b); }
+// the all-time record: the first place of the records box (saved records, this session's times, my best), or best/lap if faster
+function histLap() { const r = recordTop()[0], a = r ? r.pb : null, b = Net.best.lap && typeof Net.best.lap.t === 'number' ? Net.best.lap.t : null; return a == null ? b : b == null ? a : Math.min(a, b); }
 function histSec(k) { const v = Net.best['s' + k]; return v && typeof v.t === 'number' ? v.t : null; }
 function sendPresence(p) {
   if (!Net.online || !Net.presRef) return;
@@ -6570,7 +6579,7 @@ const G = {
   mode: 'lobby', nick: '', colorIdx: 0, sessionId: null, sessionBest: null, bestSplits: null, bestSec: [], secDirty: false, lastLap: null, pb: null,
   t: 0, acc: 0, keys: { up: 0, down: 0, left: 0, right: 0 }, touch: { up: 0, down: 0, left: 0, right: 0 },
   cdStart: 0, cdStep: 0.4, cdHold: 0.4, cdLit: 0, remote: new Map(), camH: 0, orbit: 0, rx: 0, rz: 0, rh: 0, lastPresence: 0, presenceRacing: false,
-  hudCache: {}, flashUntil: 0, deltaUntil: 0, lastRankSig: '', focusLost: false, cpFlash: [], prevGear: 1,
+  hudCache: {}, flashUntil: 0, secCls: [null, null, null], secResetAt: 0, lastRankSig: '', focusLost: false, cpFlash: [], prevGear: 1,
 };
 let renderer, scene, camera, track, world, mine, sim, timer, audio, sparks, cockpit;
 const tmpV = new THREE.Vector3();
@@ -7048,14 +7057,18 @@ function tickTowerClock() {
   setText('twLbl', lbl); setText('sclock', fmtClock(Math.max(0, left)));
   $('sclock').classList.toggle('low', lbl === 'SESIÓN' && left < 30000);
 }
-function renderRecordsBox() {
-  // track record + 2nd and 3rd all-time (one entry per driver)
+// the all-time records of the circuit, best first, one per driver: the saved records, this session's times and my own best
+function recordTop() {
   const best = {};
   const addRec = (id, pb, nick) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick }; };
   for (const r of (Net.records || [])) addRec(r.id, r.pb, r.nick);
   for (const t of Net.times) addRec(t.id, t.pb, t.nick);
   if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick);
-  const top = Object.values(best).sort((a, b) => a.pb - b.pb).slice(0, 3);
+  return Object.values(best).sort((a, b) => a.pb - b.pb);
+}
+function renderRecordsBox() {
+  // track record + 2nd and 3rd all-time (one entry per driver)
+  const top = recordTop().slice(0, 3);
   const recName = r => r.id === Net.uid || r.id === 'me' ? myName() + ' (vos)' : displayName(r.id, r.nick);
   const list = $('recList'); list.textContent = '';
   if (!top.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'Todavía sin récord'; list.appendChild(li); }
@@ -7187,7 +7200,7 @@ async function enterRace() {
   mine.group.visible = true;
   if (s.startAt > serverNow() + 150) {
     G.mode = 'waiting'; G.waitUntil = s.startAt; sim.place(track, track.sSpawn); sim.locked = true; timer.reset(); G.camH = sim.h; G.acc = 0;
-    $('lights').classList.add('hidden'); $('delta').classList.add('hidden'); $('lapflash').classList.add('hidden');
+    $('lights').classList.add('hidden'); ltClear();
   } else restartRun(true);
   renderRank();
 }
@@ -7197,8 +7210,7 @@ function restartRun(first) {
   G.mode = 'countdown'; G.cdStart = performance.now(); G.cdStep = first ? 0.42 : 0.2; G.cdHold = first ? 0.35 + Math.random() * 0.3 : 0.18; G.cdLit = 0;
   G.camH = sim.h; G.acc = 0; planSparks();
   $('lights').classList.remove('hidden'); $('lights').querySelectorAll('i').forEach(i => i.classList.remove('on'));
-  $('delta').classList.add('hidden'); $('banner').classList.add('hidden'); $('lapflash').classList.add('hidden');
-  G.flashUntil = 0; G.deltaUntil = 0;
+  $('banner').classList.add('hidden'); ltClear();
 }
 // phones are played in landscape: on entering the track, full screen and the orientation locked where the browser allows it
 // (Android); where it does not (iPhone), a full-screen notice asks to turn the phone (#turnAsk, style.css; body.play) and
@@ -7237,7 +7249,7 @@ function toLobby() {
 }
 function endSession() {
   G.mode = 'ended'; sim.locked = true;
-  $('lights').classList.add('hidden'); $('delta').classList.add('hidden'); $('banner').classList.add('hidden');
+  $('lights').classList.add('hidden'); $('banner').classList.add('hidden'); ltClear();
   const rows = currentRows();
   const pod = $('podium'); pod.textContent = '';
   [1, 0, 2].forEach(k => {
@@ -7282,7 +7294,7 @@ function onTimerEvent(e) {
     const improved = prev == null || t < prev, record = ref == null || t < ref;
     const cls = record ? 'best' : improved ? 'pb' : 'slow';
     // the difference is against the all-time record of the circuit
-    const sub = ref == null ? 'Primera vuelta del circuito' : record ? '−' + (ref - t).toFixed(3) + ', ¡nuevo récord histórico!' : '+' + (t - ref).toFixed(3) + ' del récord histórico';
+    const sub = ref == null ? '' : (record ? '−' : '+') + Math.abs(ref - t).toFixed(3);
     if (improved) {
       G.sessionBest = t; G.bestSplits = e.splits;
       // my best lap of the session: its path is the ghost (if it is the fastest of the session) and goes with my session time
@@ -7295,21 +7307,31 @@ function onTimerEvent(e) {
     showLapFlash(t, sub, cls);
     renderRank();
   } else if (e.type === 'invalid') {
-    banner('Vuelta anulada: te salteaste un sector', 2000);
+    banner('Vuelta anulada: te salteaste un sector', 2000); ltClear();
   }
 }
+// the lap timer (bottom centre, F1 style): after a sector, for a few seconds, the difference to the all-time best of that
+// sector in its colour (or the time, with nothing to compare), and the sector's letters and bar take the colour
 function showSector(n, t, ref, cls) {
-  const el = $('delta'); el.className = 'delta num ' + cls;
-  // big: the difference to the all-time best of that sector; small: the sector time (nothing to compare yet: time big)
-  el.innerHTML = ref == null ? `<small>Sector ${n}</small>${fmt(t)}`
-    : `<small>Sector ${n}</small>${t < ref ? '−' : '+'}${Math.abs(t - ref).toFixed(3)}<em>${fmt(t)}</em>`;
-  G.deltaUntil = performance.now() + 2200;
+  G.secCls[n - 1] = cls; G.secResetAt = 0;
+  ltFlash(ref == null ? fmt(t) : (t < ref ? '−' : '+') + Math.abs(t - ref).toFixed(3), 'S' + n, cls, 2600);
   // the steering wheel display keeps the same difference until the next sector
   G.wheelSplit = { n, txt: ref == null ? fmt(t) : (t < ref ? '−' : '+') + Math.abs(t - ref).toFixed(3), cls };
 }
-function showLapFlash(t, sub, cls) {
-  const b = $('lfBig'); b.textContent = fmt(t); b.className = 'big num ' + cls; const s = $('lfSub'); s.textContent = sub; s.className = 'sub';
-  $('lapflash').classList.remove('hidden'); G.flashUntil = performance.now() + 2600;
+// the lap just done: its time in its colour and the difference to the record; the sectors keep their colours meanwhile
+function showLapFlash(t, sub, cls) { ltFlash(fmt(t, true), sub, cls, 3200); G.secResetAt = performance.now() + 3200; }
+function ltFlash(big, sub, cls, ms) {
+  const f = $('ltFlash'); f.className = 'lt-flash ' + cls; $('ltFBig').textContent = big; $('ltFSub').textContent = sub;
+  $('ltCur').style.visibility = 'hidden'; G.flashUntil = performance.now() + ms;
+}
+function ltClear() { G.secCls = [null, null, null]; G.secResetAt = 0; G.flashUntil = 0; $('ltFlash').className = 'lt-flash hidden'; $('ltCur').style.visibility = ''; G.hudCache.ltSec = ''; }
+// running time with tenths, as on TV (never ahead of the real time)
+function fmtRun(t) { const d = Math.floor(t * 10) / 10, m = Math.floor(d / 60); return m + ':' + (d - m * 60).toFixed(1).padStart(4, '0'); }
+// the all-time record and who has it: the same first place as the records box (or a faster lap kept in best/lap)
+function histLapWho() {
+  const r = recordTop()[0], b = Net.best && Net.best.lap && typeof Net.best.lap.t === 'number' ? Net.best.lap : null;
+  if (r && (!b || r.pb <= b.t)) return { t: r.pb, nick: r.nick };
+  return b ? { t: b.t, nick: b.nick } : null;
 }
 function banner(text, ms) { const b = $('banner'); b.textContent = text; b.classList.remove('hidden'); G.bannerUntil = performance.now() + (ms || 1500); }
 
@@ -7732,11 +7754,16 @@ function updateGauge(now, kmh) {
 function updateHud(now) {
   tickTowerClock();
   const lapT = G.mode === 'racing' && timer.state === 'lap' ? G.t - timer.lapStart : 0;
-  setText('lapCur', fmt(lapT, true)); setText('lapBest', fmt(G.sessionBest)); setText('lapLast', fmt(G.lastLap));
+  setText('ltCur', fmtRun(lapT));
+  const car = CAR_COLORS[G.colorIdx % CAR_COLORS.length], nm = (cleanNick(G.nick) || 'Piloto').toUpperCase();
+  if (G.hudCache.ltCar !== G.colorIdx) { G.hudCache.ltCar = G.colorIdx; $('lapBox').style.setProperty('--car', '#' + car.hex.toString(16).padStart(6, '0')); }
+  setText('ltName', nm);
+  const rec = histLapWho(); setText('ltRec', rec ? fmt(rec.t, true) : '–'); setText('ltRecWho', rec ? (cleanNick(rec.nick) || 'Piloto') : 'Sin récord');
+  if (G.flashUntil && now > G.flashUntil) { $('ltFlash').className = 'lt-flash hidden'; $('ltCur').style.visibility = ''; G.flashUntil = 0; }
+  if (G.secResetAt && now > G.secResetAt) { G.secCls = [null, null, null]; G.secResetAt = 0; }   // a new lap: the sectors start grey again
+  const sig = G.secCls.join(); if (G.hudCache.ltSec !== sig) { G.hudCache.ltSec = sig; G.secCls.forEach((c, k) => { $('ltS' + k).className = 'lt-s' + (c ? ' ' + c : ''); }); }
   const kmh = Math.round(Math.abs(sim.vl) * 3.6); setText('spd', String(kmh)); setText('gear', sim.vl < -0.5 ? 'R' : String(sim.gear));
   updateGauge(now, kmh);
-  if (G.deltaUntil && now > G.deltaUntil) { $('delta').classList.add('hidden'); G.deltaUntil = 0; }
-  if (G.flashUntil && now > G.flashUntil) { $('lapflash').classList.add('hidden'); G.flashUntil = 0; }
   if (G.bannerUntil && now > G.bannerUntil) { $('banner').classList.add('hidden'); G.bannerUntil = 0; }
 }
 
