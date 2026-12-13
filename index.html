@@ -1035,7 +1035,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
   const ad = Math.abs(nr0.d);
   // surfaces: 0 asphalt, 1 kerb, 2 grass, 3 gravel, 4 painted run-off (CIRCUIT.paint)
   this.surface = ad <= ROAD_HALF ? 0 : (ad <= KERB_OUT && nr0.kerb ? 1 : tr.paint ? 4 : (ad <= KERB_OUT ? 0 : (tr.isGravel && tr.isGravel(nr0.i, nr0.d) ? 3 : 2)));
-  const grip = this.surface === 3 ? 0.45 : this.surface === 2 ? 0.62 : this.surface === 1 ? 0.96 : this.surface === 4 ? 0.98 : 1;
+  const grip = this.surface === 3 ? 0.45 : this.surface === 2 ? 0.62 : this.surface === 1 || this.surface === 4 ? 0.96 : 1;
 
   let fx = Math.sin(this.h), fz = Math.cos(this.h), rx = -Math.cos(this.h), rz = Math.sin(this.h);
   let vl = this.vx * fx + this.vz * fz;
@@ -1075,7 +1075,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
   if (!up && !down) a -= sg * 1.4;
   if (this.surface === 2) a -= sg * (5 + 0.012 * vl * vl);
   if (this.surface === 3) a -= sg * (3.5 + 0.016 * vl * vl);   // gravel trap: digs in hard at speed (~6 g at 200 km/h); flat out you crawl back at ~50 km/h
-  if (this.surface === 4) a -= sg * (0.15 + 0.00012 * vl * vl);   // painted run-off: a very light drag (~0.05 g at 200 km/h), hardly felt
+  if (this.surface === 4) a -= sg * (1 + 0.0004 * vl * vl);   // painted run-off: a light drag (~0.2 g at 200 km/h), about 5% of the speed in 2 s
   let nvl = vl + a * dt;
   if (!down || vl > 0.8) { if (vl > 0 && nvl < 0 && !(down && !up)) nvl = 0; }
   if (vl < 0 && nvl > 0 && !up) nvl = 0;
