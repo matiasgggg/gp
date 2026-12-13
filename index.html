@@ -1075,7 +1075,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
   if (!up && !down) a -= sg * 1.4;
   if (this.surface === 2) a -= sg * (5 + 0.012 * vl * vl);
   if (this.surface === 3) a -= sg * (3.5 + 0.016 * vl * vl);   // gravel trap: digs in hard at speed (~6 g at 200 km/h); flat out you crawl back at ~50 km/h
-  if (this.surface === 4) a -= sg * (1 + 0.0004 * vl * vl);   // painted run-off: a light drag (~0.2 g at 200 km/h), about 5% of the speed in 2 s
+  if (this.surface === 4) a -= sg * (3.3 + 0.0013 * vl * vl);   // painted run-off: a drag (~0.7 g at 200 km/h), about 15% of the speed in 2 s
   let nvl = vl + a * dt;
   if (!down || vl > 0.8) { if (vl > 0 && nvl < 0 && !(down && !up)) nvl = 0; }
   if (vl < 0 && nvl > 0 && !up) nvl = 0;
