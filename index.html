@@ -611,7 +611,7 @@ const CIRCUITS = {
     chalets: 14,
     cuckoo: {"x":10,"z":222,"rot":3.1416},
     segs: [["S",420],["R",80,16],["S",4],["L",80,16],["S",40],["R",180,95],["S",50],["R",40,85],["S",25],["L",40,85],["S",35],["R",90,62],["S",338.757],["L",180,72],["S",100],["R",65,60],["S",146.284],["L",155,10.5],["S",90]],
-    stand: [263,414],
+    stand: [263,370],   // (más corta desde 2026-12-12: no se mete en el escape de la chicana)
     elev: [{"at":1234.2,"h":6.5,"flat":14,"ramp":130}],
     lake: [{"cx":45,"cz":84,"rx":150,"rz":92,"rot":-0.08,"shore":14,"boats":3}],
     gravel: [[412,444,26],[508,806,24],[1470,1696,24],[1796,1864,22],[2005,2043,26]],   // escapes: chicana, las dos curvas grandes, la derecha de bajada y la horquilla final
@@ -955,6 +955,26 @@ function buildTrack(THREE) {
       if (WALL + extra * f > KERB_OUT + 4.5) grav[ii] = side;
     }
   }
+  // a wall pushed back on the inside of a tight curve (a run-off ramp running into the next corner) would cross itself and leave
+  // a loop of barriers: keep it within three quarters of the curve's radius (curvature averaged over 16 m)
+  const w8 = Math.round(8 / ds), cl = new Int8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (wallP[i] <= WALL && wallM[i] <= WALL) continue;
+    let ks = 0; for (let q = -w8; q <= w8; q++) ks += K[(i + q + n) % n]; ks /= 2 * w8 + 1;
+    const side = ks > 0 ? -1 : 1, arr = side > 0 ? wallP : wallM, lim = 0.75 / Math.max(Math.abs(ks), 1e-6);
+    if (arr[i] > lim) { arr[i] = Math.max(WALL, lim); cl[i] = side; if (arr[i] <= KERB_OUT + 4.5 && grav[i] === side) grav[i] = 0; }
+  }
+  // ...and around those points round the wall off: the lowest wall within 10 m, then smoothed twice over 12 m, so it curves in
+  // well before the corner instead of turning a sharp edge (and does not bulge out again between two corners)
+  const near = (side, i, w) => { for (let q = -w; q <= w; q++) if (cl[(i + q + n) % n] === side) return true; return false; };
+  const w10 = Math.round(10 / ds), w6 = Math.round(6 / ds), w26 = Math.round(26 / ds);
+  for (const side of [1, -1]) {
+    const arr = side > 0 ? wallP : wallM, zone = []; for (let i = 0; i < n; i++) if (near(side, i, w26)) zone.push(i);
+    if (!zone.length) continue;
+    let src = arr.slice(); for (const i of zone) { let m = src[i]; for (let q = -w10; q <= w10; q++) m = Math.min(m, src[(i + q + n) % n]); arr[i] = m; }
+    for (let pass = 0; pass < 2; pass++) { src = arr.slice(); for (const i of zone) { let s = 0; for (let q = -w6; q <= w6; q++) s += src[(i + q + n) % n]; arr[i] = s / (2 * w6 + 1); } }
+    for (const i of zone) if (arr[i] <= KERB_OUT + 4.5 && grav[i] === side) grav[i] = 0;
+  }
   const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve, bank, inside, elev, slope, bridge, wallP, wallM, grav };
   track.wall = (i, side) => side > 0 ? wallP[i] : wallM[i];
   track.wallMax = Math.max(...wallP, ...wallM);
@@ -1241,22 +1261,63 @@ function trackRibbon(tr, d0, d1, y, opts) {
 }
 
 // profile extruded along the track on one side; profile = [[d, y, u], ...] with d measured outward from centerline
-// follow: the offsets are measured from WALL and move with the barrier where a circuit pushes it back (tr.wall)
-function trackWall(tr, side, profile, vScale, follow) {
+// follow: the offsets are measured from WALL and move with the barrier where a circuit pushes it back (tr.wall); there the
+// profile is laid square to the barrier itself (not to the track), and the texture runs by the length of the barrier (whole
+// repeats round the lap), so boards are not stretched or skewed where it bends away for a run-off
+// keep(r): only the stretches whose row r passes (rows every 2 samples), to split a barrier into boards and chequers (the
+// texture then also runs by the length of the barrier)
+function trackWall(tr, side, profile, vScale, follow, keep) {
   const n = tr.n, step = 2, pos = [], uv = [], idx = []; const m = profile.length; let rows = 0;
+  const moves = follow && tr.wall && tr.wallMax > WALL, byLen = follow && tr.wall && (moves || keep), at = [], L = byLen ? wallLine(tr, side) : null;
+  if (byLen) { let len = 0; const d0 = profile[0][0] - WALL;
+    for (let r = 0; r < L.x.length; r++) { if (r) len += Math.hypot(L.x[r] + L.nx[r] * d0 - L.x[r - 1] - L.nx[r - 1] * d0, L.z[r] + L.nz[r] * d0 - L.z[r - 1] - L.nz[r - 1] * d0); at.push(len); }
+    const f = Math.max(1, Math.round(len / vScale)) / len; for (let r = 0; r < at.length; r++) at[r] *= f; }
   for (let k = 0; k <= n; k += step) {
-    const i = k % n, nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side, sh = follow && tr.wall ? tr.wall(i, side) - WALL : 0;
-    for (const [d0, y, u] of profile) { const d = d0 + sh; pos.push(tr.P[i * 2] + nx * d, y + (tr.height ? tr.height(i, side * d) : 0), tr.P[i * 2 + 1] + nz * d); uv.push(k * tr.ds / vScale, u); }
+    const i = k % n, v = byLen ? at[rows] : k * tr.ds / vScale;
+    for (const [d0, y, u] of profile) {
+      let x, z, dd;
+      if (moves) { const o = d0 - WALL; x = L.x[rows] + L.nx[rows] * o; z = L.z[rows] + L.nz[rows] * o; dd = (x - tr.P[i * 2]) * tr.N[i * 2] + (z - tr.P[i * 2 + 1]) * tr.N[i * 2 + 1]; }
+      else { const d = d0 + (follow && tr.wall ? tr.wall(i, side) - WALL : 0); x = tr.P[i * 2] + tr.N[i * 2] * side * d; z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d; dd = side * d; }
+      pos.push(x, y + (tr.height ? tr.height(i, dd) : 0), z); uv.push(v, u);
+    }
     rows++;
   }
-  for (let r = 0; r < rows - 1; r++) for (let j = 0; j < m - 1; j++) {
+  for (let r = 0; r < rows - 1; r++) { if (keep && !keep(r)) continue; for (let j = 0; j < m - 1; j++) {
     const a = r * m + j, b = a + 1, c = a + m, d = c + 1;
     if (side > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
-  }
+  } }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals(); return g;
 }
+// the foot of the barrier (its face at d = WALL) as a line, one point every 2 samples, with the outward direction square to it
+// (square to the track where the barrier keeps its distance) and how tightly it bends there
+function wallLine(tr, side) {
+  const key = side > 0 ? '_wlP' : '_wlM'; if (tr[key]) return tr[key];
+  const n = tr.n, x = [], z = [], w = [];
+  for (let k = 0; k <= n; k += 2) { const i = k % n, d = tr.wall(i, side); w.push(d); x.push(tr.P[i * 2] + tr.N[i * 2] * side * d); z.push(tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d); }
+  const R = x.length, nx = new Float32Array(R), nz = new Float32Array(R), rad = new Float32Array(R), wrap = r => (r + R - 1) % (R - 1);
+  for (let r = 0; r < R; r++) {
+    const a = wrap(r - 1), b = wrap(r + 1), i = (r * 2) % n;
+    if (Math.abs(w[a] - w[r]) < 1e-4 && Math.abs(w[b] - w[r]) < 1e-4) { nx[r] = tr.N[i * 2] * side; nz[r] = tr.N[i * 2 + 1] * side; }
+    else { let tx = x[b] - x[a], tz = z[b] - z[a]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; let ox = tz, oz = -tx;
+      if (ox * tr.N[i * 2] * side + oz * tr.N[i * 2 + 1] * side < 0) { ox = -ox; oz = -oz; } nx[r] = ox; nz[r] = oz; }
+    const ax = x[r] - x[a], az = z[r] - z[a], bx = x[b] - x[r], bz = z[b] - z[r], la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+    const turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+    rad[r] = la < 0.05 || lb < 0.05 ? 0 : turn > 1e-5 ? (la + lb) / 2 / turn : 1e9;
+  }
+  return (tr[key] = { x, z, nx, nz, rad });
+}
+// where the sponsor boards would not fit (the barrier bends tighter than BOARD_MIN_R, or folds back on itself), the barrier
+// shows black and white chequers instead, so no artwork is squeezed or bent: true per row for the chequered stretches
+const BOARD_MIN_R = 6;
+function chequerRows(tr, side) {
+  const L = wallLine(tr, side), R = L.x.length, tight = new Uint8Array(R), out = new Uint8Array(R);
+  for (let r = 0; r < R; r++) tight[r] = L.rad[r] < BOARD_MIN_R ? 1 : 0;
+  for (let r = 0; r < R; r++) if (tight[r]) for (let q = -2; q <= 2; q++) out[Math.min(R - 1, Math.max(0, r + q))] = 1;
+  return out;
+}
+
 
 // Sponsor boards: the artwork the user supplied for each sponsor, cropped into one 5-panel atlas (2560x160 WebP, 512x160 per panel).
 // BRANDS (plain lettering in each brand's colours) is only drawn while the atlas image is still loading.
@@ -2105,8 +2166,15 @@ function buildWorld(scene, tr, renderer) {
   const capMat = new THREE.MeshStandardMaterial({ color: 0xe9edf2, roughness: 0.55, side: THREE.DoubleSide });
   W.capMat = capMat;
   const backMat = new THREE.MeshStandardMaterial({ color: 0xd9dee5, roughness: 0.8, side: THREE.DoubleSide });
+  // chequers for the stretches too tight for a board: 3 squares up the 1.35 m face, 2 along every 0.9 m
+  const cq = makeCanvas(64, 96), cg = cq.getContext('2d'); cg.fillStyle = '#f2f2f2'; cg.fillRect(0, 0, 64, 96); cg.fillStyle = '#111';
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2) cg.fillRect(a * 32, b * 32, 32, 32);
+  const cqTex = texFrom(cq, 1, 1, aniso); cqTex.magFilter = THREE.NearestFilter;
+  const chequerMat = new THREE.MeshStandardMaterial({ map: cqTex, roughness: 0.6, side: THREE.DoubleSide });
   for (const side of [-1, 1]) {
-    const face = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 5 * 4.2, true), faceMat);
+    const cr = chequerRows(tr, side), any = cr.some(v => v), boards = any ? r => !cr[r] : null;
+    const face = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 5 * 4.2, true, boards), faceMat);
+    if (any) { const ch = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 0.9, true, r => !!cr[r]), chequerMat); ch.castShadow = ch.receiveShadow = true; scene.add(ch); }
     const cap = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.12, 1.05, 0], [WALL + 0.5, 1.05, 1]], 8, true), capMat);
     const back = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.5, 1.05, 0], [WALL + 0.62, -0.3, 1]], 16, true), backMat);
     face.castShadow = face.receiveShadow = true; cap.castShadow = true; back.castShadow = true;
@@ -2206,6 +2274,8 @@ function buildWorld(scene, tr, renderer) {
   // ---------- helpers for distance to track ----------
   const coarse = []; for (let i = 0; i < tr.n; i += 4) coarse.push([tr.P[i * 2], tr.P[i * 2 + 1]]);
   W.distToTrack = (x, z) => { let m = 1e9; for (const p of coarse) { const d = (x - p[0]) ** 2 + (z - p[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+  // how far a point is beyond the barriers (negative: inside them), counting the run-offs that push the walls back
+  W.pastWall = (x, z) => { let m = 1e9; for (let k = 0; k < coarse.length; k++) { const p = coarse[k], i = k * 4; m = Math.min(m, Math.hypot(x - p[0], z - p[1]) - Math.max(tr.wall(i, 1), tr.wall(i, -1))); } return m; };
   const insideLoop = (x, z) => { let c = false; for (let i = 0, j = coarse.length - 1; i < coarse.length; j = i++) { const a = coarse[i], b = coarse[j]; if (((a[1] > z) !== (b[1] > z)) && (x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; };
   W.insideLoop = insideLoop;
   const blocked = [];
@@ -2437,10 +2507,12 @@ function buildWorld(scene, tr, renderer) {
     const list = [];
     for (let t = 0; t < CI.boulders * 20 && list.length < CI.boulders; t++) { const a = RL() * 6.28, r = tr.bounds.ext * 0.5 + 40 + RL() * 360, x = tr.bounds.cx + Math.cos(a) * r, z = tr.bounds.cz + Math.sin(a) * r;
       const dt = W.distToTrack(x, z); if (dt < 26 || isBlocked(x, z, 4) || W.inLake(x, z, 4)) continue; list.push([x, z, 1.2 + RL() * RL() * 4.5]); }
-    const g = new THREE.DodecahedronGeometry(1, 0), im = new THREE.InstancedMesh(g, stdM(0xffffff, { flatShading: true, roughness: 0.95 }), list.length);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
-    list.forEach(([x, z, r], k) => { q.setFromEuler(new THREE.Euler(RL() * 3, RL() * 6.28, RL() * 3)); s.set(r * (1 + RL() * 0.6), r * (0.55 + RL() * 0.3), r); v.set(x, gH(x, z) + r * 0.2, z); m4.compose(v, q, s); im.setMatrixAt(k, m4);
-      c.setHSL(0.08, 0.06 + RL() * 0.05, 0.5 + RL() * 0.14).convertSRGBToLinear(); im.setColorAt(k, c); });
+    // (a boulder that would fall inside the barriers of a run-off is left out, still drawing its random numbers so the rest of
+    // the scenery keeps its place)
+    const out = list.map(([x, z, r]) => W.pastWall(x, z) > r * 1.6 + 2), g = new THREE.DodecahedronGeometry(1, 0), im = new THREE.InstancedMesh(g, stdM(0xffffff, { flatShading: true, roughness: 0.95 }), out.filter(Boolean).length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(); let k = 0;
+    list.forEach(([x, z, r], j) => { q.setFromEuler(new THREE.Euler(RL() * 3, RL() * 6.28, RL() * 3)); s.set(r * (1 + RL() * 0.6), r * (0.55 + RL() * 0.3), r); v.set(x, gH(x, z) + r * 0.2, z); m4.compose(v, q, s);
+      c.setHSL(0.08, 0.06 + RL() * 0.05, 0.5 + RL() * 0.14).convertSRGBToLinear(); if (!out[j]) return; im.setMatrixAt(k, m4); im.setColorAt(k, c); k++; });
     im.castShadow = true; im.receiveShadow = true; im.userData.chunk = 300; scene.add(im);
   }
   const chalet = (x, z, rot, w, d, walls, roofs, wood) => {
