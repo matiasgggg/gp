@@ -66,6 +66,17 @@ body:not(.in-race) #minimap { display: none; }
 .rec-more .rp { font-weight: 700; font-stretch: 85%; color: rgba(244, 194, 74, 0.9); }
 .rec-more .rw { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rec-more .rt { font-size: 14.5px; font-style: normal; font-stretch: 85%; color: rgba(255, 211, 107, 0.95); }
+/* all-time best sector of each of the three, purple like the F1 timing screens, with who did it (mine with a white edge) */
+.rec-sec { grid-column: 1 / -1; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(233, 169, 35, 0.3); }
+.rs-h { display: block; font-size: 11.5px; font-weight: 700; color: #c99bff; letter-spacing: 0.02em; margin-bottom: 4px; }
+.rs-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.rs { min-width: 0; padding: 3px 6px 4px; border-radius: 6px; background: rgba(142, 43, 214, 0.78); }
+.rs.mine { box-shadow: inset 0 0 0 1.5px #f3e6ff; }
+.rs.free { background: rgba(120, 112, 140, 0.42); }
+.rs-t { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 11px; font-weight: 700; color: #e2c8ff; }
+.rs-t b { font-size: 13.5px; color: #fff; font-style: normal; }
+.rs-n { font-size: 12px; font-stretch: 90%; color: #f3e6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs.free .rs-t, .rs.free .rs-n { color: rgba(225, 220, 235, 0.7); }
 .tower { width: max-content; min-width: 196px; border-radius: 12px; overflow: hidden; color: #fff; background: rgba(14, 16, 24, 0.86); box-shadow: 0 10px 30px -12px rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 body:not(.in-race) .tower { width: 100%; }
 body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; }
@@ -458,6 +469,7 @@ body.touchui .intro-skip { display: none; }
       <span class="rec-who" id="recWho">Todavía sin récord</span>
       <b class="num rec-t" id="recTime"></b>
       <ol class="rec-more hidden" id="recMore" aria-label="2.º y 3.º récord histórico"></ol>
+      <div class="rec-sec hidden" id="recSec"><span class="rs-h">Mejores parciales</span><div class="rs-row" id="recSecRow" aria-label="Mejores parciales históricos"></div></div>
     </div>
     <aside class="tower" id="rank" aria-live="polite" aria-label="Ranking de la sesión">
       <div class="tw-head"><span class="tw-lbl" id="twLbl">SESIÓN</span><span class="tw-sep"></span><span class="tw-clock num" id="sclock">10:00</span></div>
@@ -7287,6 +7299,18 @@ function renderRecordsBox() {
     li.append(p, w, t); more.appendChild(li);
   });
   more.classList.toggle('hidden', top.length < 2);
+  // the circuit's all-time best sectors (t/<version>/best s0..s2), each with its driver; a sector nobody holds yet is "Libre"
+  const row = $('recSecRow'); row.textContent = ''; let any = false;
+  for (let k = 0; k < N_CP; k++) {
+    const b = Net.best && Net.best['s' + k], ok = b && typeof b.t === 'number'; if (ok) any = true;
+    const mine = ok && cleanNick(b.nick) === cleanNick(myName());
+    const cell = document.createElement('div'); cell.className = 'rs' + (ok ? (mine ? ' mine' : '') : ' free');
+    const hd = document.createElement('span'); hd.className = 'rs-t'; hd.textContent = 'S' + (k + 1);
+    const tm = document.createElement('b'); tm.className = 'num'; tm.textContent = ok ? fmt(b.t) : '–'; hd.appendChild(tm);
+    const nm = document.createElement('span'); nm.className = 'rs-n'; nm.textContent = ok ? (cleanNick(b.nick) || 'Piloto') : 'Libre';
+    cell.append(hd, nm); row.appendChild(cell);
+  }
+  $('recSec').classList.toggle('hidden', !any);
 }
 function renderRank() {
   const rows = currentRows();
@@ -7478,7 +7502,7 @@ function sectorDone(k, t) {   // k: 0-based sector, t: its time
   const own = G.bestSec[k], ref = histSec(k);
   let cls = 'slow';
   if (own == null || t < own) { cls = 'pb'; G.bestSec[k] = t; G.secDirty = true; }
-  if (ref == null || t < ref) { cls = 'best'; if (inSessionTime()) submitBest('s' + k, { t, nick: G.nick, c: G.colorIdx }); }
+  if (ref == null || t < ref) { cls = 'best'; if (inSessionTime()) { submitBest('s' + k, { t, nick: G.nick, c: G.colorIdx }); renderRecordsBox(); } }
   showSector(k + 1, t, ref, cls);
 }
 function onTimerEvent(e) {
