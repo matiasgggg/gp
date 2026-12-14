@@ -54,31 +54,31 @@ button, input { font-family: inherit; }
 .layer > * { pointer-events: auto; }
 
 /* ---------- right column (all-time records) and the session ranking, F1 timing tower style ---------- */
-.side-r { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 240px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.side-r { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 310px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .side-r > * { pointer-events: auto; }
-.rec-top { width: 100%; padding: 9px 12px 10px; border-radius: 12px; color: var(--hud-ink); background: linear-gradient(100deg, rgba(233,169,35,0.26), rgba(233,169,35,0.08)), rgba(14,16,24,0.82); border: 1px solid rgba(233,169,35,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.rec-lbl { display: block; margin-bottom: 3px; font-size: 11.5px; font-weight: 700; color: #f4c24a; letter-spacing: 0.02em; }
-.rec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.rec-list li { display: grid; grid-template-columns: 24px 1fr auto; align-items: baseline; gap: 6px; font-size: 14px; line-height: 1.4; color: rgba(255, 236, 196, 0.88); }
-.rec-list .rp { font-weight: 700; font-stretch: 85%; color: rgba(244, 194, 74, 0.9); }
-.rec-list .rw { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rec-list .rt { font-size: 14.5px; font-style: normal; font-stretch: 85%; color: rgba(255, 211, 107, 0.95); }
-.rec-list li.first { grid-template-columns: 30px 1fr auto; margin-bottom: 3px; line-height: 1.2; color: var(--hud-ink); }
-.rec-list li.first .rp { font-size: 20px; color: #f4c24a; }
-.rec-list li.first .rw { font-size: 16.5px; font-weight: 600; }
-.rec-list li.first .rt { font-size: 24px; color: #ffd36b; }
-.rec-list li.none { display: block; font-size: 15.5px; font-weight: 600; color: var(--hud-ink); }
-/* all-time best sector of each of the three, purple like the F1 timing screens, with who did it (mine with a white edge) */
-.rec-sec { grid-column: 1 / -1; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(233, 169, 35, 0.3); }
-.rs-h { display: block; font-size: 11.5px; font-weight: 700; color: #c99bff; letter-spacing: 0.02em; margin-bottom: 4px; }
-.rs-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.rs { min-width: 0; padding: 3px 6px 4px; border-radius: 6px; background: rgba(142, 43, 214, 0.78); }
-.rs.mine { box-shadow: inset 0 0 0 1.5px #f3e6ff; }
-.rs.free { background: rgba(120, 112, 140, 0.42); }
-.rs-t { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 11px; font-weight: 700; color: #e2c8ff; }
-.rs-t b { font-size: 13.5px; color: #fff; font-style: normal; }
-.rs-n { font-size: 12px; font-stretch: 90%; color: #f3e6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rs.free .rs-t, .rs.free .rs-n { color: rgba(225, 220, 235, 0.7); }
+/* all-time records, F1 broadcast style: purple "RÉCORD" tag with the holder and the time; 2nd and 3rd with their gap;
+   the circuit's best sector of each of the three (who holds it under the time) */
+.rec-top { width: 100%; color: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
+.rc-ban { display: flex; height: 48px; background: #0c111d; }
+.rc-tag { display: flex; align-items: center; padding: 0 12px; background: var(--f1-purple); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; }
+.rc-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 11px; }
+.rc-chip { flex: none; width: 4px; height: 24px; border-radius: 2px; background: #6b7282; }
+.rc-name { flex: 1; min-width: 0; font-size: 19px; font-weight: 800; font-stretch: 90%; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-time { font-size: 26px; font-weight: 700; line-height: 1; }
+.rec-top.none .rc-name { font-size: 15px; font-weight: 700; text-transform: none; color: #c3c9d6; }
+.rc-list { list-style: none; margin: 0; padding: 2px 12px 4px; background: rgba(14, 16, 24, 0.86); }
+.rc-list:empty { display: none; }
+.rc-list li { display: grid; grid-template-columns: 22px 4px minmax(0, 1fr) auto; align-items: center; gap: 9px; height: 25px; font-size: 15px; font-weight: 700; font-stretch: 90%; text-transform: uppercase; color: #dfe3ea; }
+.rc-list li > span:nth-child(3) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-list li .rc-chip { height: 16px; }
+.rc-list .rc-gap { font-weight: 600; color: #aab2c4; }
+.rc-secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #0c111d; }
+.rc-s { min-width: 0; padding: 4px 8px 5px; border-top: 3px solid var(--f1-purple); border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.rc-s:first-child { border-left: 0; }
+.rc-s span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; color: #b14dff; }
+.rc-s b { display: block; font-size: 17px; font-weight: 700; line-height: 1.1; }
+.rc-s em { display: block; font-style: normal; font-size: 11px; font-weight: 700; font-stretch: 85%; text-transform: uppercase; color: #aab2c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-s.free { border-top-color: #4a5060; } .rc-s.free span, .rc-s.free b { color: #8a91a1; }
 .tower { width: max-content; min-width: 196px; border-radius: 12px; overflow: hidden; color: #fff; background: rgba(14, 16, 24, 0.86); box-shadow: 0 10px 30px -12px rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 body:not(.in-race) .tower { width: 100%; }
 body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; }
@@ -450,10 +450,10 @@ body.touchui .intro-skip { display: none; }
   <!-- right column: the all-time records (top 3 and the best sectors) at the top; the session ranking (F1 timing tower)
        sits under it in the lobby and moves to the top-left corner while racing -->
   <div class="side-r" id="sideR">
-    <div class="rec-top">
-      <span class="rec-lbl">Récord histórico</span>
-      <ol class="rec-list" id="recList" aria-label="Récords históricos del circuito"></ol>
-      <div class="rec-sec" id="recSec"><span class="rs-h">Mejores parciales</span><div class="rs-row" id="recSecRow" aria-label="Mejores parciales históricos"></div></div>
+    <div class="rec-top" aria-label="Récords históricos del circuito">
+      <div class="rc-ban"><span class="rc-tag">RÉCORD</span><span class="rc-who"><i class="rc-chip" id="recChip"></i><span class="rc-name" id="recName"></span><b class="rc-time num" id="recTime"></b></span></div>
+      <ol class="rc-list" id="recList"></ol>
+      <div class="rc-secs" id="recSecRow" aria-label="Mejores parciales históricos"></div>
     </div>
     <aside class="tower" id="rank" aria-live="polite" aria-label="Ranking de la sesión">
       <div class="tw-head"><span class="tw-lbl" id="twLbl">SESIÓN</span><span class="tw-sep"></span><span class="tw-clock num" id="sclock">10:00</span></div>
@@ -6309,7 +6309,7 @@ function subscribeRecords() {
   Net.recUnsub = [
     onValue(query(ref(Net.db, `t/${ver}/records`), orderByChild('pb'), limitToFirst(3)), snap => {
       if (Net.recVersion !== ver) return;
-      const recs = []; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.pb === 'number' && v.pb > 12) recs.push({ id: ch.key, pb: v.pb, nick: cleanNick(v.nick) }); });
+      const recs = []; snap.forEach(ch => { const v = ch.val(); if (v && typeof v.pb === 'number' && v.pb > 12) recs.push({ id: ch.key, pb: v.pb, nick: cleanNick(v.nick), c: v.c | 0 }); });
       recs.sort((a, b) => a.pb - b.pb);
       Net.records = recs; Net.record = recs[0] || null; H.onTimes([]);
     }),
@@ -7068,35 +7068,40 @@ function tickTowerClock() {
 // the all-time records of the circuit, best first, one per driver: the saved records, this session's times and my own best
 function recordTop() {
   const best = {};
-  const addRec = (id, pb, nick) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick }; };
-  for (const r of (Net.records || [])) addRec(r.id, r.pb, r.nick);
-  for (const t of Net.times) addRec(t.id, t.pb, t.nick);
-  if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick);
+  const addRec = (id, pb, nick, c) => { if (typeof pb !== 'number' || !(pb > 12)) return; if (!best[id] || pb < best[id].pb) best[id] = { id, pb, nick, c: c | 0 }; };
+  for (const r of (Net.records || [])) addRec(r.id, r.pb, r.nick, r.c);
+  for (const t of Net.times) addRec(t.id, t.pb, t.nick, t.c);
+  if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick, G.colorIdx);
   return Object.values(best).sort((a, b) => a.pb - b.pb);
 }
 function renderRecordsBox() {
-  // track record + 2nd and 3rd all-time (one entry per driver)
+  // the track record in the banner, then 2nd and 3rd all-time with their gap to it (one entry per driver)
   const top = recordTop().slice(0, 3);
-  const recName = r => r.id === Net.uid || r.id === 'me' ? myName() + ' (vos)' : displayName(r.id, r.nick);
+  const mine = r => r.id === Net.uid || r.id === 'me';
+  const recName = r => mine(r) ? myName() : displayName(r.id, r.nick);
+  const carCss = r => colorCss(mine(r) && G.mode !== 'lobby' ? G.colorIdx : r.c);
+  $('recList').parentElement.classList.toggle('none', !top.length);
+  $('recName').textContent = top.length ? recName(top[0]) : 'Todavía sin récord';
+  $('recTime').textContent = top.length ? fmt(top[0].pb) : '';
+  $('recChip').style.background = top.length ? carCss(top[0]) : '';
   const list = $('recList'); list.textContent = '';
-  if (!top.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'Todavía sin récord'; list.appendChild(li); }
-  top.forEach((r, i) => {
-    const li = document.createElement('li'); if (!i) li.className = 'first';
-    const p = document.createElement('span'); p.className = 'rp'; p.textContent = (i + 1) + 'º';
-    const w = document.createElement('span'); w.className = 'rw'; w.textContent = recName(r);
-    const t = document.createElement('span'); t.className = 'rt num'; t.textContent = fmt(r.pb);
-    li.append(p, w, t); list.appendChild(li);
+  top.slice(1).forEach((r, i) => {
+    const li = document.createElement('li');
+    const p = document.createElement('span'); p.textContent = 'P' + (i + 2);
+    const ch = document.createElement('i'); ch.className = 'rc-chip'; ch.style.background = carCss(r);
+    const w = document.createElement('span'); w.textContent = recName(r);
+    const t = document.createElement('span'); t.className = 'rc-gap num'; t.textContent = '+' + (r.pb - top[0].pb).toFixed(3);
+    li.append(p, ch, w, t); list.appendChild(li);
   });
   // the circuit's all-time best sectors (t/<version>/best s0..s2), each with its driver; a sector nobody holds yet says so
   const row = $('recSecRow'); row.textContent = '';
   for (let k = 0; k < N_CP; k++) {
     const b = Net.best && Net.best['s' + k], ok = b && typeof b.t === 'number';
-    const mine = ok && cleanNick(b.nick) === cleanNick(myName());
-    const cell = document.createElement('div'); cell.className = 'rs' + (ok ? (mine ? ' mine' : '') : ' free');
-    const hd = document.createElement('span'); hd.className = 'rs-t'; hd.textContent = 'S' + (k + 1);
-    const tm = document.createElement('b'); tm.className = 'num'; tm.textContent = ok ? fmt(b.t) : '–'; hd.appendChild(tm);
-    const nm = document.createElement('span'); nm.className = 'rs-n'; nm.textContent = ok ? (cleanNick(b.nick) || 'Piloto') : 'Sin tiempo';
-    cell.append(hd, nm); row.appendChild(cell);
+    const cell = document.createElement('div'); cell.className = 'rc-s' + (ok ? '' : ' free');
+    const hd = document.createElement('span'); hd.textContent = 'SECTOR ' + (k + 1);
+    const tm = document.createElement('b'); tm.className = 'num'; tm.textContent = ok ? fmt(b.t) : '–';
+    const nm = document.createElement('em'); nm.textContent = ok ? (cleanNick(b.nick) || 'Piloto') : 'Sin tiempo';
+    cell.append(hd, tm, nm); row.appendChild(cell);
   }
 }
 function renderRank() {
