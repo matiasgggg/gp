@@ -168,6 +168,10 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lt-s span { font-size: 11px; font-weight: 800; color: var(--sc); padding-left: 1px; line-height: 1; }
 .lt-s i { display: block; height: 4px; border-radius: 1px; background: var(--sc); }
 .lt-s.best { --sc: #b14dff; } .lt-s.pb { --sc: #19c35a; } .lt-s.slow { --sc: #ffe100; }
+/* the lap timer at the top (setting "Tiempo de vuelta: Arriba"): top centre, and the lights and notices go below it */
+body.lt-up .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 14px); bottom: auto; }
+body.lt-up .hud-tc { top: calc(env(safe-area-inset-top, 0px) + 150px); }
+.hbtn .hval { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.12); }
 .hud-br { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); right: 14px; }
 /* F1-style gauge: speed on the outer blue ring, throttle (green, left) and brake (red, right), speed and gear inside */
 .f1g { width: 236px; height: 236px; pointer-events: none; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45)); }
@@ -369,7 +373,9 @@ body.touchui .hbtn kbd { display: none; }
 body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
 body.touchui .lt { width: 260px; } body.touchui .lt-top { height: 28px; } body.touchui .lt-name { font-size: 16px; } body.touchui .lt-cur { font-size: 30px; } body.touchui .lt-mid { height: 44px; } body.touchui .lt-flash b { font-size: 26px; } body.touchui .lt-rec b { font-size: 17px; }
-body.touchui #gauge { --gsz: clamp(104px, 26vh, 170px); width: var(--gsz); height: var(--gsz); top: calc(var(--side-b, 90px) + 8px); bottom: auto; right: 12px; }
+/* phones and tablets: only the lap timer, top right (no records box, no session tower, no speedometer) */
+body.touchui #gauge, body.touchui.in-race .rec-top, body.touchui.in-race #rank, body.touchui #ltPosBtn { display: none; }
+body.touchui .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 12px); bottom: auto; left: auto; transform: none; }
 @media (pointer: coarse) and (max-height: 520px) { body.touchui #minimap { display: none; } }
 /* phones: notice to turn the phone while playing in portrait (body.play: on the track from a touch screen) */
 .turn { display: none; }
@@ -484,11 +490,12 @@ body.touchui .intro-skip { display: none; }
         <div class="cog-menu hidden" id="cogMenu">
           <label class="hbtn vol" for="vol"><span>Volumen</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volumen del sonido"></label>
           <button type="button" class="hbtn" id="camBtn" title="Cambiar la cámara">Cámara <kbd>C</kbd></button>
+          <button type="button" class="hbtn" id="ltPosBtn" title="Dónde va el cuadro del tiempo de vuelta">Tiempo de vuelta <span class="hval" id="ltPosVal">Abajo</span></button>
           <button type="button" class="hbtn ghost" id="ghostBtn" title="Mostrar u ocultar el auto fantasma (mejor vuelta de la sesión)">Fantasma <kbd>Z</kbd></button>
           <button type="button" class="hbtn" id="restartBtn" title="Reiniciar la vuelta">Reiniciar <kbd>Enter</kbd></button>
           <button type="button" class="hbtn" id="exitBtn">Salir</button>
         </div>
-        <button class="cog" id="cogBtn" aria-label="Ajustes: volumen, cámara, fantasma, reiniciar y salir" aria-expanded="false" aria-controls="cogMenu">
+        <button class="cog" id="cogBtn" aria-label="Ajustes: volumen, cámara, tiempo de vuelta, fantasma, reiniciar y salir" aria-expanded="false" aria-controls="cogMenu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="3.4 3.35"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
         </button>
       </div>
@@ -6870,6 +6877,10 @@ function setupUI() {
   const blurBtn = e => { if (e && e.currentTarget) e.currentTarget.blur(); window.focus(); };
   $('camBtn').addEventListener('click', e => { blurBtn(e); toggleCamera(); });
   $('ghostBtn').addEventListener('click', e => { blurBtn(e); toggleGhost(); }); $('ghostBtn').classList.toggle('on', GHOST.on);
+  // where the lap timer goes (bottom centre by default, or top centre), remembered on this device
+  const ltPos = up => { document.body.classList.toggle('lt-up', up); $('ltPosVal').textContent = up ? 'Arriba' : 'Abajo'; store.set('gp-lt-pos', up ? 'up' : 'down'); };
+  ltPos(store.get('gp-lt-pos') === 'up');
+  $('ltPosBtn').addEventListener('click', e => { blurBtn(e); ltPos(!document.body.classList.contains('lt-up')); });
   const cog = $('cogBtn'), cogMenu = $('cogMenu');
   const setCog = open => { cogMenu.classList.toggle('hidden', !open); cog.setAttribute('aria-expanded', String(open)); };
   cog.addEventListener('click', e => { e.stopPropagation(); setCog(cogMenu.classList.contains('hidden')); cog.blur(); });
@@ -6884,10 +6895,7 @@ function setupUI() {
   $('focusHint').addEventListener('click', () => { $('focusHint').classList.add('hidden'); G.focusLost = false; window.focus(); });
   buildGauge();
   if (matchMedia('(pointer: coarse)').matches) {
-    document.body.classList.add('touchui');   // touch layout of the HUD (style.css): buttons in the corners, small gauge, compact tower
-    // in landscape the gauge sits right under the right column (all-time records), whatever its height
-    const sideB = () => document.body.style.setProperty('--side-b', Math.round($('sideR').getBoundingClientRect().bottom) + 'px');
-    if (window.ResizeObserver) new ResizeObserver(sideB).observe($('sideR')); addEventListener('resize', sideB); sideB();
+    document.body.classList.add('touchui');   // touch layout of the HUD (style.css): buttons in the corners, only the lap timer (top right)
     $('touch').classList.remove('hidden');
     $('touch').querySelectorAll('button').forEach(b => {
       const k = b.dataset.k;
