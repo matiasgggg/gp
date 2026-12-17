@@ -557,7 +557,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { rb: { hi: ['auto_detalle.1.bin?v=bee38befd5', 'auto_detalle.2.bin?v=bee38befd5', 'auto_detalle.3.bin?v=bee38befd5', 'auto_detalle.4.bin?v=bee38befd5'], lo: ['auto_liviano.1.bin?v=ac3b9f9da3'] }, fe: { hi: ['ferrari_detalle.1.bin?v=fc6bdf9614', 'ferrari_detalle.2.bin?v=fc6bdf9614', 'ferrari_detalle.3.bin?v=fc6bdf9614'], lo: ['ferrari_liviano.1.bin?v=d44d2be065'] } };</script>
+<script>window.CAR_GLB = { rb: { hi: ['auto_detalle.1.bin?v=bee38befd5', 'auto_detalle.2.bin?v=bee38befd5', 'auto_detalle.3.bin?v=bee38befd5', 'auto_detalle.4.bin?v=bee38befd5'], lo: ['auto_liviano.1.bin?v=ac3b9f9da3'] }, fe: { hi: ['ferrari_detalle.1.bin?v=fc6bdf9614', 'ferrari_detalle.2.bin?v=fc6bdf9614', 'ferrari_detalle.3.bin?v=fc6bdf9614'], lo: ['ferrari_liviano.1.bin?v=d44d2be065'] }, au: { hi: ['audi_detalle.1.bin?v=43fe0356ef', 'audi_detalle.2.bin?v=43fe0356ef', 'audi_detalle.3.bin?v=43fe0356ef'], lo: ['audi_liviano.1.bin?v=6c78d2283f'] }, me: { hi: ['mercedes_detalle.1.bin?v=67798984d4', 'mercedes_detalle.2.bin?v=67798984d4', 'mercedes_detalle.3.bin?v=67798984d4'], lo: ['mercedes_liviano.1.bin?v=9b693fcb20'] } };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -4596,7 +4596,8 @@ function drawLeaderScreen(W, text1, text2) {
 // ===================== The cars: 3D models (glTF) =====================
 // CAR_KINDS: the cars there are. Each is two models in assets/: the detailed one (~140-160k triangles, the logos' textures at
 // 4096 so the sponsors stay sharp) for my car, and the light one (~45-50k, 512 px textures) for the rivals and the ghost.
-// build.py gives their addresses in window.CAR_GLB[id] (production: pieces of the files; the lab: base64 in car_<id>.js).
+// build.py gives their addresses in window.CAR_GLB[id] (production: pieces of the files; the lab: base64 in car_<id>_lo.js,
+// and for the detailed one { js: 'car_<id>_hi.js' }, a script that is loaded only when that car is driven).
 // Every player loads the light model of every car (a rival can bring any of them) and the detailed one of their own car only
 // (carModelLoad). Which car each player has travels in their position array (main.js, myPosArray).
 // The model's wheels come as four nodes (wheel_FL, FR, RL, RR): each becomes a pivot (the front ones steer) with a spinning
@@ -4604,10 +4605,12 @@ function drawLeaderScreen(W, text1, text2) {
 // the physics has always had it).
 // rear: where the rear of each model is, in the car frame (measured on the model): the rain light's face (centre and size),
 // the exhaust's exit (the round pipe above the light) and the trailing edges of the rear wing endplates (thin strips lit
-// with the rain light; the Ferrari has its own LEDs there, the strips go over them)
+// with the rain light; the Ferrari, the Audi and the Mercedes have their own LEDs there, the strips go over them)
 const CAR_KINDS = [
   { id: 'rb', name: 'Red Bull', rear: { light: { y: 0.3935, z: -2.547, w: 0.088, h: 0.11 }, exhaust: { y: 0.57, z: -2.2 }, strip: { x: 0.562, y: 0.875, z: -2.559, h: 0.17 } } },
   { id: 'fe', name: 'Ferrari', rear: { light: { y: 0.435, z: -2.592, w: 0.08, h: 0.096 }, exhaust: { y: 0.593, z: -2.262 }, strip: { x: 0.605, y: 0.92, z: -2.558, h: 0.18 } } },
+  { id: 'au', name: 'Audi', rear: { light: { y: 0.4, z: -2.474, w: 0.092, h: 0.117 }, exhaust: { y: 0.535, z: -2.174 }, strip: { x: 0.57, y: 0.894, z: -2.526, h: 0.152 } } },
+  { id: 'me', name: 'Mercedes', rear: { light: { y: 0.411, z: -2.503, w: 0.082, h: 0.102 }, exhaust: { y: 0.555, z: -2.195 }, strip: { x: 0.569, y: 0.881, z: -2.541, h: 0.152 } } },
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
@@ -4620,7 +4623,9 @@ function carModelLoad(kind) {
         const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0)); let o = 0; for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
         return new Promise((res, rej) => new THREE.GLTFLoader().parse(all.buffer, '', g => res(carModelPrep(g.scene)), rej)); })
     : new Promise((res, rej) => new THREE.GLTFLoader().load(src, g => res(carModelPrep(g.scene)), undefined, rej));
-  const get = (id, lv) => carLoads[id + lv] || (carLoads[id + lv] = one(window.CAR_GLB[id][lv]).then(m => {
+  const script = u => new Promise((res, rej) => { const e = document.createElement('script'); e.src = u; e.onload = res; e.onerror = () => rej(new Error(u)); document.head.appendChild(e); });
+  const src = (id, lv) => { const v = window.CAR_GLB[id][lv]; return v && v.js ? script(v.js).then(() => window.CAR_GLB[id][lv]) : Promise.resolve(v); };
+  const get = (id, lv) => carLoads[id + lv] || (carLoads[id + lv] = src(id, lv).then(one).then(m => {
     const M = CAR_MODELS[id] || (CAR_MODELS[id] = {}); M[lv] = m; if (lv === 'lo') M.shadow = shadowTex(m); }));
   return Promise.all([...CAR_KINDS.map(k => get(k.id, 'lo')), get(CAR_KINDS[kind].id, 'hi')]);
 }
@@ -4670,7 +4675,7 @@ function carModelPrep(root) {
   const sh = new THREE.Vector3(0, -minY, -0.1 - (cen.FL.z + cen.RL.z) / 2), all = new THREE.Box3();
   for (const p of body) { p.g.translate(sh.x, sh.y, sh.z); p.g.computeBoundingBox(); all.union(p.g.boundingBox); }
   // each wheel turns about its own axle: the model has camber and toe, so the axle is not the x axis. It is found from the
-  // tyre's sidewalls (tyreAxis; the material is "sidewall" on the Red Bull, "tyre_sides" on the Ferrari); the parts are put
+  // tyre's sidewalls (tyreAxis; the material is "tyre_sides" on the Ferrari, "sidewall" on the others); the parts are put
   // in that frame
   const wheels = {};
   for (const k in wh) {
@@ -4681,8 +4686,8 @@ function carModelPrep(root) {
   }
   return { body, wheels, tail: all.min.z };
 }
-// a wheel's axle from its sidewall points (x, y, z flat, measured from the wheel's centre): first the direction in which the
-// cloud is thinnest (smallest principal axis of the covariance about its mean, by Jacobi rotations), then the nearby
+// a wheel's axle from its sidewall points (x, y, z flat, measured from the wheel's centre): first the principal axis of the
+// cloud (covariance about its mean, by Jacobi rotations) that points most sideways, then the nearby
 // direction (within ±4.6°) about which the tyre, spun round, moves least: the inner and outer edge of its top, which is
 // what one sees from the chase camera (the sampling of the model is uneven, so the first guess can be off enough for the
 // wheel to wobble). Points to +x
@@ -4698,7 +4703,12 @@ function tyreAxis(p) {
     for (let k = 0; k < 3; k++) { const x = C[a][k], y = C[b][k]; C[a][k] = c * x - s * y; C[b][k] = s * x + c * y; }
     for (let k = 0; k < 3; k++) { const x = V[k][a], y = V[k][b]; V[k][a] = c * x - s * y; V[k][b] = s * x + c * y; }
   }
-  const mi = [0, 1, 2].reduce((i, j) => C[j][j] < C[i][i] ? j : i, 0), ax0 = new THREE.Vector3(V[0][mi], V[1][mi], V[2][mi]).normalize();
+  // of the three principal axes, the one closest to the car's lateral axis (x): the axle always points roughly sideways, and
+  // on a wide tyre (the Audi's rear ones) the cloud is about as wide as it is tall, so "thinnest" alone can pick another one
+  // (a wheel's camber and toe are a few degrees: if even that one is more than 10° off, the cloud is too round to say, so
+  // start from sideways and let the search below find it)
+  const mi = [0, 1, 2].reduce((i, j) => Math.abs(V[0][j]) > Math.abs(V[0][i]) ? j : i, 0), ax0 = new THREE.Vector3(V[0][mi], V[1][mi], V[2][mi]).normalize();
+  if (Math.abs(ax0.x) < Math.cos(10 * Math.PI / 180)) ax0.set(1, 0, 0);
   const u0 = new THREE.Vector3(0, 1, 0).cross(ax0).normalize(), w0 = new THREE.Vector3().crossVectors(ax0, u0);
   const ax = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
   let R = 0; for (let i = 0; i < p.length; i += 3) R = Math.max(R, Math.hypot(p[i], p[i + 1], p[i + 2]));
