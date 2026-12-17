@@ -153,7 +153,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lt-top { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 8px; background: #070a12; border-bottom: 3px solid var(--car); }
 .lt-car { width: 4px; height: 18px; border-radius: 1px; background: var(--car); }
 .lt-name { flex: 1; font-size: 19px; font-weight: 800; font-stretch: 85%; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lt-tyre { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #ffd21e; color: #ffd21e; font-size: 12px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+.lt-tyre { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #ff2d2d; color: #ff2d2d; font-size: 12px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
 .lt-mid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 12px 0 14px; }
 .lt-cur { font-size: 40px; font-weight: 700; line-height: 1; }
 .lt-flash { position: absolute; left: 6px; top: 7px; bottom: 7px; max-width: calc(100% - 104px); display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 5px; color: #fff; }
@@ -502,7 +502,7 @@ body.touchui .intro-skip { display: none; }
     <!-- lap timer, F1 broadcast style: car colour, name and tyre; the running lap (or, for a few seconds, the
          difference of a sector or the lap just done); the all-time record with its driver; the three sectors -->
     <div class="hud-bc lt" id="lapBox">
-      <div class="lt-top"><i class="lt-car"></i><b class="lt-name" id="ltName"></b><span class="lt-tyre" title="Neumático medio">M</span></div>
+      <div class="lt-top"><i class="lt-car"></i><b class="lt-name" id="ltName"></b><span class="lt-tyre" title="Neumático blando">S</span></div>
       <div class="lt-mid">
         <div class="lt-cur num" id="ltCur">0:00.0</div>
         <div class="lt-flash hidden" id="ltFlash"><b class="num" id="ltFBig"></b><span class="num" id="ltFSub"></span></div>
@@ -4504,15 +4504,29 @@ function carModelLoad() {
         const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0)); let o = 0; for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
         return new Promise((res, rej) => new THREE.GLTFLoader().parse(all.buffer, '', g => res(carModelPrep(g.scene)), rej)); })
     : new Promise((res, rej) => new THREE.GLTFLoader().load(src, g => res(carModelPrep(g.scene)), undefined, rej));
-  return Promise.all([one(window.CAR_GLB.hi), one(window.CAR_GLB.lo)]).then(([hi, lo]) => { CAR_MODEL.hi = hi; CAR_MODEL.lo = lo; CAR_MODEL.shadow = shadowGeo(lo); });
+  return Promise.all([one(window.CAR_GLB.hi), one(window.CAR_GLB.lo)]).then(([hi, lo]) => { CAR_MODEL.hi = hi; CAR_MODEL.lo = lo; CAR_MODEL.shadow = shadowTex(lo); });
 }
-// the light model in one piece (positions only, wheels in place): what casts every car's shadow
-function shadowGeo(M) {
-  const pos = [], v = new THREE.Vector3(), add = (g, m) => { const a = g.attributes.position, ix = g.index ? g.index.array : null, n = ix ? ix.length : a.count;
-    for (let i = 0; i < n; i++) { v.fromBufferAttribute(a, ix ? ix[i] : i); if (m) v.applyMatrix4(m); pos.push(v.x, v.y, v.z); } };
+// the car's shadow: its outline seen from above (the light model's triangles drawn flat, then blurred so the edge is soft)
+// on a canvas: 50 px per metre, with room around it for the blur. Returns the texture and where it goes under the car
+function shadowTex(M) {
+  const tris = [], v = new THREE.Vector3(), add = (g, m) => { const a = g.attributes.position, ix = g.index ? g.index.array : null, n = ix ? ix.length : a.count;
+    for (let i = 0; i < n; i++) { v.fromBufferAttribute(a, ix ? ix[i] : i); if (m) v.applyMatrix4(m); tris.push(v.x, v.z); } };
   for (const p of M.body) add(p.g);
   for (const k in M.wheels) { const w = M.wheels[k], m = new THREE.Matrix4().compose(w.c, w.q, new THREE.Vector3(1, 1, 1)); for (const p of w.parts) add(p.g, m); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return g;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < tris.length; i += 2) { x0 = Math.min(x0, tris[i]); x1 = Math.max(x1, tris[i]); z0 = Math.min(z0, tris[i + 1]); z1 = Math.max(z1, tris[i + 1]); }
+  const PX = 50, pad = 0.25; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+  const W = Math.ceil((x1 - x0) * PX), L = Math.ceil((z1 - z0) * PX), c = document.createElement('canvas'); c.width = W; c.height = L;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath();
+  for (let i = 0; i < tris.length; i += 6) {   // every triangle wound the same way, so one fill covers them all with no holes
+    const ax = (tris[i] - x0) * PX, az = (tris[i + 1] - z0) * PX; let bx = (tris[i + 2] - x0) * PX, bz = (tris[i + 3] - z0) * PX, cx = (tris[i + 4] - x0) * PX, cz = (tris[i + 5] - z0) * PX;
+    if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) [bx, bz, cx, cz] = [cx, cz, bx, bz];
+    g.moveTo(ax, az); g.lineTo(bx, bz); g.lineTo(cx, cz); g.closePath();
+  }
+  g.fill();
+  const o = document.createElement('canvas'); o.width = W; o.height = L; const og = o.getContext('2d');
+  og.fillStyle = '#000'; og.fillRect(0, 0, W, L); og.filter = 'blur(3px)'; og.drawImage(c, 0, 0);
+  return { tex: new THREE.CanvasTexture(o), w: x1 - x0, l: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 }
 // every mesh baked into the car frame; the wheel parts re-centred on their own wheel
 function carModelPrep(root) {
@@ -4559,15 +4573,10 @@ function thinAxis(p) {
   const m = [0, 1, 2].reduce((i, j) => C[j][j] < C[i][i] ? j : i, 0), v = new THREE.Vector3(V[0][m], V[1][m], V[2][m]).normalize();
   return v.x < 0 ? v.negate() : v;
 }
-// shared pieces: the shadow materials, the rain light and its glow, the backfire glow
+// shared pieces: the rain light and its glow, the rear wing strips, the backfire glow
 function carShared() {
   const S = CAR_SHARED; if (S.ready) return S;
   const cv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; };
-  // the cast shadow: black, see-through, and each pixel darkened once (the stencil stops overlapping parts from adding up)
-  S.shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.62, depthWrite: false, stencilWrite: true, stencilRef: 1,
-    stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
-  S.blobTex = new THREE.CanvasTexture(cv(128, 256, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 256); g.filter = 'blur(9px)'; g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(22, 22, 84, 212, 30) : g.rect(22, 22, 84, 212); g.fill(); }));
-  S.blobGeo = new THREE.PlaneGeometry(2.3, 6.0); S.blobGeo.rotateX(-Math.PI / 2);
   const glow = cv(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,90,70,1)'); r.addColorStop(0.18, 'rgba(255,30,20,0.75)'); r.addColorStop(0.5, 'rgba(200,0,0,0.22)'); r.addColorStop(1, 'rgba(120,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
   S.glowMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glow), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   // lit rear lights: a glowing rounded panel added over the model's own light (it keeps showing through), and thin red
@@ -4592,18 +4601,25 @@ function buildCar(opts) {
     for (const p of w.parts) spin.add(mesh(p));
     grp.add(pivot); wheels.push(spin); if (k[0] === 'F') steerers.push(pivot);
   }
-  // shadow: the car flattened onto the ground under it (the car's own floor plane, so it follows banking) along the sun's
-  // direction, worked out each frame as it is drawn; plus a faint soft patch right under the car for contact
-  const shadow = new THREE.Mesh(CAR_MODEL.shadow, S.shadowMat.clone()); shadow.matrixAutoUpdate = false; shadow.frustumCulled = false; shadow.renderOrder = 3; shadow.userData.op0 = 0.62;
-  const sd = new THREE.Vector3(), qi = new THREE.Quaternion();
+  // shadow: the outline from above (CAR_MODEL.shadow), soft and see-through, laid on the ground: it does not lean with the
+  // body in corners or under braking (poseOnTrack keeps that tilt in userData). It stretches away from the sun as a car about
+  // 60 cm tall would cast it, following the sun as the car turns, but never as if the sun were lower than 35° up
+  const SH = CAR_MODEL.shadow, sg = new THREE.PlaneGeometry(SH.w, SH.l); sg.rotateX(-Math.PI / 2);
+  const shadow = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: SH.tex, transparent: true, opacity: 0.72, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+  shadow.matrixAutoUpdate = false; shadow.frustumCulled = false; shadow.renderOrder = 3; shadow.userData.op0 = 0.72;
+  const sd = new THREE.Vector3(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), mt = new THREE.Matrix4();
   shadow.onBeforeRender = () => {
-    sd.copy(typeof world !== 'undefined' && world && world.sunDir ? world.sunDir : sd.set(-0.45, 0.62, -0.64).normalize()).applyQuaternion(qi.copy(grp.quaternion).invert());
-    const ky = Math.max(0.2, sd.y), ax = -sd.x / ky, az = -sd.z / ky;
-    shadow.matrix.set(1, ax, 0, 0, 0, 0, 0, 0.012, 0, az, 1, 0, 0, 0, 0, 1); shadow.matrixWorld.multiplyMatrices(grp.matrixWorld, shadow.matrix);
+    const u = grp.userData;
+    sd.copy(typeof world !== 'undefined' && world && world.sunDir ? world.sunDir : sd.set(-0.45, 0.62, -0.64).normalize()).applyQuaternion(qt.copy(grp.quaternion).invert());
+    const hz = Math.hypot(sd.x, sd.z) || 1, ky = Math.max(sd.y, 0.7 * hz, 0.05), L = 0.6 * hz / ky, dx = -sd.x / hz, dz = -sd.z / hz;
+    const ext = Math.abs(dx) * (SH.w - 0.5) + Math.abs(dz) * (SH.l - 0.5), k1 = L / ext;   // stretch along the shadow by L
+    qt.setFromEuler(eu.set(u.pitch || 0, 0, u.roll || 0)).invert();
+    shadow.matrix.makeRotationFromQuaternion(qt).multiply(mt.makeTranslation(SH.cx + dx * L / 2, 0.02, SH.cz + dz * L / 2))
+      .multiply(mt.set(1 + k1 * dx * dx, 0, k1 * dx * dz, 0, 0, 1, 0, 0, k1 * dx * dz, 0, 1 + k1 * dz * dz, 0, 0, 0, 0, 1));
+    shadow.matrixWorld.multiplyMatrices(grp.matrixWorld, shadow.matrix);
   };
   grp.add(shadow);
-  const blob = new THREE.Mesh(S.blobGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: S.blobTex, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }));
-  blob.position.set(0, 0.055, -0.1); blob.renderOrder = 4; blob.userData.blob = true; blob.userData.op0 = 0.3; grp.add(blob);
   // rear lights (they blink: updateCarLights): the rain light at the end of the crash structure and two thin strips on the
   // trailing edges of the rear wing endplates. Where they are was measured on this model (CAR_REAR)
   const lit = [], R = CAR_REAR;
@@ -4614,7 +4630,7 @@ function buildCar(opts) {
     const sg = new THREE.Sprite(S.glowMat); sg.position.set(sx * R.strip.x, R.strip.y, R.strip.z - 0.06); sg.scale.set(0.14, 0.36, 1); sg.renderOrder = 7; grp.add(sg); lit.push(sg);
   }
   for (const o of lit) o.visible = false;
-  const car = { group: grp, wheels, steerers, blob, shadow, lit, lightsOn: false };
+  const car = { group: grp, wheels, steerers, shadow, lit, lightsOn: false };
   // backfire: a sharp burst of flame out of the exhaust (my car: into top gear, and after three quick downshifts); four see-through
   // glows in a row behind the tip, stretching back and fading in FIRE_T; made the first time it is used
   car.backfire = () => {
@@ -5402,7 +5418,7 @@ function ghostCar() {
     const car = buildCar({ lod: true }), mm = new Map();
     car.group.traverse(o => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false;
       const k = o.material; if (!mm.has(k)) { const c = k.clone(); c.transparent = true; c.depthWrite = false; c.opacity = GHOST_OP; mm.set(k, c); } o.material = mm.get(k); });
-    car.blob.visible = false; car.shadow.visible = false;   // no shadow: it is not really there
+    car.shadow.visible = false;   // no shadow: it is not really there
     GHOST.mats = [...mm.values()]; scene.add(car.group); GHOST.car = car;
   }
   return GHOST.car;
@@ -6274,6 +6290,7 @@ function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
   _n.set(-gx, 1, -gz).normalize();
   _qT.setFromUnitVectors(_up, _n); _qY.setFromAxisAngle(_up, h); _eu.set(pitch || 0, 0, roll || 0); _qR.setFromEuler(_eu);
   obj.quaternion.copy(_qT).multiply(_qY).multiply(_qR); obj.position.set(x, y, z);
+  obj.userData.pitch = pitch || 0; obj.userData.roll = roll || 0;   // the car's shadow stays flat on the ground (car.js)
   return y;
 }
 
