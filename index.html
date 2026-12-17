@@ -99,12 +99,12 @@ body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 .tw-list li:first-child .tw-time { color: #fff; }
 .tw-fast { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 5px; height: 22px; border-radius: 0 3px 3px 0; background: #8e2bd6; }
 .tw-empty { margin: 0; padding: 8px 13px 10px; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,0.7); max-width: 220px; }
-/* settings (volume, lap timer, ghost, restart, exit) behind a cog, beside the minimap; on a computer the menu drops down */
+/* settings (volume, lap timer, ghost, restart, exit) behind a cog (placed by .hud-cog); the menu opens upwards */
 .cog { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .cog:hover, .cog[aria-expanded="true"] { background: rgba(20, 32, 52, 0.85); }
 .cog svg { width: 22px; height: 22px; }
 .cog-wrap { position: relative; }
-.cog-menu { position: absolute; right: 0; top: 50px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 196px; }
+.cog-menu { position: absolute; left: 0; bottom: 50px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 196px; }
 .cog-menu .hbtn { justify-content: space-between; }
 .cog-menu.hidden { display: none; }
 
@@ -182,7 +182,9 @@ body.lt-up .hud-tc { top: calc(env(safe-area-inset-top, 0px) + 150px); }
 .f1g .g-unit { font: 700 12px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.75); text-anchor: middle; letter-spacing: 0.18em; }
 .f1g .g-glbl { font: 700 10px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.75); letter-spacing: 0.14em; }
 .f1g .g-gear { font: 800 26px Saira, "Arial Narrow", Arial, sans-serif; fill: #fff; }
-.hud-map { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; display: flex; flex-direction: row-reverse; gap: 8px; align-items: flex-start; }
+.hud-map { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; }
+/* the cog: at the bottom right of the records box (310 px wide; 190 on narrow screens), above the lap timer if they meet */
+.hud-cog { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 332px; }
 /* while racing on a computer the records box sits in the bottom-left corner (the minimap has the top-right one) */
 body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); right: auto; left: 14px; }
 .hbtn { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -230,7 +232,7 @@ body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset
 
 @media (max-width: 760px) {
   .tw-list li { height: 24px; } .tw-code, .tw-time { font-size: 13px; } .tw-head { height: 34px; } .tw-clock { font-size: 20px; } .tower { min-width: 160px; }
-  #minimap { display: none; } .side-r { width: 190px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
+  #minimap { display: none; } .side-r { width: 190px; } .hud-cog { left: 212px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
   .lt { width: 280px; } .lt-cur { font-size: 32px; } .lt-mid { height: 48px; } .lt-flash b { font-size: 28px; }
   .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
@@ -370,8 +372,8 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
    landscape only: in portrait a notice asks to turn the phone, see .turn) */
 body.touchui .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: 0 12px; }
 body.touchui .touch button { width: 72px; height: 72px; }
-body.touchui .hud-map { top: auto; right: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); left: 14px; flex-direction: row; align-items: flex-end; }
-body.touchui #minimap { width: 240px; height: 168px; } body.touchui .cog-menu { right: auto; left: 0; top: auto; bottom: 50px; }
+body.touchui .hud-map { top: auto; right: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); left: 14px; }
+body.touchui #minimap { width: 240px; height: 168px; } body.touchui .hud-cog { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); left: 262px; }
 body.touchui .hbtn kbd { display: none; }
 body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
@@ -379,7 +381,7 @@ body.touchui .lt { width: 260px; } body.touchui .lt-top { height: 28px; } body.t
 /* phones and tablets: only the lap timer, top right (no records box, no session tower, no speedometer) */
 body.touchui #gauge, body.touchui.in-race .rec-top, body.touchui.in-race #rank, body.touchui #ltPosBtn { display: none; }
 body.touchui .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 12px); bottom: auto; left: auto; transform: none; }
-@media (pointer: coarse) and (max-height: 520px) { body.touchui #minimap { display: none; } }
+@media (pointer: coarse) and (max-height: 520px), (max-width: 760px) { body.touchui #minimap { display: none; } body.touchui .hud-cog { left: 14px; } }
 /* phones: notice to turn the phone while playing in portrait (body.play: on the track from a touch screen) */
 .turn { display: none; }
 @media (orientation: portrait) { body.play .turn { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px; text-align: center; background: #0b1220; color: #fff; } }
@@ -487,10 +489,12 @@ body.touchui .intro-skip { display: none; }
       <div class="lights hidden" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="banner hidden" id="banner"></div>
     </div>
-    <!-- minimap and, beside it, the settings (volume, lap timer, ghost, restart, exit) behind the cog: top-right on a computer
-         (while racing the records box goes to the bottom-left corner), bottom-left on touch screens -->
-    <div class="hud-map">
-      <canvas id="minimap" aria-label="Mapa de la pista"></canvas>
+    <!-- minimap: top-right on a computer (while racing the records box goes to the bottom-left corner), bottom-left on touch
+         screens -->
+    <div class="hud-map"><canvas id="minimap" aria-label="Mapa de la pista"></canvas></div>
+    <!-- the settings (volume, lap timer, ghost, restart, exit) behind the cog: on a computer at the bottom right of the
+         records box, on touch screens beside the minimap; the menu opens upwards -->
+    <div class="hud-cog">
       <div class="cog-wrap">
         <div class="cog-menu hidden" id="cogMenu">
           <label class="hbtn vol" for="vol"><span>Volumen</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volumen del sonido"></label>
@@ -823,6 +827,16 @@ function selectCircuit(id) {
 selectCircuit(typeof process !== 'undefined' && process.env && process.env.GP_CIRCUIT || CIRCUIT_DEFAULT);
 const ROAD_HALF = 6.0;      // asphalt half width (m)
 const KERB_OUT = 7.2;       // kerb outer edge
+// the kerb's profile across (drawn only; the physics treats it as flat): how far its top stands above the asphalt at a
+// distance ad from the centre line. It rises from flush with the asphalt over the first 15 cm, is 4 cm up along the top,
+// has a lip of 4.6 cm near the outer edge and drops back down on the outside. Shared by the kerb's geometry (world.js) and
+// by the cars riding over it (poseOnTrack)
+const KERB_PROF = [[0, 0], [0.06, 0.014], [0.13, 0.03], [0.2, 0.037], [0.8, 0.04], [0.86, 0.046], [0.93, 0.046], [0.97, 0.03], [1, 0.006]];
+function kerbH(ad) {
+  const u = (ad - ROAD_HALF) / (KERB_OUT - ROAD_HALF); if (u <= 0 || u >= 1) return 0;
+  for (let k = 1; k < KERB_PROF.length; k++) if (u <= KERB_PROF[k][0]) { const [u0, h0] = KERB_PROF[k - 1], [u1, h1] = KERB_PROF[k]; return h0 + (h1 - h0) * (u - u0) / (u1 - u0); }
+  return 0;
+}
 const CAR_HALF_W = 1.0;
 const SESSION_MS = 10 * 60 * 1000;    // session length (racing time)
 const SESSION_MIN = SESSION_MS / 60000;
@@ -889,6 +903,9 @@ function buildTrack(THREE) {
   // corner flags for kerbs (smoothed & widened)
   const kerb = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (Math.abs(K[i]) > 1 / (CIRCUIT.kerbR || 170)) for (let q = -9; q <= 9; q++) kerb[(i + q + n) % n] = 1;
+  // the drawn kerb's height tapers to nothing over its first and last 1.5 m (kerbT), so its raised shape has no open ends
+  const kerbT = new Float32Array(n), tap = Math.max(1, Math.round(1.5 / ds));
+  for (let i = 0; i < n; i++) if (kerb[i]) { let q = 1; while (q <= tap && kerb[(i + q) % n] && kerb[(i - q + n) % n]) q++; kerbT[i] = (q - 1) / tap; }
   // banking: outside edge raised, pivoting on the inner wall so the inside stays at ground level
   const bank = new Float32Array(n), inside = new Int8Array(n);
   if (BANKING_ON && TRACK_SEGS) {
@@ -966,7 +983,7 @@ function buildTrack(THREE) {
     for (let pass = 0; pass < 2; pass++) { src = arr.slice(); for (const i of zone) { let s = 0; for (let q = -w6; q <= w6; q++) s += src[(i + q + n) % n]; arr[i] = s / (2 * w6 + 1); } }
     for (const i of zone) if (arr[i] <= KERB_OUT + 4.5 && grav[i] === side) grav[i] = 0;
   }
-  const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, curve, bank, inside, elev, slope, bridge, wallP, wallM, grav };
+  const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, kerbT, curve, bank, inside, elev, slope, bridge, wallP, wallM, grav };
   track.wall = (i, side) => side > 0 ? wallP[i] : wallM[i];
   track.wallMax = Math.max(...wallP, ...wallM);
   // CIRCUIT.paint (Abu Dhabi style): everything from the white line to the barriers is painted asphalt (light blue; grey bands
@@ -1207,7 +1224,10 @@ function trackRibbon(tr, d0, d1, y, opts) {
   // overlays (racing line, kerbs, lines) never sink under the asphalt where the banking twists
   const step = opts.step || (banked ? 1 : 2), vScale = opts.vScale || 10, n = tr.n;
   if (d0 > d1) { const tmp = d0; d0 = d1; d1 = tmp; }
-  const across = banked ? Math.max(1, Math.ceil((d1 - d0) / 1.5)) : 1, cols = across + 1;
+  // opts.prof: columns across at these fractions, raised by opts.lift(|d|, i) (the kerb's shape); otherwise flat, split every
+  // ~1.5 m on banked circuits
+  const qs = opts.prof ? opts.prof.map(f => d0 < 0 ? 1 - f : f).sort((a, b) => a - b) : null;
+  const across = qs ? qs.length - 1 : banked ? Math.max(1, Math.ceil((d1 - d0) / 1.5)) : 1, cols = across + 1;
   const filter = opts.filter, center = opts.center, alpha = opts.alpha, col = [];
   const ranges = [];
   if (!filter) ranges.push([0, n, true]);
@@ -1231,9 +1251,9 @@ function trackRibbon(tr, d0, d1, y, opts) {
       const c = center ? center(i) : 0, yy = typeof y === 'function' ? y(i) : y;
       const nx = tr.N[i * 2], nz = tr.N[i * 2 + 1], v = kk * tr.ds / vScale;
       for (let q = 0; q <= across; q++) {
-        const d = c + d0 + (d1 - d0) * q / across;
-        pos.push(tr.P[i * 2] + nx * d, yy + (tr.height ? tr.height(i, d) : 0), tr.P[i * 2 + 1] + nz * d);
-        uv.push(q / across, v); if (alpha) col.push(1, 1, 1, alpha(i));
+        const f = qs ? qs[q] : q / across, d = c + d0 + (d1 - d0) * f;
+        pos.push(tr.P[i * 2] + nx * d, yy + (tr.height ? tr.height(i, d) : 0) + (opts.lift ? opts.lift(Math.abs(d), i) : 0), tr.P[i * 2 + 1] + nz * d);
+        uv.push(f, v); if (alpha) col.push(1, 1, 1, alpha(i));
       }
       rows++;
       if (kk >= end) break;
@@ -1558,21 +1578,20 @@ function addTrackMarks(scene, tr, R, aniso) {
 
 // ===================== grass and kerbs =====================
 function makeGrassTex(R, aniso) {
-  // one 29 m tile: two mowing stripes with a soft edge, fine blades, clover and a few dry bits
+  // one 29 m tile: fine blades, soft clumps, clover and a few dry bits (the mowing stripes are drawn by grassLook, along
+  // the track)
   const S = 1024, c = makeCanvas(S, S), g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, S, 0);
-  gr.addColorStop(0, '#5b9440'); gr.addColorStop(0.46, '#5b9440'); gr.addColorStop(0.54, '#4f8536'); gr.addColorStop(0.96, '#4f8536'); gr.addColorStop(1, '#5b9440');
-  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#558c3b'; g.fillRect(0, 0, S, S);
   // soft clumps (seamless)
   for (let i = 0; i < 420; i++) {
     const x = R() * S, y = R() * S, r = 10 + R() * 60, dark = R() < 0.55;
     const col = dark ? `rgba(28,62,22,${0.08 + R() * 0.12})` : `rgba(150,190,90,${0.05 + R() * 0.08})`;
     seamless(g, S, () => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); });
   }
-  // blades: short strokes leaning the way the mower went (alternating per stripe)
+  // blades: short strokes leaning every way
   g.lineCap = 'round';
   for (let i = 0; i < 90000; i++) {
-    const x = R() * S, y = R() * S, stripe = x < S / 2 ? 1 : -1, len = 2 + R() * 5, ang = Math.PI / 2 + stripe * 0.35 + (R() - 0.5) * 0.9;
+    const x = R() * S, y = R() * S, len = 2 + R() * 5, ang = R() * Math.PI * 2;
     const v = R();
     g.strokeStyle = v < 0.45 ? `rgba(30,70,22,${0.35 + R() * 0.35})` : v < 0.9 ? `rgba(110,165,70,${0.3 + R() * 0.35})` : `rgba(175,200,110,${0.3 + R() * 0.3})`;
     g.lineWidth = 0.8 + R() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke();
@@ -1581,6 +1600,63 @@ function makeGrassTex(R, aniso) {
   for (let i = 0; i < 900; i++) { g.fillStyle = R() < 0.7 ? `rgba(70,120,45,${0.5 + R() * 0.3})` : `rgba(160,140,80,${0.35 + R() * 0.3})`; g.beginPath(); g.arc(R() * S, R() * S, 1 + R() * 2.2, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.encoding = THREE.sRGBEncoding;
   return t;
+}
+// fine grass for up close: a 2 m tile (256 px per metre) of thin blades, grey around 0.5 (it multiplies the grass colour)
+function grassDetail(aniso) {
+  const S = 512, c = makeCanvas(S, S), g = c.getContext('2d'), R = rng(20261219);
+  g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+  for (let i = 0; i < 26000; i++) {
+    const x = R() * S, y = R() * S, len = 5 + R() * 16, a = R() * Math.PI * 2, dx = Math.cos(a) * len, dy = Math.sin(a) * len, v = R();
+    g.strokeStyle = v < 0.5 ? `rgba(30,30,30,${0.25 + R() * 0.3})` : `rgba(230,230,230,${0.2 + R() * 0.3})`; g.lineWidth = 0.8 + R() * 1.2;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (Math.abs(x + ox - S / 2) < S / 2 + len && Math.abs(y + oy - S / 2) < S / 2 + len) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + dx, y + oy + dy); g.stroke(); }
+  }
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(20,20,20,${0.2 + R() * 0.3})`; g.beginPath(); g.arc(R() * S, R() * S, 1 + R() * 2.5, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t;
+}
+// mowing stripes: bands 6 m long across the track, lighter and darker by turns, out to ~30 m from the kerb and fading out
+// by ~55 m. Drawn on a map of the circuit seen from above: red, the band (quads square to the track, sample by sample);
+// green, how strong the stripes are there (the track's line stroked wider and wider, outermost first). Returns the
+// texture and where it lies (x0, z0, size in metres)
+function grassStripes(tr) {
+  const n = tr.n, P = tr.P, N = tr.N, M = 70; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < n; i++) { x0 = Math.min(x0, P[i * 2]); x1 = Math.max(x1, P[i * 2]); z0 = Math.min(z0, P[i * 2 + 1]); z1 = Math.max(z1, P[i * 2 + 1]); }
+  x0 -= M; z0 -= M; const size = Math.max(x1 + M - x0, z1 + M - z0), S = 1024, k = S / size, X = x => (x - x0) * k, Z = z => (z - z0) * k;
+  const band = makeCanvas(S, S), bg = band.getContext('2d'), D = KERB_OUT + 34;
+  bg.fillStyle = '#000'; bg.fillRect(0, 0, S, S);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n; bg.fillStyle = Math.floor(i * tr.ds / 6) % 2 ? '#fff' : '#000'; bg.beginPath();
+    bg.moveTo(X(P[i * 2] - N[i * 2] * D), Z(P[i * 2 + 1] - N[i * 2 + 1] * D)); bg.lineTo(X(P[i * 2] + N[i * 2] * D), Z(P[i * 2 + 1] + N[i * 2 + 1] * D));
+    bg.lineTo(X(P[j * 2] + N[j * 2] * D), Z(P[j * 2 + 1] + N[j * 2 + 1] * D)); bg.lineTo(X(P[j * 2] - N[j * 2] * D), Z(P[j * 2 + 1] - N[j * 2 + 1] * D)); bg.closePath(); bg.fill();
+  }
+  const fade = makeCanvas(S, S), fg = fade.getContext('2d'); fg.fillStyle = '#000'; fg.fillRect(0, 0, S, S); fg.lineJoin = fg.lineCap = 'round';
+  const path = () => { fg.beginPath(); for (let i = 0; i <= n; i += 2) { const q = i % n; i ? fg.lineTo(X(P[q * 2]), Z(P[q * 2 + 1])) : fg.moveTo(X(P[q * 2]), Z(P[q * 2 + 1])); } fg.closePath(); };
+  for (let w = 55; w >= 30; w -= 2.5) { const v = Math.round(255 * (55 - w) / 25); fg.strokeStyle = `rgb(${v},${v},${v})`; fg.lineWidth = 2 * (KERB_OUT + w) * k; path(); fg.stroke(); }
+  const A = bg.getImageData(0, 0, S, S).data, F = fg.getImageData(0, 0, S, S).data, out = makeCanvas(S, S), og = out.getContext('2d'), img = og.createImageData(S, S), O = img.data;
+  for (let q = 0; q < O.length; q += 4) { O[q] = A[q]; O[q + 1] = F[q]; O[q + 2] = 0; O[q + 3] = 255; }
+  og.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(out); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.flipY = false;   // row 0 is z0, as the shader reads it
+  return { tex: t, at: new THREE.Vector3(x0, z0, size) };
+}
+// the grass, in the shader of every material painted with it (the ground, and the verges of banked and raised stretches):
+// the mowing stripes (grassStripes), a slow change of tone over tens of metres so the 29 m texture does not show its
+// repeat, and the fine blades (grassDetail) fading in within ~40 m of the camera. Each material keeps its own extra shader
+// code (fields, soil, snow...), which runs after this; the program cache key tells the circuits apart
+function grassLook(mats, tr, aniso) {
+  const ST = grassStripes(tr), DT = grassDetail(aniso);
+  for (const m of mats) {
+    const prev = m.onBeforeCompile, key = prev && prev !== THREE.Material.prototype.onBeforeCompile ? prev.toString() : '';
+    m.customProgramCacheKey = () => key + '|grassLook';
+    m.onBeforeCompile = (sh, r) => {
+      if (key) prev(sh, r);
+      sh.uniforms.gStripe = { value: ST.tex }; sh.uniforms.gStripeAt = { value: ST.at }; sh.uniforms.gDetail = { value: DT };
+      sh.vertexShader = 'varying vec3 vGq;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGq = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform sampler2D gStripe; uniform vec3 gStripeAt; uniform sampler2D gDetail; varying vec3 vGq;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 sg = texture2D(gStripe, (vGq.xz - gStripeAt.xy) / gStripeAt.z).rg; float st = 0.5 + (sg.r - 0.5) * sg.g;
+          float mac = 0.5 + 0.25 * sin(vGq.x * 0.031 + sin(vGq.z * 0.019) * 2.0) + 0.25 * sin(vGq.z * 0.027 + vGq.x * 0.011);
+          float near = 1.0 - smoothstep(12.0, 40.0, length(vGq - cameraPosition)), det = texture2D(gDetail, vGq.xz * 0.5).r;
+          diffuseColor.rgb *= (1.0 + (st - 0.5) * 0.36) * (0.93 + 0.14 * mac) * mix(1.0, 0.45 + 1.1 * det, near * 0.75); }`);
+    };
+  }
 }
 // large-scale colour variation of the ground (greener and drier patches), baked in vertex colours
 function tintGround(geo) {
@@ -1594,36 +1670,48 @@ function tintGround(geo) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 function makeKerbTex(R, aniso) {
-  // 1.2 m across (u) x 4 m along (v): four painted blocks with wear, rubber and dirt
-  const W = 256, H = 1024, c = makeCanvas(W, H), g = c.getContext('2d'), blk = H / 4;
-  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#ecebe6' : '#c9232c'; g.fillRect(0, i * blk, W, blk); }
-  // paint grain
-  for (let i = 0; i < 26000; i++) { const x = R() * W, y = R() * H, dark = R() < 0.6; g.fillStyle = dark ? `rgba(0,0,0,${0.04 + R() * 0.07})` : `rgba(255,255,255,${0.03 + R() * 0.06})`; g.fillRect(x, y, 1 + R() * 2, 1 + R() * 2); }
-  // worn paint where the tyres ride (inner half): chips showing grey concrete
-  for (let i = 0; i < 700; i++) { const x = R() * W * 0.6, y = R() * H, r = 1 + R() * 4; g.fillStyle = `rgba(120,118,112,${0.25 + R() * 0.35})`; g.beginPath(); g.ellipse(x, y, r, r * (0.5 + R()), R() * 3, 0, 7); g.fill(); }
-  // rubber streaks along the kerb, strongest on the inner edge
-  for (let i = 0; i < 60; i++) { const x = Math.pow(R(), 1.8) * W * 0.7, y = R() * H, len = 40 + R() * 260; g.fillStyle = `rgba(15,15,16,${0.06 + R() * 0.14})`; g.fillRect(x, y, 2 + R() * 6, len); }
-  // transverse ridges (rumble) every ~8 cm: thin shadow + highlight
-  for (let y = 0; y < H; y += 21) { g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(0, y, W, 3); g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, y + 3, W, 2); }
-  // edges: dark joint against the asphalt, raised lip and dirt on the outer side
-  const ge = g.createLinearGradient(0, 0, 18, 0); ge.addColorStop(0, 'rgba(10,10,12,0.75)'); ge.addColorStop(1, 'rgba(10,10,12,0)'); g.fillStyle = ge; g.fillRect(0, 0, 18, H);
-  g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(W - 26, 0, 6, H);
-  const go = g.createLinearGradient(W - 20, 0, W, 0); go.addColorStop(0, 'rgba(70,58,40,0)'); go.addColorStop(1, 'rgba(70,58,40,0.55)'); g.fillStyle = go; g.fillRect(W - 20, 0, 20, H);
+  // 1.2 m across (u: from the asphalt to the outside) x 4 m along (v), 427 px per metre: four painted blocks, the paint
+  // grained, chipped (more where the tyres ride, on the inner half, and on the block edges) and rubbered; grooves across
+  // every 8 cm with dirt in them; a dark joint against the asphalt and dust and grass bits on the outer edge
+  const W = 512, H = 2048, c = makeCanvas(W, H), g = c.getContext('2d'), blk = H / 4, px = W / 1.2;
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#eeede8' : '#c51d2a'; g.fillRect(0, i * blk, W, blk); }
+  // paint tone: soft blotches, then fine grain
+  for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, r = 20 + R() * 90, col = R() < 0.6 ? `rgba(40,20,20,${0.05 + R() * 0.06})` : `rgba(255,255,255,${0.04 + R() * 0.05})`;
+    for (const oy of [-H, 0, H]) { const q = g.createRadialGradient(x, y + oy, 0, x, y + oy, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y + oy - r, 2 * r, 2 * r); } }
+  for (let i = 0; i < 120000; i++) { const x = R() * W, y = R() * H, dk = R() < 0.6; g.fillStyle = dk ? `rgba(0,0,0,${0.03 + R() * 0.06})` : `rgba(255,255,255,${0.03 + R() * 0.05})`; g.fillRect(x, y, 1 + R() * 1.6, 1 + R() * 1.6); }
+  // chips showing the grey concrete: mostly on the inner half and along the edges between blocks
+  for (let i = 0; i < 2600; i++) {
+    const edge = R() < 0.3, x = Math.pow(R(), 1.6) * W * 0.85, y = edge ? (Math.floor(R() * 4) * blk + (R() - 0.5) * 30 + H) % H : R() * H, r = 1 + R() * 5;
+    g.fillStyle = `rgba(${118 + (R() * 30 | 0)},${116 + (R() * 30 | 0)},${110 + (R() * 30 | 0)},${0.45 + R() * 0.4})`; g.beginPath(); g.ellipse(x, y, r * (0.6 + R()), r, R() * 3, 0, 7); g.fill();
+  }
+  // rubber: streaks along the kerb, darkest on the inner edge where the cars cut over it, and a few long arcs
+  for (let i = 0; i < 140; i++) { const x = Math.pow(R(), 2) * W * 0.75, y = R() * H, len = 60 + R() * 600, w = 3 + R() * 14; g.fillStyle = `rgba(14,14,16,${0.05 + R() * 0.13})`; g.fillRect(x, y, w, len); g.fillRect(x, y - H, w, len); }
+  g.lineCap = 'round';
+  for (let i = 0; i < 16; i++) { const x0 = R() * W * 0.5, y0 = R() * H; g.strokeStyle = `rgba(14,14,16,${0.08 + R() * 0.1})`; g.lineWidth = 10 + R() * 18;
+    const cx = x0 + 60 + R() * 80, ex = x0 + 30 + R() * 160, ey = 500 + R() * 400;
+    for (const oy of [0, -H]) { g.beginPath(); g.moveTo(x0, y0 + oy); g.quadraticCurveTo(cx, y0 + oy + 300, ex, y0 + oy + ey); g.stroke(); } }
+  // grooves across every 8 cm: dirt in the groove, a lit edge after it
+  for (let y = 0; y < H; y += 0.08 * px) { g.fillStyle = 'rgba(20,16,12,0.22)'; g.fillRect(0, y, W * 0.86, 4); g.fillStyle = 'rgba(255,255,255,0.1)'; g.fillRect(0, y + 4, W * 0.86, 3); }
+  // the joint against the asphalt, the lip near the outer edge, dust and grass bits outside it
+  const ge = g.createLinearGradient(0, 0, 26, 0); ge.addColorStop(0, 'rgba(10,10,12,0.8)'); ge.addColorStop(1, 'rgba(10,10,12,0)'); g.fillStyle = ge; g.fillRect(0, 0, 26, H);
+  g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(W * 0.86, 0, W * 0.07, H);
+  const go = g.createLinearGradient(W * 0.9, 0, W, 0); go.addColorStop(0, 'rgba(80,66,44,0)'); go.addColorStop(1, 'rgba(80,66,44,0.6)'); g.fillStyle = go; g.fillRect(W * 0.9, 0, W * 0.1, H);
+  for (let i = 0; i < 900; i++) { const x = W * (0.9 + R() * 0.1), y = R() * H; g.fillStyle = R() < 0.5 ? `rgba(70,110,40,${0.3 + R() * 0.4})` : `rgba(110,92,62,${0.3 + R() * 0.4})`; g.fillRect(x, y, 1 + R() * 3, 2 + R() * 6); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.encoding = THREE.sRGBEncoding;
   return t;
 }
 function makeKerbBump(aniso) {
-  // height: the ridges, a rounded rise from the asphalt and a lip at the outer edge
-  const W = 128, H = 512, c = makeCanvas(W, H), g = c.getContext('2d');
-  const gx = g.createLinearGradient(0, 0, W, 0);
-  gx.addColorStop(0, '#202020'); gx.addColorStop(0.12, '#8a8a8a'); gx.addColorStop(0.8, '#9a9a9a'); gx.addColorStop(0.88, '#e0e0e0'); gx.addColorStop(0.93, '#9a9a9a'); gx.addColorStop(1, '#404040');
-  g.fillStyle = gx; g.fillRect(0, 0, W, H);
-  for (let y = 0; y < H; y += 10.5) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, y, W, 2.5); }
+  // fine relief on top of the kerb's real shape (KERB_PROF): the grooves every 8 cm and a little roughness
+  const W = 128, H = 512, c = makeCanvas(W, H), g = c.getContext('2d'), R = rng(20261218);
+  g.fillStyle = '#909090'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${0.05 + R() * 0.08})`; g.fillRect(R() * W, R() * H, 1, 1); }
+  for (let y = 0; y < H; y += H / 50) { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, y, W * 0.86, 2.5); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso;
   return t;
 }
-// worn grass and dirt where cars run wide at corner exits, with tyre tracks
-function addGrassWear(scene, tr, R) {
+// where cars run wide at corner exits: worn grass and dirt with tyre tracks, or on a painted run-off (paint) rubber laid on
+// the paint
+function addRunoffWear(scene, tr, R, paint) {
   const n = tr.n, ds = tr.ds, { zones } = brakingZones(tr), acc = { pos: [], uv: [], idx: [] };
   for (const z of zones) {
     const sgn = Math.sign(tr.K[z.apex % n]) || 1;   // outside of the corner is +N * sign(K)
@@ -1645,8 +1733,9 @@ function addGrassWear(scene, tr, R) {
   g.putImageData(img, 0, 0);
   if (!acc.idx.length) return;
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos.map((v, i) => i % 3 === 1 ? v - 0.04 - 0.02 : v), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); geo.setIndex(acc.idx); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x7a6040, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  // stripGeo lays it 4 cm above the base height: down to just over the grass, or just over the paint (height + 0.012)
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos.map((v, i) => i % 3 === 1 ? v - (paint ? 0.022 : 0.06) : v), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); geo.setIndex(acc.idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: paint ? 0x15171a : 0x7a6040, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: paint ? 0.7 : 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   m.renderOrder = 1; m.receiveShadow = true; scene.add(m);
 }
 
@@ -1808,18 +1897,23 @@ function terrainGeometry(tr, T) {
 // run-offs: beige gravel on the outside of the big corners, from a strip of grass after the kerb to the barrier or, on circuits with
 // CIRCUIT.paint, light-blue painted asphalt all round from the kerb line to the barriers (as Abu Dhabi), with dark grey bands
 // that follow the edge of the track 3 m and more from it, so they only show where the run-offs open out
-function paintTex(R, bands, aniso) {
-  // 8 m across (u) x 8 m along (v): light-blue paint with fine grain and a little wear; bands: two dark grey stripes along v
-  const S = 256, c = makeCanvas(S, S), g = c.getContext('2d');
-  g.fillStyle = '#1a98a8'; g.fillRect(0, 0, S, S);
-  if (bands) { g.fillStyle = '#464b51'; g.fillRect(S * 0.375, 0, S * 0.175, S); g.fillRect(S * 0.8, 0, S * 0.175, S); }
-  for (let k = 0; k < 9000; k++) { g.fillStyle = R() < 0.5 ? `rgba(0,40,50,${0.04 + R() * 0.07})` : `rgba(255,255,255,${0.03 + R() * 0.06})`; g.fillRect(R() * S, R() * S, 1 + R() * 2, 1 + R() * 2); }
-  for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(20,30,34,${0.03 + R() * 0.05})`; g.beginPath(); g.ellipse(R() * S, R() * S, 10 + R() * 40, 30 + R() * 90, 0, 0, 7); g.fill(); }
+function paintTex(R, aniso) {
+  // 8 m across (u) x 8 m along (v), 128 px per metre: asphalt painted light blue. The paint fills the gaps between the
+  // stones, so it shows their grain: darker pits, the tops of the stones a little lighter where the paint wore off, faint
+  // blotches of tone and a few darker stains; two dark grey stripes along v (from 3 m across), painted over the same grain
+  const S = 1024, c = makeCanvas(S, S), g = c.getContext('2d');
+  g.fillStyle = '#1b97a6'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#474c52'; g.fillRect(S * 0.375, 0, S * 0.175, S); g.fillRect(S * 0.8, 0, S * 0.175, S);
+  for (let k = 0; k < 220; k++) { const x = R() * S, y = R() * S, r = 30 + R() * 140, col = R() < 0.5 ? `rgba(255,255,255,${0.025 + R() * 0.035})` : `rgba(0,30,40,${0.03 + R() * 0.05})`;
+    seamless(g, S, () => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }); }
+  for (let k = 0; k < 150000; k++) { const v = R(), x = R() * S, y = R() * S, w = 0.8 + R() * 1.8, h = w * (0.6 + R() * 0.8);
+    g.fillStyle = v < 0.45 ? `rgba(0,26,34,${0.14 + R() * 0.22})` : v < 0.9 ? `rgba(230,246,248,${0.07 + R() * 0.13})` : `rgba(150,160,162,${0.22 + R() * 0.25})`; g.fillRect(x, y, w, h); }
+  for (let k = 0; k < 18; k++) { g.fillStyle = `rgba(20,30,34,${0.03 + R() * 0.05})`; g.beginPath(); g.ellipse(R() * S, R() * S, 30 + R() * 120, 80 + R() * 260, R() * 3, 0, 7); g.fill(); }
   const tex = texFrom(c, 1, 1, aniso); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
 }
 function addRunoff(scene, tr, R, aniso) {
   let mat;
-  if (tr.paint) mat = new THREE.MeshStandardMaterial({ map: paintTex(R, true, aniso), roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  if (tr.paint) { const pt = paintTex(R, aniso); mat = new THREE.MeshStandardMaterial({ map: pt, bumpMap: pt, bumpScale: 0.35, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); }
   else {
     const c = makeCanvas(512, 512), g = c.getContext('2d');
     g.fillStyle = '#c4ae86'; g.fillRect(0, 0, 512, 512);
@@ -1841,10 +1935,11 @@ function addRunoff(scene, tr, R, aniso) {
       prev = base;
     }
   }
-  if (!idx.length) return;
+  if (!idx.length) return tr.paint ? mat.map : null;
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; scene.add(mesh);
+  return tr.paint ? mat.map : null;
 }
 
 // Instanced meshes (trees, crowd, seats...) are split into chunks of `cell` metres, each with a bounding sphere that
@@ -2029,7 +2124,7 @@ function buildWorld(scene, tr, renderer) {
   if (!HILLS) { ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; }
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.dry) ground.material.color.setRGB(...CIRCUIT.dry);   // dry grass (factors on the grass colour)
   ground.receiveShadow = true; ground.userData.chunkCell = 520; scene.add(ground);   // ground: big pieces (it is all round the camera anyway; fewer draw calls)
-  if (tr.paint || (tr.grav && tr.grav.some(v => v))) addRunoff(scene, tr, RG, aniso);
+  const paintT = tr.paint || (tr.grav && tr.grav.some(v => v)) ? addRunoff(scene, tr, RG, aniso) : null;   // (the light-blue texture, reused below)
 
   // ---------- road ----------
   // the old single-tile asphalt canvas is gone; its random numbers are still taken (6 per grain and per stain) so nothing moves
@@ -2074,26 +2169,27 @@ function buildWorld(scene, tr, renderer) {
   const rl = new THREE.Mesh(trackRibbon(tr, -1.5, 1.5, 0.03, { center: i => tr.off[i], vScale: 18, filter: i => rlW[i] > 0.01 || rlW[(i + 1) % tr.n] > 0.01 || rlW[(i - 1 + tr.n) % tr.n] > 0.01, alpha: i => rlW[i] }), rlMat);
   rl.renderOrder = 2; scene.add(rl);
 
-  // kerbs (candy cane)
+  // kerbs (candy cane), raised with their real shape (KERB_PROF, core.js)
   const kerbTex = makeKerbTex(RG, aniso), kerbBump = makeKerbBump(aniso);
   const kerbMat = new THREE.MeshStandardMaterial({ map: kerbTex, bumpMap: kerbBump, bumpScale: 0.6, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   // the textures run from the asphalt (u = 0) to the grass (u = 1); on the -N side the ribbon's u runs the other way
   const kerbMatL = kerbMat.clone(); kerbMatL.map = kerbTex.clone(); kerbMatL.map.repeat.set(-1, 1); kerbMatL.map.needsUpdate = true;
   kerbMatL.bumpMap = kerbBump.clone(); kerbMatL.bumpMap.repeat.set(-1, 1); kerbMatL.bumpMap.needsUpdate = true;
   for (const s of [-1, 1]) {
-    const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.032, { filter: i => tr.kerb[i], vScale: 4 }), s < 0 ? kerbMatL : kerbMat);
+    const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.02, { filter: i => tr.kerb[i], vScale: 4, prof: KERB_PROF.map(p => p[0]), lift: (ad, i) => kerbH(ad) * tr.kerbT[i] }), s < 0 ? kerbMatL : kerbMat);
     m.receiveShadow = true; scene.add(m);
   }
   // CIRCUIT.paint: light-blue paint instead of bare asphalt between the white line and the kerb line, where there is no kerb
-  // (it runs a sample under the kerbs, so no gap shows where they meet)
+  // (it runs a sample under the kerbs, so no gap shows where they meet). Same texture as the run-off's: its first 1.2 m
+  // across have no grey bands
   if (tr.paint) {
-    const pm = new THREE.MeshStandardMaterial({ map: paintTex(RG, false, aniso), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const ptx = paintT.clone(); ptx.needsUpdate = true; const pm = new THREE.MeshStandardMaterial({ map: ptx, bumpMap: ptx, bumpScale: 0.35, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     pm.map.repeat.set(1.2 / 8, 1);
     const n = tr.n, off = i => !tr.kerb[i] || !tr.kerb[(i + 1) % n] || !tr.kerb[(i - 1 + n) % n];
     for (const s of [-1, 1]) { const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.028, { filter: off, vScale: 8 }), pm); m.receiveShadow = true; scene.add(m); }
   }
 
-  if (!NIGHT && !PORT && !tr.paint) addGrassWear(scene, tr, RG);   // (a painted circuit has no grass inside the barriers)
+  if (!NIGHT && !PORT) addRunoffWear(scene, tr, RG, !!tr.paint);
 
   // start / finish chequered line
   const cc = makeCanvas(128, 32), c2 = cc.getContext('2d');
@@ -4477,6 +4573,10 @@ function buildWorld(scene, tr, renderer) {
       ring(tr.bounds.ext + SI.at, 330, SI.peak, 0.1, 0x55633a, 0x8c8a6a, true, a => { let d = Math.abs(a - dS) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; return 0.18 + 0.82 * Math.pow(Math.max(0, Math.cos(d / 2)), 2.2); }); }
     }
   }
+  if (!NIGHT && !PORT && !SALT) {
+    const gm = new Set(); scene.traverse(o => { if (o.material && o.material.map && o.material.map.image === grassTex.image) gm.add(o.material); });
+    grassLook([...gm], tr, aniso);
+  }
   chunkInstances(scene, 150);
   chunkMeshes(scene, 320, 40000, 260);
   // material colours above were authored in sRGB: convert them once to linear
@@ -6323,8 +6423,21 @@ function nearestAny(x, z, hint) {
   if (Math.abs(r.d) > WALL + 3 && hint != null) r = trackNearest(track, global(), x, z, 30);
   return r;
 }
+// riding over a kerb: each wheel stands on the kerb's drawn shape (kerbH, core.js), so the car rises and leans with it. Only
+// how it is drawn; the physics is unchanged. Wheel centres from the model (car frame: +x left, +z forward)
+function kerbLift(h, nr) {
+  const i = nr.i, kt = track.kerbT[i]; if (!track.kerb[i] || !kt) return null;
+  const Wh = typeof CAR_MODEL !== 'undefined' && CAR_MODEL.hi && CAR_MODEL.hi.wheels;
+  const tw = Wh ? Math.abs(Wh.FL.c.x) : 0.8, zf = Wh ? Wh.FL.c.z : 1.8, zr = Wh ? Wh.RL.c.z : -1.8;
+  const nx = track.N[i * 2], nz = track.N[i * 2 + 1], lx = Math.cos(h), lz = -Math.sin(h), fx = Math.sin(h), fz = Math.cos(h);
+  const at = (a, b) => kerbH(Math.abs(nr.d + (lx * a + fx * b) * nx + (lz * a + fz * b) * nz)) * kt;
+  const fl = at(tw, zf), fr = at(-tw, zf), rl = at(tw, zr), rr = at(-tw, zr);
+  if (!(fl || fr || rl || rr)) return null;
+  return { y: (fl + fr + rl + rr) / 4, roll: Math.atan2(fl + rl - fr - rr, 4 * tw), pitch: -Math.atan2(fl + fr - rl - rr, 2 * (zf - zr)) };
+}
 function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
-  const H = track.heightAtS, y = H(nr.s, nr.d) + 0.02;   // the asphalt is drawn 2 cm above the base height
+  const H = track.heightAtS; let y = H(nr.s, nr.d) + 0.02;   // the asphalt is drawn 2 cm above the base height
+  const kb = kerbLift(h, nr); if (kb) { y += kb.y; roll = (roll || 0) + kb.roll; pitch = (pitch || 0) + kb.pitch; }
   // surface gradient: along the track (where the banking starts or ends the outside rises or falls)
   // and across it (the bank itself); the car's up axis follows the resulting normal
   const gs = (H(nr.s + 0.6, nr.d) - H(nr.s - 0.6, nr.d)) / 1.2, gd = (H(nr.s, nr.d + 0.6) - H(nr.s, nr.d - 0.6)) / 1.2;
