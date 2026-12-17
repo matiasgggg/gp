@@ -4507,7 +4507,8 @@ function carModelLoad() {
   return Promise.all([one(window.CAR_GLB.hi), one(window.CAR_GLB.lo)]).then(([hi, lo]) => { CAR_MODEL.hi = hi; CAR_MODEL.lo = lo; CAR_MODEL.shadow = shadowTex(lo); });
 }
 // the car's shadow: its outline seen from above (the light model's triangles drawn flat, then blurred so the edge is soft)
-// on a canvas: 50 px per metre, with room around it for the blur. Returns the texture and where it goes under the car
+// on a canvas: 50 px per metre, with room around it for the blur. Returns two textures (the cast shadow, softer, and the
+// contact shadow right under the car, sharper) and where they go under the car
 function shadowTex(M) {
   const tris = [], v = new THREE.Vector3(), add = (g, m) => { const a = g.attributes.position, ix = g.index ? g.index.array : null, n = ix ? ix.length : a.count;
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(a, ix ? ix[i] : i); if (m) v.applyMatrix4(m); tris.push(v.x, v.z); } };
@@ -4524,9 +4525,9 @@ function shadowTex(M) {
     g.moveTo(ax, az); g.lineTo(bx, bz); g.lineTo(cx, cz); g.closePath();
   }
   g.fill();
-  const o = document.createElement('canvas'); o.width = W; o.height = L; const og = o.getContext('2d');
-  og.fillStyle = '#000'; og.fillRect(0, 0, W, L); og.filter = 'blur(3px)'; og.drawImage(c, 0, 0);
-  return { tex: new THREE.CanvasTexture(o), w: x1 - x0, l: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
+  const soft = px => { const o = document.createElement('canvas'); o.width = W; o.height = L; const og = o.getContext('2d');
+    og.fillStyle = '#000'; og.fillRect(0, 0, W, L); og.filter = 'blur(' + px + 'px)'; og.drawImage(c, 0, 0); return new THREE.CanvasTexture(o); };
+  return { tex: soft(3), contact: soft(1.5), w: x1 - x0, l: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 }
 // every mesh baked into the car frame; the wheel parts re-centred on their own wheel
 function carModelPrep(root) {
@@ -4546,22 +4547,26 @@ function carModelPrep(root) {
   for (const k in wh) { box.makeEmpty(); for (const p of wh[k]) { p.g.computeBoundingBox(); box.union(p.g.boundingBox); } cen[k] = box.getCenter(new THREE.Vector3()); minY = Math.min(minY, box.min.y); }
   const sh = new THREE.Vector3(0, -minY, -0.1 - (cen.FL.z + cen.RL.z) / 2), all = new THREE.Box3();
   for (const p of body) { p.g.translate(sh.x, sh.y, sh.z); p.g.computeBoundingBox(); all.union(p.g.boundingBox); }
-  // each wheel turns about its own axle: the model has camber and toe, so the axle is not the x axis. It is the direction in
-  // which the tyre is thinnest (the smallest principal axis of the tyre's vertices); the parts are put in that frame
+  // each wheel turns about its own axle: the model has camber and toe, so the axle is not the x axis. It is found from the
+  // tyre's sidewalls (tyreAxis); the parts are put in that frame
   const wheels = {};
   for (const k in wh) {
     const pts = []; for (const p of wh[k]) if (/sidewall/.test(p.m.name)) { const a = p.g.attributes.position; for (let i = 0; i < a.count; i++) pts.push(a.getX(i) - cen[k].x, a.getY(i) - cen[k].y, a.getZ(i) - cen[k].z); }
-    const ax = thinAxis(pts), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), ax), rot = new THREE.Matrix4().makeRotationFromQuaternion(q.clone().invert());
+    const ax = tyreAxis(pts), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), ax), rot = new THREE.Matrix4().makeRotationFromQuaternion(q.clone().invert());
     for (const p of wh[k]) { p.g.translate(-cen[k].x, -cen[k].y, -cen[k].z); p.g.applyMatrix4(rot); }
     wheels[k] = { c: cen[k].clone().add(sh), q, parts: wh[k] };
   }
   return { body, wheels, tail: all.min.z };
 }
-// the direction in which a cloud of points (x, y, z flat) is thinnest: the eigenvector of the smallest eigenvalue of its
-// covariance (Jacobi rotations), pointing to +x
-function thinAxis(p) {
-  const n = p.length / 3, C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += p[i + a] * p[i + b] / n;
+// a wheel's axle from its sidewall points (x, y, z flat, measured from the wheel's centre): first the direction in which the
+// cloud is thinnest (smallest principal axis of the covariance about its mean, by Jacobi rotations), then the nearby
+// direction (within ±4.6°) about which the tyre, spun round, moves least: the inner and outer edge of its top, which is
+// what one sees from the chase camera (the sampling of the model is uneven, so the first guess can be off enough for the
+// wheel to wobble). Points to +x
+function tyreAxis(p) {
+  const n = p.length / 3, m = [0, 0, 0], C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) m[a] += p[i + a] / n;
+  for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += (p[i + a] - m[a]) * (p[i + b] - m[b]) / n;
   const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   for (let it = 0; it < 30; it++) for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {
     if (Math.abs(C[a][b]) < 1e-12) continue;
@@ -4570,8 +4575,24 @@ function thinAxis(p) {
     for (let k = 0; k < 3; k++) { const x = C[a][k], y = C[b][k]; C[a][k] = c * x - s * y; C[b][k] = s * x + c * y; }
     for (let k = 0; k < 3; k++) { const x = V[k][a], y = V[k][b]; V[k][a] = c * x - s * y; V[k][b] = s * x + c * y; }
   }
-  const m = [0, 1, 2].reduce((i, j) => C[j][j] < C[i][i] ? j : i, 0), v = new THREE.Vector3(V[0][m], V[1][m], V[2][m]).normalize();
-  return v.x < 0 ? v.negate() : v;
+  const mi = [0, 1, 2].reduce((i, j) => C[j][j] < C[i][i] ? j : i, 0), ax0 = new THREE.Vector3(V[0][mi], V[1][mi], V[2][mi]).normalize();
+  const u0 = new THREE.Vector3(0, 1, 0).cross(ax0).normalize(), w0 = new THREE.Vector3().crossVectors(ax0, u0);
+  const ax = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
+  let R = 0; for (let i = 0; i < p.length; i += 3) R = Math.max(R, Math.hypot(p[i], p[i + 1], p[i + 2]));
+  const wobble = (b, c) => {
+    ax.copy(ax0).addScaledVector(u0, b).addScaledVector(w0, c).normalize(); u.copy(w0).cross(ax).normalize(); w.crossVectors(u, ax);
+    for (let i = 0, j = 0; i < p.length; i += 3, j++) { X[j] = p[i] * ax.x + p[i + 1] * ax.y + p[i + 2] * ax.z; Y[j] = p[i] * u.x + p[i + 1] * u.y + p[i + 2] * u.z; Z[j] = p[i] * w.x + p[i + 1] * w.y + p[i + 2] * w.z; }
+    let a1 = -9, b1 = 9, a0 = -9, b0 = 9;
+    for (let d = 0; d < 24; d++) { const t = d * Math.PI / 12, ct = Math.cos(t), st = Math.sin(t); let hi = -9, lo = 9;
+      for (let j = 0; j < n; j++) if (Y[j] * ct - Z[j] * st > 0.8 * R) { if (X[j] > hi) hi = X[j]; if (X[j] < lo) lo = X[j]; }
+      a1 = Math.max(a1, hi); b1 = Math.min(b1, hi); a0 = Math.max(a0, lo); b0 = Math.min(b0, lo); }
+    return a1 - b1 + a0 - b0;
+  };
+  let bb = 0, bc = 0, best = wobble(0, 0);
+  for (const st of [0.008, 0.002, 0.0005]) { const cb = bb, cc = bc; for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) {
+    if (st < 0.008 && (Math.abs(i) > 4 || Math.abs(j) > 4)) continue; const b = cb + i * st, c = cc + j * st, v = wobble(b, c); if (v < best) { best = v; bb = b; bc = c; } } }
+  ax.copy(ax0).addScaledVector(u0, bb).addScaledVector(w0, bc).normalize();
+  return ax.x < 0 ? ax.negate() : ax;
 }
 // shared pieces: the rain light and its glow, the rear wing strips, the backfire glow
 function carShared() {
@@ -4603,12 +4624,19 @@ function buildCar(opts) {
   }
   // shadow: the outline from above (CAR_MODEL.shadow), soft and see-through, laid on the ground: it does not lean with the
   // body in corners or under braking (poseOnTrack keeps that tilt in userData). It stretches away from the sun as a car about
-  // 60 cm tall would cast it, following the sun as the car turns, but never as if the sun were lower than 35° up
+  // 60 cm tall would cast it, following the sun as the car turns, but never as if the sun were lower than 35° up. Under it,
+  // the contact shadow: the same outline, sharper, right under the car, so the tyres and the floor sit on the ground
   const SH = CAR_MODEL.shadow, sg = new THREE.PlaneGeometry(SH.w, SH.l); sg.rotateX(-Math.PI / 2);
   const shadow = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: SH.tex, transparent: true, opacity: 0.72, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
   shadow.matrixAutoUpdate = false; shadow.frustumCulled = false; shadow.renderOrder = 3; shadow.userData.op0 = 0.72;
   const sd = new THREE.Vector3(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), mt = new THREE.Matrix4();
+  const contact = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: SH.contact, transparent: true, opacity: 0.6, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+  contact.matrixAutoUpdate = false; contact.frustumCulled = false; contact.renderOrder = 3; contact.userData.op0 = 0.6; shadow.add(contact);
+  const qc = new THREE.Quaternion(), mc = new THREE.Matrix4();
+  contact.onBeforeRender = () => { const u = grp.userData; qc.setFromEuler(eu.set(u.pitch || 0, 0, u.roll || 0)).invert();
+    contact.matrixWorld.multiplyMatrices(grp.matrixWorld, mc.makeRotationFromQuaternion(qc)).multiply(mc.makeTranslation(SH.cx, 0.021, SH.cz)); };
   shadow.onBeforeRender = () => {
     const u = grp.userData;
     sd.copy(typeof world !== 'undefined' && world && world.sunDir ? world.sunDir : sd.set(-0.45, 0.62, -0.64).normalize()).applyQuaternion(qt.copy(grp.quaternion).invert());
@@ -5679,6 +5707,15 @@ function setupInput() {
   addEventListener('blur', () => { G.keys = { up: 0, down: 0, left: 0, right: 0 }; if (G.mode === 'racing' || G.mode === 'countdown') { G.focusLost = true; $('focusHint').classList.remove('hidden'); } });
   addEventListener('focus', () => { G.focusLost = false; $('focusHint').classList.add('hidden'); });
   $('gl').addEventListener('pointerdown', () => { window.focus(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
+  // look around the car: hold the left mouse button on the track and drag (sideways turns round the car, up and down raises
+  // or lowers the view); on release the camera eases back behind the car (updateCamera)
+  const gl = $('gl'), lookEnd = () => { if (G.look) { G.look = null; gl.style.cursor = ''; } };
+  gl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || !mine || !mine.group.visible) return;
+    G.look = { x: e.clientX, y: e.clientY }; gl.setPointerCapture(e.pointerId); gl.style.cursor = 'grabbing'; });
+  gl.addEventListener('pointermove', e => { if (!G.look) return;
+    G.lookYaw = (G.lookYaw || 0) - (e.clientX - G.look.x) * 0.008; G.lookPitch = Math.max(-0.12, Math.min(1.1, (G.lookPitch || 0) + (e.clientY - G.look.y) * 0.005));
+    G.look.x = e.clientX; G.look.y = e.clientY; });
+  gl.addEventListener('pointerup', lookEnd); gl.addEventListener('pointercancel', lookEnd); addEventListener('blur', lookEnd);
 }
 // Xbox controller (any pad with the standard layout): nothing to set up and no messages. The browser shows a pad to the
 // page once one of its buttons or sticks is touched; from then on it is read every frame. RT throttle and LT brake, both
@@ -6409,8 +6446,14 @@ function updateCamera(dt) {
     const sp = Math.hypot(sim.vx, sim.vz);
     let dh = G.rh - G.camH; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
     G.camH += dh * (1 - Math.exp(-dt * 6));
-    const dist = 5.7 + Math.min(1.1, sp * 0.013), hgt = 2.05 + Math.min(0.2, sp * 0.0025);
+    // close behind the car when slow or stopped, backing off gently as speed builds (all the way at ~80 m/s, 288 km/h)
+    const ke = Math.min(1, sp / 80), dist = 4.5 + 1.1 * ke, hgt = 1.9 + 0.3 * ke;
     const fx = Math.sin(G.camH), fz = Math.cos(G.camH);
+    // looking around with the mouse: turned by lookYaw round the car and raised by lookPitch, aiming at the car instead of
+    // ahead of it; once the button is let go both ease back to 0 (the yaw by the short way round)
+    if (!G.look) { const k = Math.exp(-dt * 4); G.lookYaw = Math.atan2(Math.sin(G.lookYaw || 0), Math.cos(G.lookYaw || 0)) * k; G.lookPitch = (G.lookPitch || 0) * k; }
+    const ly = Math.atan2(Math.sin(G.lookYaw || 0), Math.cos(G.lookYaw || 0)), lp = G.lookPitch || 0, lw = Math.min(1, Math.max(Math.abs(ly), Math.abs(lp)) / 0.35);
+    const ox = Math.sin(G.camH + ly), oz = Math.cos(G.camH + ly), rr = dist * Math.cos(lp), lift = dist * Math.sin(lp);
     // smooth vibration on kerbs / grass / impacts (no per-frame random jumps)
     const target = (sim.surface === 1 && sp > 8 ? 0.022 : 0) + (sim.surface === 2 && sp > 6 ? 0.022 : 0) + (sim.surface === 3 && sp > 3 ? 0.009 : 0);
     G.shakeAmp = (G.shakeAmp || 0) + (target - (G.shakeAmp || 0)) * Math.min(1, dt * 8);
@@ -6419,16 +6462,16 @@ function updateCamera(dt) {
     const sx = Math.sin(tt * 41) * Math.sin(tt * 17.3) * amp, sy = Math.sin(tt * 37.7 + 1.3) * amp;
     // keep the camera above the surface under the camera itself (it matters when the camera is
     // still on a banked stretch behind a car that is already on the flat, or vice versa)
-    const cx = G.rx - fx * dist, cz = G.rz - fz * dist;
+    const cx = G.rx - ox * rr, cz = G.rz - oz * rr;
     const nrc = trackNearest(track, sim.ti, cx, cz, 40);
     const wl = track.wall ? track.wall(nrc.i, nrc.d > 0 ? 1 : -1) : WALL;
     const under = Math.abs(nrc.d) < wl + 0.5 ? track.heightAtS(nrc.s, nrc.d) : (world && world.groundH ? world.groundH(cx, cz) : 0);
     const groundT = Math.max(G.carY || 0, under);
     G.camGround = G.camGround == null ? groundT : G.camGround + (groundT - G.camGround) * Math.min(1, dt * 12);
     const cy = G.carY || 0;
-    camera.position.set(cx + sx, hgt + sy + G.camGround, cz);
-    camera.lookAt(G.rx + fx * 3.4, 0.95 + cy, G.rz + fz * 3.4);
-    const fov = 66 + Math.min(9, sp * 0.1);
+    camera.position.set(cx + sx, hgt + lift + sy + G.camGround, cz);
+    camera.lookAt(G.rx + fx * 3.4 * (1 - lw), 0.15 + 0.35 * lw + cy, G.rz + fz * 3.4 * (1 - lw));
+    const fov = 66 + 5 * ke;
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
   } else {
     G.orbit += dt * (G.intro ? 0.1 : 0.045);
