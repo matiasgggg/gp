@@ -99,12 +99,12 @@ body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 .tw-list li:first-child .tw-time { color: #fff; }
 .tw-fast { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 5px; height: 22px; border-radius: 0 3px 3px 0; background: #8e2bd6; }
 .tw-empty { margin: 0; padding: 8px 13px 10px; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,0.7); max-width: 220px; }
-/* settings (volume, camera, ghost, restart, exit) behind a cog, to the right of the minimap */
+/* settings (volume, lap timer, ghost, restart, exit) behind a cog, beside the minimap; on a computer the menu drops down */
 .cog { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .cog:hover, .cog[aria-expanded="true"] { background: rgba(20, 32, 52, 0.85); }
 .cog svg { width: 22px; height: 22px; }
 .cog-wrap { position: relative; }
-.cog-menu { position: absolute; left: 0; bottom: 50px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 196px; }
+.cog-menu { position: absolute; right: 0; top: 50px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 196px; }
 .cog-menu .hbtn { justify-content: space-between; }
 .cog-menu.hidden { display: none; }
 
@@ -137,7 +137,7 @@ label.f { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
 kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--ink); }
 
 /* ---------- HUD ---------- */
-#minimap { width: 240px; height: 168px; display: block; flex: none; background: var(--hud); border-radius: 14px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#minimap { width: 280px; height: 196px; display: block; flex: none; background: var(--hud); border-radius: 14px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hud-tc { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 .pill { display: none; background: var(--hud); color: var(--hud-ink); border-radius: 999px; padding: 6px 16px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: baseline; gap: 10px; }
 .pill small { font-size: 12px; color: var(--hud-ink-2); }
@@ -182,7 +182,9 @@ body.lt-up .hud-tc { top: calc(env(safe-area-inset-top, 0px) + 150px); }
 .f1g .g-unit { font: 700 12px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.75); text-anchor: middle; letter-spacing: 0.18em; }
 .f1g .g-glbl { font: 700 10px Saira, "Arial Narrow", Arial, sans-serif; fill: rgba(255,255,255,0.75); letter-spacing: 0.14em; }
 .f1g .g-gear { font: 800 26px Saira, "Arial Narrow", Arial, sans-serif; fill: #fff; }
-.hud-bl { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 14px; display: flex; gap: 8px; align-items: flex-end; }
+.hud-map { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; display: flex; flex-direction: row-reverse; gap: 8px; align-items: flex-start; }
+/* while racing on a computer the records box sits in the bottom-left corner (the minimap has the top-right one) */
+body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); right: auto; left: 14px; }
 .hbtn { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hbtn:hover { background: rgba(20, 32, 52, 0.8); }
 .hbtn.vol { cursor: default; }
@@ -368,7 +370,8 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
    landscape only: in portrait a notice asks to turn the phone, see .turn) */
 body.touchui .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: 0 12px; }
 body.touchui .touch button { width: 72px; height: 72px; }
-body.touchui .hud-bl { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+body.touchui .hud-map { top: auto; right: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); left: 14px; flex-direction: row; align-items: flex-end; }
+body.touchui #minimap { width: 240px; height: 168px; } body.touchui .cog-menu { right: auto; left: 0; top: auto; bottom: 50px; }
 body.touchui .hbtn kbd { display: none; }
 body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
@@ -448,7 +451,8 @@ body.touchui .intro-skip { display: none; }
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
   <!-- right column: the all-time records (top 3 and the best sectors) at the top; the session ranking (F1 timing tower)
-       sits under it in the lobby and moves to the top-left corner while racing -->
+       sits under it in the lobby and moves to the top-left corner while racing. While racing on a computer the records box
+       goes to the bottom-left corner (the minimap takes the top-right one) -->
   <div class="side-r" id="sideR">
     <div class="rec-top" aria-label="Récords históricos del circuito">
       <div class="rc-ban"><span class="rc-tag">RÉCORD</span><span class="rc-who"><i class="rc-chip" id="recChip"></i><span class="rc-name" id="recName"></span><b class="rc-time num" id="recTime"></b></span></div>
@@ -483,8 +487,9 @@ body.touchui .intro-skip { display: none; }
       <div class="lights hidden" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="banner hidden" id="banner"></div>
     </div>
-    <!-- bottom-left: minimap and, to its right, the settings (volume, camera, ghost, restart, exit) behind the cog -->
-    <div class="hud-bl">
+    <!-- minimap and, beside it, the settings (volume, lap timer, ghost, restart, exit) behind the cog: top-right on a computer
+         (while racing the records box goes to the bottom-left corner), bottom-left on touch screens -->
+    <div class="hud-map">
       <canvas id="minimap" aria-label="Mapa de la pista"></canvas>
       <div class="cog-wrap">
         <div class="cog-menu hidden" id="cogMenu">
@@ -5646,7 +5651,7 @@ function setupUI() {
   vol.addEventListener('input', () => { audio.setMuted(false); audio.setVolume(vol.value / 100); store.set('gp-vol', String(vol.value)); });
   vol.addEventListener('change', () => vol.blur());
   $('goBtn').addEventListener('click', enterRace);
-  // settings behind the cog (bottom-left, next to the minimap): volume, lap timer position, ghost, restart, exit
+  // settings behind the cog (next to the minimap): volume, lap timer position, ghost, restart, exit
   const blurBtn = e => { if (e && e.currentTarget) e.currentTarget.blur(); window.focus(); };
   $('ghostBtn').addEventListener('click', e => { blurBtn(e); toggleGhost(); }); $('ghostBtn').classList.toggle('on', GHOST.on);
   // where the lap timer goes (bottom centre by default, or top centre), remembered on this device
@@ -6281,7 +6286,7 @@ function updateTags() {
 let mm = null;
 function sizeMinimap() {
   const c = $('minimap'); if (!c || !track) return; const dpr = Math.min(2, devicePixelRatio || 1);
-  c.width = 240 * dpr; c.height = 168 * dpr;   // same size as its CSS box
+  c.width = 280 * dpr; c.height = 196 * dpr;   // its CSS box on a computer (on touch screens it is shown a bit smaller)
   let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
   for (let i = 0; i < track.n; i++) { const x = track.P[i * 2], z = track.P[i * 2 + 1]; minx = Math.min(minx, x); maxx = Math.max(maxx, x); minz = Math.min(minz, z); maxz = Math.max(maxz, z); }
   const pad = 14 * dpr, sc = Math.min((c.width - pad * 2) / (maxx - minx), (c.height - pad * 2) / (maxz - minz));
