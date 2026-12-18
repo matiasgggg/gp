@@ -3661,6 +3661,8 @@ function buildWorld(scene, tr, renderer) {
     q2.fillStyle = gr; q2.fillRect(0, 0, 4, 256); const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping; tx.encoding = THREE.sRGBEncoding;
     return new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide }); };
   // a flat underside from (x0..x1, at height y) from its open edge zF to its back zB, v running 0 -> 1 from the edge to the back
+  // a soft vertical shade for the outer walls: lo at the foot, hi at y1 and above (vertex colours, so the walls get a hint of shadow at the bottom)
+  const wallShade = (g, y1, lo, hi) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const v = lo + (hi - lo) * Math.min(1, Math.max(0, p.getY(k) / y1)); c[k * 3] = c[k * 3 + 1] = c[k * 3 + 2] = v; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
   const underQuad = (x0, x1, y, zF, zB) => { const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, zF, x1, y, zF, x1, y, zB, x0, y, zB], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 2, 1, 0, 3, 2]); return g; };
@@ -3680,7 +3682,7 @@ function buildWorld(scene, tr, renderer) {
     bowlG.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }   // darker, more so towards the top rows under the roof
   const bowl = new THREE.Mesh(bowlG, concM); bowl.receiveShadow = true; bowl.castShadow = true; scene.add(bowl);
   // end walls: dark cladding, a little proud of the bowl
-  const cladM = new THREE.MeshStandardMaterial({ color: 0x2c333d, roughness: 0.6, metalness: 0.2 });
+  const cladM = new THREE.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.6, metalness: 0.1, vertexColors: true });   // light grey, a touch darker at the foot
   const endP = [[-0.3, 0], [-0.3, H0 + 0.9], [U1, YB + 0.9], [UB + 0.3, YB + HB + 0.5], [UB + 0.3, 0]], clad = [];
   for (const ex of [gx0 - 0.5, gx1]) clad.push(extrude(endP, 0.5, ex));
   // seats and crowd: an atlas of two seat colours (top half deep blue, bottom half light blue), 24 m of a row per tile width
@@ -3760,7 +3762,7 @@ function buildWorld(scene, tr, renderer) {
   const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ map: texFrom(flagC, 1, 1, aniso), side: THREE.DoubleSide, roughness: 0.8 }), nM + 1);
   for (let k = 0; k <= nM; k++) { m4.makeRotationY(0.5).setPosition(gx0 + standLen * k / nM, MH - 1.0, standZ - MU); flags.setMatrixAt(k, m4); }
   scene.add(flags);
-  scene.add(new THREE.Mesh(mergeParts(clad), cladM));
+  scene.add(new THREE.Mesh(wallShade(mergeParts(clad), YB + HB, 0.72, 1), cladM));
   under.push(underQuad(gx0 - 0.5, gx1 + 0.5, YB + HB - 0.19, standZ - U1 + 0.6, standZ - UB - 0.4));   // under the hospitality roof slab: light over the rows, dark at the glass
   scene.add(new THREE.Mesh(mergeParts(under), underM)); under.length = 0;
   { // back wall: vertical aluminium fins over dark glass, a grey plinth (the side the paddock and the far stretches see)
@@ -3805,12 +3807,12 @@ function buildWorld(scene, tr, renderer) {
   pit.add(new THREE.Mesh(fg, facM));
   // body, first-floor overhang and canopy (white), the glazed first floor (the grandstand's glass) and dark trims
   const pb = [boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95), boxAt(pLen, 3.5, 12.4, 0, 6.6, 1.8)];   // the two floors' blocks (light grey)
-  pit.add(new THREE.Mesh(mergeParts(pb), new THREE.MeshStandardMaterial({ color: 0x45494e, roughness: 0.75 })));
+  pit.add(new THREE.Mesh(wallShade(mergeParts(pb), 8.4, 0.72, 1), new THREE.MeshStandardMaterial({ color: 0xbdc2c8, roughness: 0.75, vertexColors: true })));   // light grey, a touch darker at the foot
   const pw = [
     boxAt(pLen + 0.6, 0.5, 16.2, 0, 4.65, -0.6),                          // first floor slab, 2 m out over the pit lane
     boxAt(pLen + 1.2, 0.45, 18.2, 0, 8.6, -1.1)];                         // roof canopy, 3 m out
   for (let k = 0; k <= nG; k++) pw.push(boxAt(0.7, 4.4, 0.5, -pLen / 2 + k * gW, 2.2, -6.1));   // pillars between the garages
-  pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0x606469, roughness: 0.55, metalness: 0.15 })));   // (darker than the grandstand's white: in the background)
+  pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0xccd0d4, roughness: 0.55, metalness: 0.15 })));   // (a touch darker than the grandstand's white)
   pit.add(new THREE.Mesh(mergeParts([underQuad(-pLen / 2 - 0.3, pLen / 2 + 0.3, 4.39, -8.7, -5.85), underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 8.36, -10.2, -4.35)]), underM));   // under the slab and the canopy, out over the pit lane
   const pg = new THREE.Mesh(new THREE.PlaneGeometry(pLen - 0.4, 3.5), glassM.clone()); pg.material.map = glassT.clone(); pg.material.map.repeat.set(pLen / 8, 1); pg.material.map.needsUpdate = true; pg.material.emissiveMap = pg.material.map;
   pg.rotation.y = Math.PI; pg.position.set(0, 6.6, -4.42); pit.add(pg);
@@ -4289,7 +4291,7 @@ function buildWorld(scene, tr, renderer) {
       q.fillStyle = skin[Math.floor(RT() * skin.length)]; q.beginPath(); q.arc(x, y, 5.2, 0, 7); q.fill(); }
     const crowdTex = texFrom(cc, 1 / 6, 1, aniso); crowdTex.wrapT = THREE.ClampToEdgeWrapping;
     const crowdMat = new THREE.MeshStandardMaterial({ map: crowdTex, emissiveMap: crowdTex, emissive: 0xffffff, emissiveIntensity: 0.02, color: 0x5c5c5c, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });   // (dark: in the background)
-    const concrete = new THREE.MeshStandardMaterial({ color: 0x2e3035, roughness: 0.9, side: THREE.DoubleSide });
+    const concrete = new THREE.MeshStandardMaterial({ color: 0x7a7e85, roughness: 0.9, side: THREE.DoubleSide });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: 0.6, metalness: 0.4, side: THREE.DoubleSide });
     const fasc = [-1, 1].map(sd => { const t = boardTex.clone(); t.needsUpdate = true; t.repeat.set(sd > 0 ? -1 / 22 : 1 / 22, 1);
       return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.32, roughness: 0.35, side: THREE.DoubleSide }); });
