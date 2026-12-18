@@ -1887,7 +1887,13 @@ function makeTerrain(tr) {
     if (BW) { if (sd > -BW) { if (info(x, z).dd <= WALL + 1.5) return h0; const t = -sd / BW, top = Math.max(h0, LV + 0.6); return LV + 0.12 + (top - LV - 0.12) * t * t * (3 - 2 * t) * 0.6 + (top - LV - 0.12) * t * 0.4; }
       return Math.max(h0, LV + 0.6); }
     if (sd > -12) { if (info(x, z).dd <= WALL + 1.5) return h0; const t = -sd / 12, w = t * t * (3 - 2 * t); return (LV - 0.6) + (Math.max(h0, LV + 0.6) - (LV - 0.6)) * w; }
-    return Math.max(h0, LV + 0.6 + Math.min(3, (-sd - 12) * 0.05));
+    // inland the ground does not go under a floor that rises from the water (up to 3 m over 60 m), but next to the track it
+    // stays at the track's height: the floor comes in over the first 40 m past the barrier (it used to win right at the
+    // barrier, and the grass stood up to 1.4 m above the asphalt where a track ran low far from the water)
+    const fl = LV + 0.6 + Math.min(3, (-sd - 12) * 0.05);
+    if (h0 >= fl) return h0;
+    const I = info(x, z), t = Math.min(1, Math.max(0, (I.dd - ((tr.wall ? tr.wall(I.i, I.side) : WALL) + 1.5)) / 40));
+    return h0 + (fl - h0) * t * t * (3 - 2 * t);
   };
   return { info, height: DAM ? (x, z) => height(x, z) - damDrop(x, z) : height, duneW };
 }
