@@ -5654,8 +5654,8 @@ function myName() { return G.nick || (Net.me && Net.me.name) || 'Vos'; }
 // cross the line and runs one lap. The first lap of the session has no ghost, and nothing carries over to the next session.
 // It is only drawn: no collisions, nothing changes in the physics.
 const GHOST = { on: store.get('gp-ghost') !== '0',   // on unless the player turned it off (Z)
-   rec: [], recT: -1, cur: null, cache: new Map(), car: null, ci: -1, ti: 0, lastTl: -1, spin: 0 };
-const GHOST_OP = 0.25, GHOST_DT = 0.2, GH_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+   rec: [], recT: -1, cur: null, cache: new Map(), car: null, mats: [], ti: 0, lastTl: -1, spin: 0 };
+const GHOST_OP = 0.35, GHOST_DT = 0.2, GH_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function ghostEncode(T, pts) {   // pts: [x, z, h, x, z, h, ...] every GHOST_DT; x, z in 5 cm, h in mrad; deltas, zigzag, 5 bits a char
   let out = '', prev = [0, 0, 0];
   for (let k = 0; k < pts.length; k += 3) for (let j = 0; j < 3; j++) {
@@ -5692,25 +5692,27 @@ function ghostLapPath(T) {   // at the 'lap' event: this lap's path, packed (nul
 // the fastest lap of this session with a path (my own kept here, or one sent with a session time), decoded once
 function ghostSource() {
   let b = G.ghostMine && G.ghostMine.sid === G.sessionId ? G.ghostMine : null;
-  for (const r of Net.times) if (r.g && r.sid === G.sessionId && (!b || r.best < b.t)) b = { t: r.best, g: r.g, c: r.c };
+  for (const r of Net.times) if (r.g && r.sid === G.sessionId && (!b || r.best < b.t)) b = { t: r.best, g: r.g };
   if (!b) return null;
   const key = b.t + ':' + b.g.length;
   if (!GHOST.cache.has(key)) { GHOST.cache.set(key, ghostDecode(b.g)); if (GHOST.cache.size > 4) GHOST.cache.delete(GHOST.cache.keys().next().value); }
-  const d = GHOST.cache.get(key); return d ? { d, c: Math.abs(b.c | 0) % CAR_COLORS.length } : null;
+  const d = GHOST.cache.get(key); return d ? { d } : null;
 }
 // the path of my best lap of this session: the one kept here, or the one already sent (back in the same session after reloading)
 function myGhostPath() {
   if (G.ghostMine && G.ghostMine.sid === G.sessionId) return G.ghostMine.g;
   const r = Net.times.find(x => x.id === Net.uid && x.sid === G.sessionId); return r && r.g && r.best === G.sessionBest ? r.g : null;
 }
+// the ghost is a plain car, the same whoever set the lap: the shape of a light model painted in one see-through dark grey,
+// without livery, stickers, lights or shadow
 function ghostCar() {
-  if (GHOST.car && GHOST.car.kind !== G.carKind) { scene.remove(GHOST.car.group); GHOST.car = null; }   // my car changed
-  if (!GHOST.car) {   // the light model of my car with its own see-through copy of every material, no shadows
-    const car = buildCar({ kind: G.carKind, lod: true }), mm = new Map();
+  if (!GHOST.car) {
+    const car = buildCar({ kind: 0, lod: true }), mat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.3, transparent: true, depthWrite: false, opacity: GHOST_OP });
     car.group.traverse(o => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false;
-      const k = o.material; if (!mm.has(k)) { const c = k.clone(); c.transparent = true; c.depthWrite = false; c.opacity = GHOST_OP; mm.set(k, c); } o.material = mm.get(k); });
+      if (o.material.alphaTest > 0 || o.material.transparent) o.visible = false;   // stickers and glass: they would show as darker patches
+      o.material = mat; });
     car.shadow.visible = false;   // no shadow: it is not really there
-    GHOST.mats = [...mm.values()]; scene.add(car.group); GHOST.car = car;
+    GHOST.mats = [mat]; scene.add(car.group); GHOST.car = car;
   }
   return GHOST.car;
 }
@@ -5738,7 +5740,7 @@ function updateGhost(dt) {
   const nr = nearestAny(x, z, GHOST.ti); GHOST.ti = nr.i;
   poseOnTrack(car.group, x, z, h, nr, 0, 0); car.group.visible = true;
   const sp = Math.hypot(at(i + 1, 0) - at(i, 0), at(i + 1, 1) - at(i, 1)) / GHOST_DT; GHOST.spin += sp * dt / 0.35; car.wheels.forEach(w => w.rotation.x = GHOST.spin);
-  // see-through (the user's choice: the original look, a little fainter); it fades more when it passes through the camera, and
+  // see-through dark grey (the user's choice: no livery); it fades more when it passes through the camera, and
   // close to my car (within 10 m, down to a third of it when they overlap), so the two are not confused when running together
   const dc = camera.position.distanceTo(car.group.position), dm = Math.hypot(x - mine.group.position.x, z - mine.group.position.z);
   const op = GHOST_OP * Math.min(1, Math.max(0.2, (dc - 1.5) / 4), 0.35 + 0.65 * Math.min(1, Math.max(0, (dm - 2) / 8)));
@@ -6247,7 +6249,7 @@ async function enterRace() {
   if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); renderLobbyStatus(); return; }
   $('goBtn').disabled = true; G.entering = true;
   const s = await ensureSession();
-  const cn = carCounts(); if (cn[G.carKind] > Math.min(...cn)) await setMyCar(pickCar());   // somebody took my car meanwhile and another is free
+  { const k = pickCar(); if (k !== G.carKind) await setMyCar(k); }   // a car drawn again every time I go out on a circuit (never the one I had before on purpose)
   G.entering = false;
   $('goBtn').disabled = false;
   if (!s || s.idle) { toLobby(); return; }
@@ -6363,7 +6365,7 @@ function onTimerEvent(e) {
     if (improved) {
       G.sessionBest = t; G.bestSplits = e.splits;
       // my best lap of the session: its path is the ghost (if it is the fastest of the session) and goes with my session time
-      const path = ghostLapPath(t); G.ghostMine = path && path.length < 16000 ? { sid: G.sessionId, t, g: path, c: G.colorIdx } : null;
+      const path = ghostLapPath(t); G.ghostMine = path && path.length < 16000 ? { sid: G.sessionId, t, g: path } : null;
       if (G.pb == null || t < G.pb) { G.pb = t; store.set('gp-pb-' + TRACK_VERSION, String(t)); }
       audio.chime(true);
     } else audio.chime(false);
@@ -6401,16 +6403,19 @@ function histLapWho() {
 function banner(text, ms) { const b = $('banner'); b.textContent = text; b.classList.remove('hidden'); G.bannerUntil = performance.now() + (ms || 1500); }
 
 // ---------- remote cars ----------
-// my position as it goes out (presence): x, z, heading, speed, steering, time I joined, three unused zeros (the old vote
-// code and the race mode's two; kept so the positions of the last two do not move), send time (server clock), half of my round trip to Firebase
+// my position as it goes out (presence): x, z, heading, speed, steering, time I joined, direction of travel + 100 (0 when
+// stopped; the car slides, so it is not the heading; this place held the old vote code), two unused zeros (the race mode's,
+// kept so the next ones do not move), send time (server clock), half of my round trip to Firebase, my car
 function myPosArray() {
-  const r2 = v => Math.round(v * 100) / 100;
-  return [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, 0, 0, 0, Math.round(serverNow()), Math.round(Net.half || 0), G.carKind];
+  const r2 = v => Math.round(v * 100) / 100, mv = Math.hypot(sim.vx, sim.vz) > 1;
+  return [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, mv ? Math.round(Math.atan2(sim.vx, sim.vz) * 1000) / 1000 + 100 : 0, 0, 0, Math.round(serverNow()), Math.round(Net.half || 0), G.carKind];
 }
 // a rival's position now, from its last message. Age of the message: its age when it arrived (age0, see updateRemote:
 // the sender's one-way time to the server plus mine from it, each half of a measured round trip, corrected by how
 // early or late this message came) plus the time since; without those, the send time on the server clock. At most 0.6 s. It travels along the arc it was turning on, speeding up
-// or slowing down as it was (never below a stop or past top speed)
+// or slowing down as it was (never below a stop or past top speed). The arc starts in the direction it was really moving
+// (m.c: in a corner the car slides a few degrees off its heading; following the heading put it a metre or more to the side
+// over the ~20 m it is moved ahead), and the drawn heading turns with the path, keeping its slide.
 function remotePredict(m, now) {
   const since = Math.max(0, (now - m.recv) / 1000);
   let age = m.age0 != null ? m.age0 + since : m.sent ? Math.max(since, (serverNow() - m.sent) / 1000) : since + 0.08;
@@ -6422,9 +6427,9 @@ function remotePredict(m, now) {
   else if (a < 0) { const t = v > 0 ? Math.min(age, v / -a) : 0; d = v * t + 0.5 * a * t * t; }
   else if (a > 0) { const t = Math.max(0, Math.min(age, (96 - v) / a)); d = v * t + 0.5 * a * t * t + (v + a * t) * (age - t); }
   else d = v * age;
-  const k = v > 0.5 ? m.w / v : 0, hp = m.h + k * d;   // path curvature (1/m) from yaw rate and speed
-  if (Math.abs(k) > 1e-5) return { x: m.x + (Math.cos(m.h) - Math.cos(hp)) / k, z: m.z + (Math.sin(hp) - Math.sin(m.h)) / k, h: hp };
-  return { x: m.x + Math.sin(m.h) * d, z: m.z + Math.cos(m.h) * d, h: m.h };
+  const k = v > 0.5 ? m.w / v : 0, c = m.c, cp = c + k * d, turn = cp - c;   // path curvature (1/m) from turn rate and speed
+  if (Math.abs(k) > 1e-5) return { x: m.x + (Math.cos(c) - Math.cos(cp)) / k, z: m.z + (Math.sin(cp) - Math.sin(c)) / k, h: m.h + turn };
+  return { x: m.x + Math.sin(c) * d, z: m.z + Math.cos(c) * d, h: m.h };
 }
 function updateRemote(dt) {
   const seen = new Set(), now = Date.now();
@@ -6453,11 +6458,12 @@ function updateRemote(dt) {
     // the car jump: the difference between the old and the new prediction (both for this instant) fades out
     if (upd !== rc.pkAt) {
       const sent = typeof s[9] === 'number' && s[9] > 1e12 ? s[9] : 0, o = rc.smp;
+      const crs = typeof s[6] === 'number' && s[6] > 50 ? s[6] - 100 : s[2];   // direction of travel (an older version sends none: its heading)
       let w = 0, acc = 0;
       if (o && sent && o.sent && sent > o.sent) {
         const du = (sent - o.sent) / 1000;
         if (du > 0.02 && du < 0.6) {
-          let d = s[2] - o.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w = Math.max(-3, Math.min(3, d / du)); w = o.w + (w - o.w) * 0.6;
+          let d = crs - o.c; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; w = Math.max(-3, Math.min(3, d / du)); w = o.w + (w - o.w) * 0.6;
           acc = Math.max(-45, Math.min(25, (s[3] - o.v) / du)); acc = o.a + (acc - o.a) * 0.6;
         } else { w = o.w; acc = o.a; }
       }
@@ -6473,7 +6479,7 @@ function updateRemote(dt) {
           if (q.length >= 8) { const o = q.slice().sort((x, y) => x - y), med = o[o.length >> 1]; age0 = Math.max(0, age0 + Math.max(-0.12, Math.min(0.12, diff - med))); }
         }
       }
-      const smp = { x: s[0], z: s[1], h: s[2], v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, a: Math.abs(s[3]) > 0.5 ? acc : 0, age0, sent, recv: upd };
+      const smp = { x: s[0], z: s[1], h: s[2], c: crs, v: s[3], w: Math.abs(s[3]) > 0.5 ? w : 0, a: Math.abs(s[3]) > 0.5 ? acc : 0, age0, sent, recv: upd };
       const nw = remotePredict(smp, now);
       if (o && rc.ex != null) {
         const od = remotePredict(o, now), ox = od.x + rc.ex, oz = od.z + rc.ez;
@@ -6485,7 +6491,15 @@ function updateRemote(dt) {
     const fade = Math.exp(-dt * 7); rc.ex *= fade; rc.ez *= fade; rc.eh *= fade;
     const pr = remotePredict(rc.smp, now);
     rc.x = pr.x + rc.ex; rc.z = pr.z + rc.ez; rc.h = pr.h + rc.eh;
-    const nrr = nearestAny(rc.x, rc.z, rc.ti); rc.ti = nrr.i; rc.y = poseOnTrack(rc.car.group, rc.x, rc.z, rc.h, nrr, 0, 0); rc.v = s[3];
+    // sideways a car moves slowly: its distance from the centre line is smoothed (~0.12 s), so the small sideways jumps the
+    // prediction makes with each message (a noisy delay, a noisy turn rate) do not show as a car wobbling; along the track it
+    // stays where the prediction puts it (no lag). A big jump (a crash, a reset) is taken at once.
+    const nrr = nearestAny(rc.x, rc.z, rc.ti); rc.ti = nrr.i;
+    if (rc.dS == null || Math.abs(nrr.d - rc.dS) > 6) rc.dS = nrr.d; else rc.dS += (nrr.d - rc.dS) * (1 - Math.exp(-dt / 0.12));
+    { const f = nrr.s / track.ds, i0 = ((Math.floor(f) % track.n) + track.n) % track.n, i1 = (i0 + 1) % track.n, u = f - Math.floor(f), P = track.P, N = track.N;
+      rc.x = P[i0 * 2] + (P[i1 * 2] - P[i0 * 2]) * u + (N[i0 * 2] + (N[i1 * 2] - N[i0 * 2]) * u) * rc.dS;
+      rc.z = P[i0 * 2 + 1] + (P[i1 * 2 + 1] - P[i0 * 2 + 1]) * u + (N[i0 * 2 + 1] + (N[i1 * 2 + 1] - N[i0 * 2 + 1]) * u) * rc.dS; }
+    rc.y = poseOnTrack(rc.car.group, rc.x, rc.z, rc.h, { i: nrr.i, s: nrr.s, d: rc.dS }, 0, 0); rc.v = s[3];
     // rear lights of a rival: presence only carries speed, so lifting is told apart from braking by how
     // fast it slows down (coasting loses ~2-9 m/s², braking ~40 m/s²)
     if (p.updatedAt !== rc.upAt) {
@@ -6599,19 +6613,34 @@ function nearestAny(x, z, hint) {
   return r;
 }
 // riding over a kerb: each wheel stands on the kerb's drawn shape (kerbH, core.js), so the car rises and leans with it. Only
-// how it is drawn; the physics is unchanged. wa: where the car's wheels are (buildCar; car frame: +x left, +z forward)
-function kerbLift(h, nr, wa) {
-  const i = nr.i, kt = track.kerbT[i]; if (!track.kerb[i] || !kt) return null;
-  const tw = wa ? wa.tw : 0.8, zf = wa ? wa.zf : 1.8, zr = wa ? wa.zr : -1.8;
+// how it is drawn; the physics is unchanged. wa: where the car's wheels are (buildCar; car frame: +x left, +z forward).
+// Each wheel rests on the highest point of the kerb under its whole tread (across its width and along its contact patch, with
+// the kerb taper where that wheel is); a plane is fitted through the four, the car's own lean (roll, pitch) is added, and the
+// car is lifted until no wheel is below what it stands on (four wheels never fit one plane exactly, and the lean in a corner
+// lowers the outside). Returns the height to add and the final roll and pitch.
+function kerbLift(h, nr, wa, roll, pitch) {
+  const i = nr.i, n = track.n, tw = wa ? wa.tw : 0.8, zf = wa ? wa.zf : 1.8, zr = wa ? wa.zr : -1.8;
   const nx = track.N[i * 2], nz = track.N[i * 2 + 1], lx = Math.cos(h), lz = -Math.sin(h), fx = Math.sin(h), fz = Math.cos(h);
-  const at = (a, b) => kerbH(Math.abs(nr.d + (lx * a + fx * b) * nx + (lz * a + fz * b) * nz)) * kt;
-  const fl = at(tw, zf), fr = at(-tw, zf), rl = at(tw, zr), rr = at(-tw, zr);
-  if (!(fl || fr || rl || rr)) return null;
-  return { y: (fl + fr + rl + rr) / 4, roll: Math.atan2(fl + rl - fr - rr, 4 * tw), pitch: -Math.atan2(fl + fr - rl - rr, 2 * (zf - zr)) };
+  const tx = track.T[i * 2], tz = track.T[i * 2 + 1];
+  const sup = (a, b) => {
+    const along = (lx * a + fx * b) * tx + (lz * a + fz * b) * tz, iw = ((i + Math.round(along / track.ds)) % n + n) % n;
+    const kt = track.kerb[iw] ? track.kerbT[iw] : 0; if (!kt) return 0;
+    let m = 0;
+    for (let da = -0.2; da <= 0.201; da += 0.1) for (let db = -0.15; db <= 0.151; db += 0.15) {
+      const A = a + da, B = b + db; m = Math.max(m, kerbH(Math.abs(nr.d + (lx * A + fx * B) * nx + (lz * A + fz * B) * nz))); }
+    return m * kt;
+  };
+  const fl = sup(tw, zf), fr = sup(-tw, zf), rl = sup(tw, zr), rr = sup(-tw, zr);
+  let y = (fl + fr + rl + rr) / 4;
+  const R = Math.atan2(fl + rl - fr - rr, 4 * tw) + (roll || 0), P = -Math.atan2(fl + fr - rl - rr, 2 * (zf - zr)) + (pitch || 0);
+  const at = (a, b) => y + a * Math.sin(R) - b * Math.sin(P);   // a wheel's height once leaned (small angles)
+  const low = Math.max(fl - at(tw, zf), fr - at(-tw, zf), rl - at(tw, zr), rr - at(-tw, zr));
+  if (low > 0) y += low;
+  return { y, roll: R, pitch: P };
 }
 function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
   const H = track.heightAtS; let y = H(nr.s, nr.d) + 0.02;   // the asphalt is drawn 2 cm above the base height
-  const kb = kerbLift(h, nr, obj.userData.wheelsAt); if (kb) { y += kb.y; roll = (roll || 0) + kb.roll; pitch = (pitch || 0) + kb.pitch; }
+  const kb = kerbLift(h, nr, obj.userData.wheelsAt, roll, pitch); y += kb.y; roll = kb.roll; pitch = kb.pitch;
   // surface gradient: along the track (where the banking starts or ends the outside rises or falls)
   // and across it (the bank itself); the car's up axis follows the resulting normal
   const gs = (H(nr.s + 0.6, nr.d) - H(nr.s - 0.6, nr.d)) / 1.2, gd = (H(nr.s, nr.d + 0.6) - H(nr.s, nr.d - 0.6)) / 1.2;
@@ -6720,7 +6749,8 @@ function frame(dt, now) {
   const skey = fu + ',' + fv + ',' + ext;
   if (skey !== G.shadowKey || world !== G.shadowWorld || ++G.shadowFrames >= 60) { renderer.shadowMap.needsUpdate = true; G.shadowKey = skey; G.shadowWorld = world; G.shadowFrames = 0; }
   // presence
-  if (now - G.lastPresence > Net.presenceMs) {
+  // on track the position goes out 20 times a second (the others see me smoother), 10 otherwise
+  if (now - G.lastPresence > (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting' ? 50 : Net.presenceMs)) {
     G.lastPresence = now;
     if (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting') {
       sendPresence({ n: G.nick, c: G.colorIdx, r: 1, s: myPosArray() });
