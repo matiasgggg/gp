@@ -4933,23 +4933,38 @@ function shadowTex(M) {
   for (let i = 0; i < tris.length; i += 2) { x0 = Math.min(x0, tris[i]); x1 = Math.max(x1, tris[i]); z0 = Math.min(z0, tris[i + 1]); z1 = Math.max(z1, tris[i + 1]); }
   const PX = 50, pad = 0.25; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
   const W = Math.ceil((x1 - x0) * PX), L = Math.ceil((z1 - z0) * PX), c = document.createElement('canvas'); c.width = W; c.height = L;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath();
-  for (let i = 0; i < tris.length; i += 6) {   // every triangle wound the same way, so one fill covers them all with no holes
-    const ax = (tris[i] - x0) * PX, az = (tris[i + 1] - z0) * PX; let bx = (tris[i + 2] - x0) * PX, bz = (tris[i + 3] - z0) * PX, cx = (tris[i + 4] - x0) * PX, cz = (tris[i + 5] - z0) * PX;
-    if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) [bx, bz, cx, cz] = [cx, cz, bx, bz];
-    g.moveTo(ax, az); g.lineTo(bx, bz); g.lineTo(cx, cz); g.closePath();
+  // every triangle filled by hand into a mask at twice the size, then averaged in 2 x 2 for soft edges (filling them as one
+  // canvas path, ~50k triangles, froze the page for 2-3 s per car)
+  const S = 2, MW = W * S, ML = L * S, K = PX * S, mask = new Uint8Array(MW * ML);
+  for (let i = 0; i < tris.length; i += 6) {
+    const ax = (tris[i] - x0) * K, az = (tris[i + 1] - z0) * K, bx = (tris[i + 2] - x0) * K, bz = (tris[i + 3] - z0) * K, cx = (tris[i + 4] - x0) * K, cz = (tris[i + 5] - z0) * K;
+    const area = (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (area === 0) continue;
+    const sg = area > 0 ? 1 : -1;
+    const xa = Math.max(0, Math.floor(Math.min(ax, bx, cx))), xb = Math.min(MW - 1, Math.ceil(Math.max(ax, bx, cx)));
+    const ya = Math.max(0, Math.floor(Math.min(az, bz, cz))), yb = Math.min(ML - 1, Math.ceil(Math.max(az, bz, cz)));
+    for (let y = ya; y <= yb; y++) { const pz = y + 0.5;
+      for (let x = xa; x <= xb; x++) { const px = x + 0.5;
+        if (sg * ((bx - ax) * (pz - az) - (bz - az) * (px - ax)) >= 0 && sg * ((cx - bx) * (pz - bz) - (cz - bz) * (px - bx)) >= 0 && sg * ((ax - cx) * (pz - cz) - (az - cz) * (px - cx)) >= 0) mask[y * MW + x] = 1; } }
   }
-  g.fill();
+  const img = new ImageData(W, L), d = img.data;
+  for (let y = 0; y < L; y++) for (let x = 0; x < W; x++) { const m = 2 * y * MW + 2 * x, s = mask[m] + mask[m + 1] + mask[m + MW] + mask[m + MW + 1], o = (y * W + x) * 4;
+    d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = s * 63.75; }
+  c.getContext('2d').putImageData(img, 0, 0);
   const soft = px => { const o = document.createElement('canvas'); o.width = W; o.height = L; const og = o.getContext('2d');
     og.fillStyle = '#000'; og.fillRect(0, 0, W, L); og.filter = 'blur(' + px + 'px)'; og.drawImage(c, 0, 0); return new THREE.CanvasTexture(o); };
   return { tex: soft(3), contact: soft(1.5), w: x1 - x0, l: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 }
-// every mesh baked into the car frame; the wheel parts re-centred on their own wheel
-function carModelPrep(root) {
+// every mesh baked into the car frame; the wheel parts re-centred on their own wheel. It runs in the background while the
+// selector is open, so it gives the page back every few milliseconds (pause(): after 8 ms of work), the longest stretch
+// being one wheel's axle (tyreAxis, ~60 ms): a click in the selector is never kept waiting
+async function carModelPrep(root) {
+  let t0 = performance.now();
+  const pause = async () => { if (performance.now() - t0 > 8) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } };
   root.updateMatrixWorld(true);
-  const body = [], wh = { FL: [], FR: [], RL: [], RR: [] };
-  root.traverse(o => {
-    if (!o.isMesh) return;
+  const body = [], wh = { FL: [], FR: [], RL: [], RR: [] }, meshes = [];
+  root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    await pause();
     const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
     let w = null; for (let p = o; p && !w; p = p.parent) { const m = /^wheel_(FL|FR|RL|RR)/.exec(p.name || ''); if (m) w = m[1]; }
     const m = o.material;
@@ -4961,7 +4976,7 @@ function carModelPrep(root) {
     // those: on the carbon textures the alpha channel means something else
     if (m.map && /decal|number/i.test(m.name)) { m.alphaTest = 0.5; m.needsUpdate = true; }
     (w ? wh[w] : body).push({ g, m });
-  });
+  }
   const box = new THREE.Box3(), cen = {}; let minY = Infinity;
   for (const k in wh) { box.makeEmpty(); for (const p of wh[k]) { p.g.computeBoundingBox(); box.union(p.g.boundingBox); } cen[k] = box.getCenter(new THREE.Vector3()); minY = Math.min(minY, box.min.y); }
   const sh = new THREE.Vector3(0, -minY, -0.1 - (cen.FL.z + cen.RL.z) / 2), all = new THREE.Box3();
@@ -4971,10 +4986,12 @@ function carModelPrep(root) {
   // in that frame
   const wheels = {};
   for (const k in wh) {
+    await pause();
     const pts = []; for (const p of wh[k]) if (/sidewall/.test(p.m.name)) { const a = p.g.attributes.position; for (let i = 0; i < a.count; i++) pts.push(a.getX(i) - cen[k].x, a.getY(i) - cen[k].y, a.getZ(i) - cen[k].z); }
     const ax = tyreAxis(pts), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), ax), rot = new THREE.Matrix4().makeRotationFromQuaternion(q.clone().invert());
     for (const p of wh[k]) { p.g.translate(-cen[k].x, -cen[k].y, -cen[k].z); p.g.applyMatrix4(rot); }
     wheels[k] = { c: cen[k].clone().add(sh), q, parts: wh[k] };
+    t0 = 0;   // (a pause after every wheel)
   }
   return { body, wheels, tail: all.min.z };
 }
