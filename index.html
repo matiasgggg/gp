@@ -3653,6 +3653,17 @@ function buildWorld(scene, tr, renderer) {
     const vipN = Math.floor(pLen / 1.6); let vi = 0; for (let x = -pLen / 2 + 1; x < pLen / 2 - 1 && vi < vipN; x += 1.6) { if (RS() < 0.45) continue; for (let q = 0; q < 4; q++) RS(); vi++; }
   }
   const m4 = new THREE.Matrix4(), col = new THREE.Color();   // (the scenery after this uses them too)
+  // undersides of roofs and slabs: unlit (lit, they took the green of the ground light and looked flat), painted with a gradient
+  // along v: v = 0 at the open edge, light, to v = 1 where they meet the building, darker, as if the light came in from the side.
+  // The same at night, on darker tones
+  const underGrad = (front, back) => { const c = makeCanvas(4, 256), q2 = c.getContext('2d'), a = new THREE.Color(front), b = new THREE.Color(back), t = new THREE.Color();
+    const gr = q2.createLinearGradient(0, 256, 0, 0); for (let k = 0; k <= 8; k++) { const f = k / 8; t.copy(a).lerp(b, Math.pow(f, 1.35)); gr.addColorStop(f, '#' + t.getHexString()); }
+    q2.fillStyle = gr; q2.fillRect(0, 0, 4, 256); const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping; tx.encoding = THREE.sRGBEncoding;
+    return new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide }); };
+  // a flat underside from (x0..x1, at height y) from its open edge zF to its back zB, v running 0 -> 1 from the edge to the back
+  const underQuad = (x0, x1, y, zF, zB) => { const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, zF, x1, y, zF, x1, y, zB, x0, y, zB], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 2, 1, 0, 3, 2]); return g; };
   {   // (in a block: its names stay local)
   const RG2 = rng(20261218);   // the new buildings' own numbers
   // the stand's cross-section, u = metres back from its front face (at standZ), y up: podium, rows, hospitality level, roof
@@ -3663,8 +3674,11 @@ function buildWorld(scene, tr, renderer) {
   // concrete: podium wall, the stepped rows, the hospitality floor and the back wall, in one piece
   const prof = [[0, 0], [0, H0]]; for (let t = 0; t < NR; t++) prof.push([t * TD + TD, H0 + t * RH], [t * TD + TD, H0 + (t + 1) * RH]);
   prof.push([UB, YB], [UB, 0]);
-  const concM = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.92 });
-  const bowl = new THREE.Mesh(extrude(prof, standLen, gx0), concM); bowl.receiveShadow = true; bowl.castShadow = true; scene.add(bowl);
+  const concM = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, vertexColors: true, roughness: 0.92 });
+  const bowlG = extrude(prof, standLen, gx0);
+  { const pa = bowlG.attributes.position, cl = new Float32Array(pa.count * 3); for (let k = 0; k < pa.count; k++) { const sh = 0.42 - 0.22 * Math.min(1, Math.max(0, pa.getY(k) / YB)); cl.set([sh, sh, sh], k * 3); }
+    bowlG.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }   // darker, more so towards the top rows under the roof
+  const bowl = new THREE.Mesh(bowlG, concM); bowl.receiveShadow = true; bowl.castShadow = true; scene.add(bowl);
   // end walls: dark cladding, a little proud of the bowl
   const cladM = new THREE.MeshStandardMaterial({ color: 0x2c333d, roughness: 0.6, metalness: 0.2 });
   const endP = [[-0.3, 0], [-0.3, H0 + 0.9], [U1, YB + 0.9], [UB + 0.3, YB + HB + 0.5], [UB + 0.3, 0]], clad = [];
@@ -3685,9 +3699,9 @@ function buildWorld(scene, tr, renderer) {
     }
   }
   const crowdT = texFrom(cc, 1, 1, aniso); crowdT.wrapS = THREE.RepeatWrapping;
-  const crowdM = new THREE.MeshStandardMaterial({ map: crowdT, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide });
+  const crowdM = new THREE.MeshStandardMaterial({ map: crowdT, vertexColors: true, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide });
   // the rows are cut into bays by the aisles (stairs every ~15 m): one quad per row and bay, each with its own stretch of the atlas
-  const nBay = Math.max(2, Math.round(standLen / 15)), bayL = standLen / nBay, AW = 1.3, cPos = [], cUv = [], cIdx = [], nose = [];
+  const nBay = Math.max(2, Math.round(standLen / 15)), bayL = standLen / nBay, AW = 1.3, cPos = [], cUv = [], cIdx = [], cCol = [], nose = [];
   for (let b = 0; b < nBay; b++) {
     const x0 = gx0 + b * bayL + (b ? AW / 2 : 0.3), x1 = gx0 + (b + 1) * bayL - (b < nBay - 1 ? AW / 2 : 0.3), half = (b % 3 === 1) ? 0.5 : 0;   // every third bay light blue
     for (let t = 0; t < NR; t++) {
@@ -3695,10 +3709,11 @@ function buildWorld(scene, tr, renderer) {
       cPos.push(...at(x0, u, y0), ...at(x1, u, y0), ...at(x1, u, y0 + 1.0), ...at(x0, u, y0 + 1.0));
       cUv.push(u0, 1 - half - 0.5, u0 + len, 1 - half - 0.5, u0 + len, 1 - half, u0, 1 - half);
       cIdx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+      const sh = 0.45 - 0.27 * Math.pow(t / (NR - 1), 1.1); cCol.push(sh, sh, sh, sh, sh, sh, sh, sh, sh, sh, sh, sh);   // darker, more so up under the roof
     }
     if (b) for (let t = 0; t < NR; t++) nose.push(boxAt(AW, 0.03, 0.06, gx0 + b * bayL, H0 + t * RH + 0.016, standZ - t * TD - 0.03));   // yellow nosing on the aisle steps
   }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(cUv, 2)); cg.setIndex(cIdx); cg.computeVertexNormals();
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(cUv, 2)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cCol, 3)); cg.setIndex(cIdx); cg.computeVertexNormals();
   const crowd = new THREE.Mesh(cg, crowdM); crowd.receiveShadow = true; scene.add(crowd);
   scene.add(new THREE.Mesh(mergeParts(nose), new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 })));
   // podium: the LED sponsor band along the front
@@ -3714,16 +3729,15 @@ function buildWorld(scene, tr, renderer) {
   const glassT = texFrom(gc, standLen / 8, 1, aniso), glassM = new THREE.MeshStandardMaterial({ map: glassT, emissiveMap: glassT, emissive: NIGHT ? 0xffffff : 0x000000, emissiveIntensity: 0.7, roughness: 0.15, metalness: 0.5 });
   const hosp = new THREE.Mesh(new THREE.PlaneGeometry(standLen, HB - 0.3), glassM); hosp.position.set(xm, YB + (HB - 0.3) / 2, standZ - U1 - 0.4); scene.add(hosp);
   const whiteM = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.55, metalness: 0.15 });
-  // undersides (roof, canopy, slabs): unlit light grey planes just under them; lit, they took the green of the ground light
-  const underM = new THREE.MeshBasicMaterial({ color: NIGHT ? 0x3d434b : 0xc4c9cf, side: THREE.DoubleSide }), under = [];
+  const underM = NIGHT ? underGrad(0x2a2e33, 0x08090b) : underGrad(0x8c9299, 0x202328), under = [];   // (light edge, dark back)
   const white = [boxAt(standLen + 1, 0.35, UB - U1 + 1.2, xm, YB + HB, standZ - (U1 + UB) / 2 + 0.1)];   // its roof slab
   // roof: a thin, slightly cambered blade hung from the masts, from behind the stand to over the front rows; lights under its edge
   const RB = UB + 2.2, RF = -0.8, YRb = YB + HB + 3.4, YRf = YRb - 1.6, roofP = [], NS = 10;
   for (let k = 0; k <= NS; k++) { const f = k / NS, u = RB + (RF - RB) * f; roofP.push([u, YRb + (YRf - YRb) * f + Math.sin(f * Math.PI) * 0.7]); }
   for (let k = NS; k >= 0; k--) { const f = k / NS, u = RB + (RF - RB) * f; roofP.push([u, YRb + (YRf - YRb) * f + Math.sin(f * Math.PI) * 0.7 - 0.28 - 0.25 * (1 - f)]); }
   const roof = new THREE.Mesh(extrude(roofP, standLen + 6, gx0 - 3), whiteM);
-  { const bot = roofP.slice(NS + 1), pos = [], idx = []; bot.forEach(([u, y], k) => { pos.push(...at(gx0 - 3, u, y - 0.02), ...at(gx1 + 3, u, y - 0.02)); if (k) idx.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2); });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); g.setIndex(idx); g.computeVertexNormals(); under.push(g); } roof.castShadow = true; roof.receiveShadow = true; scene.add(roof);
+  { const bot = roofP.slice(NS + 1), pos = [], uvs = [], idx = []; bot.forEach(([u, y], k) => { pos.push(...at(gx0 - 3, u, y - 0.02), ...at(gx1 + 3, u, y - 0.02)); const v = k / NS; uvs.push(0, v, 1, v); if (k) idx.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); under.push(g); } roof.castShadow = true; roof.receiveShadow = true; scene.add(roof);
   const lightStrip = new THREE.Mesh(boxAt(standLen + 4, 0.12, 0.3, xm, YRf - 0.34, standZ - RF - 0.6), new THREE.MeshBasicMaterial({ color: NIGHT ? 0xfff6df : 0xdfe4ea }));
   scene.add(lightStrip);
   const fascia = new THREE.Mesh(new THREE.PlaneGeometry(standLen + 6, 1.3), new THREE.MeshStandardMaterial({ map: texFrom(lc, (standLen + 6) / 26, 1, aniso), emissiveMap: null, roughness: 0.5 }));
@@ -3747,7 +3761,7 @@ function buildWorld(scene, tr, renderer) {
   for (let k = 0; k <= nM; k++) { m4.makeRotationY(0.5).setPosition(gx0 + standLen * k / nM, MH - 1.0, standZ - MU); flags.setMatrixAt(k, m4); }
   scene.add(flags);
   scene.add(new THREE.Mesh(mergeParts(clad), cladM));
-  under.push(planeAt(standLen + 1, UB - U1 + 1.2, xm, YB + HB - 0.19, standZ - (U1 + UB) / 2 + 0.1, Math.PI / 2));   // under the hospitality roof slab
+  under.push(underQuad(gx0 - 0.5, gx1 + 0.5, YB + HB - 0.19, standZ - U1 + 0.6, standZ - UB - 0.4));   // under the hospitality roof slab: light over the rows, dark at the glass
   scene.add(new THREE.Mesh(mergeParts(under), underM)); under.length = 0;
   { // back wall: vertical aluminium fins over dark glass, a grey plinth (the side the paddock and the far stretches see)
     const bc2 = makeCanvas(256, 256), b3 = bc2.getContext('2d'); b3.fillStyle = '#3a434e'; b3.fillRect(0, 0, 256, 256);
@@ -3791,13 +3805,13 @@ function buildWorld(scene, tr, renderer) {
   pit.add(new THREE.Mesh(fg, facM));
   // body, first-floor overhang and canopy (white), the glazed first floor (the grandstand's glass) and dark trims
   const pb = [boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95), boxAt(pLen, 3.5, 12.4, 0, 6.6, 1.8)];   // the two floors' blocks (light grey)
-  pit.add(new THREE.Mesh(mergeParts(pb), new THREE.MeshStandardMaterial({ color: 0xc3c8ce, roughness: 0.75 })));
+  pit.add(new THREE.Mesh(mergeParts(pb), new THREE.MeshStandardMaterial({ color: 0x45494e, roughness: 0.75 })));
   const pw = [
     boxAt(pLen + 0.6, 0.5, 16.2, 0, 4.65, -0.6),                          // first floor slab, 2 m out over the pit lane
     boxAt(pLen + 1.2, 0.45, 18.2, 0, 8.6, -1.1)];                         // roof canopy, 3 m out
   for (let k = 0; k <= nG; k++) pw.push(boxAt(0.7, 4.4, 0.5, -pLen / 2 + k * gW, 2.2, -6.1));   // pillars between the garages
-  pit.add(new THREE.Mesh(mergeParts(pw), whiteM));
-  pit.add(new THREE.Mesh(mergeParts([planeAt(pLen + 0.6, 2.85, 0, 4.39, -7.27, Math.PI / 2), planeAt(pLen + 1.2, 5.85, 0, 8.36, -7.27, Math.PI / 2)]), underM));   // under the slab and the canopy, out over the pit lane
+  pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0x606469, roughness: 0.55, metalness: 0.15 })));   // (darker than the grandstand's white: in the background)
+  pit.add(new THREE.Mesh(mergeParts([underQuad(-pLen / 2 - 0.3, pLen / 2 + 0.3, 4.39, -8.7, -5.85), underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 8.36, -10.2, -4.35)]), underM));   // under the slab and the canopy, out over the pit lane
   const pg = new THREE.Mesh(new THREE.PlaneGeometry(pLen - 0.4, 3.5), glassM.clone()); pg.material.map = glassT.clone(); pg.material.map.repeat.set(pLen / 8, 1); pg.material.map.needsUpdate = true; pg.material.emissiveMap = pg.material.map;
   pg.rotation.y = Math.PI; pg.position.set(0, 6.6, -4.42); pit.add(pg);
   const pgB = new THREE.Mesh(pg.geometry, pg.material); pgB.position.set(0, 6.6, 8.02); pit.add(pgB);   // and the paddock side
@@ -4274,8 +4288,8 @@ function buildWorld(scene, tr, renderer) {
       if (RT() < 0.25) q.fillRect(x + (RT() < 0.5 ? -w / 2 - 3 : w / 2), y - 6 + RT() * 8, 3, 16);   // a raised arm
       q.fillStyle = skin[Math.floor(RT() * skin.length)]; q.beginPath(); q.arc(x, y, 5.2, 0, 7); q.fill(); }
     const crowdTex = texFrom(cc, 1 / 6, 1, aniso); crowdTex.wrapT = THREE.ClampToEdgeWrapping;
-    const crowdMat = new THREE.MeshStandardMaterial({ map: crowdTex, emissiveMap: crowdTex, emissive: 0xffffff, emissiveIntensity: 0.22, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });
-    const concrete = new THREE.MeshStandardMaterial({ color: 0x8a8f98, roughness: 0.9, side: THREE.DoubleSide });
+    const crowdMat = new THREE.MeshStandardMaterial({ map: crowdTex, emissiveMap: crowdTex, emissive: 0xffffff, emissiveIntensity: 0.02, color: 0x5c5c5c, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });   // (dark: in the background)
+    const concrete = new THREE.MeshStandardMaterial({ color: 0x2e3035, roughness: 0.9, side: THREE.DoubleSide });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: 0.6, metalness: 0.4, side: THREE.DoubleSide });
     const fasc = [-1, 1].map(sd => { const t = boardTex.clone(); t.needsUpdate = true; t.repeat.set(sd > 0 ? -1 / 22 : 1 / 22, 1);
       return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.32, roughness: 0.35, side: THREE.DoubleSide }); });
@@ -4295,7 +4309,7 @@ function buildWorld(scene, tr, renderer) {
     const tiers = [[D0, -2, 0], [D0, Y0, 0]];
     for (let k = 0; k < NT; k++) tiers.push([D0 + k * TD, Y0 + k * TH, 0], [D0 + (k + 1) * TD, Y0 + k * TH, 0], [D0 + (k + 1) * TD, Y0 + (k + 1) * TH, 0]);
     tiers.push([DB + 0.3, YT, 0], [DB + 0.3, -2, 0]);
-    const conc = [], crowd = [], roof = [], posts = [], strip = [], fronts = [[], []], slope = [], SLN = 24;   // slope: grass bank behind open terraces
+    const conc = [], crowd = [], roof = [], posts = [], strip = [], fronts = [[], []], slope = [], under = [], SLN = 24;   // slope: grass bank behind open terraces
     let nStand = 0;
     for (const [s0, s1, side] of CIRCUIT.stands) {
       const i0 = Math.round(s0 / tr.ds), i1 = Math.round(s1 / tr.ds), inR = i => i0 <= i1 ? i >= i0 && i <= i1 : i >= i0 || i <= i1;
@@ -4310,6 +4324,7 @@ function buildWorld(scene, tr, renderer) {
       for (let k = 0; k < NT; k++) { const d = D0 + k * TD + 0.32, y = Y0 + k * TH - 0.05; crowd.push(sweepS(side, [[d, y, 0], [d, y + 1.2, 1]], ok)); }
       if (!OPEN) roof.push(sweepS(side, [[D0 - 0.6, YR - 0.5, 0], [D0 - 0.6, YR, 0], [DB + 0.6, YR + 0.9, 0], [DB + 0.6, YR + 0.5, 0]], ok));
       if (!OPEN) strip.push(sweepS(side, [[D0 - 0.45, YR - 0.62, 0], [D0 - 0.2, YR - 0.62, 0]], ok));
+      if (!OPEN) under.push(sweepS(side, [[D0 - 0.58, YR - 0.52, 0], [DB + 0.58, YR + 0.48, 1]], ok));   // the roof's underside, with its gradient
       fronts[side > 0 ? 1 : 0].push(sweepS(side, [[D0 - 0.02, 1.9, 0], [D0 - 0.02, Y0, 1]], ok));
       if (OPEN) slope.push(sweepS(side, [[DB + 0.32, YT - 0.4, 0], [DB + 0.32 + SLN, -2, SLN]], ok));   // open terraces sit on an earth bank
       // side walls at both ends of each stretch of stand
@@ -4334,6 +4349,7 @@ function buildWorld(scene, tr, renderer) {
     if (slope.length) { const st = grassTex.clone(); st.needsUpdate = true; st.repeat.set(1 / 9, 1 / 9); add(slope, new THREE.MeshStandardMaterial({ map: st, roughness: 1, side: THREE.DoubleSide })); }
     add(conc, concrete); add(crowd, crowdMat); add(roof, roofMat); add(posts, roofMat); add(fronts[0], fasc[0]); add(fronts[1], fasc[1]);
     add(strip, new THREE.MeshBasicMaterial({ color: 0xfff6e0, toneMapped: false }));
+    add(under, NIGHT ? underGrad(0x1c1f23, 0x060708) : underGrad(0x3e4248, 0x0d0e10));
     W.extraStands = nStand;
   }
 
