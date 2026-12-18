@@ -562,7 +562,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { rb: { hi: ['auto_detalle.1.bin?v=bee38befd5', 'auto_detalle.2.bin?v=bee38befd5', 'auto_detalle.3.bin?v=bee38befd5', 'auto_detalle.4.bin?v=bee38befd5'], lo: ['auto_liviano.1.bin?v=ac3b9f9da3'] }, au: { hi: ['audi_detalle.1.bin?v=43fe0356ef', 'audi_detalle.2.bin?v=43fe0356ef', 'audi_detalle.3.bin?v=43fe0356ef'], lo: ['audi_liviano.1.bin?v=6c78d2283f'] }, me: { hi: ['mercedes_detalle.1.bin?v=67798984d4', 'mercedes_detalle.2.bin?v=67798984d4', 'mercedes_detalle.3.bin?v=67798984d4'], lo: ['mercedes_liviano.1.bin?v=9b693fcb20'] } };</script>
+<script>window.CAR_GLB = { rb: { hi: ['auto_detalle.1.bin?v=bee38befd5', 'auto_detalle.2.bin?v=bee38befd5', 'auto_detalle.3.bin?v=bee38befd5', 'auto_detalle.4.bin?v=bee38befd5'], lo: ['auto_liviano.1.bin?v=ac3b9f9da3'] }, au: { hi: ['audi_detalle.1.bin?v=43fe0356ef', 'audi_detalle.2.bin?v=43fe0356ef', 'audi_detalle.3.bin?v=43fe0356ef'], lo: ['audi_liviano.1.bin?v=6c78d2283f'] }, me: { hi: ['mercedes_detalle.1.bin?v=67798984d4', 'mercedes_detalle.2.bin?v=67798984d4', 'mercedes_detalle.3.bin?v=67798984d4'], lo: ['mercedes_liviano.1.bin?v=9b693fcb20'] }, am: { hi: ['aston_detalle.1.bin?v=99371a79c7', 'aston_detalle.2.bin?v=99371a79c7', 'aston_detalle.3.bin?v=99371a79c7'], lo: ['aston_liviano.1.bin?v=d32546f6c4'] }, mc: { hi: ['mclaren_detalle.1.bin?v=dd764f7ec4', 'mclaren_detalle.2.bin?v=dd764f7ec4', 'mclaren_detalle.3.bin?v=dd764f7ec4'], lo: ['mclaren_liviano.1.bin?v=7c7833657e'] } };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -3627,162 +3627,189 @@ function buildWorld(scene, tr, renderer) {
     };
   }
 
-  // ---------- grandstand (outside the main straight) ----------
+  // ---------- main grandstand (outside the main straight) and pit building (infield side): 2026-12-18 design ----------
+  // Grandstand: a raked concrete bowl of 16 rows over a podium wall with the LED band, a glazed hospitality level on top and
+  // a cantilevered roof hung from white masts with tie cables (its shadow falls on the upper rows). The seats and the crowd
+  // are textured strips (one per row and bay between aisles, each taking a random stretch of a crowd atlas), so the whole
+  // grandstand is a dozen meshes and a few thousand triangles. Pit building: a clean two-storey block: the garages as one
+  // painted facade under the overhang of a glazed first floor, a white canopy and the sponsor sign; it glows at night.
   const nSc0 = scene.children.length, nBl0 = blocked.length;   // (CIRCUIT.pitsLeft turns all of it round, below)
-  const RS = rng(20261202);   // own random stream for the new grandstand
+  const RS = rng(20261202);   // the scenery after this takes its numbers from this stream too: the old grandstand's use of it is replayed below
   { // the old grandstand drew its crowd from the scenery's stream: consume it the same way so the trees keep their places
     const ox0 = tr.P[Math.round(tr.stand[0] / tr.ds) * 2], ox1 = tr.P[Math.round(tr.stand[1] / tr.ds) * 2], cnt = Math.floor((ox1 - ox0) / 0.62) * 8; let c = 0;
     for (let t = 0; t < 8; t++) for (let x = ox0 + 0.5; x < ox1 - 0.3 && c < cnt; x += 0.62) { if (R() < 0.12) continue; R(); R(); R(); c++; }
   }
   const iA = Math.round(tr.stand[0] / tr.ds), iB = Math.round(tr.stand[1] / tr.ds);
   const gx0 = tr.P[iA * 2], gx1 = tr.P[iB * 2], gz = tr.P[iA * 2 + 1];
-  const standLen = gx1 - gx0, tiers = 9, tierD = 1.3, tierH = 0.78, standZ = gz - 13;
-  const standShape = new THREE.Shape(); standShape.moveTo(0, 0);
-  for (let t = 0; t < tiers; t++) { standShape.lineTo(t * tierD, (t + 1) * tierH); standShape.lineTo((t + 1) * tierD, (t + 1) * tierH); }
-  standShape.lineTo(tiers * tierD, 0); standShape.lineTo(0, 0);
-  const standGeo = new THREE.ExtrudeGeometry(standShape, { depth: standLen, bevelEnabled: false });
-  const concrete = new THREE.MeshStandardMaterial({ color: 0xb9bec6, roughness: 0.9 });
-  const stand = new THREE.Mesh(standGeo, concrete);
-  stand.rotation.y = Math.PI / 2; stand.position.set(gx0, 0, standZ); // shape x -> -z (away from track)
-  stand.receiveShadow = true; scene.add(stand);
-  blocked.push([gx0 - 6, gx1 + 6, standZ - tiers * tierD - 8, standZ + 3]);
-  const sx = x => x, tierY = t => (t + 1) * tierH, tierZ = t => standZ - (t + 0.5) * tierD;
-  // aisles every ~14 m (stairs, no seats), the rest: blue seats
-  const aisleW = 1.4, nAis = Math.max(2, Math.round(standLen / 14)), aisleX = []; for (let k = 0; k <= nAis; k++) aisleX.push(gx0 + standLen * k / nAis);
-  const inAisle = x => aisleX.some(a => Math.abs(x - a) < aisleW / 2);
-  const seatGeo = new THREE.BoxGeometry(0.46, 0.1, 0.42); seatGeo.translate(0, 0.32, 0);
-  const backGeo = new THREE.BoxGeometry(0.46, 0.38, 0.06); backGeo.translate(0, 0.5, -0.2);
-  const seatCount = Math.ceil(standLen / 0.55) * tiers;
-  const seatMat = new THREE.MeshStandardMaterial({ color: 0x1e4fa8, roughness: 0.55 });
-  const seats = new THREE.InstancedMesh(seatGeo, seatMat, seatCount), backs = new THREE.InstancedMesh(backGeo, seatMat, seatCount);
-  // people: a body (shirt colour) and a head (skin tone); about 75% of the seats taken
-  const bodyGeo = new THREE.CylinderGeometry(0.17, 0.21, 0.62, 7, 1, true); bodyGeo.translate(0, 0.62, -0.05);
-  const headGeo = new THREE.SphereGeometry(0.12, 6, 4); headGeo.translate(0, 1.07, -0.05);
-  const bodies = new THREE.InstancedMesh(bodyGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), seatCount);
-  const heads = new THREE.InstancedMesh(headGeo, new THREE.MeshStandardMaterial({ roughness: 0.7 }), seatCount);
-  // simple versions for the far chunks (chunkInstances: level of detail), the grandstand is seen from most of the lap
-  const lowBody = new THREE.CylinderGeometry(0.17, 0.21, 0.62, 4, 1, true).translate(0, 0.62, -0.05), lowHead = new THREE.OctahedronGeometry(0.13).translate(0, 1.07, -0.05);
-  seats.userData.lod = new THREE.PlaneGeometry(0.46, 0.42).rotateX(-Math.PI / 2).translate(0, 0.37, 0); backs.userData.lod = new THREE.PlaneGeometry(0.46, 0.38).translate(0, 0.5, -0.17);
-  bodies.userData.lod = lowBody; heads.userData.lod = lowHead;
-  const shirt = [0xd7262e, 0xf4c24a, 0xffffff, 0x1747c9, 0xe86a2a, 0x23272e, 0x6cace4, 0x6cace4, 0xffffff, 0x2a9d5c, 0xc0c4cc, 0x8e3bd1];
-  const skin = [0xf1c8a5, 0xe0ac84, 0xc68863, 0x9b6744, 0xf6d6bd];
-  const m4 = new THREE.Matrix4(), col = new THREE.Color(); let si = 0, pi = 0;
-  W.crowd = [];
-  for (let t = 0; t < tiers; t++) for (let x = gx0 + 0.4; x < gx1 - 0.3; x += 0.55) {
-    if (inAisle(x)) continue;
-    const y = tierY(t), z = tierZ(t);
-    m4.makeTranslation(x, y, z); seats.setMatrixAt(si, m4); backs.setMatrixAt(si, m4); si++;
-    if (RS() < 0.25) continue;
-    const sc = 0.9 + RS() * 0.2; m4.makeScale(sc, sc, sc).setPosition(x + (RS() - 0.5) * 0.08, y, z);
-    bodies.setMatrixAt(pi, m4); heads.setMatrixAt(pi, m4);
-    col.setHex(shirt[Math.floor(RS() * shirt.length)]).convertSRGBToLinear(); bodies.setColorAt(pi, col);
-    col.setHex(skin[Math.floor(RS() * skin.length)]).convertSRGBToLinear(); heads.setColorAt(pi, col);
-    W.crowd.push([x, y, z, RS() * 6.28]); pi++;
-  }
-  seats.count = backs.count = si; bodies.count = heads.count = pi;
-  for (const m of [seats, backs, bodies, heads]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; scene.add(m); }
-  W.crowdMesh = bodies;
-  // stairs in the aisles: lighter concrete with yellow nosing
-  const stepGeo = new THREE.BoxGeometry(aisleW, 0.06, tierD); const stepMat = new THREE.MeshStandardMaterial({ color: 0xd4d7dc, roughness: 0.9 });
-  const steps = new THREE.InstancedMesh(stepGeo, stepMat, aisleX.length * tiers); let sti = 0;
-  for (const a of aisleX) for (let t = 0; t < tiers; t++) { m4.makeTranslation(Math.min(gx1 - aisleW / 2, Math.max(gx0 + aisleW / 2, a)), tierY(t) + 0.03, tierZ(t)); steps.setMatrixAt(sti++, m4); }
-  steps.receiveShadow = true; scene.add(steps);
-  // front wall with a sponsor band, end walls and back wall
-  const D = tiers * tierD, Htop = tiers * tierH;
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(standLen, 1.1), new THREE.MeshStandardMaterial({ map: texFrom(lc, standLen / 22, 1, aniso), roughness: 0.5, emissiveMap: null }));
-  front.position.set((gx0 + gx1) / 2, 0.55, standZ + 0.02); scene.add(front);
-  const endShape = new THREE.Shape(); endShape.moveTo(0, 0); endShape.lineTo(0, 1.2); endShape.lineTo(D, Htop + 1.2); endShape.lineTo(D, 0); endShape.lineTo(0, 0);
-  const endGeo = new THREE.ExtrudeGeometry(endShape, { depth: 0.3, bevelEnabled: false });
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.7 });
-  for (const ex of [gx0 - 0.3, gx1]) { const e = new THREE.Mesh(endGeo, wallMat); e.rotation.y = Math.PI / 2; e.position.set(ex, 0, standZ); e.castShadow = true; scene.add(e); }
-  const backW = new THREE.Mesh(new THREE.BoxGeometry(standLen + 0.6, Htop + 1.4, 0.3), wallMat); backW.position.set((gx0 + gx1) / 2, (Htop + 1.4) / 2, standZ - D - 0.15); backW.castShadow = true; scene.add(backW);
-  // roof: thin cantilever with steel trusses, back columns and a sponsor fascia
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xf3f5f8, roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide });
-  const roofY = Htop + 4.6, roofD = D + 3.2;
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(standLen + 4, 0.18, roofD), roofMat);
-  roof.position.set((gx0 + gx1) / 2, roofY, standZ - D + roofD / 2 - 0.4); roof.rotation.x = -0.05; scene.add(roof);
-  const trussMat = new THREE.MeshStandardMaterial({ color: 0x4a5566, roughness: 0.4, metalness: 0.6 });
-  const nT = Math.round(standLen / 8), steelParts = [];   // columns, beams, braces, flag poles and the big screen's legs: one mesh
-  for (let k = 0; k <= nT; k++) {
-    const x = gx0 + standLen * k / nT;
-    steelParts.push(boxAt(0.35, roofY + 0.3, 0.35, x, (roofY + 0.3) / 2, standZ - D - 0.5));
-    steelParts.push(boxAt(0.22, 0.5, roofD, x, roofY - 0.32, standZ - D + roofD / 2 - 0.4, -0.05));
-    steelParts.push(boxAt(0.14, 0.14, Math.hypot(roofD * 0.55, 3.2), x, roofY - 1.9, standZ - D + roofD * 0.27, Math.atan2(3.2, roofD * 0.55)));
-  }
-  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(standLen + 4, 1.5), new THREE.MeshStandardMaterial({ map: texFrom(lc, (standLen + 4) / 30, 1, aniso), emissiveMap: null, roughness: 0.5 }));
-  fascia.position.set((gx0 + gx1) / 2, roofY - 0.5, standZ + 2.75); scene.add(fascia);
-  // flags on the roof
-  const flagC = makeCanvas(96, 64), f2 = flagC.getContext('2d');
-  f2.fillStyle = '#74acdf'; f2.fillRect(0, 0, 96, 64); f2.fillStyle = '#fff'; f2.fillRect(0, 21, 96, 22); f2.fillStyle = '#f6b40e'; f2.beginPath(); f2.arc(48, 32, 6, 0, 7); f2.fill();
-  const flagTex = texFrom(flagC, 1, 1, aniso);
-  const flagGeo = new THREE.PlaneGeometry(1.8, 1.2, 8, 1); { const p = flagGeo.attributes.position; for (let k = 0; k < p.count; k++) { const u = (p.getX(k) + 0.9) / 1.8; p.setZ(k, Math.sin(u * 5.5) * 0.12 * u); } flagGeo.translate(0.9, 0, 0); flagGeo.computeVertexNormals(); }
-  const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.8 }), 6);
-  for (let k = 0; k < 6; k++) {
-    const x = gx0 + standLen * (k + 0.5) / 6, z = standZ - D - 0.5;
-    steelParts.push(boxAt(0.1, 4, 0.1, x, roofY + 2, z));
-    m4.makeRotationY(0.5).setPosition(x, roofY + 3.4, z); flags.setMatrixAt(k, m4);
-  }
-  scene.add(flags);
-  // ---------- pit building (infield side of the main straight) ----------
+  const standLen = gx1 - gx0, standZ = gz - 13, xm = (gx0 + gx1) / 2;
+  let pLen = standLen - 10, px = xm; const pz = gz + 17;
   // CIRCUIT.pits: [s0, s1] a shorter pit building than the grandstand (where the ground falls away at one end of the straight),
   // as it ends up (with pitsLeft the whole set is turned round about the middle of the straight, so it is placed mirrored here)
-  let pLen = standLen - 10, px = (gx0 + gx1) / 2; const pz = gz + 17;
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.pits) { const a = tr.P[Math.round(CIRCUIT.pits[0] / tr.ds) * 2], b = tr.P[Math.round(CIRCUIT.pits[1] / tr.ds) * 2];
     pLen = b - a; px = CIRCUIT.pitsLeft ? gx0 + gx1 - (a + b) / 2 : (a + b) / 2; }
-  const pit = new THREE.Group();
-  const wallM = new THREE.MeshStandardMaterial({ color: 0xf1f3f6, roughness: 0.7 });
-  const darkM = new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 });
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x24476f, roughness: 0.06, metalness: 0.7 });
-  const nG = 12, gW = pLen / nG;
-  // ground floor: garages, open, lit inside, each with its team colour and number
-  const back = new THREE.Mesh(new THREE.BoxGeometry(pLen, 4.4, 9), wallM); back.position.set(0, 2.2, 1.5); pit.add(back);
+  { // the previous grandstand and pit building took these numbers from RS (seat by seat, then the paddock club's guests): same count
+    const aisleW = 1.4, nAis = Math.max(2, Math.round(standLen / 14)), aisleX = []; for (let k = 0; k <= nAis; k++) aisleX.push(gx0 + standLen * k / nAis);
+    for (let t = 0; t < 9; t++) for (let x = gx0 + 0.4; x < gx1 - 0.3; x += 0.55) { if (aisleX.some(a => Math.abs(x - a) < aisleW / 2)) continue; if (RS() < 0.25) continue; for (let q = 0; q < 5; q++) RS(); }
+    const vipN = Math.floor(pLen / 1.6); let vi = 0; for (let x = -pLen / 2 + 1; x < pLen / 2 - 1 && vi < vipN; x += 1.6) { if (RS() < 0.45) continue; for (let q = 0; q < 4; q++) RS(); vi++; }
+  }
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();   // (the scenery after this uses them too)
+  {   // (in a block: its names stay local)
+  const RG2 = rng(20261218);   // the new buildings' own numbers
+  // the stand's cross-section, u = metres back from its front face (at standZ), y up: podium, rows, hospitality level, roof
+  const NR = 16, TD = 0.85, RH = 0.45, H0 = 2.2, U1 = NR * TD, YB = H0 + NR * RH, UB = U1 + 3.0, HB = 3.0;
+  const at = (x, u, y) => [x, y, standZ - u];
+  const extrude = (pts, len, x0) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) sh.lineTo(p[0], p[1]);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false }); g.rotateY(Math.PI / 2); g.translate(x0, 0, standZ); return g; };   // shape (u, y) -> world (x0 + along, y, standZ - u)
+  // concrete: podium wall, the stepped rows, the hospitality floor and the back wall, in one piece
+  const prof = [[0, 0], [0, H0]]; for (let t = 0; t < NR; t++) prof.push([t * TD + TD, H0 + t * RH], [t * TD + TD, H0 + (t + 1) * RH]);
+  prof.push([UB, YB], [UB, 0]);
+  const concM = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.92 });
+  const bowl = new THREE.Mesh(extrude(prof, standLen, gx0), concM); bowl.receiveShadow = true; bowl.castShadow = true; scene.add(bowl);
+  // end walls: dark cladding, a little proud of the bowl
+  const cladM = new THREE.MeshStandardMaterial({ color: 0x2c333d, roughness: 0.6, metalness: 0.2 });
+  const endP = [[-0.3, 0], [-0.3, H0 + 0.9], [U1, YB + 0.9], [UB + 0.3, YB + HB + 0.5], [UB + 0.3, 0]], clad = [];
+  for (const ex of [gx0 - 0.5, gx1]) clad.push(extrude(endP, 0.5, ex));
+  // seats and crowd: an atlas of two seat colours (top half deep blue, bottom half light blue), 24 m of a row per tile width
+  const CW = 2048, CH = 256, cc = makeCanvas(CW, CH), q = cc.getContext('2d'); q.clearRect(0, 0, CW, CH);
+  const shirtC = ['#d7262e', '#f4c24a', '#ffffff', '#1747c9', '#e86a2a', '#23272e', '#6cace4', '#6cace4', '#ffffff', '#2a9d5c', '#c0c4cc', '#8e3bd1', '#111418', '#ff8a1e'];
+  const skinC = ['#f1c8a5', '#e0ac84', '#c68863', '#9b6744', '#f6d6bd'], PXM = CW / 24;
+  for (const [v0, seat, seatHi] of [[0, '#163f8c', '#2457b8'], [128, '#5aa3dc', '#86c0ea']]) {
+    for (let x = 0.25 * PXM; x < CW; x += 0.5 * PXM) {   // a seat every 0.5 m: back and its top edge
+      q.fillStyle = seat; q.fillRect(x - 0.2 * PXM, v0 + 64, 0.4 * PXM, 52); q.fillStyle = seatHi; q.fillRect(x - 0.2 * PXM, v0 + 64, 0.4 * PXM, 6);
+      if (RG2() < 0.24) continue;   // an empty seat
+      const dx = (RG2() - 0.5) * 6, w = 0.36 * PXM * (0.9 + RG2() * 0.2), y = v0 + 46 + RG2() * 10, c = shirtC[Math.floor(RG2() * shirtC.length)];
+      q.fillStyle = c; q.beginPath(); q.moveTo(x + dx - w / 2, v0 + 128); q.lineTo(x + dx - w / 2, y + 20); q.quadraticCurveTo(x + dx, y + 8, x + dx + w / 2, y + 20); q.lineTo(x + dx + w / 2, v0 + 128); q.fill();
+      if (RG2() < 0.18) { q.fillRect(x + dx + (RG2() < 0.5 ? -w / 2 - 6 : w / 2), y - 14 + RG2() * 10, 6, 30); }   // a raised arm
+      q.fillStyle = skinC[Math.floor(RG2() * skinC.length)]; q.beginPath(); q.arc(x + dx, y + 4, 0.11 * PXM, 0, 7); q.fill();
+      if (RG2() < 0.22) { q.fillStyle = shirtC[Math.floor(RG2() * shirtC.length)]; q.fillRect(x + dx - 0.12 * PXM, y - 6, 0.24 * PXM, 8); }   // a cap
+    }
+  }
+  const crowdT = texFrom(cc, 1, 1, aniso); crowdT.wrapS = THREE.RepeatWrapping;
+  const crowdM = new THREE.MeshStandardMaterial({ map: crowdT, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide });
+  // the rows are cut into bays by the aisles (stairs every ~15 m): one quad per row and bay, each with its own stretch of the atlas
+  const nBay = Math.max(2, Math.round(standLen / 15)), bayL = standLen / nBay, AW = 1.3, cPos = [], cUv = [], cIdx = [], nose = [];
+  for (let b = 0; b < nBay; b++) {
+    const x0 = gx0 + b * bayL + (b ? AW / 2 : 0.3), x1 = gx0 + (b + 1) * bayL - (b < nBay - 1 ? AW / 2 : 0.3), half = (b % 3 === 1) ? 0.5 : 0;   // every third bay light blue
+    for (let t = 0; t < NR; t++) {
+      const u = t * TD + TD * 0.55, y0 = H0 + t * RH, u0 = RG2() * 0.9, len = (x1 - x0) / 24, k = cPos.length / 3;
+      cPos.push(...at(x0, u, y0), ...at(x1, u, y0), ...at(x1, u, y0 + 1.0), ...at(x0, u, y0 + 1.0));
+      cUv.push(u0, 1 - half - 0.5, u0 + len, 1 - half - 0.5, u0 + len, 1 - half, u0, 1 - half);
+      cIdx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    if (b) for (let t = 0; t < NR; t++) nose.push(boxAt(AW, 0.03, 0.06, gx0 + b * bayL, H0 + t * RH + 0.016, standZ - t * TD - 0.03));   // yellow nosing on the aisle steps
+  }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(cUv, 2)); cg.setIndex(cIdx); cg.computeVertexNormals();
+  const crowd = new THREE.Mesh(cg, crowdM); crowd.receiveShadow = true; scene.add(crowd);
+  scene.add(new THREE.Mesh(mergeParts(nose), new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 })));
+  // podium: the LED sponsor band along the front
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(standLen, 1.0), new THREE.MeshStandardMaterial({ map: texFrom(lc, standLen / 22, 1, aniso), emissiveMap: null, roughness: 0.5 }));
+  band.position.set(xm, 1.15, standZ + 0.02); scene.add(band);
+  // hospitality level: dark glass with mullions and warm light inside (it glows at night)
+  const gc = makeCanvas(512, 128), g2 = gc.getContext('2d');
+  { const gr = g2.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2c4157'); gr.addColorStop(0.55, '#19283a'); gr.addColorStop(1, '#0e1722'); g2.fillStyle = gr; g2.fillRect(0, 0, 512, 128);
+    for (let k = 0; k < 7; k++) { const x = RG2() * 512, w = 30 + RG2() * 60; g2.fillStyle = `rgba(255,214,150,${0.12 + RG2() * 0.18})`; g2.fillRect(x, 40, w, 70); }   // lit rooms
+    for (let k = 0; k < 14; k++) { const x = RG2() * 512; g2.fillStyle = 'rgba(8,12,18,0.7)'; g2.fillRect(x, 66, 10, 42); g2.beginPath(); g2.arc(x + 5, 60, 7, 0, 7); g2.fill(); }   // guests
+    g2.fillStyle = 'rgba(255,255,255,0.07)'; for (let k = 0; k < 5; k++) { g2.beginPath(); g2.moveTo(k * 110, 0); g2.lineTo(k * 110 + 50, 0); g2.lineTo(k * 110 - 10, 128); g2.lineTo(k * 110 - 60, 128); g2.fill(); }   // reflections
+    g2.fillStyle = '#0a0d12'; for (let x = 0; x < 512; x += 64) g2.fillRect(x, 0, 5, 128); g2.fillRect(0, 0, 512, 6); g2.fillRect(0, 122, 512, 6); }
+  const glassT = texFrom(gc, standLen / 8, 1, aniso), glassM = new THREE.MeshStandardMaterial({ map: glassT, emissiveMap: glassT, emissive: NIGHT ? 0xffffff : 0x000000, emissiveIntensity: 0.7, roughness: 0.15, metalness: 0.5 });
+  const hosp = new THREE.Mesh(new THREE.PlaneGeometry(standLen, HB - 0.3), glassM); hosp.position.set(xm, YB + (HB - 0.3) / 2, standZ - U1 - 0.4); scene.add(hosp);
+  const whiteM = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.55, metalness: 0.15 });
+  // undersides (roof, canopy, slabs): unlit light grey planes just under them; lit, they took the green of the ground light
+  const underM = new THREE.MeshBasicMaterial({ color: NIGHT ? 0x3d434b : 0xc4c9cf, side: THREE.DoubleSide }), under = [];
+  const white = [boxAt(standLen + 1, 0.35, UB - U1 + 1.2, xm, YB + HB, standZ - (U1 + UB) / 2 + 0.1)];   // its roof slab
+  // roof: a thin, slightly cambered blade hung from the masts, from behind the stand to over the front rows; lights under its edge
+  const RB = UB + 2.2, RF = -0.8, YRb = YB + HB + 3.4, YRf = YRb - 1.6, roofP = [], NS = 10;
+  for (let k = 0; k <= NS; k++) { const f = k / NS, u = RB + (RF - RB) * f; roofP.push([u, YRb + (YRf - YRb) * f + Math.sin(f * Math.PI) * 0.7]); }
+  for (let k = NS; k >= 0; k--) { const f = k / NS, u = RB + (RF - RB) * f; roofP.push([u, YRb + (YRf - YRb) * f + Math.sin(f * Math.PI) * 0.7 - 0.28 - 0.25 * (1 - f)]); }
+  const roof = new THREE.Mesh(extrude(roofP, standLen + 6, gx0 - 3), whiteM);
+  { const bot = roofP.slice(NS + 1), pos = [], idx = []; bot.forEach(([u, y], k) => { pos.push(...at(gx0 - 3, u, y - 0.02), ...at(gx1 + 3, u, y - 0.02)); if (k) idx.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); g.setIndex(idx); g.computeVertexNormals(); under.push(g); } roof.castShadow = true; roof.receiveShadow = true; scene.add(roof);
+  const lightStrip = new THREE.Mesh(boxAt(standLen + 4, 0.12, 0.3, xm, YRf - 0.34, standZ - RF - 0.6), new THREE.MeshBasicMaterial({ color: NIGHT ? 0xfff6df : 0xdfe4ea }));
+  scene.add(lightStrip);
+  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(standLen + 6, 1.3), new THREE.MeshStandardMaterial({ map: texFrom(lc, (standLen + 6) / 26, 1, aniso), emissiveMap: null, roughness: 0.5 }));
+  fascia.position.set(xm, YRf - 0.2, standZ - RF + 0.04); scene.add(fascia);
+  // masts behind the stand every ~30 m: tapered white steel, a tie up to the roof's front edge and a back stay to the ground
+  const steel = [], nM = Math.max(2, Math.round(standLen / 30)), MU = UB + 2.6, MH = YRb + 7.5;
+  const rod = (a, b, r) => { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = v.length(), g = new THREE.CylinderGeometry(r, r, L, 5, 1, true);
+    g.translate(0, L / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()))); g.translate(a[0], a[1], a[2]); return g; };
+  for (let k = 0; k <= nM; k++) {
+    const x = gx0 + standLen * k / nM, top = at(x, MU, MH);
+    const mast = new THREE.CylinderGeometry(0.22, 0.5, MH, 8); mast.translate(x, MH / 2, standZ - MU); steel.push(mast);
+    steel.push(rod(top, at(x, RF + 1.2, YRf + 0.3), 0.045), rod(top, at(x, (RF + RB) / 2, YRb + 0.9), 0.04), rod(top, at(x, MU + 3.6, 0), 0.06));
+  }
+  const steelM = new THREE.MeshStandardMaterial({ color: 0xeef1f5, roughness: 0.35, metalness: 0.5 });
+  { const st = new THREE.Mesh(mergeParts(steel), steelM); st.castShadow = true; scene.add(st); }
+  // flags on the back stays
+  const flagC = makeCanvas(96, 64), f2 = flagC.getContext('2d');
+  f2.fillStyle = '#74acdf'; f2.fillRect(0, 0, 96, 64); f2.fillStyle = '#fff'; f2.fillRect(0, 21, 96, 22); f2.fillStyle = '#f6b40e'; f2.beginPath(); f2.arc(48, 32, 6, 0, 7); f2.fill();
+  const flagGeo = new THREE.PlaneGeometry(1.8, 1.2, 8, 1); { const p = flagGeo.attributes.position; for (let k = 0; k < p.count; k++) { const u = (p.getX(k) + 0.9) / 1.8; p.setZ(k, Math.sin(u * 5.5) * 0.12 * u); } flagGeo.translate(0.9, 0, 0); flagGeo.computeVertexNormals(); }
+  const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ map: texFrom(flagC, 1, 1, aniso), side: THREE.DoubleSide, roughness: 0.8 }), nM + 1);
+  for (let k = 0; k <= nM; k++) { m4.makeRotationY(0.5).setPosition(gx0 + standLen * k / nM, MH - 1.0, standZ - MU); flags.setMatrixAt(k, m4); }
+  scene.add(flags);
+  scene.add(new THREE.Mesh(mergeParts(clad), cladM));
+  under.push(planeAt(standLen + 1, UB - U1 + 1.2, xm, YB + HB - 0.19, standZ - (U1 + UB) / 2 + 0.1, Math.PI / 2));   // under the hospitality roof slab
+  scene.add(new THREE.Mesh(mergeParts(under), underM)); under.length = 0;
+  { // back wall: vertical aluminium fins over dark glass, a grey plinth (the side the paddock and the far stretches see)
+    const bc2 = makeCanvas(256, 256), b3 = bc2.getContext('2d'); b3.fillStyle = '#3a434e'; b3.fillRect(0, 0, 256, 256);
+    for (let x = 0; x < 256; x += 32) { b3.fillStyle = '#aeb6bf'; b3.fillRect(x, 0, 12, 256); b3.fillStyle = '#d6dbe0'; b3.fillRect(x, 0, 4, 256); }
+    b3.fillStyle = '#8e959d'; b3.fillRect(0, 220, 256, 36);
+    const bw = new THREE.Mesh(boxAt(standLen + 1, YB + HB + 0.5, 0.4, xm, (YB + HB + 0.5) / 2, standZ - UB - 0.2), new THREE.MeshStandardMaterial({ map: texFrom(bc2, standLen / 8, 1, aniso), roughness: 0.5, metalness: 0.3 }));
+    bw.castShadow = true; bw.receiveShadow = true; scene.add(bw); }
+  blocked.push([gx0 - 6, gx1 + 6, standZ - 19.7, standZ + 3]);
+  // ---------- pit building (infield side of the main straight) ----------
+  // local frame of the building: x along the straight, -z towards the track; facade of the garages at z = -6 (world pz)
+  const pit = new THREE.Group(), nG = 12, gW = pLen / nG;
   const teamCols = [0xd7262e, 0x1747c9, 0xf4c24a, 0x1e6b47, 0xe86a2a, 0x23272e, 0x2aa3d4, 0x8e3bd1, 0xffffff, 0xd7262e, 0x2a9d5c, 0xc0c4cc];
-  // garage numbers: one canvas with the 12 signs side by side
-  const nc = makeCanvas(128 * nG, 64), n2 = nc.getContext('2d');
-  const inners = [], lamps = [], signs = [], darkParts = [];
-  const teamWalls = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: 0x2a2a2a }), nG);
+  const hex = c => '#' + c.toString(16).padStart(6, '0');
+  // the garages: one painted facade (an atlas of the 12 boxes, 4 x 3): open doors, the team's back wall and its light, the
+  // ceiling lights, a header with the number in the team colour
+  const GA = 512, GB = 256, fc = makeCanvas(GA * 4, GB * 3), fq = fc.getContext('2d');
+  // two doors per team, the garages unlit inside: near black, a shade lighter at the floor and towards the door, so they read
+  // as deep and dark; the team's header with the number over them
   for (let k = 0; k < nG; k++) {
-    const x = -pLen / 2 + (k + 0.5) * gW, w = gW - 1.2;
-    inners.push(boxAt(w - 0.06, 3.52, 2.9, x, 1.772, -4.55));   // a little inside the facade pillars, lintel, building behind and ground: no coplanar faces
-    m4.makeRotationY(Math.PI).scale(new THREE.Vector3(w - 0.2, 2.2, 1)).setPosition(x, 1.9, -3.16); teamWalls.setMatrixAt(k, m4);
-    col.setHex(teamCols[k]).convertSRGBToLinear(); teamWalls.setColorAt(k, col);
-    lamps.push(planeAt(w - 0.6, 0.25, x, 3.5, -4.5, Math.PI / 2));
-    n2.fillStyle = '#10161f'; n2.fillRect(k * 128, 0, 128, 64);
-    n2.fillStyle = '#' + teamCols[k].toString(16).padStart(6, '0'); n2.fillRect(k * 128, 56, 128, 8);
-    n2.fillStyle = '#fff'; n2.font = '800 44px Saira, "Arial Narrow", Arial, sans-serif'; n2.textAlign = 'center'; n2.textBaseline = 'middle'; n2.fillText(String(k + 1).padStart(2, '0'), k * 128 + 64, 30);
-    const sg = planeAt(1.6, 0.8, 0, 0, 0); const uvA = sg.attributes.uv; for (let q = 0; q < uvA.count; q++) uvA.setX(q, (k + uvA.getX(q)) / nG);
-    sg.rotateY(Math.PI); sg.translate(x, 4.0, -6.03); signs.push(sg);
+    const ox = (k % 4) * GA, oy = Math.floor(k / 4) * GB, tc = hex(teamCols[k]), light = [0xffffff, 0xf4c24a, 0xc0c4cc].includes(teamCols[k]);
+    fq.fillStyle = '#20262f'; fq.fillRect(ox, oy, GA, GB);                                    // frame and lintel
+    for (const d of [0, 1]) {
+      const x0 = ox + 14 + d * (GA / 2 - 4), w = GA / 2 - 24, y0 = oy + 46, h = GB - 46;
+      const gv = fq.createLinearGradient(0, y0, 0, oy + GB); gv.addColorStop(0, '#0b0d10'); gv.addColorStop(0.55, '#0e1115'); gv.addColorStop(1, '#23272d');
+      fq.fillStyle = gv; fq.fillRect(x0, y0, w, h);                                             // the dark inside, the floor catching a little light
+      const gh = fq.createLinearGradient(x0, 0, x0 + w, 0); gh.addColorStop(0, 'rgba(255,255,255,0.05)'); gh.addColorStop(0.15, 'rgba(0,0,0,0)'); gh.addColorStop(0.85, 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(255,255,255,0.05)');
+      fq.fillStyle = gh; fq.fillRect(x0, y0, w, h);                                             // the side walls by the door
+      fq.fillStyle = 'rgba(0,0,0,0.5)'; fq.fillRect(x0, y0, w, 10);                             // the lintel's shadow
+    }
+    fq.fillStyle = tc; fq.fillRect(ox + 14, oy + 8, GA - 28, 30);                               // header
+    fq.fillStyle = light ? '#10161f' : '#ffffff';
+    fq.font = '800 26px Saira, "Arial Narrow", Arial, sans-serif'; fq.textAlign = 'center'; fq.textBaseline = 'middle'; fq.fillText(String(k + 1).padStart(2, '0'), ox + GA / 2, oy + 24);
   }
-  const innerMesh = new THREE.Mesh(mergeParts(inners), new THREE.MeshStandardMaterial({ color: 0x8d949e, emissive: 0xfff3dc, emissiveIntensity: 0.12, roughness: 0.8, side: THREE.BackSide }));
-  pit.add(innerMesh);
-  pit.add(teamWalls, new THREE.Mesh(mergeParts(lamps), new THREE.MeshBasicMaterial({ color: 0xfffbe8 })));
-  pit.add(new THREE.Mesh(mergeParts(signs), new THREE.MeshBasicMaterial({ map: texFrom(nc, 1, 1, aniso) })));
-  // facade between garages
-  for (let k = 0; k <= nG; k++) darkParts.push(boxAt(1.2, 3.6, 0.6, -pLen / 2 + k * gW, 1.8, -5.75));
-  darkParts.push(boxAt(pLen + 1.2, 0.9, 0.6, 0, 4.05, -5.75));
-  // first floor: paddock club with glass, mullions and a terrace with a glass railing and people
-  const floor1 = new THREE.Mesh(new THREE.BoxGeometry(pLen, 0.4, 13), wallM); floor1.position.set(0, 4.7, 0); pit.add(floor1);
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(pLen - 1, 2.8, 8.5), glassM); glass.position.set(0, 6.3, 1.6); pit.add(glass);
-  for (let x = -pLen / 2 + 0.5; x <= pLen / 2 - 0.5; x += 2.4) darkParts.push(boxAt(0.12, 2.8, 0.12, x, 6.3, -2.62));
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(pLen, 1.0, 0.05), new THREE.MeshStandardMaterial({ color: 0xbfd4e6, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.35 }));
-  rail.position.set(0, 5.4, -6.4); pit.add(rail);
-  const vipN = Math.floor(pLen / 1.6), vip = new THREE.InstancedMesh(bodyGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), vipN), vipH = new THREE.InstancedMesh(headGeo, new THREE.MeshStandardMaterial({ roughness: 0.7 }), vipN);
-  let vi = 0;
-  for (let x = -pLen / 2 + 1; x < pLen / 2 - 1 && vi < vipN; x += 1.6) {
-    if (RS() < 0.45) continue;
-    m4.makeRotationY(Math.PI).setPosition(x + (RS() - 0.5) * 0.6, 4.9, -5.6 + RS() * 1.4); vip.setMatrixAt(vi, m4); vipH.setMatrixAt(vi, m4);
-    col.setHex([0x23272e, 0xffffff, 0x1747c9, 0xc0c4cc, 0xd7262e][Math.floor(RS() * 5)]).convertSRGBToLinear(); vip.setColorAt(vi, col);
-    col.setHex(skin[Math.floor(RS() * skin.length)]).convertSRGBToLinear(); vipH.setColorAt(vi, col); vi++;
+  const facT = texFrom(fc, 1, 1, aniso), facM = new THREE.MeshStandardMaterial({ map: facT, emissiveMap: facT, emissive: 0xffffff, emissiveIntensity: NIGHT ? 0.35 : 0.0, roughness: 0.8 });
+  const fPos = [], fUv = [], fIdx = [];
+  for (let k = 0; k < nG; k++) {
+    const x0 = -pLen / 2 + k * gW, x1 = x0 + gW, u0 = (k % 4) / 4, u1 = u0 + 0.25, v1 = 1 - Math.floor(k / 4) / 3, v0 = v1 - 1 / 3, b = fPos.length / 3;
+    fPos.push(x1, 0, -6, x0, 0, -6, x0, 4.4, -6, x1, 4.4, -6); fUv.push(u0, v0, u1, v0, u1, v1, u0, v1); fIdx.push(b, b + 1, b + 2, b, b + 2, b + 3);
   }
-  vip.count = vipH.count = vi; pit.add(vip, vipH);
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(pLen + 1.5, 0.6, 14), wallM); lid.position.set(0, 7.95, 0.5); pit.add(lid);
-  const pitSign = new THREE.Mesh(new THREE.PlaneGeometry(pLen * 0.55, 2.2), new THREE.MeshStandardMaterial({ map: texFrom(lc, pLen * 0.55 / 44, 1, aniso), emissiveMap: null, roughness: 0.5 }));
-  pitSign.position.set(0, 9.5, -5.6); pitSign.rotation.y = Math.PI; pit.add(pitSign);
-  darkParts.push(boxAt(pLen * 0.55 + 0.4, 2.5, 0.3, 0, 9.5, -5.4));
-  pit.add(new THREE.Mesh(mergeParts(darkParts), darkM));
-  pit.children.forEach(c => { if (!c.isInstancedMesh) { c.castShadow = true; c.receiveShadow = true; } });
-  innerMesh.castShadow = innerMesh.receiveShadow = false;   // lit from inside; inside-out faces in the shadow map flicker (shadow acne)
-  pit.position.set(px, 0, pz + 6); scene.add(pit); W.pit = pit;
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(fUv, 2)); fg.setIndex(fIdx); fg.computeVertexNormals();
+  pit.add(new THREE.Mesh(fg, facM));
+  // body, first-floor overhang and canopy (white), the glazed first floor (the grandstand's glass) and dark trims
+  const pb = [boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95), boxAt(pLen, 3.5, 12.4, 0, 6.6, 1.8)];   // the two floors' blocks (light grey)
+  pit.add(new THREE.Mesh(mergeParts(pb), new THREE.MeshStandardMaterial({ color: 0xc3c8ce, roughness: 0.75 })));
+  const pw = [
+    boxAt(pLen + 0.6, 0.5, 16.2, 0, 4.65, -0.6),                          // first floor slab, 2 m out over the pit lane
+    boxAt(pLen + 1.2, 0.45, 18.2, 0, 8.6, -1.1)];                         // roof canopy, 3 m out
+  for (let k = 0; k <= nG; k++) pw.push(boxAt(0.7, 4.4, 0.5, -pLen / 2 + k * gW, 2.2, -6.1));   // pillars between the garages
+  pit.add(new THREE.Mesh(mergeParts(pw), whiteM));
+  pit.add(new THREE.Mesh(mergeParts([planeAt(pLen + 0.6, 2.85, 0, 4.39, -7.27, Math.PI / 2), planeAt(pLen + 1.2, 5.85, 0, 8.36, -7.27, Math.PI / 2)]), underM));   // under the slab and the canopy, out over the pit lane
+  const pg = new THREE.Mesh(new THREE.PlaneGeometry(pLen - 0.4, 3.5), glassM.clone()); pg.material.map = glassT.clone(); pg.material.map.repeat.set(pLen / 8, 1); pg.material.map.needsUpdate = true; pg.material.emissiveMap = pg.material.map;
+  pg.rotation.y = Math.PI; pg.position.set(0, 6.6, -4.42); pit.add(pg);
+  const pgB = new THREE.Mesh(pg.geometry, pg.material); pgB.position.set(0, 6.6, 8.02); pit.add(pgB);   // and the paddock side
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 });
+  const pd = [boxAt(pLen + 0.62, 0.12, 0.1, 0, 4.92, -7.72), boxAt(pLen + 1.22, 0.1, 0.1, 0, 8.86, -10.22)];   // dark edges of the slab and the canopy
+  for (let x = -pLen / 2 + 4; x < pLen / 2 - 2; x += 8) pd.push(boxAt(0.18, 3.2, 0.18, x, 6.6, -7.4));     // slim columns under the canopy
+  pit.add(new THREE.Mesh(mergeParts(pd), darkM));
+  const pitSign = new THREE.Mesh(new THREE.PlaneGeometry(pLen * 0.55, 2.0), new THREE.MeshStandardMaterial({ map: texFrom(lc, pLen * 0.55 / 40, 1, aniso), emissiveMap: null, roughness: 0.5 }));
+  pitSign.position.set(0, 10.1, -5.2); pitSign.rotation.y = Math.PI; pit.add(pitSign);
+  pit.add(new THREE.Mesh(boxAt(pLen * 0.55 + 0.4, 2.3, 0.3, 0, 10.1, -5.0), darkM));
+  pit.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
+  pit.position.set(px, 0, pz + 6); scene.add(pit);
   blocked.push([px - pLen / 2 - 4, px + pLen / 2 + 4, pz - 2, pz + 16]);
   // pit lane: asphalt between the pit wall and the garages, with its white line and the garage boxes painted on it
   {
@@ -3793,28 +3820,15 @@ function buildWorld(scene, tr, renderer) {
     const lines = [planeAt(pLen + 30, 0.2, px, 0.02, pz - 3.2, -Math.PI / 2)];
     for (let k = 0; k <= nG; k++) lines.push(planeAt(0.12, 3, px - pLen / 2 + k * gW, 0.02, pz - 1.5, -Math.PI / 2));
     scene.add(new THREE.Mesh(mergeParts(lines), lineM));
-    // pit wall stands: small roofed boxes with team screens on the pit side of the wall
-    const standParts = [], screens = [], zW = gz + WALL + 1.6;
-    const roofs = new THREE.InstancedMesh(new THREE.BoxGeometry(4.6, 0.12, 1.8), new THREE.MeshStandardMaterial({ roughness: 0.5 }), 6);
-    for (let k = 0; k < 6; k++) {
-      const x = px - pLen / 2 + (k * 2 + 1) * gW;
-      standParts.push(boxAt(4.2, 1.1, 1.2, x, 0.55, zW));
-      for (const sx2 of [-2.1, 2.1]) standParts.push(boxAt(0.1, 2.7, 0.1, x + sx2, 1.35, zW + 0.6));
-      for (const sx2 of [-1.2, 0, 1.2]) screens.push(planeAt(0.9, 0.55, x + sx2, 1.55, zW - 0.3, 0, Math.PI));
-      m4.makeTranslation(x, 2.7, zW); roofs.setMatrixAt(k, m4); col.setHex(teamCols[k * 2]).convertSRGBToLinear(); roofs.setColorAt(k, col);
-    }
-    const sp = new THREE.Mesh(mergeParts(standParts), darkM); sp.castShadow = true; scene.add(sp);
-    roofs.castShadow = true; scene.add(roofs);
-    scene.add(new THREE.Mesh(mergeParts(screens), new THREE.MeshStandardMaterial({ color: 0x0d1a2a, emissive: 0x3d7fd0, emissiveIntensity: 0.6 })));
+  }
   }
   // (big screen removed at the user's request; its area stays blocked so the trees keep their places)
   blocked.push([gx0 - 12, gx0, standZ - 9, standZ + 3]);
-  { const st = new THREE.Mesh(mergeParts(steelParts), trussMat); st.castShadow = true; scene.add(st); }
   // CIRCUIT.pitsLeft: the grandstand on the right of the main straight and the pits on the left (Interlagos): the grandstand, the
   // pits, the pit lane and their blocked areas turned half round about the middle of the straight (a turn, not a mirror, so the
   // signs still read the right way)
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.pitsLeft) {
-    const xm = (gx0 + gx1) / 2, turn = new THREE.Group(), inner = new THREE.Group();
+    const turn = new THREE.Group(), inner = new THREE.Group();
     turn.position.set(xm, 0, gz); turn.rotation.y = Math.PI; inner.position.set(-xm, 0, -gz); turn.add(inner);
     for (const o of scene.children.slice(nSc0)) inner.add(o);
     scene.add(turn); turn.updateMatrixWorld(true);
@@ -4853,11 +4867,13 @@ function drawLeaderScreen(W, text1, text2) {
 // the physics has always had it).
 // rear: where the rear of each model is, in the car frame (measured on the model): the rain light's face (centre and size),
 // the exhaust's exit (the round pipe above the light) and the trailing edges of the rear wing endplates (thin strips lit
-// with the rain light; the Audi and the Mercedes have their own LEDs there, the strips go over them)
+// with the rain light; some models have their own LEDs there, the strips go over them)
 const CAR_KINDS = [
   { id: 'rb', name: 'Red Bull', rear: { light: { y: 0.3935, z: -2.547, w: 0.088, h: 0.11 }, exhaust: { y: 0.57, z: -2.2 }, strip: { x: 0.562, y: 0.875, z: -2.559, h: 0.17 } } },
   { id: 'au', name: 'Audi', rear: { light: { y: 0.4, z: -2.474, w: 0.092, h: 0.117 }, exhaust: { y: 0.535, z: -2.174 }, strip: { x: 0.57, y: 0.894, z: -2.526, h: 0.152 } } },
   { id: 'me', name: 'Mercedes', rear: { light: { y: 0.411, z: -2.503, w: 0.082, h: 0.102 }, exhaust: { y: 0.555, z: -2.195 }, strip: { x: 0.569, y: 0.881, z: -2.541, h: 0.152 } } },
+  { id: 'am', name: 'Aston Martin', rear: { light: { y: 0.424, z: -2.576, w: 0.086, h: 0.107 }, exhaust: { y: 0.58, z: -2.217 }, strip: { x: 0.57, y: 0.899, z: -2.57, h: 0.152 } } },
+  { id: 'mc', name: 'McLaren', rear: { light: { y: 0.396, z: -2.432, w: 0.083, h: 0.104 }, exhaust: { y: 0.54, z: -2.131 }, strip: { x: 0.571, y: 0.885, z: -2.481, h: 0.152 } } },
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
