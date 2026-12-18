@@ -4879,7 +4879,8 @@ function drawLeaderScreen(W, text1, text2) {
 // build.py gives their addresses in window.CAR_GLB[id] (production: pieces of the files; the lab: base64 in car_<id>_lo.js,
 // and for the detailed one { js: 'car_<id>_hi.js' }, a script that is loaded only when that car is driven).
 // Every player loads the light model of every car (a rival can bring any of them) and the detailed one of their own car only
-// (carModelLoad). Which car each player has travels in their position array (main.js, myPosArray).
+// (carModelLoad), in the background while choosing a circuit, never at the page's start. Which car each player has travels
+// in their position array (main.js, myPosArray).
 // The model's wheels come as four nodes (wheel_FL, FR, RL, RR): each becomes a pivot (the front ones steer) with a spinning
 // group inside. Car frame: +z forward, y up, x lateral, ground at y = 0, the middle between the axles at z = -0.1 (where
 // the physics has always had it).
@@ -4896,20 +4897,30 @@ const CAR_KINDS = [
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
 const carLoads = {};     // id + level -> the promise of that model (each one is fetched once)
-// the light model of every car and the detailed one of car `kind` (index in CAR_KINDS); resolves when they are all ready
-function carModelLoad(kind) {
-  // a model is one address (the lab: a data: URL) or a list of pieces of the file (production), fetched and joined
-  const one = src => Array.isArray(src)
-    ? Promise.all(src.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }))).then(bufs => {
-        const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0)); let o = 0; for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
-        return new Promise((res, rej) => new THREE.GLTFLoader().parse(all.buffer, '', g => res(carModelPrep(g.scene)), rej)); })
-    : new Promise((res, rej) => new THREE.GLTFLoader().load(src, g => res(carModelPrep(g.scene)), undefined, rej));
+// the light model of every car and the detailed one of car `kind` (index in CAR_KINDS); resolves when they are all ready.
+// Not at the page's start: the selector draws the next car and calls this in the background (main.js, drawNextCar), and
+// going out on a circuit waits for it under the loading screen (waitCars). The files are fetched all at once, but turned
+// into models one at a time with a pause between them, so the page never freezes for long. onStep(): once per model ready
+// (the ones already there count at once). A model that failed is fetched again on the next call.
+let carQ = Promise.resolve();
+function carModelLoad(kind, onStep) {
   const script = u => new Promise((res, rej) => { const e = document.createElement('script'); e.src = u; e.onload = res; e.onerror = () => rej(new Error(u)); document.head.appendChild(e); });
   const src = (id, lv) => { const v = window.CAR_GLB[id][lv]; return v && v.js ? script(v.js).then(() => window.CAR_GLB[id][lv]) : Promise.resolve(v); };
-  const get = (id, lv) => carLoads[id + lv] || (carLoads[id + lv] = src(id, lv).then(one).then(m => {
-    const M = CAR_MODELS[id] || (CAR_MODELS[id] = {}); M[lv] = m; if (lv === 'lo') M.shadow = shadowTex(m); }));
-  return Promise.all([...CAR_KINDS.map(k => get(k.id, 'lo')), get(CAR_KINDS[kind].id, 'hi')]);
+  // a model is one address (the lab: a data: URL) or a list of pieces of the file (production): its bytes, joined
+  const bytes = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); });
+  const join = s => Array.isArray(s) ? Promise.all(s.map(bytes)).then(bufs => {
+    const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0)); let o = 0; for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
+    return all.buffer; }) : bytes(s);
+  const parse = buf => new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', g => res(carModelPrep(g.scene)), rej));
+  const serial = f => { const p = carQ.then(() => new Promise(r => setTimeout(r, 40))).then(f); carQ = p.catch(() => { }); return p; };
+  const get = (id, lv) => carLoads[id + lv] || (carLoads[id + lv] = src(id, lv).then(join).then(buf => serial(() => parse(buf).then(m => {
+    const M = CAR_MODELS[id] || (CAR_MODELS[id] = {}); M[lv] = m; if (lv === 'lo') M.shadow = shadowTex(m); }))).catch(e => { delete carLoads[id + lv]; throw e; }));
+  const K = CAR_KINDS[kind].id, step = p => onStep ? p.then(() => onStep()) : p;
+  // my car first (its light model gives its shadow), then the rest
+  return Promise.all([get(K, 'lo'), get(K, 'hi'), ...CAR_KINDS.filter(k => k.id !== K).map(k => get(k.id, 'lo'))].map(step));
 }
+// everything carModelLoad(kind) brings is already there
+function carModelsReady(kind) { const M = CAR_MODELS[CAR_KINDS[kind].id]; return !!(M && M.hi) && CAR_KINDS.every(k => CAR_MODELS[k.id] && CAR_MODELS[k.id].lo); }
 // the car's shadow: its outline seen from above (the light model's triangles drawn flat, then blurred so the edge is soft)
 // on a canvas: 50 px per metre, with room around it for the blur. Returns two textures (the cast shadow, softer, and the
 // contact shadow right under the car, sharper) and where they go under the car
@@ -5671,6 +5682,7 @@ function buildSelector() {
 }
 
 function openSelector() {
+  drawNextCar();   // the car for the next time out, loading in the background while choosing
   if (GP_LAB) { $('lobby').classList.remove('hidden'); return; }
   landscapeOff(); buildSelector();
   SEL.open = true; G.selOpen = true; SEL.sig = '';
@@ -5737,6 +5749,8 @@ async function selGo() {
   const lap = liveLapSession(), id = SEL.id;
   SEL.busy = true;
   try {
+    // never onto the circuit before every car is ready: they load in the background since the selector opened
+    { const k = carToGo(); if (!await waitCars(k, lap ? Net.session.circuit : id)) { landscapeOff(); return; } if (k !== G.carKind) await setMyCar(k); }
     if (lap) {   // join the session on track
       if (Net.session.circuit !== CIRCUIT_ID) { await new Promise(r => switchCircuit(Net.session.circuit, true, r)); }
       else { loaderShow(CIRCUIT_ID, 'Entrando a la sesión'); setTimeout(() => loaderHide(), 50); }
@@ -5784,7 +5798,7 @@ const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
 
 const G = {
-  mode: 'lobby', nick: '', colorIdx: 0, carKind: 0, sessionId: null, sessionBest: null, bestSplits: null, bestSec: [], secDirty: false, lastLap: null, pb: null,
+  mode: 'lobby', nick: '', colorIdx: 0, carKind: -1, nextKind: null, sessionId: null, sessionBest: null, bestSplits: null, bestSec: [], secDirty: false, lastLap: null, pb: null,
   t: 0, acc: 0, keys: { up: 0, down: 0, left: 0, right: 0 }, touch: { up: 0, down: 0, left: 0, right: 0 },
   cdStart: 0, cdStep: 0.4, cdHold: 0.4, cdLit: 0, remote: new Map(), camH: 0, orbit: 0, rx: 0, rz: 0, rh: 0, lastPresence: 0, presenceRacing: false,
   hudCache: {}, flashUntil: 0, secCls: [null, null, null], secResetAt: 0, lastRankSig: '', focusLost: false, cpFlash: [], prevGear: 1,
@@ -5921,8 +5935,7 @@ async function boot() {
     if (!c.idle && left > 0) loaderShow(CIRCUIT_ID, 'Sesión en curso', 'Quedan ' + fmtClock(left) + ' de sesión');
     else { loaderShow(null); $('ldPlace').textContent = 'Preparando los circuitos…'; } }
   try { await Promise.race([Promise.all([document.fonts.load('800 60px Saira'), document.fonts.load('700 60px Saira')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
-  G.carKind = pickCar();   // (production has already asked who is on track)
-  try { await carModelLoad(G.carKind); } catch (e) { console.error('car model', e); }
+  // (the cars are not loaded here: the selector loads them in the background, drawNextCar, and going out waits for them)
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(innerWidth, innerHeight);
@@ -5950,7 +5963,7 @@ async function boot() {
 
   G.nick = (store.get('gp-nick') || '').slice(0, 18);
   G.colorIdx = 0; G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null;
-  mine = buildCar({ kind: G.carKind }); mine.group.visible = false; scene.add(mine.group);
+  mine = { group: new THREE.Group(), placeholder: true }; mine.group.visible = false; scene.add(mine.group);   // my car: built when I go out (setMyCar)
   sparks = makeSparks(scene, mine);
   sim = new CarSim(); sim.place(track, track.sSpawn);
   timer = new LapTimer(track);
@@ -5959,7 +5972,7 @@ async function boot() {
   drawLeaderScreen(world, CIRCUIT.name, 'Esperando pilotos');
   addEventListener('resize', onResize);
   netInit({ onSession, onTimes, onPeers, onCircuit: switchCircuit, onStatus: () => { renderLobbyStatus(); renderRank(); } });
-  if (!GP_LAB) openSelector();
+  if (!GP_LAB) openSelector(); else drawNextCar();
   let last = performance.now(), firstFrame = true;
   const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); if (firstFrame) { firstFrame = false; loaderHide(GP_LAB ? 650 : 1800); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -6368,6 +6381,22 @@ function carOf(p) { const s = p.presence && p.presence.s, k = Array.isArray(s) ?
 function carCounts() { const n = CAR_KINDS.map(() => 0); for (const p of otherRacers()) n[carOf(p)]++; return n; }
 // a car the fewest racers on track have, at random (two cars and three racers: one repeats)
 function pickCar() { const n = carCounts(), min = Math.min(...n); return pickAny(n.map((v, k) => v === min ? k : -1).filter(k => k >= 0)); }
+// the car for my next time out: one the fewest racers on track have, drawn whenever the selector opens; its models (and the
+// light ones of every car) load in the background meanwhile
+function drawNextCar() { G.nextKind = pickCar(); carModelLoad(G.nextKind).catch(e => console.error('car model', e)); }
+// the car to go out with: the one drawn, unless it is no longer among the least used on track (somebody went out with it)
+function carToGo() { const n = carCounts(), k = G.nextKind; return k != null && n[k] === Math.min(...n) ? k : (G.nextKind = pickCar()); }
+// going out only with every car ready: if they are still loading, the loading screen (on circuit id) until they are, with how
+// many are ready. False if they could not be loaded (back to the selector with a notice)
+async function waitCars(k, id) {
+  if (carModelsReady(k)) return true;
+  const total = CAR_KINDS.length + 1; let n = 0;
+  loaderShow(id, 'Preparando los autos'); clearInterval(LOADER.timer);
+  const show = () => { $('ldStep').textContent = 'Cargando los autos… ' + Math.min(n, total) + ' de ' + total; };
+  show();
+  try { await carModelLoad(k, () => { n++; show(); }); return true; }
+  catch (e) { console.error('car model', e); loaderHide(); toast('No se pudieron cargar los autos. Probá de nuevo.', 4000); return false; }
+}
 // change my car: its detailed model loads first (the light ones are always there); the new car takes the old one's place
 async function setMyCar(kind) {
   try { await carModelLoad(kind); } catch (e) { console.error('car model', e); return; }
@@ -6404,7 +6433,12 @@ async function enterRace() {
   if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); renderLobbyStatus(); return; }
   $('goBtn').disabled = true; G.entering = true;
   const s = await ensureSession();
-  { const k = pickCar(); if (k !== G.carKind) await setMyCar(k); }   // a car drawn again every time I go out on a circuit (never the one I had before on purpose)
+  {   // the car drawn when the selector opened (a new one every time I go out on a circuit, never the one I had before on purpose)
+    const k = carToGo(); G.nextKind = null;
+    if (!carModelsReady(k)) { const ok = await waitCars(k, CIRCUIT_ID); if (ok) loaderHide(); }
+    if (k !== G.carKind && carModelsReady(k)) await setMyCar(k);
+  }
+  if (mine.placeholder) { G.entering = false; $('goBtn').disabled = false; toLobby(); return; }   // no car could be loaded
   G.entering = false;
   $('goBtn').disabled = false;
   if (!s || s.idle) { toLobby(); return; }
@@ -6594,7 +6628,8 @@ function updateRemote(dt) {
     const upd = p.updatedAt;
     seen.add(p.peer);
     let rc = G.remote.get(p.peer);
-    const ci = Math.abs(p.presence.c | 0) % CAR_COLORS.length, kind = carOf(p);
+    const ci = Math.abs(p.presence.c | 0) % CAR_COLORS.length, kind = carOf(p), ready = !!(CAR_MODELS[CAR_KINDS[kind].id] || {}).lo;
+    if (!rc && !ready) { seen.delete(p.peer); continue; }   // its car's model still on its way (the selector is loading them): drawn when it is there
     const rivalCar = () => {   // its car's light model, with its own see-through copy of each material (it fades out near me)
       const car = buildCar({ kind, lod: true }), mm = new Map();
       car.group.traverse(o => { if (o.isMesh) { if (!mm.has(o.material)) { const c = o.material.clone(); c.transparent = true; mm.set(o.material, c); } o.material = mm.get(o.material); } });
@@ -6604,7 +6639,7 @@ function updateRemote(dt) {
       const tag = document.createElement('div'); tag.className = 'tag'; const i = document.createElement('i'); const nm = document.createElement('span'); tag.append(i, nm); $('tags').appendChild(tag);
       rc = { car: rivalCar(), tag, nm, chip: i, x: s[0], z: s[1], h: s[2], spin: 0, ci: -1, op: 1 };
       G.remote.set(p.peer, rc);
-    } else if (rc.car.kind !== kind) { scene.remove(rc.car.group); rc.car = rivalCar(); rc.op = 1; }
+    } else if (rc.car.kind !== kind && ready) { scene.remove(rc.car.group); rc.car = rivalCar(); rc.op = 1; }
     if (rc.ci !== ci) { rc.ci = ci; rc.chip.style.background = colorCss(ci); }
     const name = displayName(p.by, typeof p.presence.n === 'string' ? p.presence.n.slice(0, 18) : '');
     if (rc.nm.textContent !== name) { rc.nm.textContent = name; rc.tagW = 0; }
