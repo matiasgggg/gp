@@ -4427,7 +4427,7 @@ function buildWorld(scene, tr, renderer) {
     const jTip = (len, tilt, yaw, x, y, z) => [x - len * Math.sin(tilt) * Math.cos(yaw), y + len * Math.cos(tilt), z + len * Math.sin(tilt) * Math.sin(yaw)];
     species.length = 0;
     // 0: the canopy tree (laurel, guatambú, cedro): a wide crown of dark lumps
-    species.push({ geo: mergeGeos([jTrunk(0.32, 0.5, 5.5, 0x5a4636), ...jBlobs([[0, 7.4, 0, 3.2], [2.3, 6.6, 0.7, 2.4], [-2.2, 6.7, -0.8, 2.5], [0.3, 8.6, 0, 2.2]], [0x2e6b2b, 0x357a30, 0x2a5f28, 0x3f8436])]), share: 0.4 });
+    species.push({ geo: mergeGeos([jTrunk(0.32, 0.5, 5.5, 0x5a4636), ...jBlobs([[0, 7.4, 0, 3.2], [2.3, 6.6, 0.7, 2.4], [-2.2, 6.7, -0.8, 2.5], [0.3, 8.6, 0, 2.2]], [0x2e6b2b, 0x357a30, 0x2a5f28, 0x3f8436])]), share: 0.47 });
     // 1: an emergent (timbó, peteribí): a tall bare trunk and a flat umbrella crown over the rest of the forest
     species.push({ geo: mergeGeos([jTrunk(0.35, 0.6, 11.5, 0x6a5440), ...jBlobs([[0, 12.6, 0, 3.6], [2.8, 12.1, 1.2, 2.6], [-2.7, 12.2, -1.1, 2.7]], [0x4b8a3c, 0x55923f, 0x417f36], 0.5)]), share: 0.14 });
     { // 2: araucaria (pino Paraná): a straight trunk and a crown like an open hand: five upturned branches with flat dark tufts
@@ -4441,7 +4441,7 @@ function buildWorld(scene, tr, renderer) {
       for (let k = 0; k < 8; k++) { const yaw = k / 8 * 6.28, c = k % 2 ? 0x4f7f35 : 0x5a8a3c, tl = 0.6 + (k % 3) * 0.15, t = jTip(2.0, tl, yaw, 0, 9, 0);
         parts.push(shadeY(nonIdx(jTilt(new THREE.BoxGeometry(0.05, 2.0, 0.8), 2.0, tl, yaw, 0, 9, 0)), c, 9, 11, 0.75));
         parts.push(shadeY(nonIdx(jTilt(new THREE.BoxGeometry(0.05, 2.6, 0.7), 2.6, 1.95, yaw, t[0], t[1], t[2])), c, t[1] - 1, t[1], 0.75)); }
-      species.push({ geo: mergeGeos(parts), share: 0.14 });
+      species.push({ geo: mergeGeos(parts), share: 0.07 });
     }
     // 4: lapacho rosado in bloom: a short trunk and a pink crown
     species.push({ geo: mergeGeos([jTrunk(0.28, 0.42, 4.8, 0x5e4a3a), ...jBlobs([[0, 6.4, 0, 2.5], [1.7, 5.9, 0.6, 1.9], [-1.6, 6.0, -0.7, 1.9]], [0xe27aa9, 0xeb8db8, 0xd96a9c], 0.8)]), share: 0.06 });
@@ -4491,11 +4491,11 @@ function buildWorld(scene, tr, renderer) {
   if (JUNGLE) {
     const grid = new Map(), cell = 7, near = (x, z) => { const gx = Math.floor(x / cell), gz = Math.floor(z / cell);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = grid.get((gx + i) + ',' + (gz + j)); if (a) for (const q of a) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < 49) return true; } return false; };
-    for (let tries = 0; treePos.length < 700 && tries < 45000; tries++) {
+    for (let tries = 0; treePos.length < 240 && tries < 45000; tries++) {   // (700 until 2026-12-18: too many)
       const x = tr.bounds.x0 - 150 + TR() * (tr.bounds.x1 - tr.bounds.x0 + 300), z = tr.bounds.z0 - 150 + TR() * (tr.bounds.z1 - tr.bounds.z0 + 300), pw = W.pastWall(x, z);
       if (pw < 7.5 || (pw > 45 && TR() > Math.max(0.06, 1 - (pw - 45) / 90))) continue;
       if (isBlocked(x, z, 3) || W.inLake(x, z, 3) || W.inYerbal(x, z, 4) || near(x, z)) continue;
-      const kind = pw < 12 && TR() < 0.55 ? 5 : pickKind(), q = [x, z, kind === 5 ? 0.8 + TR() * 0.6 : 0.9 + TR() * 0.5, kind];
+      const kind = pw < 12 && TR() < 0.25 ? 5 : pickKind(), q = [x, z, kind === 5 ? 0.8 + TR() * 0.6 : 0.9 + TR() * 0.5, kind];
       treePos.push(q); const key = Math.floor(x / cell) + ',' + Math.floor(z / cell); let a = grid.get(key); if (!a) grid.set(key, a = []); a.push(q);
     }
   }
@@ -4525,7 +4525,7 @@ function buildWorld(scene, tr, renderer) {
   if (JUNGLE) {
     // beyond the trees the canopy goes on to the hills: big low lumps of the simplest shape, without shadows
     const RC = rng(20261251), cg = jitter(new THREE.IcosahedronGeometry(1, 0), 0.35, RC), list = [], grid = new Set();
-    for (let tries = 0; list.length < 800 && tries < 40000; tries++) {
+    for (let tries = 0; list.length < 220 && tries < 40000; tries++) {   // (800 until 2026-12-18)
       const x = tr.bounds.x0 - 360 + RC() * (tr.bounds.x1 - tr.bounds.x0 + 720), z = tr.bounds.z0 - 360 + RC() * (tr.bounds.z1 - tr.bounds.z0 + 720), key = Math.floor(x / 11) + ',' + Math.floor(z / 11);
       if (grid.has(key)) continue; const pw = W.pastWall(x, z);
       if (pw < 42 || pw > 340 || W.inYerbal(x, z, 8) || isBlocked(x, z, 10) || W.inLake(x, z, 6)) continue;
@@ -4802,8 +4802,11 @@ let carQ = Promise.resolve();
 function carModelLoad(kind, onStep) {
   const script = u => new Promise((res, rej) => { const e = document.createElement('script'); e.src = u; e.onload = res; e.onerror = () => rej(new Error(u)); document.head.appendChild(e); });
   const src = (id, lv) => { const v = window.CAR_GLB[id][lv]; return v && v.js ? script(v.js).then(() => window.CAR_GLB[id][lv]) : Promise.resolve(v); };
-  // a model is one address (the lab: a data: URL) or a list of pieces of the file (production): its bytes, joined
-  const bytes = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); });
+  // a model is one address (the lab: a data: URL) or a list of pieces of the file (production): its bytes, joined. A data: URL is
+  // decoded here, not fetched: the lab runs as a Claude artifact, whose page may not fetch data: URLs (the car never loaded)
+  const bytes = u => {
+    if (u.startsWith('data:')) return Promise.resolve().then(() => { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; });
+    return fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }); };
   const join = s => Array.isArray(s) ? Promise.all(s.map(bytes)).then(bufs => {
     const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0)); let o = 0; for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
     return all.buffer; }) : bytes(s);
@@ -7070,5 +7073,3 @@ boot();
 </script>
 </body>
 </html>
-
-<!-- publicado 2026-12-18 21:05 UTC -->
