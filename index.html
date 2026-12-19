@@ -1762,7 +1762,7 @@ function addRunoffWear(scene, tr, R, paint) {
   // stripGeo lays it 4 cm above the base height: down to just over the grass, or just over the paint (height + 0.012)
   geo.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos.map((v, i) => i % 3 === 1 ? v - (paint ? 0.022 : 0.06) : v), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); geo.setIndex(acc.idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: paint ? 0x15171a : 0x7a6040, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: paint ? 0.7 : 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-  m.renderOrder = 1; m.receiveShadow = true; scene.add(m);
+  m.renderOrder = 1; scene.add(m);
 }
 
 // merge many small static pieces that share a material into one mesh (one draw call); keeps UVs (mergeGeos keeps colours)
@@ -1972,7 +1972,7 @@ function addRunoff(scene, tr, R, aniso) {
   if (!idx.length) return tr.paint ? mat.map : null;
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; scene.add(mesh);
+  const mesh = new THREE.Mesh(geo, mat); scene.add(mesh);
   return tr.paint ? mat.map : null;
 }
 
@@ -1995,13 +1995,13 @@ function chunkInstances(root, cell) {
         m4.decompose(p, q, sc); const pc = c0.clone().applyMatrix4(m4); pts.push([pc, r0 * Math.max(sc.x, sc.y, sc.z)]); ctr.add(pc); });
       ctr.divideScalar(pts.length); let rad = 0; for (const [pc, r] of pts) rad = Math.max(rad, pc.distanceTo(ctr) + r);
       geo.boundingSphere = new THREE.Sphere(ctr, rad); geo.boundingBox = null;
-      m.castShadow = im.castShadow; m.receiveShadow = im.receiveShadow; m.renderOrder = im.renderOrder; m.name = im.name; m.frustumCulled = true;
+      m.renderOrder = im.renderOrder; m.name = im.name; m.frustumCulled = true;
       m.position.copy(im.position); m.quaternion.copy(im.quaternion); m.scale.copy(im.scale);
       if (im.userData.lod) {   // level of detail: past LOD_FAR m from the chunk's centre the simple geometry is drawn, same instances
         const lg = new THREE.BufferGeometry(), L = im.userData.lod; for (const nm in L.attributes) lg.setAttribute(nm, L.attributes[nm]); if (L.index) lg.setIndex(L.index);
         lg.boundingSphere = geo.boundingSphere.clone();
         const lo = new THREE.InstancedMesh(lg, im.material, ids.length); lo.instanceMatrix = m.instanceMatrix; if (m.instanceColor) lo.instanceColor = m.instanceColor;
-        lo.castShadow = m.castShadow; lo.receiveShadow = m.receiveShadow; lo.frustumCulled = true;
+        lo.frustumCulled = true;
         const lod = new THREE.LOD(); lod.position.copy(ctr); m.position.sub(ctr); lo.position.copy(m.position);
         lod.addLevel(m, 0); lod.addLevel(lo, LOD_FAR + rad * 0.7); parent.add(lod); lod.updateMatrixWorld(true);
       } else
@@ -2037,7 +2037,7 @@ function chunkMeshes(root, cell, minTris, minRadius) {
       const ng = new THREE.BufferGeometry();
       for (const n of names) { const A = g.attributes[n]; ng.setAttribute(n, new THREE.BufferAttribute(new A.array.constructor(out[n]), A.itemSize, A.normalized)); }
       ng.setIndex(newIdx); ng.computeBoundingSphere();
-      const m = new THREE.Mesh(ng, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder; m.name = o.name;
+      const m = new THREE.Mesh(ng, o.material); m.renderOrder = o.renderOrder; m.name = o.name;
       m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); o.parent.add(m);
     }
     o.parent.remove(o); g.dispose();
@@ -2110,9 +2110,6 @@ function buildWorld(scene, tr, renderer) {
   // ---------- lights ----------
   const hemi = new THREE.HemisphereLight(0xcfe3ff, PORT ? 0x8a8680 : 0x5a7a3a, 0.75); scene.add(hemi);   // port: light bounced off concrete, not grass
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  const sc = sun.shadow.camera; sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 10; sc.far = 400;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun); scene.add(sun.target);
   W.sun = sun; W.sunDir = new THREE.Vector3(-0.45, 0.62, -0.64).normalize();
   if (SALT) hemi.groundColor.set(0xb9b4aa);   // light bounced off the salt, not off grass
@@ -2120,11 +2117,11 @@ function buildWorld(scene, tr, renderer) {
     hemi.color.set(0x4a5690); hemi.groundColor.set(0x14111c); hemi.intensity = 0.32;
     sun.color.set(0xfff4e8); sun.intensity = 1.6; W.sunDir.set(-0.18, 0.95, -0.25).normalize();
   }
+  sun.position.copy(W.sunDir).multiplyScalar(100);   // (a directional light only needs its direction: from here to the target at 0,0,0)
+  // the things that cast a sun shadow, as [object, height of the ground under it (left out: the ground's own height)]: see the end
+  const casters = [];
 
   // ---------- ground ----------
-  // an old grass canvas used to be drawn here, never shown: its random numbers are still taken (6 per speck, 26000 specks)
-  // so every tree, house and stand keeps its place on every circuit
-  for (let i = 0; i < 26000 * 6; i++) R();
   const RG = rng(20261201);
   const grassTex = makeGrassTex(RG, aniso); grassTex.repeat.set(110, 110);
   const HILLS = typeof CIRCUIT !== 'undefined' && CIRCUIT.hills && !NIGHT;
@@ -2148,26 +2145,24 @@ function buildWorld(scene, tr, renderer) {
   const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: PORT ? W.portTex : grassTex, roughness: 1, metalness: 0, vertexColors: !NIGHT && !PORT }));
   if (!HILLS) { ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; }
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.dry) ground.material.color.setRGB(...CIRCUIT.dry);   // dry grass (factors on the grass colour)
-  ground.receiveShadow = true; ground.userData.chunkCell = 520; scene.add(ground);   // ground: big pieces (it is all round the camera anyway; fewer draw calls)
+  ground.userData.chunkCell = 520; scene.add(ground);   // ground: big pieces (it is all round the camera anyway; fewer draw calls)
   const paintT = tr.paint || (tr.grav && tr.grav.some(v => v)) ? addRunoff(scene, tr, RG, aniso) : null;   // (the light-blue texture, reused below)
 
   // ---------- road ----------
-  // the old single-tile asphalt canvas is gone; its random numbers are still taken (6 per grain and per stain) so nothing moves
-  for (let i = 0; i < (60000 + 18) * 6; i++) R();
   // asphalt: a well-used track (fine aggregate tile every 5 m, skid marks, marbles, sealed cracks, patches)
-  const RA = rng(20261130);   // own random stream, so the trees and the rest of the scenery keep their places
+  const RA = rng(20261130);   // own random stream
   const TILE = 5, asphalt = makeAsphaltTex(RA, aniso);
   asphalt.repeat.set(KERB_OUT * 2 / TILE, 1);
   const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, bumpMap: asphalt, bumpScale: 0.5, roughness: 0.93, metalness: 0.0, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   const rg = trackRibbon(tr, -KERB_OUT, KERB_OUT, 0.02, { vScale: TILE });
   tintRoad(rg, tr, TILE);
   const road = new THREE.Mesh(rg, roadMat);
-  road.receiveShadow = true; scene.add(road);
+  scene.add(road);
   addTrackMarks(scene, tr, RA, aniso);
 
   // white edge lines
   const lineMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  for (const s of [-1, 1]) { const m = new THREE.Mesh(trackRibbon(tr, s * (ROAD_HALF - 0.22), s * ROAD_HALF, 0.028, {}), lineMat); m.receiveShadow = true; scene.add(m); }
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(trackRibbon(tr, s * (ROAD_HALF - 0.22), s * ROAD_HALF, 0.028, {}), lineMat); scene.add(m); }
 
   // racing line: dark rubbered band
   const rc = makeCanvas(128, 256), r2 = rc.getContext('2d');
@@ -2202,7 +2197,7 @@ function buildWorld(scene, tr, renderer) {
   kerbMatL.bumpMap = kerbBump.clone(); kerbMatL.bumpMap.repeat.set(-1, 1); kerbMatL.bumpMap.needsUpdate = true;
   for (const s of [-1, 1]) {
     const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.02, { filter: i => tr.kerb[i], vScale: 4, prof: KERB_PROF.map(p => p[0]), lift: (ad, i) => kerbH(ad) * tr.kerbT[i] }), s < 0 ? kerbMatL : kerbMat);
-    m.receiveShadow = true; scene.add(m);
+    scene.add(m);
   }
   // CIRCUIT.paint: light-blue paint instead of bare asphalt between the white line and the kerb line, where there is no kerb
   // (it runs a sample under the kerbs, so no gap shows where they meet). Same texture as the run-off's: its first 1.2 m
@@ -2211,7 +2206,7 @@ function buildWorld(scene, tr, renderer) {
     const ptx = paintT.clone(); ptx.needsUpdate = true; const pm = new THREE.MeshStandardMaterial({ map: ptx, bumpMap: ptx, bumpScale: 0.35, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     pm.map.repeat.set(1.2 / 8, 1);
     const n = tr.n, off = i => !tr.kerb[i] || !tr.kerb[(i + 1) % n] || !tr.kerb[(i - 1 + n) % n];
-    for (const s of [-1, 1]) { const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.028, { filter: off, vScale: 8 }), pm); m.receiveShadow = true; scene.add(m); }
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(trackRibbon(tr, s * ROAD_HALF, s * KERB_OUT, 0.028, { filter: off, vScale: 8 }), pm); scene.add(m); }
   }
 
   if (!NIGHT && !PORT) addRunoffWear(scene, tr, RG, !!tr.paint);
@@ -2224,7 +2219,7 @@ function buildWorld(scene, tr, renderer) {
   const lineGeo = new THREE.PlaneGeometry(ROAD_HALF * 2, 1.6);
   const finish = new THREE.Mesh(lineGeo, new THREE.MeshStandardMaterial({ map: chk, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
   finish.rotation.x = -Math.PI / 2; finish.rotation.z = -Math.atan2(tr.N[iL * 2 + 1], tr.N[iL * 2]);
-  finish.position.set(tr.P[iL * 2], 0.03 + tr.height(iL, 0), tr.P[iL * 2 + 1]); finish.receiveShadow = true; scene.add(finish);
+  finish.position.set(tr.P[iL * 2], 0.03 + tr.height(iL, 0), tr.P[iL * 2 + 1]); scene.add(finish);
   // grid slot: soft white bracket marking where the car's nose sits
   const iS = Math.round(tr.sSpawn / tr.ds) % tr.n;
   const gridMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.75, transparent: true, opacity: 0.82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
@@ -2232,7 +2227,7 @@ function buildWorld(scene, tr, renderer) {
   const bar = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.22), gridMat); bar.rotation.x = -Math.PI / 2; bar.position.set(0, 0, 3.45); slot.add(bar);
   for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.0), gridMat); leg.rotation.x = -Math.PI / 2; leg.position.set(s * 1.17, 0, 2.95 + 0.11); slot.add(leg); }
   slot.position.set(tr.P[iS * 2], 0.035 + tr.height(iS, 0), tr.P[iS * 2 + 1]); slot.rotation.y = Math.atan2(tr.T[iS * 2], tr.T[iS * 2 + 1]);
-  slot.children.forEach(m => { m.receiveShadow = true; m.renderOrder = 3; }); scene.add(slot);
+  slot.children.forEach(m => { m.renderOrder = 3; }); scene.add(slot);
   // F1 starting grid behind the line: 10 slots with their number, staggered left/right 8 m apart (p = 0 is the pole)
   for (let p = 0; p < 10; p++) {
     const g = { s: ((tr.sLine - 9 - p * 8) % tr.L + tr.L) % tr.L, lat: (p % 2 ? 1 : -1) * 2.4 }, i = Math.floor(g.s / tr.ds) % tr.n, sl = slot.clone();
@@ -2291,10 +2286,9 @@ function buildWorld(scene, tr, renderer) {
   for (const side of [-1, 1]) {
     const cr = chequerRanges(tr, side);
     const face = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 5 * BOARD_LEN, true, cr && cr.face), faceMat);
-    if (cr) { const ch = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 0.9, true, cr.cheq), chequerMat); ch.castShadow = ch.receiveShadow = true; scene.add(ch); }
+    if (cr) { const ch = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 0.9, true, cr.cheq), chequerMat); scene.add(ch); }
     const cap = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.12, 1.05, 0], [WALL + 0.5, 1.05, 1]], 8, true), capMat);
     const back = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.5, 1.05, 0], [WALL + 0.62, -0.3, 1]], 16, true), backMat);
-    face.castShadow = face.receiveShadow = true; cap.castShadow = true; back.castShadow = true;
     scene.add(face, cap, back);
     // mirror the sponsor boards on the +N side so text reads correctly from the track
     if (side > 0) { face.material = faceMat.clone(); face.material.map = boardTex.clone(); face.material.map.needsUpdate = true; face.material.map.repeat.set(-1, 1); face.material.emissiveMap = face.material.map; }
@@ -2305,7 +2299,7 @@ function buildWorld(scene, tr, renderer) {
     const gt = grassTex.clone(); gt.needsUpdate = true; gt.repeat.set(0.7, 1);
     const bankGrass = new THREE.MeshStandardMaterial({ map: gt, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 });
     const runoff = new THREE.Mesh(trackRibbon(tr, -(WALL + 0.62), WALL + 0.62, -0.015, { filter: i => tr.bank[i] > 0.0005, vScale: 29 }), bankGrass);
-    runoff.receiveShadow = true; scene.add(runoff);
+    scene.add(runoff);
     const pos = [], uv = [], idx = []; let prev = -1;
     for (let i = 0; i < tr.n; i += 2) {
       if (!(tr.bank[i] > 0.0005)) { prev = -1; continue; }
@@ -2321,7 +2315,7 @@ function buildWorld(scene, tr, renderer) {
     const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); eg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); eg.setIndex(idx); eg.computeVertexNormals();
     const gt2 = grassTex.clone(); gt2.needsUpdate = true; gt2.repeat.set(1, 1);
     const emb = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ map: gt2, roughness: 1, side: THREE.DoubleSide }));
-    emb.receiveShadow = true; scene.add(emb);
+    scene.add(emb);
   }
 
   // ---------- raised stretches (bridge): retaining walls, abutments and the deck over the road below ----------
@@ -2337,7 +2331,7 @@ function buildWorld(scene, tr, renderer) {
     const sgt = grassTex.clone(); sgt.needsUpdate = true; sgt.repeat.set(0.7, 1);
     const shoulder = new THREE.Mesh(trackRibbon(tr, -(WALL + 0.62), WALL + 0.62, -0.012, { filter: i => E[i] > 0.02, vScale: 29 }),
       new THREE.MeshStandardMaterial({ map: sgt, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 }));
-    shoulder.receiveShadow = true; scene.add(shoulder);
+    scene.add(shoulder);
     W.bridgeSpan = span;
     const cc3 = makeCanvas(256, 256), c3 = cc3.getContext('2d');
     c3.fillStyle = '#c2bdb2'; c3.fillRect(0, 0, 256, 256);
@@ -2387,7 +2381,15 @@ function buildWorld(scene, tr, renderer) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx); g.computeVertexNormals();
-    const bridge = new THREE.Mesh(g, concrete); bridge.castShadow = true; bridge.receiveShadow = true; scene.add(bridge);
+    const bridge = new THREE.Mesh(g, concrete); scene.add(bridge);
+    // its shadow on the road below: the deck over the span with the barriers on it (1.05 m), flattened onto that road's height
+    const dp = [], ds = []; let lowY = null;
+    for (let i = 0; i < n; i++) if (span(i)) { ds.push(i); if (lowY == null) { let b = 1e9;
+      for (let j = 0; j < n; j++) { const along = Math.min(Math.abs(i - j), n - Math.abs(i - j)) * tr.ds, d = Math.hypot(tr.P[i * 2] - tr.P[j * 2], tr.P[i * 2 + 1] - tr.P[j * 2 + 1]); if (along >= 80 && E[j] <= 0.5 && d < b) { b = d; lowY = tr.height(j, 0); } } } }
+    for (let q = 1; q < ds.length; q++) { if (ds[q] !== ds[q - 1] + 1) continue; const a = ds[q - 1], b = ds[q];
+      for (const [ya, yb] of [[1.05, 1.05], [-DECK, -DECK]]) { const A0 = at(a, -OUT, tr.height(a, -OUT) + ya), A1 = at(a, OUT, tr.height(a, OUT) + ya), B0 = at(b, -OUT, tr.height(b, -OUT) + yb), B1 = at(b, OUT, tr.height(b, OUT) + yb);
+        dp.push(...A0, ...A1, ...B0, ...A1, ...B1, ...B0); } }
+    if (dp.length) { const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3)); casters.push([new THREE.Mesh(dg), lowY]); }
   }
 
   // ---------- helpers for distance to track ----------
@@ -2400,9 +2402,9 @@ function buildWorld(scene, tr, renderer) {
   const blocked = [];
   const isBlocked = (x, z, pad) => blocked.some(b => x > b[0] - pad && x < b[1] + pad && z > b[2] - pad && z < b[3] + pad);
   // ---------- contact shadows (2026-12-19) ----------
-  // Only the track's own structures (barriers, bridges, the gantry, the arch, the posts) cast sun shadows. Everything else
-  // around the circuit (trees, houses, rocks, palms...) gets a soft dark blot on the ground right under it instead: no shadow
-  // map work, all of them in one instanced mesh (built at the end of buildWorld).
+  // Only the track's own structures (barriers, the gantry, the arch, the posts...) get a sun shadow (painted on the ground, see
+  // the end of buildWorld). Everything else around the circuit (trees, houses, rocks, palms...) gets a soft dark blot on the
+  // ground right under it instead, all of them in one instanced mesh.
   const blots = [];   // x, z, radius along x, radius along z
   const gAt = (x, z) => (W.groundH ? W.groundH(x, z) : 0);
   // merged scenery: one blot per part that stands on the ground and is at least 1.6 m across (not roofs, posts or windows)
@@ -2457,7 +2459,7 @@ function buildWorld(scene, tr, renderer) {
     const lakeGeo = new THREE.PlaneGeometry(lw, lh);
     const beach = new THREE.Mesh(lakeGeo, new THREE.MeshStandardMaterial({ map: texFrom(sandC, 1, 1, aniso), transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     const water = new THREE.Mesh(lakeGeo, new THREE.MeshStandardMaterial({ map: texFrom(waterC, 1, 1, aniso), transparent: true, roughness: 0.12, metalness: 0.15, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    for (const [m, y] of [[beach, -0.025], [water, -0.012]]) { m.rotation.x = -Math.PI / 2; m.position.set(lx0 + lw / 2, y, lz0 + lh / 2); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }
+    for (const [m, y] of [[beach, -0.025], [water, -0.012]]) { m.rotation.x = -Math.PI / 2; m.position.set(lx0 + lw / 2, y, lz0 + lh / 2); m.renderOrder = 1; scene.add(m); }
     W.lakes.push({ canvas: waterC, x0: lx0, z0: lz0, w: lw, h: lh });
     // a few sailboats out on the water
     const hullM = new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.5 }), sailCols = [0xffffff, 0xd7262e, 0xf4c24a, 0x1747c9];
@@ -2510,7 +2512,7 @@ function buildWorld(scene, tr, renderer) {
     for (const h of WA.holes || []) shape.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))));
     const g = new THREE.ShapeGeometry(shape); g.rotateX(-Math.PI / 2);
     const wm = new THREE.Mesh(g, stdM(WA.color, { roughness: WA.rough != null ? WA.rough : 0.3, metalness: 0.1, emissive: WA.glow || 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    wm.position.y = -0.012; wm.receiveShadow = true; wm.renderOrder = 1; scene.add(wm);
+    wm.position.y = -0.012; wm.renderOrder = 1; scene.add(wm);
     // the shore: a strip of sand (river) or of the promenade's pavement (the sea at Mar del Plata) along every edge on the land side
     const sw = WA.shore ? WA.shore.w : 0, rings = [WA.pts].concat(WA.holes || []);
     if (sw) {
@@ -2525,7 +2527,7 @@ function buildWorld(scene, tr, renderer) {
           if (i) idx.push(b0 - 2, b0 - 1, b0, b0, b0 - 1, b0 + 1); } }
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals();
       const nrm = sg.attributes.normal; for (let k = 0; k < nrm.count; k++) nrm.setXYZ(k, 0, 1, 0);
-      const sm = new THREE.Mesh(sg, stdM(WA.shore.color, { roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sm.receiveShadow = true; sm.renderOrder = 1; scene.add(sm);
+      const sm = new THREE.Mesh(sg, stdM(WA.shore.color, { roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sm.renderOrder = 1; scene.add(sm);
     }
     // street lamps along the promenade, every `lamps` metres (warm globes that glow at night)
     if (WA.lamps) {
@@ -2638,12 +2640,11 @@ function buildWorld(scene, tr, renderer) {
     const list = [];
     for (let t = 0; t < CI.boulders * 20 && list.length < CI.boulders; t++) { const a = RL() * 6.28, r = tr.bounds.ext * 0.5 + 40 + RL() * 360, x = tr.bounds.cx + Math.cos(a) * r, z = tr.bounds.cz + Math.sin(a) * r;
       const dt = W.distToTrack(x, z); if (dt < 26 || isBlocked(x, z, 4) || W.inLake(x, z, 4)) continue; list.push([x, z, 1.2 + RL() * RL() * 4.5]); }
-    // (a boulder that would fall inside the barriers of a run-off is left out, still drawing its random numbers so the rest of
-    // the scenery keeps its place)
-    const out = list.map(([x, z, r]) => W.pastWall(x, z) > r * 1.6 + 2), g = new THREE.DodecahedronGeometry(1, 0), im = new THREE.InstancedMesh(g, stdM(0xffffff, { flatShading: true, roughness: 0.95 }), out.filter(Boolean).length);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(); let k = 0;
-    list.forEach(([x, z, r], j) => { q.setFromEuler(new THREE.Euler(RL() * 3, RL() * 6.28, RL() * 3)); s.set(r * (1 + RL() * 0.6), r * (0.55 + RL() * 0.3), r); v.set(x, gH(x, z) + r * 0.2, z); m4.compose(v, q, s);
-      c.setHSL(0.08, 0.06 + RL() * 0.05, 0.5 + RL() * 0.14).convertSRGBToLinear(); if (!out[j]) return; im.setMatrixAt(k, m4); im.setColorAt(k, c); k++; });
+    const keep = list.filter(([x, z, r]) => W.pastWall(x, z) > r * 1.6 + 2);   // none inside the barriers of a run-off
+    const g = new THREE.DodecahedronGeometry(1, 0), im = new THREE.InstancedMesh(g, stdM(0xffffff, { flatShading: true, roughness: 0.95 }), keep.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
+    keep.forEach(([x, z, r], k) => { q.setFromEuler(new THREE.Euler(RL() * 3, RL() * 6.28, RL() * 3)); s.set(r * (1 + RL() * 0.6), r * (0.55 + RL() * 0.3), r); v.set(x, gH(x, z) + r * 0.2, z); m4.compose(v, q, s);
+      c.setHSL(0.08, 0.06 + RL() * 0.05, 0.5 + RL() * 0.14).convertSRGBToLinear(); im.setMatrixAt(k, m4); im.setColorAt(k, c); });
     blotInstances(im, 1); im.userData.chunk = 300; scene.add(im);
   }
   const chalet = (x, z, rot, w, d, walls, roofs, wood) => {
@@ -2804,7 +2805,7 @@ function buildWorld(scene, tr, renderer) {
       const sg = A > 0 ? -1 : 1; return new THREE.Shape(poly.map((p, i) => { const a = poly[(i - 1 + poly.length) % poly.length], b2 = poly[(i + 1) % poly.length], tx = b2[0] - a[0], tz = b2[1] - a[1], l = Math.hypot(tx, tz) || 1;
         return new THREE.Vector2(p[0] + tz / l * 4 * sg, -(p[1] - tx / l * 4 * sg)); })); }));
     const water = new THREE.Mesh(wGeo, waterMat);
-    water.rotation.x = -Math.PI / 2; if (CIRCUIT.sea.shaped) water.position.set(0, LV, 0); else water.position.set(tr.bounds.cx, LV, tr.bounds.cz); water.receiveShadow = true; water.renderOrder = 1;
+    water.rotation.x = -Math.PI / 2; if (CIRCUIT.sea.shaped) water.position.set(0, LV, 0); else water.position.set(tr.bounds.cx, LV, tr.bounds.cz); water.renderOrder = 1;
     const tmpU = new THREE.Vector3();
     water.onBeforeRender = (r, sc, cam) => {
       const t = performance.now() / 1000; wu.wOff.value.set(t * 0.0035, t * 0.0021, -t * 0.011, t * 0.007);
@@ -2827,7 +2828,7 @@ function buildWorld(scene, tr, renderer) {
       for (let k = 0; k < 14; k++) { dg2.fillStyle = `rgba(60,56,50,${0.05 + RS() * 0.08})`; dg2.beginPath(); dg2.ellipse(RS() * 256, RS() * 256, 20 + RS() * 50, 8 + RS() * 30, RS() * 3, 0, 7); dg2.fill(); }
       const deckTex = texFrom(dc, 1, 1, aniso); deckTex.wrapS = deckTex.wrapT = THREE.RepeatWrapping;
       { const uvA = deckG.attributes.uv, pA = deckG.attributes.position; for (let k = 0; k < pA.count; k++) uvA.setXY(k, pA.getX(k) / 4, pA.getZ(k) / 4); }
-      const deck = new THREE.Mesh(deckG, new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.92 })); deck.receiveShadow = true; deck.castShadow = true; scene.add(deck);
+      const deck = new THREE.Mesh(deckG, new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.92 })); scene.add(deck);
       // piles on a 6 m grid inside the deck outline, plus a row along the edge
       const inDeck = (x, z) => { let c = false; for (let a = 0, b3 = out.length - 1; a < out.length; b3 = a++) { const [xi, zi] = out[a], [xj, zj] = out[b3]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
       let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9; for (const [x, z] of out) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, z); bz1 = Math.max(bz1, z); }
@@ -2846,8 +2847,8 @@ function buildWorld(scene, tr, renderer) {
         if (k % 1 === 0) { const g = new THREE.BoxGeometry(0.08, 1.1, 0.08); g.translate(px, 0.55, pz); rail.push(g); }
         if (k % 7 === 0) { const g = new THREE.CylinderGeometry(0.22, 0.28, 0.6, 8); g.translate(x + nx * 1.1, 0.3, z + nz * 1.1); bol.push(g); } }
       const railM = new THREE.MeshStandardMaterial({ color: 0x2f7f86, roughness: 0.55, metalness: 0.3 });
-      const rm = new THREE.Mesh(mergeParts(rail), railM); rm.castShadow = true; scene.add(rm);
-      const bm = new THREE.Mesh(mergeParts(bol), new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.6 })); bm.castShadow = true; scene.add(bm);
+      const rm = new THREE.Mesh(mergeParts(rail), railM); scene.add(rm); casters.push([rm, -0.07]);
+      const bm = new THREE.Mesh(mergeParts(bol), new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.6 })); scene.add(bm); casters.push([bm, -0.07]);
       // lamp posts down the middle of the pier (between the two carriageways), with warm lamps
       const mid = []; for (let i = i0; i <= i1; i++) { const k = i % tr.n, x = tr.P[k * 2] + tr.N[k * 2] * 15, z = tr.P[k * 2 + 1] + tr.N[k * 2 + 1] * 15; if (SEA.sd(x, z) > 2) mid.push([x, z]); }
       const posts = [], heads = [];
@@ -2855,7 +2856,7 @@ function buildWorld(scene, tr, renderer) {
       for (const [x, z] of mid) { if (placed.some(([x2, z2]) => Math.hypot(x - x2, z - z2) < 22)) continue; placed.push([x, z]);
         const g = new THREE.CylinderGeometry(0.11, 0.16, 7.5, 8); g.translate(x, 3.75, z); posts.push(g);
         for (const s of [-1, 1]) { const arm = new THREE.BoxGeometry(1.6, 0.08, 0.08); arm.translate(x + s * 0.8, 7.4, z); posts.push(arm); const h = new THREE.SphereGeometry(0.32, 10, 8); h.translate(x + s * 1.55, 7.2, z); heads.push(h); } }
-      if (posts.length) { const pm = new THREE.Mesh(mergeParts(posts), new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.5, metalness: 0.4 })); pm.castShadow = true; scene.add(pm);
+      if (posts.length) { const pm = new THREE.Mesh(mergeParts(posts), new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.5, metalness: 0.4 })); scene.add(pm); casters.push([pm, -0.07]);
         scene.add(new THREE.Mesh(mergeParts(heads), new THREE.MeshStandardMaterial({ color: 0xfff1d0, emissive: 0xffc070, emissiveIntensity: 1.4 }))); }
       W.pier = { inDeck };
     }
@@ -2978,7 +2979,7 @@ function buildWorld(scene, tr, renderer) {
       for (let y = 0; y < 128; y += 16) for (let x = (y / 16) % 2 * 12; x < 128; x += 24) { const g = 130 + Math.floor(RS() * 50); sq.fillStyle = `rgb(${g},${g - 6},${g - 14})`; sq.fillRect(x + 1, y + 1, 22, 14); }
       const bm = new THREE.Mesh(mergeParts(stone.map(g => { if (!g.attributes.uv) { const p = g.attributes.position, uv = []; for (let k = 0; k < p.count; k++) uv.push((p.getX(k) + p.getZ(k)) / 3, p.getY(k) / 3); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); } else { const p = g.attributes.position, uv = g.attributes.uv; for (let k = 0; k < p.count; k++) uv.setXY(k, (p.getX(k) + p.getZ(k)) / 3, p.getY(k) / 3); } return g; })),
         new THREE.MeshStandardMaterial({ map: texFrom(sc, 1, 1, aniso), roughness: 0.95, side: THREE.DoubleSide }));
-      bm.castShadow = true; bm.receiveShadow = true; scene.add(bm);
+      scene.add(bm);
     }
 
     // lighthouse on a rocky islet (red tower with a white band, black lantern), like Les Éclaireurs off Ushuaia
@@ -3517,7 +3518,7 @@ function buildWorld(scene, tr, renderer) {
     const tx = tr.T[i * 2], tz = tr.T[i * 2 + 1];
     ag.rotateY(Math.atan2(tx, tz)); ag.translate(tr.P[i * 2], tr.height(i, 0), tr.P[i * 2 + 1]);
     const geo = ag.toNonIndexed(); geo.computeVertexNormals();
-    const arch = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); arch.castShadow = true; arch.receiveShadow = true; scene.add(arch);
+    const arch = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); scene.add(arch); casters.push([arch]);
     for (const sd of [-1, 1]) { const x = tr.P[i * 2] + tr.N[i * 2] * sd * R0, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * sd * R0; blocked.push([x - 8, x + 8, z - 8, z + 8]); }
   }
 
@@ -3546,20 +3547,11 @@ function buildWorld(scene, tr, renderer) {
   // are textured strips (one per row and bay between aisles, each taking a random stretch of a crowd atlas), so the whole
   // grandstand is a dozen meshes and a few thousand triangles. Pit building: a clean two-storey block: the garages as one
   // painted facade under the overhang of a glazed first floor, a white canopy and the sponsor sign; it glows at night.
-  const RS = rng(20261202);   // the scenery after this takes its numbers from this stream too: the old grandstand's use of it is replayed below
-  { // the old grandstand drew its crowd from the scenery's stream: consume it the same way so the trees keep their places
-    const ox0 = tr.P[Math.round(tr.stand[0] / tr.ds) * 2], ox1 = tr.P[Math.round(tr.stand[1] / tr.ds) * 2], cnt = Math.floor((ox1 - ox0) / 0.62) * 8; let c = 0;
-    for (let t = 0; t < 8; t++) for (let x = ox0 + 0.5; x < ox1 - 0.3 && c < cnt; x += 0.62) { if (R() < 0.12) continue; R(); R(); R(); c++; }
-  }
+  const RS = rng(20261202);   // the scenery after this takes its numbers from this stream too
   const iA = Math.round(tr.stand[0] / tr.ds), iB = Math.round(tr.stand[1] / tr.ds);
   const gx0 = tr.P[iA * 2], gx1 = tr.P[iB * 2], gz = tr.P[iA * 2 + 1];
   const standLen = gx1 - gx0, standZ = gz - 13, xm = (gx0 + gx1) / 2;
   const pLen = standLen - 10, px = xm, pz = gz + 17;
-  { // the previous grandstand and pit building took these numbers from RS (seat by seat, then the paddock club's guests): same count
-    const aisleW = 1.4, nAis = Math.max(2, Math.round(standLen / 14)), aisleX = []; for (let k = 0; k <= nAis; k++) aisleX.push(gx0 + standLen * k / nAis);
-    for (let t = 0; t < 9; t++) for (let x = gx0 + 0.4; x < gx1 - 0.3; x += 0.55) { if (aisleX.some(a => Math.abs(x - a) < aisleW / 2)) continue; if (RS() < 0.25) continue; for (let q = 0; q < 5; q++) RS(); }
-    const vipN = Math.floor(pLen / 1.6); let vi = 0; for (let x = -pLen / 2 + 1; x < pLen / 2 - 1 && vi < vipN; x += 1.6) { if (RS() < 0.45) continue; for (let q = 0; q < 4; q++) RS(); vi++; }
-  }
   const m4 = new THREE.Matrix4(), col = new THREE.Color();   // (the scenery after this uses them too)
   // undersides of roofs and slabs: unlit (lit, they took the green of the ground light and looked flat), painted with a gradient
   // along v: v = 0 at the open edge, light, to v = 1 where they meet the building, darker, as if the light came in from the side.
@@ -3738,15 +3730,13 @@ function buildWorld(scene, tr, renderer) {
   {
     const lane = new THREE.Mesh(new THREE.PlaneGeometry(pLen + 30, pz - (gz + WALL + 0.7)), new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9 }));
     lane.material.map = asphalt.clone(); lane.material.map.needsUpdate = true; lane.material.map.repeat.set((pLen + 30) / 5, (pz - gz - WALL - 0.7) / 5);
-    lane.rotation.x = -Math.PI / 2; lane.position.set(px, 0.01, (pz + gz + WALL + 0.7) / 2); lane.receiveShadow = true; scene.add(lane);
+    lane.rotation.x = -Math.PI / 2; lane.position.set(px, 0.01, (pz + gz + WALL + 0.7) / 2); scene.add(lane);
     const lineM = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.6 });
     const lines = [planeAt(pLen + 30, 0.2, px, 0.02, pz - 3.2, -Math.PI / 2)];
     for (let k = 0; k <= nG; k++) lines.push(planeAt(0.12, 3, px - pLen / 2 + k * gW, 0.02, pz - 1.5, -Math.PI / 2));
     scene.add(new THREE.Mesh(mergeParts(lines), lineM));
   }
   }
-  // (big screen removed at the user's request; its area stays blocked so the trees keep their places)
-  blocked.push([gx0 - 12, gx0, standZ - 9, standZ + 3]);
 
   {
   // ---------- start / finish gantry, F1 style: Grand Prix name on the beam, FIA-style start light panel ----------
@@ -3797,12 +3787,11 @@ function buildWorld(scene, tr, renderer) {
   gant.add(new THREE.Mesh(mergeParts(housingParts), new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.6 })));
   gant.add(new THREE.Mesh(mergeParts(offParts), new THREE.MeshStandardMaterial({ color: 0x14100a, roughness: 0.25 })));
   gant.add(new THREE.Mesh(mergeParts(hoodParts), new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.6, side: THREE.DoubleSide })));
-  gant.traverse(o => { if (o.isMesh) o.castShadow = true; });
   // leader board canvas (no screens in the scene any more, at the user's request)
   const lbCanvas = makeCanvas(512, 128); W.lbCanvas = lbCanvas; W.lbTex = texFrom(lbCanvas, 1, 1, aniso);
   gant.position.set(tr.P[iL * 2], 0, tr.P[iL * 2 + 1]);
   gant.rotation.y = Math.atan2(-tr.N[iL * 2 + 1], tr.N[iL * 2]);
-  scene.add(gant); W.gantry = gant;
+  scene.add(gant); W.gantry = gant; casters.push([gant]);
 
   }
 
@@ -3817,7 +3806,7 @@ function buildWorld(scene, tr, renderer) {
       const g = new THREE.Group(); const p = new THREE.Mesh(cpGeo, steel); const t = new THREE.Mesh(cpTop, mat); g.add(p, t);
       const dw = (tr.wall ? tr.wall(i, side) : WALL) + 0.3;
       g.position.set(tr.P[i * 2] + tr.N[i * 2] * side * dw, tr.height(i, side * dw), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * dw);
-      p.castShadow = true; scene.add(g);
+      scene.add(g); casters.push([g, g.position.y]);
     }
     W.cpPosts.push({ mat, t: 0 });
   }
@@ -3860,7 +3849,7 @@ function buildWorld(scene, tr, renderer) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       g.setIndex(idx); g.computeVertexNormals();
-      const strip = new THREE.Mesh(g, lit ? chevLit : chevMat); strip.castShadow = true; strip.receiveShadow = true; scene.add(strip);
+      const strip = new THREE.Mesh(g, lit ? chevLit : chevMat); scene.add(strip); casters.push([strip]);
     }
   }
 
@@ -4501,7 +4490,7 @@ function buildWorld(scene, tr, renderer) {
     }
   }
   // simple versions of each species (a handful of faces), drawn instead of the detailed ones past 150 m (chunkInstances builds
-  // a THREE.LOD per chunk of trees). Own random stream, so the trees keep their places and shapes up close.
+  // a THREE.LOD per chunk of trees). Own random stream.
   const treeLow = (() => { const RL = rng(20261260), blob = (r, x, y, z, sy, c) => { const g = jitter(new THREE.IcosahedronGeometry(r, 0), r * 0.25, RL); g.scale(1, sy, 1); g.translate(x, y, z); return shadeY(nonIdx(g), c, y - r * sy, y + r * sy, 0.6); };
     const trunk = (r0, r1, h, c) => shadeY(nonIdx(new THREE.CylinderGeometry(r0, r1, h, 5).translate(0, h / 2, 0)), c, 0, h, 0.7);
     const out = [
@@ -4675,7 +4664,7 @@ function buildWorld(scene, tr, renderer) {
     if (wPos.length) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wPos, 3)); g.setIndex(wIdx); g.computeVertexNormals();
       const m = new THREE.Mesh(g, stdM(0x2fb2ae, { roughness: 0.12, metalness: 0.15, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      m.receiveShadow = true; scene.add(m);
+      scene.add(m);
     }
     if (cones.length) {
       const im = new THREE.InstancedMesh(new THREE.ConeGeometry(1.4, 1.7, 9).translate(0, 0.85, 0), stdM(0xf3f2ee, { flatShading: true, roughness: 0.9 }), cones.length);
@@ -4750,6 +4739,36 @@ function buildWorld(scene, tr, renderer) {
   if (!NIGHT && !PORT && !SALT) {
     const gm = new Set(); scene.traverse(o => { if (o.material && o.material.map && o.material.map.image === grassTex.image) gm.add(o.material); });
     grassLook([...gm], tr, aniso);
+  }
+  // ---------- sun shadows, painted on the ground (2026-12-19: there is no shadow map) ----------
+  // The barriers' shadow is a strip on the ground beside them, on the side away from the sun, as wide as their 1.05 m height
+  // throws it. The other casters (gantry, posts, chevrons, the arch, an overpass's deck, the pier's railings and lamps) are
+  // flattened along the sun's direction onto the ground under them. All of it goes into one see-through dark mesh, made once;
+  // the stencil buffer keeps overlapping pieces from darkening the same spot twice.
+  {
+    const S = W.sunDir, ox = -S.x / S.y, oz = -S.z / S.y, sh = [];   // (ox, oz): where the shadow of a point 1 m up falls, from its foot
+    const sY = (x, z) => (W.groundH ? W.groundH(x, z) : 0);
+    const flat = (x, y, z, y0) => { let ys = y0 != null ? y0 : sY(x, z), t = Math.max(0, y - ys);
+      if (y0 == null) { ys = sY(x + ox * t, z + oz * t); t = Math.max(0, y - ys); }
+      sh.push(x + ox * t, ys + 0.03, z + oz * t); };
+    for (const [obj, y0] of casters) { obj.updateMatrixWorld(true); obj.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position, I = o.geometry.index, v = new THREE.Vector3();
+      for (let k = 0, c = I ? I.count : P.count; k < c; k++) { v.fromBufferAttribute(P, I ? I.getX(k) : k).applyMatrix4(o.matrixWorld); flat(v.x, v.y, v.z, y0); } }); }
+    const H = 1.05, n = tr.n;
+    for (const side of [-1, 1]) {
+      const L = wallLine(tr, side), rows = [];
+      for (let r = 0; r < L.x.length; r++) {
+        const i = (r * 2) % n, a = H * (ox * L.nx[r] + oz * L.nz[r]), d = tr.wall(i, side);   // a < 0: towards the track
+        if (a > 0 && ((tr.bridge && tr.bridge[i] > 0.05) || tr.bank[i] > 0.0005)) { rows.push(null); continue; }   // behind the wall of a bridge or a banked corner: no ground there
+        const e = a < 0 ? 0 : 0.62, x0 = L.x[r] + L.nx[r] * e, z0 = L.z[r] + L.nz[r] * e, y0 = tr.height(i, side * (d + e)), y1 = tr.height(i, side * (d + e + a));
+        rows.push([x0, y0 + 0.03, z0, x0 + ox * H, y1 + 0.03, z0 + oz * H]);
+      }
+      for (let r = 1; r < rows.length; r++) { const p = rows[r - 1], q = rows[r]; if (!p || !q) continue;
+        sh.push(p[0], p[1], p[2], p[3], p[4], p[5], q[0], q[1], q[2], p[3], p[4], p[5], q[3], q[4], q[5], q[0], q[1], q[2]); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(sh, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: NIGHT ? 0.65 : 0.55, depthWrite: false, side: THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    m.renderOrder = 1; scene.add(m);
   }
   // the contact shadows (see blotParts): a unit quad per blot, laid on the ground (tilted with it on hilly terrain), a soft round texture
   if (blots.length) {
@@ -5802,7 +5821,7 @@ function myGhostPath() {
 function ghostCar() {
   if (!GHOST.car) {
     const car = buildCar({ kind: 0, lod: true }), mat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.3, transparent: true, depthWrite: false, opacity: GHOST_OP });
-    car.group.traverse(o => { if (!o.isMesh) return; o.castShadow = false; o.receiveShadow = false;
+    car.group.traverse(o => { if (!o.isMesh) return;
       if (o.material.alphaTest > 0 || o.material.transparent) o.visible = false;   // stickers and glass: they would show as darker patches
       o.material = mat; });
     car.shadow.visible = false;   // no shadow: it is not really there
@@ -5865,7 +5884,6 @@ async function boot() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // redrawn only when needed (frame())
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.3, 3000);
   buildCircuitWorld();
@@ -5947,7 +5965,6 @@ function buildCircuitWorld() {
 function disposeTree(root) {
   const seen = new Set();
   root.traverse(o => {
-    if (o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; }   // lights keep a shadow render target
     if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
     for (const m of [].concat(o.material || [])) {
       if (seen.has(m)) continue; seen.add(m);
@@ -6849,22 +6866,6 @@ function frame(dt, now) {
   // world life
   const t = now / 1000;
   world.cpPosts.forEach(p => { p.t = Math.max(0, p.t - dt * 0.8); p.mat.emissiveIntensity = 0.25 + p.t * 3; });
-  // shadows follow focus
-  const focus = mine.group.visible ? mine.group.position : tmpV.set(track.bounds.cx, 0, track.bounds.cz);
-  const ext = mine.group.visible ? 59 : Math.round(track.bounds.ext * 0.9); const scam = world.sun.shadow.camera;
-  // snap the shadow frustum to its texel grid so scenery shadows don't shimmer while driving; while racing it snaps to
-  // whole steps of ~4 m (the frustum is 4 m wider to cover it), so the shadow map is only redrawn when it moves a step
-  // (only the track's barriers, bridges, gantry and posts cast sun shadows, and none of them moves: the cars use their own soft
-  // shadow, the scenery a blot on the ground)
-  const sd = world.sunDir, texel0 = 2 * ext / world.sun.shadow.mapSize.x, texel = mine.group.visible ? texel0 * Math.max(1, Math.round(4 / texel0)) : texel0;
-  const ux = sd.z, uz = -sd.x, ul = Math.hypot(ux, uz) || 1; // horizontal axis perpendicular to the sun
-  const vx = -sd.x * sd.y, vy = sd.x * sd.x + sd.z * sd.z, vz = -sd.z * sd.y, vl2 = Math.hypot(vx, vy, vz) || 1;
-  const fu = Math.round((focus.x * ux + focus.z * uz) / ul / texel) * texel, fv = Math.round((focus.x * vx + focus.z * vz) / vl2 / texel) * texel, fd = focus.x * sd.x + focus.z * sd.z;
-  const fxs = ux / ul * fu + vx / vl2 * fv + sd.x * fd, fys = vy / vl2 * fv + sd.y * fd, fzs = uz / ul * fu + vz / vl2 * fv + sd.z * fd;
-  world.sun.position.set(fxs + sd.x * 150, fys + sd.y * 150, fzs + sd.z * 150); world.sun.target.position.set(fxs, fys, fzs);
-  if (scam.right !== ext) { scam.left = -ext; scam.right = ext; scam.top = ext; scam.bottom = -ext; scam.updateProjectionMatrix(); }
-  const skey = fu + ',' + fv + ',' + ext;
-  if (skey !== G.shadowKey || world !== G.shadowWorld) { renderer.shadowMap.needsUpdate = true; G.shadowKey = skey; G.shadowWorld = world; }
   // presence
   // on track the position goes out 20 times a second (the others see me smoother), 10 otherwise
   if (now - G.lastPresence > (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting' ? 50 : Net.presenceMs)) {
