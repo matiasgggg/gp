@@ -568,7 +568,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { rb: { hi: ['auto_detalle.1.bin?v=bee38befd5', 'auto_detalle.2.bin?v=bee38befd5', 'auto_detalle.3.bin?v=bee38befd5', 'auto_detalle.4.bin?v=bee38befd5'], lo: ['auto_liviano.1.bin?v=ac3b9f9da3'] }, au: { hi: ['audi_detalle.1.bin?v=43fe0356ef', 'audi_detalle.2.bin?v=43fe0356ef', 'audi_detalle.3.bin?v=43fe0356ef'], lo: ['audi_liviano.1.bin?v=6c78d2283f'] }, me: { hi: ['mercedes_detalle.1.bin?v=67798984d4', 'mercedes_detalle.2.bin?v=67798984d4', 'mercedes_detalle.3.bin?v=67798984d4'], lo: ['mercedes_liviano.1.bin?v=9b693fcb20'] }, am: { hi: ['aston_detalle.1.bin?v=99371a79c7', 'aston_detalle.2.bin?v=99371a79c7', 'aston_detalle.3.bin?v=99371a79c7'], lo: ['aston_liviano.1.bin?v=d32546f6c4'] }, mc: { hi: ['mclaren_detalle.1.bin?v=dd764f7ec4', 'mclaren_detalle.2.bin?v=dd764f7ec4', 'mclaren_detalle.3.bin?v=dd764f7ec4'], lo: ['mclaren_liviano.1.bin?v=7c7833657e'] } };</script>
+<script>window.CAR_GLB = { rb: { hi: ['auto_detalle.1.bin?v=bee38befd5', 'auto_detalle.2.bin?v=bee38befd5', 'auto_detalle.3.bin?v=bee38befd5', 'auto_detalle.4.bin?v=bee38befd5'], lo: ['auto_liviano.1.bin?v=ac3b9f9da3'] }, au: { hi: ['audi_detalle.1.bin?v=43fe0356ef', 'audi_detalle.2.bin?v=43fe0356ef', 'audi_detalle.3.bin?v=43fe0356ef'], lo: ['audi_liviano.1.bin?v=6c78d2283f'] }, me: { hi: ['mercedes_detalle.1.bin?v=67798984d4', 'mercedes_detalle.2.bin?v=67798984d4', 'mercedes_detalle.3.bin?v=67798984d4'], lo: ['mercedes_liviano.1.bin?v=9b693fcb20'] }, mc: { hi: ['mclaren_detalle.1.bin?v=dd764f7ec4', 'mclaren_detalle.2.bin?v=dd764f7ec4', 'mclaren_detalle.3.bin?v=dd764f7ec4'], lo: ['mclaren_liviano.1.bin?v=7c7833657e'] } };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -4822,7 +4822,6 @@ const CAR_KINDS = [
   { id: 'rb', name: 'Red Bull', rear: { light: { y: 0.3935, z: -2.547, w: 0.088, h: 0.11 }, exhaust: { y: 0.57, z: -2.2 }, strip: { x: 0.562, y: 0.875, z: -2.559, h: 0.17 } } },
   { id: 'au', name: 'Audi', rear: { light: { y: 0.4, z: -2.474, w: 0.092, h: 0.117 }, exhaust: { y: 0.535, z: -2.174 }, strip: { x: 0.57, y: 0.894, z: -2.526, h: 0.152 } } },
   { id: 'me', name: 'Mercedes', rear: { light: { y: 0.411, z: -2.503, w: 0.082, h: 0.102 }, exhaust: { y: 0.555, z: -2.195 }, strip: { x: 0.569, y: 0.881, z: -2.541, h: 0.152 } } },
-  { id: 'am', name: 'Aston Martin', rear: { light: { y: 0.424, z: -2.576, w: 0.086, h: 0.107 }, exhaust: { y: 0.58, z: -2.217 }, strip: { x: 0.57, y: 0.899, z: -2.57, h: 0.152 } } },
   { id: 'mc', name: 'McLaren', rear: { light: { y: 0.396, z: -2.432, w: 0.083, h: 0.104 }, exhaust: { y: 0.54, z: -2.131 }, strip: { x: 0.571, y: 0.885, z: -2.481, h: 0.152 } } },
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
