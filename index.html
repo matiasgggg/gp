@@ -319,18 +319,24 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .sc-live { background: #38e27a; color: #062312; }
 .sc.live .sc-live { display: block; }
 .sc.live .sc-new { display: none; }
-.sc-txt { display: grid; gap: 1px; }
-.sc-txt b { font-size: 26px; line-height: 1.05; font-weight: 900; font-stretch: 72%; }
-.sc-meta { font-size: 15px; color: rgba(242, 245, 250, .7); }
+.sc-txt { display: grid; gap: 2px; }
+/* the name with its length beside it, smaller; then the record, big (time, and who did it) */
+.sc-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.sc-txt b { font-size: 26px; line-height: 1.05; font-weight: 900; font-stretch: 72%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-km { flex: none; font-size: 14px; color: rgba(242, 245, 250, .6); white-space: nowrap; }
 /* 9 or 10 circuits: 5 columns (two rows still), names a bit smaller so 'Buenos Aires' or 'Mar del Plata' fit */
-.sel-grid.c5 .sc-txt b { font-size: clamp(20px, 1.65vw, 27px); } .sel-grid.c5 .sc { padding: 10px 11px 12px; } .sel-grid.c5 .sc-meta, .sel-grid.c5 .sc-rec { font-size: 13.5px; }
-.sel-grid.c6 { gap: 10px; } .sel-grid.c6 .sc-txt b { font-size: clamp(20px, 1.6vw, 28px); } .sel-grid.c6 .sc { padding: 9px 10px 11px; } .sel-grid.c6 .sc-meta, .sel-grid.c6 .sc-rec { font-size: clamp(13px, 1vw, 15px); } .sel-grid.c6 .sc-meta { font-stretch: 88%; white-space: nowrap; }
+.sel-grid.c5 .sc-txt b { font-size: clamp(20px, 1.65vw, 27px); } .sel-grid.c5 .sc { padding: 10px 11px 12px; } .sel-grid.c5 .sc-km { font-size: 13px; }
+.sel-grid.c6 { gap: 10px; } .sel-grid.c6 .sc-txt b { font-size: clamp(20px, 1.6vw, 28px); } .sel-grid.c6 .sc { padding: 9px 10px 11px; } .sel-grid.c6 .sc-km { font-size: clamp(12px, .9vw, 14px); }
 /* 13 to 15 circuits: three rows of 5, the cards lower (smaller map) so the three rows fit without scrolling (only where the
    grid has its own columns: narrower or shorter windows keep their layout, below) */
 @media (min-width: 1181px) and (min-height: 621px) {
   .sel-grid.r3 { grid-template-rows: repeat(3, minmax(136px, 1fr)); grid-auto-rows: minmax(136px, 1fr); gap: 10px; } .sel-grid.r3 .sc { gap: 4px; padding: 9px 11px 10px; } .sel-grid.r3 .sc-map { min-height: 40px; }
 }
-.sc-rec { font-size: 14px; color: #f4c24a; font-style: normal; min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-rec { display: grid; min-height: 2.6em; margin-top: 2px; }
+.sc-rt { font-size: 25px; line-height: 1.05; font-weight: 800; color: #f4c24a; white-space: nowrap; }
+.sc-rn { font-size: 16px; line-height: 1.25; font-weight: 600; color: #f2f5fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-rec.none .sc-rt { font-size: 15px; font-weight: 600; color: rgba(242, 245, 250, .5); }
+.sel-grid.c5 .sc-rt { font-size: clamp(19px, 1.55vw, 25px); } .sel-grid.c5 .sc-rn { font-size: clamp(13px, 1vw, 16px); }
 .sel-detail { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 18px 22px 20px; border-radius: 20px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); overflow: hidden; }
 .sd-map { flex: 1 1 auto; min-height: 80px; display: flex; }
 .sd-svg { width: 100%; height: 100%; }
@@ -865,7 +871,7 @@ function kerbH(ad) {
 const CAR_HALF_W = 1.0;
 const SESSION_MS = 10 * 60 * 1000;    // session length (racing time)
 const SESSION_MIN = SESSION_MS / 60000;
-const MAX_RACERS = 10;
+const MAX_RACERS = 5;   // drivers on track at once in a session (the rest wait in the selector)
 const N_CP = 3;             // sectors per lap (F1 style: 2 splits + lap)
 
 function turtlePts(segs, step) {
@@ -5611,9 +5617,9 @@ function buildSelector() {
     const c = CIRCUITS[id], b = document.createElement('button');
     b.type = 'button'; b.className = 'sc'; b.dataset.id = id; b.setAttribute('role', 'radio');
     b.innerHTML = circuitSvg(id, 'sc-map') + '<span class="sc-new">Nuevo</span><span class="sc-live">En pista</span>' +
-      `<span class="sc-txt"><b></b><span class="sc-meta"></span><span class="sc-rec num"></span></span>`;
+      `<span class="sc-txt"><span class="sc-head"><b></b><span class="sc-km"></span></span><span class="sc-rec"><span class="sc-rt num"></span><span class="sc-rn"></span></span></span>`;
     b.querySelector('b').textContent = c.place || c.name;
-    b.querySelector('.sc-meta').textContent = c.corners + ' curvas · ' + (circuitLength(c) / 1000).toFixed(2).replace('.', ',') + ' km';
+    b.querySelector('.sc-km').textContent = (circuitLength(c) / 1000).toFixed(2).replace('.', ',') + ' km';
     b.addEventListener('click', () => { if (b.classList.contains('locked')) return; SEL.id = id; store.set('gp-sel', id); SEL.sig = ''; renderSelector(); selFetchTop(id); });
     b.addEventListener('dblclick', () => { if (!b.classList.contains('locked')) selGo(); });
     grid.appendChild(b);
@@ -5623,6 +5629,7 @@ function buildSelector() {
   nick.addEventListener('keydown', e => { if (e.key === 'Enter') { nick.blur(); selGo(); } });
   $('sdGo').addEventListener('click', () => { $('sdGo').blur(); selGo(); });
   setInterval(() => { if (SEL.open) renderSelector(); }, 1000);
+  addEventListener('resize', () => { clearTimeout(SEL.fitT); SEL.fitT = setTimeout(fitNames, 150); });
 }
 
 function openSelector() {
@@ -5634,7 +5641,14 @@ function openSelector() {
   $('selNick').value = G.nick || '';
   $('lobby').classList.add('hidden'); $('sel').classList.remove('hidden'); document.body.classList.add('in-sel');
   for (const id of displayList()) selFetchTop(id);
-  renderSelector();
+  renderSelector(); fitNames();
+}
+// a long name ('Mar del Plata', 'Salinas Grandes') gets a smaller font until it fits beside its km, never cut
+function fitNames() {
+  if (!SEL.open) return;
+  const rg = document.createRange(), wide = b => { rg.selectNodeContents(b); return rg.getBoundingClientRect().width > b.getBoundingClientRect().width + 0.01; };   // (scrollWidth rounds; a tenth of a pixel over already shows "…")
+  document.querySelectorAll('#selGrid .sc-txt b').forEach(b => { b.style.fontSize = ''; let f = Math.round(parseFloat(getComputedStyle(b).fontSize));
+    while (wide(b) && f > 13) { f -= 1; b.style.fontSize = f + 'px'; } });
 }
 function closeSelector() {
   SEL.open = false; G.selOpen = false;
@@ -5661,7 +5675,11 @@ function renderSelector() {
     b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
     b.classList.toggle('locked', !!lockTo && bid !== lockTo); b.classList.toggle('live', bid === lockTo);
     b.classList.toggle('is-new', isNewCircuit(bid));
-    b.querySelector('.sc-rec').textContent = cv && cv.length ? 'Récord ' + fmt(cv[0].pb) + ' · ' + (cv[0].id === Net.uid ? myName() + ' (vos)' : displayName(cv[0].id, cv[0].nick)) : cv ? 'Sin récord todavía' : '';
+    // the record, big: the time, and under it who did it
+    const r = cv && cv[0], rec = b.querySelector('.sc-rec');
+    rec.classList.toggle('none', !r);
+    rec.children[0].textContent = r ? fmt(r.pb) : cv ? 'Sin récord todavía' : '';
+    rec.children[1].textContent = r ? (r.id === Net.uid ? myName() + ' (vos)' : displayName(r.id, r.nick)) : '';
   });
   // detail of the selected circuit
   $('sdMap').innerHTML = circuitSvg(id, 'sd-svg');
@@ -5677,7 +5695,7 @@ function renderSelector() {
   // call to action
   const go = $('sdGo'), note = $('sdNote'), full = onTrack >= MAX_RACERS;
   go.disabled = false;
-  if (lap && full) { go.textContent = 'Pista completa (10 de 10)'; go.disabled = true; note.textContent = 'Hay 10 pilotos corriendo. Entrá cuando se libere un lugar.'; }
+  if (lap && full) { go.textContent = `Pista completa (${MAX_RACERS} de ${MAX_RACERS})`; go.disabled = true; note.textContent = `Hay ${MAX_RACERS} pilotos corriendo. Entrá cuando se libere un lugar.`; }
   else if (lap) { go.textContent = 'Unirse a la sesión'; note.textContent = 'Quedan ' + fmtClock(s.endAt - serverNow()) + ' de sesión. Gana la vuelta más rápida.'; }
   else { go.textContent = 'Correr en ' + (c.place || c.name); note.textContent = 'Arrancan ' + SESSION_MIN + ' minutos para todos los que estén conectados.'; }
 }
@@ -5691,6 +5709,7 @@ async function selGo() {
   if (!G.nick) { nickAsk(true); $('selNick').focus(); return; }
   audio.init(); landscapeOn();   // now, while the tap still counts (full screen needs it)
   const lap = liveLapSession(), id = SEL.id;
+  if (lap && racersOnTrack() >= MAX_RACERS) { landscapeOff(); fullToast(); return; }   // (the button is off then; just in case)
   SEL.busy = true;
   try {
     // never onto the circuit before every car is ready: they load in the background since the selector opened
@@ -6172,9 +6191,9 @@ function renderLobbyStatus() {
   }
   const full = n >= MAX_RACERS && G.mode === 'lobby', wait = betweenSessions();
   $('goBtn').disabled = full || wait;
-  $('goBtn').textContent = full ? 'Pista completa (10 de 10)' : wait ? 'Arranca en ' + fmtClock(nextSessionIn()) : 'Salir a pista';
+  $('goBtn').textContent = full ? `Pista completa (${MAX_RACERS} de ${MAX_RACERS})` : wait ? 'Arranca en ' + fmtClock(nextSessionIn()) : 'Salir a pista';
   const note = $('lobbyNote'); let msg = '';
-  if (full) msg = 'Hay 10 pilotos corriendo. Mirá la carrera y entrá cuando se libere un lugar.';
+  if (full) msg = `Hay ${MAX_RACERS} pilotos corriendo. Mirá la carrera y entrá cuando se libere un lugar.`;
   else if (GP_LAB) msg = 'Versión de prueba de circuitos: se corre solo, sin ranking compartido. Los tiempos quedan en esta pantalla. Con la tecla K cambiás de auto.';
   else if (Net.dbError === 'config') msg = 'Falta conectar Firebase (archivo firebase-config.js). Mientras tanto el juego funciona solo para vos.';
   else if (Net.dbError === 'firebase') msg = 'No se pudo conectar con Firebase. Revisá firebase-config.js y las reglas de la base; mientras tanto jugás solo.';
@@ -6311,7 +6330,16 @@ function onTimes(changes) {
   // rivals' laps are not announced on screen (only the ranking updates)
   renderRank();
 }
-function onPeers() { checkColorClash(); renderLobbyStatus(); renderRank(); }
+function onPeers() { checkColorClash(); checkFull(); renderLobbyStatus(); renderRank(); }
+// at most MAX_RACERS on track: two entering at the same moment could make one too many; whoever came in last goes back out
+function checkFull() {
+  if (G.mode !== 'racing' && G.mode !== 'countdown' && G.mode !== 'waiting') return;
+  const others = otherRacers(); if (others.length < MAX_RACERS) return;
+  const me = (Net.uid || '') + '/' + TAB_ID, myJoin = G.joinAt || Infinity;
+  if (others.filter(p => joinOf(p) < myJoin || (joinOf(p) === myJoin && String(p.peer) < me)).length < MAX_RACERS) return;
+  toLobby(); fullToast();
+}
+function fullToast() { toast(`La pista está completa: ya hay ${MAX_RACERS} pilotos corriendo. Entrá cuando se libere un lugar.`, 5000); }
 
 // ---------- automatic car designs: four of them, at random, never repeated on track while one is free ----------
 function otherRacers() { return Net.peers.filter(p => !p.sameTab && onTrackPeer(p)); }
@@ -6372,7 +6400,7 @@ function checkColorClash() {
 async function enterRace() {
   audio.init(); landscapeOn();
   if (G.mode === 'lobby' && betweenSessions()) { renderLobbyStatus(); return; }   // wait for the next circuit
-  if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); renderLobbyStatus(); return; }
+  if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); fullToast(); renderLobbyStatus(); return; }
   $('goBtn').disabled = true; G.entering = true;
   const s = await ensureSession();
   {   // the car drawn when the selector opened (a new one every time I go out on a circuit, never the one I had before on purpose)
@@ -6381,6 +6409,7 @@ async function enterRace() {
     if (k !== G.carKind && carModelsReady(k)) await setMyCar(k);
   }
   if (mine.placeholder) { G.entering = false; $('goBtn').disabled = false; toLobby(); return; }   // no car could be loaded
+  if (racersOnTrack() >= MAX_RACERS) { G.entering = false; $('goBtn').disabled = false; if (G.mode === 'ended') toLobby(); fullToast(); renderLobbyStatus(); return; }   // filled up while the cars loaded
   G.entering = false;
   $('goBtn').disabled = false;
   if (!s || s.idle) { toLobby(); return; }
@@ -6391,7 +6420,7 @@ async function enterRace() {
   const myRow = Net.times.find(t => t.id === Net.uid && t.sid === s.id);   // back in the same session (e.g. after reloading)
   if (myRow) myRow.sec.forEach((v, k) => { if (v != null && (G.bestSec[k] == null || v < G.bestSec[k])) G.bestSec[k] = v; });
   if (!G.nick && !(Net.me && Net.me.name)) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
-  if (!G.joinAt) G.joinAt = Math.round(serverNow());
+  if (G.mode === 'lobby' || G.mode === 'ended' || !G.joinAt) G.joinAt = Math.round(serverNow());   // when I came onto the track (this time)
   G.colorIdx = pickColor();
   $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden');
   if (document.activeElement) document.activeElement.blur(); window.focus();
