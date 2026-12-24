@@ -629,7 +629,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=a7b5c3cd36', 'mustang_detalle.2.bin?v=a7b5c3cd36'], lo: ['mustang_liviano.1.bin?v=7e4a8c5e9c'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] } };</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181' };</script>
+<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=44ddcfc5a7'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181' };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -4638,9 +4638,13 @@ function carModelLoad(kind, onStep) {
   const serial = f => { const p = carQ.then(() => new Promise(r => setTimeout(r, 40))).then(f); carQ = p.catch(() => { }); return p; };
   const get = (id, lv) => carLoads[id + lv] || (carLoads[id + lv] = src(id, lv).then(join).then(buf => serial(() => parse(buf).then(m => {
     const M = CAR_MODELS[id] || (CAR_MODELS[id] = {}); M[lv] = m; if (lv === 'lo') M.shadow = shadowTex(m); }))).catch(e => { delete carLoads[id + lv]; throw e; }));
+  // the driver: one file with him seated in every car (a mesh per car, named after its id, already in the car frame),
+  // with a little light of his own: he sits in the shade, behind dark glass
+  const driver = CAR_SHARED.driver ? null : carLoads.driver || (carLoads.driver = join(window.CAR_GLB.driver).then(buf => serial(() => new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', g => {
+    const D = {}; g.scene.traverse(o => { if (o.isMesh) { const m = o.material; m.map.anisotropy = 8; m.emissiveMap = m.map; m.emissive.setScalar(0.3); D[o.name] = o; } }); CAR_SHARED.driver = D; res(); }, rej)))).catch(e => { delete carLoads.driver; console.error('driver', e); }));   // (without him the cars still go out)
   const K = CAR_KINDS[kind].id, step = p => onStep ? p.then(() => onStep()) : p;
   // my car first (its light model gives its shadow), then the rest
-  return Promise.all([get(K, 'lo'), get(K, 'hi'), ...CAR_KINDS.filter(k => k.id !== K).map(k => get(k.id, 'lo'))].map(step));
+  return Promise.all([driver, ...[get(K, 'lo'), get(K, 'hi'), ...CAR_KINDS.filter(k => k.id !== K).map(k => get(k.id, 'lo'))].map(step)]);
 }
 // everything carModelLoad(kind) brings is already there
 function carModelsReady(kind) { const M = CAR_MODELS[CAR_KINDS[kind].id]; return !!(M && M.hi) && CAR_KINDS.every(k => CAR_MODELS[k.id] && CAR_MODELS[k.id].lo); }
@@ -4781,13 +4785,14 @@ function litMat(m, S) {
   if (!m.emissiveMap) return S.brakeMat;
   return m.userData.lit || (m.userData.lit = new THREE.MeshBasicMaterial({ map: m.emissiveMap, color: 0xff7a68, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
 }
-// opts.kind: which car (index in CAR_KINDS); opts.lod: its light model (rivals, ghost)
+// opts.kind: which car (index in CAR_KINDS); opts.lod: its light model (rivals, ghost); opts.empty: nobody at the wheel (ghost)
 function buildCar(opts) {
   const K = CAR_KINDS[opts.kind], CM = CAR_MODELS[K.id], S = carShared(), M = opts.lod ? CM.lo : CM.hi, grp = new THREE.Group();
   // where its wheels touch the ground (half track, front and rear axle), for riding over the kerbs (kerbLift, main.js)
   grp.userData.wheelsAt = { tw: Math.abs(M.wheels.FL.c.x), zf: M.wheels.FL.c.z, zr: M.wheels.RL.c.z };
   const mesh = ({ g, m }) => { if (S.env && m.envMap !== S.env && 'envMap' in m) { m.envMap = S.env; m.envMapIntensity = 0.5; m.needsUpdate = true; } const o = new THREE.Mesh(g, m); if (m.transparent) o.userData.op0 = m.opacity; return o; };   // (op0: a rival's glass keeps its own see-through when it fades)
   for (const p of M.body) grp.add(mesh(p));
+  { const d = !opts.empty && S.driver && S.driver[K.id]; if (d) grp.add(mesh({ g: d.geometry, m: d.material })); }   // the driver, still, hands on the wheel
   const wheels = [], steerers = [];
   for (const k of ['FL', 'FR', 'RL', 'RR']) {
     const w = M.wheels[k], pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
@@ -5710,7 +5715,7 @@ function myGhostPath() {
 // engine, the far side) does not show through
 function ghostCar() {
   if (!GHOST.car) {
-    const car = buildCar({ kind: 0, lod: true }), mat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.3, transparent: true, depthWrite: false, opacity: GHOST_OP });
+    const car = buildCar({ kind: 0, lod: true, empty: true }), mat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.3, transparent: true, depthWrite: false, opacity: GHOST_OP });
     const shape = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 }), solid = [];
     car.group.traverse(o => { if (o.isMesh && o !== car.shadow && o.parent !== car.shadow && !car.lit.includes(o)) solid.push(o); });
     for (const o of solid) { o.material = mat; o.renderOrder = 5; const d = new THREE.Mesh(o.geometry, shape); d.renderOrder = 4.5; o.add(d); }
