@@ -1228,7 +1228,6 @@ CarSim.prototype.step = function (dt, inp, tr) {
   else if (this.gear > 1 && rpmIn(this.gear) < 6900 && rpmIn(this.gear - 1) < 11600) { this.gear--; this.shifted = -1; }
   const target_rpm = Math.max(PH.idle + (up && v < 6 ? 3200 * (1 - v / 6) : 0), Math.min(PH.redline + 200, rpmIn(this.gear)));
   this.rpm += (target_rpm - this.rpm) * Math.min(1, dt * (this.cutT > 0 ? 40 : 18));
-  if (this.locked && inp.up) this.rpm += (9500 - this.rpm) * Math.min(1, dt * 6); // revving on the grid
 };
 
 // ===================== Lap timing =====================
@@ -5073,7 +5072,7 @@ GameAudio.prototype.watchdog = function (expectSound) {
 GameAudio.prototype.update = function (car, active, dt, kerbWheels) {
   if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
   if (!isFinite(car.rpm) || !isFinite(car.vx) || !isFinite(car.vz)) return;
-  const thr = active ? (car.throttle || (car.locked && car._rev ? 1 : 0)) : 0;
+  const thr = active ? (car.locked ? car._rev || 0 : car.throttle) : 0;
   const srpm = soundRpm(car.rpm, Math.hypot(car.vx, car.vz)), r = Math.min(1, Math.max(0, (car.rpm - PH.idle) / (PH.redline - PH.idle)));
   const vol = active ? 0.55 + 0.2 * r : 0;
   if (this.engineReady === 'worklet') {
@@ -5112,16 +5111,18 @@ GameAudio.prototype.update = function (car, active, dt, kerbWheels) {
   this.onKerb = kerb;
   if (car.impact > 1.2) this.burst(0.18 + Math.min(0.3, car.impact * 0.02), 'lowpass', 360, Math.min(1, 0.2 + car.impact * 0.05), 0.8);
 };
-// list: [{dist, radial (m/s, + = moving away), pan (-1..1), rpm}], nearest first
+// a rival's backfire as it revs at the start: a dull bang, quieter with distance
+GameAudio.prototype.rivalPop = function (dist) { const g = 0.5 / (1 + Math.pow(dist / 14, 2)); if (g < 0.02) return; this.burst(0.09, 'lowpass', 420, g, 0.7); this.burst(0.07, 'lowpass', 380, g * 0.7, 0.7, 0.07 + Math.random() * 0.06); };
+// list: [{dist, radial (m/s, + = moving away), pan (-1..1), rpm, held (revving at the start: from idle), gas}], nearest first
 GameAudio.prototype.updateOthers = function (list) {
   if (!this.ctx) return; const t = this.ctx.currentTime;
   this.others.forEach((v, k) => {
     const o = list[k];
     if (!o) { v.g.gain.setTargetAtTime(0, t, 0.15); return; }
     const dop = 343 / (343 + Math.max(-120, Math.min(120, o.radial)));
-    v.o.frequency.setTargetAtTime(soundRpm(o.rpm, 20) / 120 * dop, t, 0.03);
-    v.lp.frequency.setTargetAtTime(600 + 2400 / (1 + o.dist / 15), t, 0.1);
-    v.g.gain.setTargetAtTime(0.38 / (1 + Math.pow(o.dist / 14, 2)), t, 0.08);
+    v.o.frequency.setTargetAtTime(soundRpm(o.rpm, o.held ? 0 : 20) / 120 * dop, t, 0.03);
+    v.lp.frequency.setTargetAtTime(600 + (o.held && o.gas ? 4200 : 2400) / (1 + o.dist / 15), t, 0.06);
+    v.g.gain.setTargetAtTime((o.held && !o.gas ? 0.2 : 0.38) / (1 + Math.pow(o.dist / 14, 2)), t, 0.06);
     v.p.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, o.pan)), t, 0.08);
   });
 };
@@ -5307,7 +5308,7 @@ function buildPeers(val) {
       const key = uid + '/' + tab, sig = JSON.stringify(p.s) + p.r + p.n + p.c;
       const prev = cache[key];
       const updatedAt = prev && prev.sig === sig ? prev.updatedAt : now;
-      const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? Array.from({ length: 13 }, (_, i) => p.s[i]) : null);
+      const sArr = Array.isArray(p.s) ? p.s : (p.s && typeof p.s === 'object' ? Array.from({ length: 14 }, (_, i) => p.s[i]) : null);
       const presence = { n: cleanNick(p.n), c: p.c | 0, r: p.r | 0, s: sArr, t: typeof p.t === 'number' ? p.t : 0 };
       cache[key] = { sig, updatedAt }; seen[key] = 1;
       out.push({ peer: key, by: uid, isMe: uid === Net.uid, sameTab: uid === Net.uid && tab === TAB_ID, kind: 'viewer', guest: false, presence, updatedAt });
@@ -6338,7 +6339,7 @@ function restartRun(first) {
 }
 // ---------- the opening shot ----------
 // on coming onto a circuit (and into every new session) the camera goes once round the car, low and close, and ends behind it,
-// where it stays to drive; only then the start lights come on. It is never skipped; meanwhile the car gets no input and the
+// where it stays to drive; only then the start lights come on. It is never skipped; meanwhile the car only takes the throttle, to rev (revEngine), and the
 // HUD gives way to two black bands and the car's name (#cine)
 const SHOT_MS = 7000;
 function startShot() {
@@ -6488,10 +6489,11 @@ function banner(text, ms) { const b = $('banner'); b.textContent = text; b.class
 // ---------- remote cars ----------
 // my position as it goes out (presence): x, z, heading, speed, steering, time I joined, direction of travel + 100 (0 when
 // stopped; the car slides, so it is not the heading; this place held the old vote code), two unused zeros (the race mode's,
-// kept so the next ones do not move), send time (server clock), half of my round trip to Firebase, my car, 1 while braking
+// kept so the next ones do not move), send time (server clock), half of my round trip to Firebase, my car, 1 while braking,
+// the revs while the car is held at the start (revEngine; negative off the throttle; 0 once it drives)
 function myPosArray() {
   const r2 = v => Math.round(v * 100) / 100, mv = Math.hypot(sim.vx, sim.vz) > 1;
-  return [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, mv ? Math.round(Math.atan2(sim.vx, sim.vz) * 1000) / 1000 + 100 : 0, 0, 0, Math.round(serverNow()), Math.round(Net.half || 0), G.carKind, mine.lightsOn ? 1 : 0];
+  return [r2(sim.x), r2(sim.z), Math.round(sim.h * 1000) / 1000, Math.round(sim.vl * 10) / 10, r2(sim.steer), G.joinAt || 0, mv ? Math.round(Math.atan2(sim.vx, sim.vz) * 1000) / 1000 + 100 : 0, 0, 0, Math.round(serverNow()), Math.round(Net.half || 0), G.carKind, mine.lightsOn ? 1 : 0, sim.locked && G.revs ? Math.round(G.revs) * (sim._rev > 0.02 ? 1 : -1) : 0];
 }
 // a rival's position now, from its last message. Age of the message: its age when it arrived (age0, see updateRemote:
 // the sender's one-way time to the server plus mine from it, each half of a measured round trip, corrected by how
@@ -6585,6 +6587,10 @@ function updateRemote(dt) {
       rc.z = P[i0 * 2 + 1] + (P[i1 * 2 + 1] - P[i0 * 2 + 1]) * u + (N[i0 * 2 + 1] + (N[i1 * 2 + 1] - N[i0 * 2 + 1]) * u) * rc.dS; }
     rc.y = poseOnTrack(rc.car.group, rc.x, rc.z, rc.h, { i: nrr.i, s: nrr.s, d: rc.dS }, 0, 0); rc.v = s[3];
     updateCarLights(rc.car, s[12] === 1);
+    // held at the start: its revs, for its engine's sound below; letting go from high up spits a flame, as in revEngine
+    const revs = typeof s[13] === 'number' ? s[13] : 0;
+    if (rc.revs > PH.idle + (PH.redline - PH.idle) * 0.6 && revs < 0) { rc.car.backfire(); audio.rivalPop(camera.position.distanceTo(rc.car.group.position)); }
+    rc.revs = revs; rc.car.updateFire(dt);
     rc.spin += s[3] * dt / 0.35; rc.car.wheels.forEach(w => w.rotation.x = rc.spin);
     rc.car.steerers.forEach(w => w.rotation.y = -s[4] * 0.35);
     // ghost when close to camera or overlapping my car
@@ -6604,7 +6610,7 @@ function updateRemote(dt) {
       const v = Math.abs(rc.v || 0); let g = 1; while (g < PH.gearTop.length && v > PH.gearTop[g - 1] * 0.97) g++;
       const rpm = Math.max(PH.idle, Math.min(PH.redline, PH.redline * v / PH.gearTop[g - 1]));
       const pan = (dx * (-fz / fl) + dz * (fx / fl)) / (d || 1);
-      near.push({ dist: d, radial, pan, rpm });
+      near.push(rc.revs ? { dist: d, radial, pan, rpm: Math.max(PH.idle, Math.min(PH.redline, Math.abs(rc.revs))), held: true, gas: rc.revs > 0 } : { dist: d, radial, pan, rpm });
     }
     near.sort((a, b) => a.dist - b.dist);
   }
@@ -6681,6 +6687,18 @@ function drawMinimap() {
   if (mine.group.visible) dot(G.rx, G.rz, colorCss(G.colorIdx), 5, true);
 }
 
+// ---------- revving the engine while the car is held (the opening shot and the start lights) ----------
+// out of gear the revs climb fast with the throttle (from idle to the top in about half a second) and fall a little slower; flat out
+// they bounce on the limiter, which cuts the spark for an instant; letting go from high up spits a flame. Only sound and show:
+// the car does not move and it starts the same whatever the revs
+function revEngine(dt, thr) {
+  const top = PH.redline, span = top - PH.idle, was = G.revs || PH.idle; let r = was;
+  if (thr > 0.02) { const to = PH.idle + span * Math.min(1.12, thr * 1.12); r += (to - r) * Math.min(1, dt * (to > r ? 5.2 : 3.4)); }
+  else r += (PH.idle - r) * Math.min(1, dt * 3.1);
+  if (r >= top) { r = top - 900; if (audio.engineReady === 'worklet') audio.eng.port.postMessage({ cut: 0.035 }); }
+  if (sim._rev > 0.5 && thr < 0.1 && was > PH.idle + span * 0.7) mine.backfire();
+  G.revs = sim.rpm = r; sim._rev = thr;
+}
 // ---------- placing a car on the (possibly banked) track surface ----------
 const _up = new THREE.Vector3(0, 1, 0), _n = new THREE.Vector3(), _qT = new THREE.Quaternion(), _qY = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _eu = new THREE.Euler();
 function nearestAny(x, z, hint) {
@@ -6759,8 +6777,9 @@ function frame(dt, now) {
   const racing = G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting';
   if (racing || G.mode === 'ended') {
     G.acc += dt;
-    const inp = (G.mode === 'ended' || shotLeft() > 0 || G.focusLost || G.exitAsk || turnAsk()) ? { up: 0, down: 0, left: 0, right: 0 } : input();
-    sim._rev = inp.up; G.inp = inp;
+    const off = { up: 0, down: 0, left: 0, right: 0 };   // (during the opening shot, only the throttle: to rev the engine)
+    const inp = (G.mode === 'ended' || G.focusLost || G.exitAsk || turnAsk()) ? off : shotLeft() > 0 ? Object.assign(off, { up: input().up }) : input();
+    G.inp = inp;
     let maxImpact = 0, shifted = 0, bang = 0;
     while (G.acc >= STEP) {
       const sPrev = sim.s; sim.step(STEP, inp, track);
@@ -6773,6 +6792,7 @@ function frame(dt, now) {
       G.t += STEP; G.acc -= STEP;
     }
     sim.impact = maxImpact; sim.shifted = shifted;
+    if (sim.locked && G.mode !== 'ended') revEngine(dt, Math.min(1, +inp.up || 0)); else { sim._rev = 0; G.revs = 0; }
     if (bang && G.mode === 'racing') { mine.backfire(); if (audio.engineReady === 'worklet') audio.eng.port.postMessage({ pop: 5 }); }
     if (maxImpact > 2) G.shakeKick = Math.min(1, maxImpact * 0.06);
     audio.update(sim, G.mode !== 'ended', dt, mine.group.userData.kerbWheels); G.carSound = true;
