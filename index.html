@@ -5069,7 +5069,8 @@ GameAudio.prototype.watchdog = function (expectSound) {
   if (expectSound && this.engineReady && Math.sqrt(e / this.anBuf.length) < 1e-6) this.silent++; else this.silent = 0;
   if (this.silent >= 4) this.rebuild();
 };
-GameAudio.prototype.update = function (car, active, dt) {
+// kerbWheels: how many of my car's wheels are on a kerb (main.js, kerbLift)
+GameAudio.prototype.update = function (car, active, dt, kerbWheels) {
   if (!this.ctx) return; const ctx = this.ctx, t = ctx.currentTime;
   if (!isFinite(car.rpm) || !isFinite(car.vx) || !isFinite(car.vz)) return;
   const thr = active ? (car.throttle || (car.locked && car._rev ? 1 : 0)) : 0;
@@ -5099,11 +5100,14 @@ GameAudio.prototype.update = function (car, active, dt) {
     const n = 1 + Math.floor(Math.random() * 3);
     for (let k = 0; k < n; k++) this.burst(0.012 + Math.random() * 0.02, 'highpass', 2500 + Math.random() * 4500, Math.min(0.45, 0.08 + sp * 0.005) * (0.4 + Math.random() * 0.6), 0.7, Math.random() * 0.03);
     this.nextPebble = now + Math.max(12, 70 - sp * 1.2) * (0.5 + Math.random()); } }
-  const kerb = active && car.surface === 1 && sp > 5;
+  // the kerb sounds from the first wheel that touches it (the car's grip still goes by its middle: core.js, surface); it holds for a
+  // moment after the last one leaves, so that skimming its edge does not chop the sound
+  if (active && kerbWheels > 0 && sp > 5) this.kerbUntil = t + 0.07;
+  const kerb = active && sp > 5 && t < (this.kerbUntil || 0);
   const kf = Math.max(12, Math.min(110, sp / 0.75));                     // ridges about every 75 cm
   this.kerbOsc.frequency.setTargetAtTime(kf, t, 0.03); this.kerbSub.frequency.setTargetAtTime(kf / 2, t, 0.03); this.kerbAM.frequency.setTargetAtTime(kf, t, 0.03);
   this.kerbG.gain.setTargetAtTime(kerb ? 1.0 * Math.min(1, sp / 20) : 0, t, kerb ? 0.015 : 0.04);
-  this.kerbPan.pan.setTargetAtTime(Math.max(-0.7, Math.min(0.7, (car.d || 0) / 9)), t, 0.05);
+  this.kerbPan.pan.setTargetAtTime(Math.max(-0.7, Math.min(0.7, (car.d || 0) / 7.2)), t, 0.05);
   if (kerb && !this.onKerb) this.burst(0.14, 'lowpass', 140, 0.95, 0.9);      // thud when the car climbs on
   this.onKerb = kerb;
   if (car.impact > 1.2) this.burst(0.18 + Math.min(0.3, car.impact * 0.02), 'lowpass', 360, Math.min(1, 0.2 + car.impact * 0.05), 0.8);
@@ -6710,11 +6714,12 @@ function kerbLift(h, nr, wa, roll, pitch) {
   const at = (a, b) => y + a * Math.sin(R) - b * Math.sin(P);   // a wheel's height once leaned (small angles)
   const low = Math.max(fl - at(tw, zf), fr - at(-tw, zf), rl - at(tw, zr), rr - at(-tw, zr));
   if (low > 0) y += low;
-  return { y, roll: R, pitch: P };
+  return { y, roll: R, pitch: P, wheels: (fl > 0) + (fr > 0) + (rl > 0) + (rr > 0) };
 }
 function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
   const H = track.heightAtS; let y = H(nr.s, nr.d) + 0.02;   // the asphalt is drawn 2 cm above the base height
   const kb = kerbLift(h, nr, obj.userData.wheelsAt, roll, pitch); y += kb.y; roll = kb.roll; pitch = kb.pitch;
+  obj.userData.kerbWheels = kb.wheels;   // how many wheels are on a kerb (its sound: audio.update)
   // surface gradient: along the track (where the banking starts or ends the outside rises or falls)
   // and across it (the bank itself); the car's up axis follows the resulting normal
   const gs = (H(nr.s + 0.6, nr.d) - H(nr.s - 0.6, nr.d)) / 1.2, gd = (H(nr.s, nr.d + 0.6) - H(nr.s, nr.d - 0.6)) / 1.2;
@@ -6770,7 +6775,7 @@ function frame(dt, now) {
     sim.impact = maxImpact; sim.shifted = shifted;
     if (bang && G.mode === 'racing') { mine.backfire(); if (audio.engineReady === 'worklet') audio.eng.port.postMessage({ pop: 5 }); }
     if (maxImpact > 2) G.shakeKick = Math.min(1, maxImpact * 0.06);
-    audio.update(sim, G.mode !== 'ended', dt); G.carSound = true;
+    audio.update(sim, G.mode !== 'ended', dt, mine.group.userData.kerbWheels); G.carSound = true;
     if (timer.back > 25 && G.mode === 'racing') banner('Sentido contrario', 400);
   } else if (G.carSound) {   // off the track (back to the menu): the car's sounds go quiet at once (engine, wind, tyres, kerbs)
     G.carSound = false; audio.prevThr = 0; audio.update(sim, false, dt);
