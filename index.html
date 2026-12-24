@@ -192,7 +192,7 @@ body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset
 .hbtn.vol { cursor: default; }
 .hbtn.vol input { width: 96px; accent-color: var(--red); cursor: pointer; }
 .hbtn kbd { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: var(--hud-ink); height: 20px; min-width: 20px; font-size: 11px; }
-.toasts { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 70px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+.toasts { position: fixed; z-index: 50; top: calc(env(safe-area-inset-top, 0px) + 70px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { background: var(--hud); color: var(--hud-ink); border: 1px solid var(--hud-line); border-radius: 10px; padding: 7px 14px; font-size: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: tin .25s ease-out; }
 .toast b { font-weight: 700; }
 @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
@@ -376,6 +376,49 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .sc { transition: none; } .sel-dot { animation: none; } }
 
+/* ---------- car picker (after the circuit, before going out): one car on the stage, all of them below ---------- */
+.gar { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; gap: 14px; color: #f2f5fa; overflow: hidden;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) clamp(20px, 3vw, 48px) calc(env(safe-area-inset-bottom, 0px) + 22px);
+  background: radial-gradient(ellipse 60% 46% at 50% 44%, #31435f 0%, rgba(29, 42, 64, 0) 100%), linear-gradient(#0b111b 0%, #131d2d 58%, #080c14 100%); }
+.gar.hidden { display: none; }
+.gar-top { display: flex; align-items: center; gap: 22px; flex: none; }
+.gar-top h2 { margin: 0; font-size: clamp(30px, 2.8vw, 46px); line-height: 1; font-weight: 900; font-stretch: 70%; }
+.gar-top p { margin: 5px 0 0; font-size: clamp(15px, 1.2vw, 19px); line-height: 1.2; font-weight: 600; color: #ffd21a; }
+.gar-back { flex: none; height: 44px; padding: 0 18px 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.gar-back:hover { background: rgba(255, 255, 255, .12); }
+.gar-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.gar-stage::before { content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 1150px); height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 178, 220, .30), rgba(150, 178, 220, 0)); }
+.gar-word { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: min(25vw, 46vh); line-height: .8; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .045); pointer-events: none; user-select: none; }
+#garImg { position: relative; max-width: min(100%, 1180px); max-height: 100%; width: 100%; height: 100%; object-fit: contain; animation: garIn .38s cubic-bezier(.2, .8, .3, 1); }
+@keyframes garIn { from { opacity: 0; transform: translateX(46px); } }
+.gar-name { position: absolute; left: 0; bottom: 4px; display: grid; gap: 2px; text-shadow: 0 2px 14px rgba(8, 12, 20, .8); }
+.gar-name small { font-size: clamp(16px, 1.3vw, 21px); font-weight: 700; color: rgba(242, 245, 250, .66); }
+.gar-name b { max-width: 9em; font-size: clamp(34px, 3.7vw, 62px); line-height: .92; font-weight: 900; font-stretch: 68%; }
+.gar-cta { position: absolute; right: 0; bottom: 4px; width: clamp(240px, 21vw, 330px); display: grid; gap: 9px; }
+.gar-cta .go { height: 62px; font-size: 25px; }
+.gar-cta p { margin: 0; text-wrap: balance; font-size: 14px; line-height: 1.35; text-align: center; color: rgba(242, 245, 250, .72); }
+.gar-list { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.gc { position: relative; display: grid; gap: 2px; min-width: 0; padding: 8px 14px 12px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .045); color: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.gc:hover { background: rgba(255, 255, 255, .09); transform: translateY(-2px); }
+.gc.on { background: rgba(255, 255, 255, .12); border-color: #d7262e; box-shadow: inset 0 0 0 1px #d7262e; }
+.gc img { width: 100%; height: clamp(74px, 13vh, 132px); object-fit: contain; }
+.gc-txt { display: grid; min-width: 0; }
+.gc-txt small { font-size: 13px; line-height: 1.2; font-weight: 600; color: rgba(242, 245, 250, .6); }
+.gc-txt b { font-size: clamp(16px, 1.35vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-tag { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 4px 9px; border-radius: 7px; background: #38e27a; color: #062312; font-size: 12.5px; line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-tag:empty { display: none; }
+.gc.taken { cursor: not-allowed; transform: none; background: rgba(255, 255, 255, .02); }
+.gc.taken img { filter: grayscale(1) brightness(.62); opacity: .5; } .gc.taken .gc-txt { opacity: .4; }
+.gc.taken .gc-tag { background: #3a4354; color: #dfe5ee; }
+.gar button:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+@media (max-width: 820px), (max-height: 520px) {
+  .gar { gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  .gar-list { grid-auto-columns: minmax(132px, 1fr); overflow-x: auto; padding: 3px; } .gc { padding: 6px 10px 8px; } .gc img { height: 58px; }
+  .gar-cta { width: 210px; } .gar-cta .go { height: 50px; font-size: 20px; } .gar-cta p { font-size: 12.5px; }
+}
+@media (max-width: 820px) and (orientation: portrait) { .gar-stage { flex-direction: column; } #garImg { flex: 1 1 auto; min-height: 0; height: auto; } .gar-name, .gar-cta { position: static; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { #garImg { animation: none; } .gc { transition: none; } }
+
 /* ---------- touch HUD (body.touchui, set when the main pointer is coarse) ----------
    steering buttons in the bottom-left corner, brake / throttle in the bottom-right one, nothing on top of them;
    compact tower (top 5 and you); small gauge under the right column, lap times between the buttons (phones play in
@@ -467,6 +510,16 @@ body.touchui .intro-skip { display: none; }
   </div>
   <footer class="sel-keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span><span><kbd>Z</kbd> fantasma</span><span><kbd>Esc</kbd> volver acá</span></footer>
 </section>
+<!-- car picker (garage.js): after choosing the circuit, before going out -->
+<section class="gar hidden" id="gar" aria-labelledby="garTtl">
+  <header class="gar-top"><button type="button" class="gar-back" id="garBack">‹ Circuitos</button><div><h2 id="garTtl">Elegí tu auto</h2><p id="garWhere"></p></div></header>
+  <div class="gar-stage"><span class="gar-word" id="garWord" aria-hidden="true"></span><img id="garImg" alt="" draggable="false">
+    <div class="gar-name" aria-live="polite"><small id="garBrand"></small><b id="garModel"></b></div>
+    <div class="gar-cta"><button type="button" class="go" id="garGo">Salir a pista</button><p id="garNote"></p></div>
+  </div>
+  <div class="gar-list" id="garList" role="radiogroup" aria-label="Autos"></div>
+</section>
+<div class="toasts" id="toasts"></div>
 <div class="layer" id="layer">
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
@@ -546,7 +599,6 @@ body.touchui .intro-skip { display: none; }
     </div>
   </div>
 
-  <div class="toasts" id="toasts"></div>
   <div class="focus-hint hidden" id="focusHint" role="button" tabindex="0">Hacé clic acá para seguir manejando</div>
   <div class="turn" id="turnAsk" role="alert"><i class="turn-ph" aria-hidden="true"></i><b>Girá el celular</b><p>El juego se maneja en horizontal. Si la pantalla no gira, desactivá el bloqueo de rotación del celular.</p></div>
   <div class="ask hidden" id="exitAsk" role="dialog" aria-modal="true" aria-labelledby="exitAskTtl" aria-describedby="exitAskTxt">
@@ -577,7 +629,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=a7b5c3cd36', 'mustang_detalle.2.bin?v=a7b5c3cd36'], lo: ['mustang_liviano.1.bin?v=7e4a8c5e9c'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] } };</script>
+<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=a7b5c3cd36', 'mustang_detalle.2.bin?v=a7b5c3cd36'], lo: ['mustang_liviano.1.bin?v=7e4a8c5e9c'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] } };</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181' };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -4560,6 +4612,8 @@ const CAR_KINDS = [
   { id: 'po', name: 'Porsche 911 GT3 RS', exhausts: [[-0.08, 0.245, -2.33], [0.08, 0.245, -2.33]] },
   { id: 'mu', name: 'Ford Mustang GTD', exhausts: [[-0.36, 0.28, -2.5], [0.36, 0.28, -2.5]] },
   { id: 'bm', name: 'BMW M4 G82 ADRO', exhausts: [[-0.39, 0.273, -2.62], [-0.27, 0.273, -2.62], [0.27, 0.273, -2.62], [0.39, 0.273, -2.62]] },
+  { id: 'au', name: 'Audi R8 LMS', exhausts: [[-0.514, 0.261, -2.16], [0.514, 0.261, -2.16]] },
+  { id: 'pa', name: 'Pagani Huayra R Evo Roadster', exhausts: [[-0.04, 0.515, -2.77], [0.04, 0.515, -2.77], [-0.04, 0.595, -2.76], [0.04, 0.595, -2.76]] },
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
@@ -4722,6 +4776,12 @@ function carShared() {
   S.poolGeo = new THREE.PlaneGeometry(2.6, 2.4); S.poolGeo.rotateX(-Math.PI / 2);
   S.ready = true; return S;
 }
+// the lit lamps of a model: plain red or, if the lamp carries a picture of itself lit (its emissive map, dark in the model: the
+// Audi's rings), that picture in red
+function litMat(m, S) {
+  if (!m.emissiveMap) return S.brakeMat;
+  return m.userData.lit || (m.userData.lit = new THREE.MeshBasicMaterial({ map: m.emissiveMap, color: 0xff7a68, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+}
 // opts.kind: which car (index in CAR_KINDS); opts.lod: its light model (rivals, ghost)
 function buildCar(opts) {
   const K = CAR_KINDS[opts.kind], CM = CAR_MODELS[K.id], S = carShared(), M = opts.lod ? CM.lo : CM.hi, grp = new THREE.Group();
@@ -4765,7 +4825,7 @@ function buildCar(opts) {
   // brake lights (updateCarLights): the model's own tail lamps, drawn again lit, with a glow over each stretch of them and
   // their red on the ground behind the car
   const lit = [];
-  for (const p of M.body) if (p.m.name === 'brake_light') { const o = new THREE.Mesh(p.g, S.brakeMat); o.renderOrder = 6; grp.add(o); lit.push(o); }
+  for (const p of M.body) if (p.m.name === 'brake_light') { const o = new THREE.Mesh(p.g, litMat(p.m, S)); o.renderOrder = 6; grp.add(o); lit.push(o); }
   for (const l of M.lamps) { const gl = new THREE.Sprite(S.glowMat); gl.position.set(l.x, l.y, l.z - 0.05); gl.scale.set(0.46, 0.24, 1); gl.renderOrder = 7; grp.add(gl); lit.push(gl); }
   { const o = new THREE.Mesh(S.poolGeo, S.poolMat); o.position.set(0, 0.03, M.tail - 0.75); o.renderOrder = 4; grp.add(o); lit.push(o); }
   for (const o of lit) o.visible = false;
@@ -5284,7 +5344,7 @@ function histSec(k) { const v = Net.best['s' + k]; return v && typeof v.t === 'n
 function sendPresence(p) {
   if (!Net.online || !Net.presRef) return;
   const { set, remove, serverTimestamp } = Net.fb;
-  if (!p.r) { remove(Net.presRef).catch(() => { }); return; }
+  if (!p.s) { remove(Net.presRef).catch(() => { }); return; }
   // round trip of each position write (sent → server confirms): half of it is how long my messages take to get
   // to the server and the server's to get to me; a rolling low median shrugs off the odd slow one
   const t0 = performance.now();
@@ -5292,7 +5352,7 @@ function sendPresence(p) {
     const rtt = performance.now() - t0; if (!(rtt > 5 && rtt < 2000)) return;
     const a = Net.rtts || (Net.rtts = []); a.push(rtt); if (a.length > 21) a.shift();
     const o = a.slice().sort((x, y) => x - y); Net.half = o[Math.floor(o.length * 0.35)] / 2;
-  }).catch(() => { });   // r: 1 on track
+  }).catch(() => { });   // r: 1 on track, 0 with a car claimed (main.js, claimCar)
 }
 
 // ===================== Circuit selector (start screen of the normal mode) =====================
@@ -5368,12 +5428,14 @@ function buildSelector() {
 }
 
 function openSelector() {
-  drawNextCar();   // the car for the next time out, loading in the background while choosing
+  drawNextCar();   // my car, loading in the background while choosing
   if (GP_LAB) { $('lobby').classList.remove('hidden'); return; }
   landscapeOff(); buildSelector();
   SEL.open = true; G.selOpen = true; SEL.sig = '';
   if (!SEL.id || !CIRCUITS[SEL.id]) SEL.id = CIRCUITS[store.get('gp-sel')] ? store.get('gp-sel') : CIRCUIT_ID;
   $('selNick').value = G.nick || '';
+  if (GAR.open) closeGarage();
+  setTimeout(() => { for (const id in window.CAR_IMG) new Image().src = window.CAR_IMG[id]; }, 1500);   // the picker's pictures, ahead of time
   $('lobby').classList.add('hidden'); $('sel').classList.remove('hidden'); document.body.classList.add('in-sel');
   for (const id of displayList()) selFetchTop(id);
   renderSelector(); fitNames();
@@ -5386,11 +5448,12 @@ function fitNames() {
     while (wide(b) && f > 13) { f -= 1; b.style.fontSize = f + 'px'; } });
 }
 function closeSelector() {
-  SEL.open = false; G.selOpen = false;
+  SEL.open = false; G.selOpen = false; closeGarage();
   $('sel').classList.add('hidden'); document.body.classList.remove('in-sel');
 }
 
 function renderSelector() {
+  if (GAR.open) renderGarage();
   if (Net.online) for (const cid of displayList()) selFetchTop(cid);   // once connected, and again every minute
   const lap = liveLapSession(), s = Net.session;
   const lockTo = lap ? s.circuit : null;
@@ -5437,18 +5500,22 @@ function renderSelector() {
 
 // the notice under the name field ("Ingresá tu nombre…") and its red outline
 function nickAsk(on) { $('selNickErr').classList.toggle('hidden', !on); $('selNick').classList.toggle('bad', on); }
-// the button: join the session on track, or start one on the selected circuit
-async function selGo() {
+// the button: on to choosing the car (garage.js), whose own button goes on with selEnter
+function selGo() {
   if (SEL.busy) return;
   // the name is what stays in the records: nobody goes out without one (the field keeps the one used before)
   if (!G.nick) { nickAsk(true); $('selNick').focus(); return; }
+  openGarage();
+}
+// join the session on track, or start one on the selected circuit
+async function selEnter() {
   audio.init(); landscapeOn();   // now, while the tap still counts (full screen needs it)
   const lap = liveLapSession(), id = SEL.id;
   if (lap && racersOnTrack() >= MAX_RACERS) { landscapeOff(); fullToast(); return; }   // (the button is off then; just in case)
-  SEL.busy = true;
+  SEL.busy = true; claimCar(true);
   try {
     // never onto the circuit before every car is ready: they load in the background since the selector opened
-    { const k = carToGo(); if (!await waitCars(k, lap ? Net.session.circuit : id)) { landscapeOff(); return; } if (k !== G.carKind) await setMyCar(k); }
+    { const k = G.nextKind; if (!await waitCars(k, lap ? Net.session.circuit : id)) { landscapeOff(); return; } if (k !== G.carKind) await setMyCar(k); }
     if (lap) {   // join the session on track
       if (Net.session.circuit !== CIRCUIT_ID) { await new Promise(r => switchCircuit(Net.session.circuit, true, r)); }
       else { loaderShow(CIRCUIT_ID, 'Entrando a la sesión'); setTimeout(() => loaderHide(), 50); }
@@ -5462,7 +5529,7 @@ async function selGo() {
     await aerialIntro(6);   // a few seconds over the circuit before getting in the car
     await enterRace();
     if (G.mode === 'lobby') openSelector();   // could not enter (no session after all): back to choosing
-  } finally { SEL.busy = false; }
+  } finally { SEL.busy = false; claimCar(false); if (G.mode === 'lobby') sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); }
 }
 
 // ---------- aerial intro: entering a circuit from the selector, the camera circles over it for a few seconds first ----------
@@ -5481,6 +5548,69 @@ function aerialIntro(sec) {
     }, 60);
     addEventListener('keydown', key, true); el.addEventListener('pointerdown', finish);
   });
+}
+
+// ===================== Car picker: between choosing a circuit and going out on track =====================
+// A big picture of the car being looked at and, under it, all of them. The ones already on track (or just taken by somebody
+// about to go out: claimCar) are grey and cannot be picked, unless every car is taken: then any of them can (carFree, main.js).
+// The pictures are assets/<car>.webp (window.CAR_IMG, build.py), taken in a studio from the game's own models.
+const GAR = { built: false, open: false, k: 0, sig: '' };
+const carBrand = k => CAR_KINDS[k].name.split(' ')[0], carModel = k => CAR_KINDS[k].name.split(' ').slice(1).join(' ');
+
+function buildGarage() {
+  if (GAR.built) return; GAR.built = true;
+  CAR_KINDS.forEach((c, k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gc'; b.setAttribute('role', 'radio');
+    b.innerHTML = '<img alt="" draggable="false"><span class="gc-txt"><small></small><b></b></span><span class="gc-tag"></span>';
+    b.querySelector('img').src = window.CAR_IMG[c.id]; b.querySelector('small').textContent = carBrand(k); b.querySelector('b').textContent = carModel(k);
+    b.addEventListener('click', () => garageLook(k)); b.addEventListener('dblclick', () => garageGo());
+    $('garList').appendChild(b);
+  });
+  $('garBack').addEventListener('click', closeGarage);
+  $('garGo').addEventListener('click', () => { $('garGo').blur(); garageGo(); });
+  addEventListener('keydown', e => {
+    if (!GAR.open || SEL.busy) return;
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) { let k = GAR.k; do k = (k + step + CAR_KINDS.length) % CAR_KINDS.length; while (!carFree(k)); garageLook(k); }
+    else if (e.key === 'Escape') closeGarage();
+    else if (e.key === 'Enter' && !e.repeat && document.activeElement !== $('garBack')) garageGo();
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+}
+// the car to show first: the last one used, if it is free
+function openGarage() {
+  buildGarage(); GAR.open = true; GAR.sig = '';
+  $('gar').classList.remove('hidden'); $('sel').inert = true;
+  const last = CAR_KINDS.findIndex(c => c.id === store.get('gp-car'));
+  garageLook(last >= 0 && carFree(last) ? last : CAR_KINDS.findIndex((c, k) => carFree(k)));
+}
+function closeGarage() { GAR.open = false; $('gar').classList.add('hidden'); $('sel').inert = false; }
+// look at a car: its picture on the stage; if it stays there, its model starts loading, so going out does not wait for it
+function garageLook(k) {
+  if (!carFree(k) || SEL.busy) return;
+  GAR.k = k; renderGarage(); clearTimeout(GAR.loadT);
+  GAR.loadT = setTimeout(() => { if (GAR.open) carModelLoad(k).catch(e => console.error('car model', e)); }, 500);
+}
+function renderGarage() {
+  const used = carsInUse(), lap = liveLapSession(), s = Net.session, full = lap && racersOnTrack() >= MAX_RACERS;
+  if (!carFree(GAR.k) && !SEL.busy) { const w = used[GAR.k]; toast(`<b>${esc(w)}</b> salió con el ${esc(CAR_KINDS[GAR.k].name)}. Elegí otro.`, 4000); GAR.k = CAR_KINDS.findIndex((c, k) => carFree(k)); }
+  const circ = CIRCUITS[lap ? s.circuit : SEL.id], where = 'Corrés en ' + (circ.place || circ.name) + (lap ? ' · sesión en curso, quedan ' + fmtClock(s.endAt - serverNow()) : '');
+  const sig = [GAR.k, used.join('|'), where, full, SEL.busy].join('/'); if (sig === GAR.sig) return; GAR.sig = sig;
+  const k = GAR.k, img = $('garImg'), src = window.CAR_IMG[CAR_KINDS[k].id];
+  $('garWhere').textContent = where;
+  if (img.getAttribute('src') !== src) { img.src = src; img.alt = CAR_KINDS[k].name; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
+  $('garWord').textContent = $('garBrand').textContent = carBrand(k); $('garModel').textContent = carModel(k);
+  [...$('garList').children].forEach((b, i) => { const free = carFree(i);
+    b.classList.toggle('on', i === k); b.setAttribute('aria-checked', String(i === k)); b.classList.toggle('taken', !free); b.disabled = !free;
+    b.querySelector('.gc-tag').textContent = used[i] ? 'En pista · ' + used[i] : ''; });
+  $('garNote').textContent = full ? `Hay ${MAX_RACERS} pilotos corriendo. Entrá cuando se libere un lugar.` : used.every(Boolean) ? 'Todos los autos están en pista: podés repetir cualquiera.' : 'Todos los autos andan igual: elegí el que más te guste.';
+  $('garGo').disabled = full; $('garGo').textContent = full ? 'Pista completa' : 'Salir a pista';
+}
+function garageGo() {
+  if (SEL.busy || !carFree(GAR.k)) { renderGarage(); return; }
+  G.nextKind = GAR.k; store.set('gp-car', CAR_KINDS[GAR.k].id); clearTimeout(GAR.loadT);
+  selEnter();
 }
 
 // ===================== Game =====================
@@ -5829,7 +5959,7 @@ function setupInput() {
     if (dirOf(e) && !typing) { e.preventDefault(); G.keys[dirOf(e)] = 1; }
     if (typing) { if (e.key === 'Enter' && G.mode === 'lobby') enterRace(); return; }
     if ((e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
-    if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) { if (SEL.open) selGo(); else enterRace(); }
+    if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) { if (!SEL.open) enterRace(); else if (!GAR.open) selGo(); }
     if (e.key === 'Escape' && !e.repeat && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) askExit();
     if ((e.key === 'z' || e.key === 'Z') && !e.repeat) toggleGhost();
     if (GP_LAB && (e.key === 'k' || e.key === 'K') && !e.repeat) setMyCar((G.carKind + 1) % CAR_KINDS.length);   // the lab: try every car
@@ -6066,7 +6196,7 @@ function onTimes(changes) {
   // rivals' laps are not announced on screen (only the ranking updates)
   renderRank();
 }
-function onPeers() { checkColorClash(); checkFull(); renderLobbyStatus(); renderRank(); }
+function onPeers() { checkColorClash(); checkCarClash(); checkFull(); renderLobbyStatus(); renderRank(); }
 // at most MAX_RACERS on track: two entering at the same moment could make one too many; whoever came in last goes back out
 function checkFull() {
   if (G.mode !== 'racing' && G.mode !== 'countdown' && G.mode !== 'waiting') return;
@@ -6077,21 +6207,46 @@ function checkFull() {
 }
 function fullToast() { toast(`La pista está completa: ya hay ${MAX_RACERS} pilotos corriendo. Entrá cuando se libere un lugar.`, 5000); }
 
-// ---------- automatic car designs: four of them, at random, never repeated on track while one is free ----------
+// ---------- the cars: never repeated on track while one is free ----------
 function otherRacers() { return Net.peers.filter(p => !p.sameTab && onTrackPeer(p)); }
 // join time travels as a 6th number in the position array (no change to the database rules needed)
 function joinOf(p) { const s = p.presence && p.presence.s; return Array.isArray(s) && typeof s[5] === 'number' ? s[5] : Infinity; }
 function colorOf(p) { return Math.abs(p.presence.c | 0) % CAR_COLORS.length; }
 // which car a racer has (index in CAR_KINDS): the 12th number of their position array (an older version sends none: the first one)
 function carOf(p) { const s = p.presence && p.presence.s, k = Array.isArray(s) ? s[11] : 0; return Number.isInteger(k) && k >= 0 && k < CAR_KINDS.length ? k : 0; }
-function carCounts() { const n = CAR_KINDS.map(() => 0); for (const p of otherRacers()) n[carOf(p)]++; return n; }
-// a car the fewest racers on track have, at random (two cars and three racers: one repeats)
-function pickCar() { const n = carCounts(), min = Math.min(...n); return pickAny(n.map((v, k) => v === min ? k : -1).filter(k => k >= 0)); }
-// the car for my next time out: one the fewest racers on track have, drawn whenever the selector opens; its models (and the
-// light ones of every car) load in the background meanwhile
-function drawNextCar() { G.nextKind = pickCar(); carModelLoad(G.nextKind).catch(e => console.error('car model', e)); }
-// the car to go out with: the one drawn, unless it is no longer among the least used on track (somebody went out with it)
-function carToGo() { const n = carCounts(), k = G.nextKind; return k != null && n[k] === Math.min(...n) ? k : (G.nextKind = pickCar()); }
+// who has each car, by kind (null: nobody): the racers on track and the ones about to go out with it (claimCar; if both of us
+// claimed the same one, whoever did it first keeps it)
+function carsInUse() {
+  const used = CAR_KINDS.map(() => null), me = (Net.uid || '') + '/' + TAB_ID;
+  for (const p of Net.peers) {
+    if (p.sameTab) continue;
+    if (!onTrackPeer(p)) { const at = joinOf(p); if (!(at > 0 && at < Infinity) || (G.claimAt && (at > G.claimAt || (at === G.claimAt && String(p.peer) > me)))) continue; }
+    used[carOf(p)] = displayName(p.by, p.presence.n) || 'Otro piloto';
+  }
+  return used;
+}
+// a car can be picked while nobody has it, or when they are all taken
+function carFree(k) { const u = carsInUse(); return !u[k] || u.every(Boolean); }
+// my next car, chosen in the picker (garage.js): its model and the light ones of every car load in the background. In the lab,
+// which has no picker, and before the first choice: the last one used or any free one
+function drawNextCar() { if (G.nextKind == null) { const k = CAR_KINDS.findIndex(c => c.id === store.get('gp-car')); G.nextKind = k >= 0 && carFree(k) ? k : pickCar(); } carModelLoad(G.nextKind).catch(e => console.error('car model', e)); }
+function pickCar() { return pickAny(CAR_KINDS.map((c, k) => k).filter(carFree)); }
+// the car to go out with: mine, unless somebody has it by now: then another one that is free, with a notice
+function carToGo() {
+  const k = G.nextKind; if (k != null && carFree(k)) return k;
+  G.nextKind = pickCar();
+  if (k != null) toast(`<b>${esc(carsInUse()[k])}</b> se te adelantó con el ${esc(CAR_KINDS[k].name)}: salís con el <b>${esc(CAR_KINDS[G.nextKind].name)}</b>.`, 5000);
+  return G.nextKind;
+}
+// from choosing a car until being on track with it, the others see it as taken: a presence that is not on track (r: 0) with only
+// the time it was claimed and the car. It is repeated, since an old presence stops counting (net_fb.js, buildPeers)
+function claimCar(on) {
+  clearInterval(G.claimT); if (!on) { G.claimAt = 0; return; }
+  G.claimAt = Math.round(serverNow());
+  const tell = () => sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: [0, 0, 0, 0, 0, G.claimAt, 0, 0, 0, 0, 0, G.nextKind] });
+  tell(); G.claimT = setInterval(tell, 5000); G.claimTell = tell;
+}
+function checkCarClash() { if (!G.claimAt || G.mode !== 'lobby') return; const k = G.nextKind; if (carToGo() !== k) G.claimTell(); }
 // going out only with every car ready: if they are still loading, the loading screen (on circuit id) until they are, with how
 // many are ready. False if they could not be loaded (back to the selector with a notice)
 async function waitCars(k, id) {
@@ -6139,8 +6294,8 @@ async function enterRace() {
   if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); fullToast(); renderLobbyStatus(); return; }
   $('goBtn').disabled = true; G.entering = true;
   const s = await ensureSession();
-  {   // the car drawn when the selector opened (a new one every time I go out on a circuit, never the one I had before on purpose)
-    const k = carToGo(); G.nextKind = null;
+  {   // the car chosen in the picker
+    const k = carToGo();
     if (!carModelsReady(k)) { const ok = await waitCars(k, CIRCUIT_ID); if (ok) loaderHide(); }
     if (k !== G.carKind && carModelsReady(k)) await setMyCar(k);
   }
