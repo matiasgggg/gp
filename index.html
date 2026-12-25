@@ -512,7 +512,7 @@ body.touchui .intro-skip { display: none; }
       </div>
     </aside>
   </div>
-  <footer class="sel-keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span><span><kbd>Z</kbd> fantasma</span><span><kbd>Esc</kbd> volver acá</span></footer>
+  <footer class="sel-keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Espacio</kbd> freno de mano</span><span><kbd>Enter</kbd> reiniciar la vuelta</span><span><kbd>Z</kbd> fantasma</span><span><kbd>Esc</kbd> volver acá</span></footer>
 </section>
 <!-- car picker (garage.js): after choosing the circuit, before going out -->
 <section class="gar hidden" id="gar" aria-labelledby="garTtl">
@@ -556,7 +556,7 @@ body.touchui .intro-skip { display: none; }
       <button class="go" id="goBtn">Salir a pista</button>
     </div>
     <p class="note hidden" id="lobbyNote"></p>
-    <div class="keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Enter</kbd> reiniciar la vuelta</span></div>
+    <div class="keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Espacio</kbd> freno de mano</span><span><kbd>Enter</kbd> reiniciar la vuelta</span></div>
   </section>
 
   <!-- the opening shot round the car (startShot, main.js) -->
@@ -647,20 +647,21 @@ const GP_LAB = false, GP_LAB_START = '';
 //   line:  fastest line, precomputed offline (tools/optimizar_trazada.js): one lateral offset (m) every L/len.
 //          Regenerate it whenever segs or banks change.
 //   banks: banked corners (peralte), corner = index in segs ({ seg, deg })
-//   sLine: start/finish line distance from the start of segs; spawnBack: grid slot distance before the end of the loop
-//   spawnAt: grid slot distance from the start (overrides spawnBack)
-//   grandstand: false = no grandstand on the main straight
+//   sLine: start/finish line distance from the start of segs
 //   pits: a pit lane on the right of the main straight (it must be flat): { open: where its entry leaves the track, wall: [s0, s1] the
 //     pit wall between track and lane, garages: [s0, s1] the pit building, close: where the exit has joined the track, n: boxes }.
+//     Distances from the start of segs; they may be negative (the end of the loop runs on into the main straight). pitLane(open, n) gives
+//     the usual one, n boxes of 13 m, some 190 m + 13 per box in all.
 //     The cars start from their boxes (track.pit, core.js) instead of from the grid slot: all from the second one, counting from the entry
 //   elev:  raised stretches [{ at, h, flat, ramp }]: height h (m) for ±flat m around `at`, smooth ramps of `ramp` m
-//   stand: [s0, s1] stretch of the first straight where the grandstand and pits go (default [25, 330])
 //   lake:  { cx, cz, rx, rz, rot, shore, boats } water clipped `shore` m from the track centre
-//   The first straight must run at least ~340 m (grandstand and pits sit on it) and the first corners must turn
+//   The first straight must run at least ~340 m (the pits sit on it) and the first corners must turn
 //   the loop clockwise (net right), so the pits end up on the infield.
+// (the pit wall is a whole number of 4.2 m sponsor boards long)
+const pitLane = (open, n = 12) => { const w0 = open + 43, g0 = w0 + 23, w1 = w0 + 4.2 * Math.round((13 * n + 79.2) / 4.2); return { open, wall: [w0, w1], garages: [g0, g0 + 13 * n], close: w1 + 65.8, n }; };
 const CIRCUITS = {
   rosario: {
-    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 7, flatVersion: 6, sLine: 150, spawnBack: 42,
+    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 7, flatVersion: 6, sLine: 150, pits: pitLane(20),
     // paisaje (2026-12-05): ver CONTEXTO 5.12
     waters: [{"pts":[[853.2,-2600],[862.5,-2560],[872.7,-2520],[881.1,-2480],[886.2,-2440],[887.4,-2400],[885.2,-2360],[881.4,-2320],[878.1,-2280],[877.0,-2240],[878.7,-2200],[882.8,-2160],[887.5,-2120],[890.8,-2080],[890.9,-2040],[886.8,-2000],[878.9,-1960],[868.8,-1920],[858.8,-1880],[851.2,-1840],[847.6,-1800],[848.1,-1760],[851.9,-1720],[857.1,-1680],[861.4,-1640],[863.4,-1600],[862.5,-1560],[859.5,-1520],[856.1,-1480],[854.3,-1440],[855.7,-1400],[861.1,-1360],[869.7,-1320],[879.7,-1280],[888.8,-1240],[894.8,-1200],[896.4,-1160],[893.8,-1120],[888.1,-1080],[881.5,-1040],[876.2,-1000],[873.4,-960],[873.7,-920],[876.0,-880],[878.5,-840],[879.3,-800],[876.9,-760],[870.9,-720],[862.4,-680],[853.2,-640],[845.6,-600],[841.8,-560],[842.5,-520],[847.4,-480],[854.9,-440],[862.7,-400],[868.8,-360],[871.9,-320],[871.9,-280],[869.8,-240],[867.7,-200],[867.3,-160],[870.0,-120],[875.9,-80],[883.7,-40],[891.5,0],[897.0,40],[898.5,80],[895.4,120],[888.4,160],[879.4,200],[870.7,240],[864.4,280],[861.5,320],[861.9,360],[864.3,400],[866.6,440],[867.1,480],[864.7,520],[859.5,560],[852.8,600],[846.7,640],[843.4,680],[844.3,720],[849.7,760],[858.3,800],[868.3,840],[877.2,880],[883.1,920],[885.1,960],[883.8,1000],[880.5,1040],[877.5,1080],[876.4,1120],[878.1,1160],[882.3,1200],[887.6,1240],[891.9,1280],[893.1,1320],[890.1,1360],[883.0,1400],[873.3,1440],[863.1,1480],[854.7,1520],[850.0,1560],[849.4,1600],[852.3,1640],[856.8,1680],[860.9,1720],[862.9,1760],[862.0,1800],[858.8,1840],[854.8,1880],[852.2,1920],[852.8,1960],[857.3,2000],[865.4,2040],[875.4,2080],[885.1,2120],[892.2,2160],[895.2,2200],[893.8,2240],[889.1,2280],[883.1,2320],[877.9,2360],[875.1,2400],[875.2,2440],[877.6,2480],[880.5,2520],[881.8,2560],[880.1,2600],[1558.8,2600],[1558.0,2560],[1553.3,2520],[1546.8,2480],[1540.9,2440],[1537.8,2400],[1538.4,2360],[1542.1,2320],[1546.8,2280],[1550.1,2240],[1549.6,2200],[1544.0,2160],[1533.5,2120],[1520.2,2080],[1506.6,2040],[1495.7,2000],[1489.5,1960],[1488.4,1920],[1491.5,1880],[1496.5,1840],[1500.9,1800],[1502.7,1760],[1501.4,1720],[1497.7,1680],[1493.8,1640],[1492.1,1600],[1494.9,1560],[1503.0,1520],[1515.7,1480],[1530.8,1440],[1545.4,1400],[1556.9,1360],[1563.5,1320],[1565.0,1280],[1562.8,1240],[1559.3,1200],[1557.1,1160],[1557.8,1120],[1562.0,1080],[1568.4,1040],[1574.8,1000],[1578.8,960],[1578.4,920],[1573.1,880],[1563.8,840],[1553.0,800],[1543.5,760],[1537.9,720],[1537.3,680],[1541.6,640],[1548.9,600],[1556.7,560],[1562.4,520],[1564.4,480],[1562.6,440],[1558.2,400],[1553.6,360],[1551.1,320],[1552.5,280],[1557.8,240],[1565.9,200],[1574.2,160],[1579.9,120],[1580.8,80],[1576.1,40],[1566.3,0],[1553.8,-40],[1541.2,-80],[1531.2,-120],[1525.0,-160],[1522.8,-200],[1522.9,-240],[1523.0,-280],[1520.8,-320],[1515.1,-360],[1505.9,-400],[1494.8,-440],[1484.4,-480],[1477.5,-520],[1475.9,-560],[1480.3,-600],[1489.4,-640],[1500.9,-680],[1511.9,-720],[1520.0,-760],[1524.1,-800],[1524.5,-840],[1523.1,-880],[1522.1,-920],[1523.9,-960],[1529.6,-1000],[1538.6,-1040],[1549.3,-1080],[1559.0,-1120],[1565.1,-1160],[1566.1,-1200],[1561.8,-1240],[1553.7,-1280],[1544.4,-1320],[1536.8,-1360],[1533.1,-1400],[1534.0,-1440],[1538.9,-1480],[1545.5,-1520],[1551.5,-1560],[1554.6,-1600],[1554.1,-1640],[1550.3,-1680],[1545.4,-1720],[1541.8,-1760],[1541.9,-1800],[1546.9,-1840],[1556.3,-1880],[1568.4,-1920],[1580.3,-1960],[1589.2,-2000],[1593.3,-2040],[1591.9,-2080],[1586.4,-2120],[1578.8,-2160],[1571.9,-2200],[1567.5,-2240],[1566.5,-2280],[1567.9,-2320],[1569.8,-2360],[1569.6,-2400],[1565.3,-2440],[1556.1,-2480],[1542.7,-2520],[1527.4,-2560],[1513.0,-2600]],"holes":[[[1291.3,-254.9],[1290.2,-171.7],[1279.4,-93.6],[1261.0,-36.8],[1240.9,-2.5],[1223.0,24.3],[1206.9,58.0],[1189.9,96.2],[1170.9,122.1],[1151.8,122.2],[1134.7,98.1],[1119.8,60.9],[1106.0,16.4],[1094.7,-39.6],[1089.3,-110.6],[1092.3,-189.9],[1101.5,-264.4],[1111.5,-329.1],[1118.6,-392.9],[1124.3,-466.4],[1133.5,-546.0],[1149.1,-612.1],[1169.4,-646.9],[1190.1,-650.2],[1208.9,-637.0],[1226.1,-620.4],[1242.4,-599.6],[1256.8,-565.0],[1267.1,-513.7],[1273.6,-453.4],[1279.2,-392.3],[1285.8,-328.7]],[[1345.2,814.9],[1352.1,889.7],[1347.4,957.7],[1333.5,1002.7],[1318.1,1030.2],[1305.4,1059.2],[1293.4,1095.2],[1278.1,1121.5],[1259.8,1121.8],[1241.1,1098.6],[1223.2,1064.4],[1205.9,1021.3],[1191.6,963.1],[1184.7,892.7],[1185.5,824.5],[1188.3,765.8],[1187.9,706.5],[1186.2,636.8],[1190.4,567.9],[1203.7,523.8],[1222.8,513.4],[1242.1,522.6],[1260.2,535.7],[1278.0,554.9],[1294.6,590.2],[1308.3,640.4],[1319.9,694.6],[1332.4,750.1]],[[1304.3,-1642.5],[1298.2,-1567.0],[1280.6,-1505.4],[1259.3,-1472.0],[1241.0,-1447.6],[1223.4,-1414.7],[1203.9,-1389.5],[1185.6,-1394.5],[1171.3,-1424.2],[1159.5,-1464.4],[1151.7,-1518.3],[1153.7,-1587.9],[1165.0,-1656.5],[1177.1,-1714.4],[1185.9,-1776.2],[1197.5,-1847.7],[1216.3,-1902.7],[1237.5,-1918.1],[1255.8,-1906.9],[1271.8,-1890.6],[1285.9,-1865.3],[1294.7,-1820.4],[1298.3,-1764.9],[1301.7,-1708.3]]],"color":8352855,"rough":0.35,"shore":{"color":13218954,"w":7}}],
     islandTrees: {"boxes":[[1100,-700,1300,150],[1180,500,1350,1120],[1160,-1950,1310,-1400],[1600,-1400,2150,1400]],"n":265},
@@ -677,7 +678,7 @@ const CIRCUITS = {
     // Ocho (v4) de los dibujos del usuario: recta principal larga que pasa bajo el puente, meta pasando el puente,
     // chicana tipo Monza, una sola curva grande y rápida de 180°, S suave, diagonal sobre el puente, lazo de arriba,
     // bajada, curva a la derecha, recta en diagonal y la horquilla muy cerrada como última curva. Lago chico abajo a la izquierda.
-    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 24, sLine: 262, spawnAt: 6, spawnBack: 42,
+    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 24, sLine: 262, pits: pitLane(-66, 10),
     // todo pintado de celeste hasta los carteles (como Abu Dabi), con escapes muy amplios (ver gravel)
     paint: true,
     // paisaje (2026-12-05): ver CONTEXTO 5.12
@@ -686,7 +687,6 @@ const CIRCUITS = {
     chalets: 12,
     cuckoo: {"x":10,"z":222,"rot":3.1416},
     segs: [["S",420],["R",80,16],["S",4],["L",80,16],["S",40],["R",180,95],["S",50],["R",40,85],["S",25],["L",40,85],["S",35],["R",90,62],["S",338.757],["L",180,72],["S",100],["R",65,60],["S",146.284],["L",155,10.5],["S",90]],
-    stand: [263,370],   // (más corta desde 2026-12-12: no se mete en el escape de la chicana)
     elev: [{"at":1234.2,"h":6.5,"flat":14,"ramp":130}],
     lake: [{"cx":45,"cz":84,"rx":150,"rz":92,"rot":-0.08,"shore":14,"boats":3}],
     gravel: [[412,444,26],[508,806,24],[1470,1696,24],[1796,1864,22],[2005,2043,26]],   // escapes: chicana, las dos curvas grandes, la derecha de bajada y la horquilla final
@@ -697,7 +697,7 @@ const CIRCUITS = {
     // Junto al canal Beagle: recta principal de 440 m, curva 1 y 2 rápidas hacia el puerto, recta que baja y entra al mar
     // por un muelle (unos 190 m sobre el agua, los dos carriles a 30 m), horquilla en la punta del muelle, vuelta por el otro carril,
     // izquierda de 90° en la costa, costanera con una chicana rápida y "La Bahía": curva de 180° con tres vértices pegada al mar.
-    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 70, sLine: 150, spawnBack: 42, stand: [20, 330],
+    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 70, sLine: 150, pits: pitLane(20),
     snow: true, mountains: 260,
     hills: [[0, 0], [1000, 0]],   // pista plana; activa el terreno (lo necesita el mar)
     // mar: nivel del agua y contorno (polígono cerrado, del lado del mar); el muelle es la pista entre pier.s0 y pier.s1
@@ -713,7 +713,7 @@ const CIRCUITS = {
     // Quebrada colorada: recta principal de 420 m, curva 1 a la derecha, "La Garganta" (eses rápidas entre paredes de roca roja,
     // con el río al costado), curva 5, "La serpentina" (Cuesta del Obispo: tres horquillas seguidas, der.-izq.-der., que suben
     // ~12 m con pendiente suave), recta del fondo, curva doble rápida con un arco de piedra natural encima y recta a la última curva.
-    name: 'Gran Premio de Salta', place: 'Salta', corners: 13, version: 80, sLine: 150, spawnBack: 42, stand: [20, 330],
+    name: 'Gran Premio de Salta', place: 'Salta', corners: 13, version: 80, sLine: 150, pits: pitLane(20),
     desert: true, terrainSmooth: true, mountains: 300,
     hills: [[0, 0], [990, 0], [1500, 12], [1700, 12], [2120, 0]],
     gravel: [[420, 520, 10], [845, 930, 10], [2135, 2220, 10]],
@@ -727,10 +727,8 @@ const CIRCUITS = {
     // "El Óvalo": un óvalo peraltado (20°) como el del viejo Rafaela 500, con una zona mixta en el infield: recta principal de 450 m,
     // curvón 1 (der. 180°, r 115, peralte 20°), recta de atrás, se mete al infield con una derecha (r 28), lengua con horquilla
     // izquierda (180°, r 15) y vuelta, derecha (r 28), chicana rápida (r 32) y curvón final peraltado (der. 180°, r 115).
-    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 90, sLine: 150, spawnAt: 40, stand: [20, 330],
+    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 90, sLine: 150, pits: pitLane(20),
     pampa: true, mountains: 8,   // llanura de la pampa gringa: campos sembrados en parcelas, cortinas de álamos, horizonte plano
-    // además de la principal (frente a los boxes), una tribuna de cemento sin techo, sobre un terraplén, afuera del primer curvón peraltado
-    standsOpen: true, stands: [[470, 792, -1]],
     // plantas de silos [x, z, silos, giro, radio, alto]: una grande afuera del curvón 1, otra detrás de la recta de atrás y varias lejos
     silos: [[770, 160, 5, 1.5708, 6, 17], [-430, 345, 4, 0, 5.5, 16], [1180, -430, 4, 0.35, 5, 15], [-820, -260, 3, 1.2, 5, 14], [260, 840, 5, 0, 5.5, 16], [960, 690, 3, 0.8, 4.5, 13]],
     segs: [["S",450],["R",180,115],["S",150],["R",90,28],["S",80],["L",180,15],["S",102.687],["R",90,28],["S",60],["R",40,32],["S",12],["L",40,32],["S",163.669],["R",180,115],["S",60]],
@@ -741,11 +739,9 @@ const CIRCUITS = {
     // Estilo Monza, callejero nocturno: recta principal de 450 m, chicana (Rettifilo, suavizada: r 30), curva grande rápida, segunda chicana (Roggia, r 32),
     // dos curvas a la derecha (Lesmo; la segunda abierta, r 80), recta con un quiebre, zigzag rápido de cinco curvas (Ascari alargada),
     // recta paralela a la principal y curva final larga de 180° que se abre hacia la recta (Parabólica).
-    name: 'Gran Premio de Mar del Plata', place: 'Mar del Plata', corners: 15, version: 32, sLine: 150, spawnBack: 42,
+    name: 'Gran Premio de Mar del Plata', place: 'Mar del Plata', corners: 15, version: 32, sLine: 150, pits: pitLane(20),
     theme: 'night', wall: 7.8,   // callejero nocturno: ciudad alrededor, alambrado y viga de luces; muros pegados a la pista
     kerbR: 230,                  // pianos en toda curva de radio menor a 230 m (así cubren toda la Parabólica)
-    // tribunas extra [desde, hasta, lado] (metros desde el inicio de segs; lado -1 = afuera del circuito, 1 = adentro)
-    stands: [[345, 446, -1], [615, 785, -1], [860, 938, -1], [1064, 1124, -1], [1240, 1324, -1], [1702, 1792, -1], [1852, 1962, 1], [1997, 2160, 1], [2000, 2190, -1]],
     casino: { s: 1024, side: -1 },   // casino a la salida de la segunda chicana, afuera del circuito
     searchlights: [[100, -1, 44], [135, -1, 46], [170, -1, 44], [205, -1, 46], [115, 1, 48], [190, 1, 48]],   // reflectores al cielo cerca de la meta [s, lado, distancia]
     chevrons: [[2175, 2645, -1]],   // franja de chevrones amarillos y negros en todo el lado izquierdo del curvón final
@@ -762,12 +758,12 @@ const CIRCUITS = {
     // Potrero de los Funes (San Luis): una vuelta entera alrededor de un lago entre sierras. La recta principal va por arriba del
     // paredón del dique (afuera, el muro baja al valle); curva 2, "del Embalse", larguísima y rapidísima siguiendo la costa; eses por
     // la costa de enfrente, horquilla en la punta del lago y vuelta al dique. La pista sube unos metros del lado de enfrente.
-    name: 'Gran Premio de San Luis', place: 'San Luis', corners: 10, version: 140, sLine: 150, spawnAt: 40, stand: [20, 330],
+    name: 'Gran Premio de San Luis', place: 'San Luis', corners: 10, version: 140, sLine: 150, pits: pitLane(-60),
     mountains: 170, sierras: { at: 300, peak: 140, dir: 1.5708 }, boulders: 53, terrainSmooth: true, dry: [1.12, 0.96, 0.72],   // sierras de San Luis, pastizal de otoño
     hills: [[0, 0], [330, 0], [520, 5], [700, 9], [900, 11], [1100, 8], [1250, 12], [1450, 14], [1600, 10], [1800, 7], [1950, 3], [2120, 0]],   // fuera del dique la pista va por la ladera, hasta 14 m arriba del lago
     // el lago en el medio del circuito (lejos de la recta principal para que entren los boxes), con veleros
     sea: { level: -1.6, rocks: 0.25, color: 0x24526e, shaped: true, coast: [[1,75],[6,75],[12,75],[18,75],[24,75],[30,75],[36,75],[42,75],[48,75],[54,75],[60,75],[66,75],[72,75],[78,75],[84,75],[90,75],[96,75],[102,75],[108,75],[114,75],[120,75],[126,75],[132,75],[138,75],[144,75],[150,75],[156,75],[162,75],[168,75],[174,75],[180,75],[186,75],[192,75],[198,75],[204,75],[210,75],[216,75],[222,75],[228,75],[234,75],[240,75],[246,75],[252,75],[258,74.7],[264,74.3],[270,73.5],[275.9,72.6],[281.9,71.5],[287.9,70.2],[293.9,68.7],[299,67],[301.7,65.3],[302.8,63.4],[303.8,61.6],[305.1,59.8],[306.9,58.2],[308.9,56.7],[311.4,55.6],[315.3,55.6],[320.8,56.8],[326.9,58.5],[333,60.3],[339.1,62.2],[345.2,64.1],[351.3,66],[357.3,68],[363.2,70.1],[369,72.3],[374.8,74.7],[380.4,77.1],[386,79.7],[391.5,82.4],[396.8,85.4],[402,88.5],[407,91.8],[411.8,95.2],[416.4,98.6],[420.5,101.8],[424.3,105.1],[428,108.6],[431.5,112.1],[434.9,115.9],[438.2,119.7],[441.3,123.7],[444.2,127.8],[446.9,132],[449.5,136.3],[451.9,140.7],[454.2,145.2],[456.2,149.8],[458.1,154.5],[459.8,159.3],[461.3,164.1],[462.6,169],[463.7,173.9],[464.6,178.8],[465.3,183.8],[465.8,188.8],[466.1,193.9],[466.2,198.9],[466.1,203.9],[465.8,209],[465.3,214],[464.6,219],[463.7,223.9],[462.6,228.9],[461.3,233.7],[459.8,238.5],[458.1,243.3],[456.1,248.1],[453.9,253.3],[451.6,258.8],[449.2,264.3],[446.8,269.8],[444.4,275.3],[442,280.8],[439.6,286.3],[437.2,291.8],[434.8,297.3],[432.4,302.8],[430,308.3],[427.6,313.8],[425.2,319.3],[422.8,324.8],[420.4,330.3],[418.1,335.8],[415.9,340.8],[413.9,344.8],[412,348.1],[409.9,350.9],[407.4,353.6],[404.8,356],[401.8,358.1],[398.8,359.9],[395.5,361.4],[391.9,362.6],[387.4,363.8],[381.9,365],[376,366.3],[370.1,367.6],[364.3,368.9],[358.4,370.2],[352.6,371.5],[346.7,372.8],[340.8,374.1],[335,375.4],[329.1,376.7],[323.3,378],[317.4,379.3],[311.6,380.6],[305.7,381.9],[299.9,383.2],[294,384.5],[288.1,385.8],[282.3,387.1],[276.4,388.4],[270.5,389.7],[265.1,391],[260.9,391.7],[258,392],[255.2,391.8],[252.4,391.2],[249.8,390.3],[247.3,389.1],[244.8,387.4],[241.5,384.6],[237.2,380.8],[232.7,376.7],[228.3,372.7],[223.8,368.6],[219.4,364.6],[214.9,360.6],[210.4,356.6],[206,352.6],[201.5,348.6],[197.1,344.6],[192.6,340.5],[188,336.4],[182.3,331.7],[175.1,326.7],[166.7,322.3],[157.6,319.3],[148.2,317.6],[138.6,317.4],[129.1,318.6],[119.9,321.2],[111.4,324.9],[104.4,329],[98.9,332.7],[94,336.1],[89,339.5],[84.1,343],[79.2,346.4],[74.2,349.8],[69.3,353.2],[64.4,356.6],[59.4,360],[54.5,363.5],[49.6,366.9],[44.7,370.3],[39.7,373.7],[34.8,377.1],[29.9,380.5],[24.9,383.9],[20,387.4],[15.6,390.4],[12.3,392.5],[10,393.6],[7.7,394.2],[5.2,394.5],[1.9,394.4],[-3,393.9],[-8.9,393.2],[-14.8,392.5],[-20.8,391.9],[-26.8,391.2],[-32.7,390.5],[-38.7,389.9],[-44.6,389.2],[-50.6,388.6],[-56.6,387.9],[-62.5,387.2],[-68.5,386.6],[-74.5,385.9],[-80.4,385.2],[-86.4,384.6],[-92.3,383.9],[-98.3,383.3],[-104.3,382.6],[-110.2,381.9],[-116.2,381.3],[-122.1,380.6],[-128.1,379.9],[-134.1,379.3],[-140,378.6],[-146,378],[-152,377.3],[-157.9,376.6],[-163.9,376],[-169.8,375.3],[-175.8,374.6],[-181.8,374],[-187.7,373.3],[-193.7,372.7],[-199.7,372],[-205.6,371.3],[-211.6,370.7],[-217.5,370],[-223.5,369.3],[-229.5,368.7],[-235.4,368],[-241.4,367.4],[-247.4,366.7],[-253.3,366],[-259.3,365.4],[-265.2,364.7],[-271.2,364],[-277.2,363.4],[-283.1,362.7],[-289.1,362.1],[-295.1,361.4],[-301,360.7],[-307,360.1],[-312.9,359.4],[-318.8,358.8],[-323.3,358.3],[-325.1,358.1],[-325,358.3],[-324.6,358.7],[-324.4,358.8],[-324.7,357.1],[-325.4,352.7],[-326.4,346.9],[-327.4,341],[-328.4,335.1],[-329.5,329.2],[-330.5,323.3],[-331.5,317.4],[-332.5,311.5],[-333.6,305.6],[-334.6,299.7],[-335.6,293.8],[-336.7,287.8],[-337.7,281.9],[-338.7,276],[-339.7,270.1],[-340.8,264.2],[-341.8,258.3],[-342.8,252.4],[-343.9,246.5],[-344.9,240.6],[-345.9,234.7],[-346.9,228.7],[-348,222.8],[-349,216.9],[-350,211],[-351,205.1],[-352.1,199.2],[-353.1,193.3],[-354.1,187.4],[-355.2,181.5],[-356.2,175.6],[-357.2,169.9],[-357.8,165.3],[-358,162.2],[-357.6,159.5],[-356.8,156.9],[-355.4,154.5],[-353.4,152.5],[-350.5,150.2],[-346.5,147.1],[-341.7,143.4],[-336.7,139.8],[-331.6,136.2],[-326.4,132.7],[-321.1,129.3],[-315.7,125.9],[-310.2,122.6],[-304.7,119.4],[-299.2,116.1],[-293.7,112.9],[-288.1,109.8],[-282.5,106.6],[-277,103.4],[-271.4,100.1],[-265.9,96.8],[-261,94.2],[-257.9,93.6],[-256.5,94.9],[-255.9,96.7],[-255.6,98.5],[-255.4,100.2],[-253.8,101.2],[-249.7,101.1],[-244,100.2],[-238,99],[-232.2,97.7],[-226.4,96.1],[-220.7,94.3],[-215,92.4],[-209.3,90.5],[-203.6,88.6],[-197.9,86.7],[-192.2,84.8],[-186.5,82.9],[-180.8,81],[-175.1,79.1],[-169.4,77.2],[-164.2,75.5],[-161.9,74.7],[-162.5,74.7],[-163.7,75],[-162.4,75],[-157.9,75],[-152,75],[-146,75],[-140,75],[-134,75],[-128,75],[-122,75],[-116,75],[-110,75],[-104,75],[-98,75],[-92,75],[-86,75],[-80,75],[-74,75],[-68,75],[-62,75],[-56,75],[-50,75],[-44,75],[-38,75],[-32,75],[-26,75],[-20,75],[-14,75],[-8,75],[-3,75]] },
-    // paredón del dique afuera de la recta principal: pasando la tribuna, el muro de hormigón baja 24 m al valle (aliviadero en el medio)
+    // paredón del dique afuera de la recta principal: detrás del muro de la pista, el muro de hormigón baja 24 m al valle (aliviadero en el medio)
     dam: { x0: -150, x1: 290, z0: -38, z1: -58, drop: 24 },
     sailboats: 9, lakeHotel: { x: 585, z: 215, rot: -1.5708 },
     segs: [["S",301.67],["R",36.87,70],["S",108.14],["R",76.629,150],["S",101.72],["R",53.973,60],["S",130.65],["R",54.516,45],["S",79.71],["L",76.682,40],["S",111.51],["R",41.035,40],["S",330.73],["R",73.794,22],["S",196.355],["R",49.155,45],["S",104.18],["R",32.276,60],["S",99.39],["R",18.435,60],["S",165.26]],
@@ -777,14 +773,14 @@ const CIRCUITS = {
     // "El Puerto" (Ingeniero White): callejero de día en el puerto. Recta principal por el muelle con un carguero amarrado, curvas en
     // ángulo recto entre paredes de contenedores, una vuelta por la punta de un muelle (agua a los tres lados), la recta de vuelta por
     // debajo de una grúa portacontenedores, y el oeste con los elevadores de granos y el castillo de ladrillo de la vieja usina.
-    name: 'Gran Premio de Bahía Blanca', place: 'Bahía Blanca', corners: 12, version: 150, sLine: 150, spawnAt: 40, stand: [20, 330], wall: 8,
+    name: 'Gran Premio de Bahía Blanca', place: 'Bahía Blanca', corners: 12, version: 150, sLine: 150, pits: pitLane(-40), wall: 8,
     port: {   // playa de contenedores de hormigón, sin pasto ni árboles; alambrado como los callejeros
-      ship: { x0: -150, x1: 170, z: -64 },                                     // portacontenedores amarrado al muelle norte, detrás de la tribuna
+      ship: { x0: -150, x1: 170, z: -64 },                                     // portacontenedores amarrado al muelle norte, afuera de la recta principal
       cranes: [[291, 370, 0], [478, 55, 1.5708], [478, 120, 1.5708], [430, -26, 3.1416]],   // la primera pasa por encima de la pista (recta de vuelta del muelle)
       usina: { x: -370, z: 330, rot: 1.5708 },                                 // Usina General San Martín
       masts: [[90, 95], [-130, 300], [40, 300], [-170, 120], [-40, 540], [420, 230]],
       stacks: [[-950, 760, 90], [-820, 880, 110], [-1080, 620, 80]],             // polo petroquímico, lejos
-      clear: [[-40, 380, -60, 70], [-480, -300, -60, 130], [370, 500, 240, 410]] },   // recta principal (tribuna, boxes), los silos y la punta del muelle (que se vea el agua)
+      clear: [[-40, 380, -60, 70], [-480, -300, -60, 130], [370, 500, 240, 410]] },   // recta principal (boxes), los silos y la punta del muelle (que se vea el agua)
     silos: [[-400, 35, 10, 1.5708, 5.2, 32]],                                  // elevadores de granos junto al muelle
     flatland: true, mountains: 0, hills: [[0, 0], [1000, 0]],
     // agua: dársena al norte de la recta principal, la dársena chica al este que deja el muelle con agua a los tres lados y el canal al sur
@@ -798,7 +794,7 @@ const CIRCUITS = {
     // a fondo → recta → chicana "El Hexágono" con frenada fuerte (izq. 60°, der. 120°, izq. 60°, r 14: una "V" hacia afuera) →
     // recta de abajo → dos derechas de 90° (r 28) hacia el infield
     // → "La Apacheta": horquilla a la izquierda (180°, r 15, los dos carriles a 30 m) → recta de vuelta → dos derechas a la recta.
-    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 230, sLine: 150, spawnAt: 40, stand: [20, 200],
+    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 230, sLine: 150, pits: pitLane(-16),
     // la Puna: salar blanco con hexágonos de sal hasta el horizonte, piletones de agua turquesa, montículos de sal y cerros con nieve
     salt: true, flatland: true, hills: [[0, 0], [1000, 0]], mountains: 360, snowCaps: true,
     gravel: [[332, 615, 26], [922, 978, 18], [1118, 1178, 20], [1405, 1490, 16]],   // escapes amplios (pintados)
@@ -811,7 +807,7 @@ const CIRCUITS = {
     // "El Palmar" (Colón, Entre Ríos): recta principal de 440 m → curva 1 (der. 90°, r 35) → bajada → "El Carrusel": derecha de
     // 270° (r 50) larga y constante, que deja saliendo en paralelo (a 34 m) al carril de entrada → izquierda (r 16) e izquierda
     // (r 30) → recta de vuelta → "ese" entre palmeras (izq.-der. 35°, r 90) → dos derechas (r 35 y r 40) a la recta.
-    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 240, sLine: 150, spawnAt: 40, stand: [20, 230],
+    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 240, sLine: 150, pits: pitLane(8),
     // palmar de yatay en el pastizal, el río Uruguay al este con playas e islas, la otra orilla con monte
     palms: 790, dry: [1.14, 0.96, 0.64], mountains: 10,
     waters: [{"pts":[[540,-2600],[565,-1800],[548,-1000],[530,-400],[545,150],[572,700],[560,1300],[600,2000],[640,2600],[1330,2600],[1290,1800],[1250,900],[1270,0],[1240,-900],[1280,-1800],[1250,-2600]],"holes":[[[760,-520],[900,-600],[980,-470],[900,-330],[780,-360]],[[820,420],[960,380],[1060,520],[990,640],[860,600]]],"color":0x4f5440,"rough":0.2,"shore":{"color":0xd8c39a,"w":22}}],
@@ -826,10 +822,7 @@ const CIRCUITS = {
     // trazados): recta principal de 386 m → curva 1 rápida (der. 42°, r 126) → derecha (119°, r 61) → vuelta enlazada: derecha
     // (28°, r 75), izquierda (39°, r 82), derecha (46°, r 46), izquierda (34°, r 79) y derecha (52°, r 93) → recta de 202 m →
     // horquilla (der. 145°, r 60) a la recta principal.
-    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 320, sLine: 150, spawnAt: 40, stand: [45, 250],
-    grandstand: false,   // sin la tribuna de la recta principal (prueba)
-    // calle de boxes a la derecha de la recta principal; los autos largan desde el segundo box
-    pits: { open: 20, wall: [63, 298.2], garages: [86, 242], close: 364, n: 12 },
+    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 320, sLine: 150, pits: pitLane(20),
     // viñedos con álamos al pie de la cordillera nevada (el Aconcagua al fondo)
     vineyards: { n: 8 }, mountains: 300, snowCaps: true, dry: [1.08, 1.0, 0.74],
     gravel: [[573, 700, 18], [1306, 1450, 16]],   // escapes amplios (pintados) en la segunda curva y la horquilla final
@@ -843,7 +836,7 @@ const CIRCUITS = {
     // r 15) → recta paralela larga, con un quiebre (30°) que la separa de los boxes → "La Lengua": horquilla muy lenta (izq. 180°,
     // r 15) y vuelta por otra recta paralela → derecha amplia y rápida (110°, r 65) → diagonal → "La Punta" (der. 150°, r 20) y
     // enseguida una izquierda (80°, r 30) que deja en una recta paralela a la principal → curvón final a fondo (der. 180°, r 150).
-    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 200, sLine: 150, spawnAt: 40, stand: [20, 200],   // tribuna y boxes más cortos: el quiebre de la recta paralela pasa cerca de la punta de la principal
+    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 200, sLine: 150, pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
     // valle sanjuanino: tierra roja, cardones y cerros de franjas de colores (como el Valle de la Luna), viñedos con álamos y piedras
     desert: true, terrainSmooth: true, mountains: 240, hills: [[0, 0], [1000, 0]],   // (el desierto necesita el suelo de terreno: pista plana)
     vineyards: { n: 8 }, boulders: 35,
@@ -861,7 +854,7 @@ const CIRCUITS = {
     // (der.-izq. 41°, r 101) → recta corta → curva 8, horquilla cerrada con la frenada más fuerte (der. 180°, r 31) → recta de vuelta
     // que pasa por el puente (7 m, rampas largas y suaves) → curvas 9 y 10.
     // La versión 250 (el primer trazado de Iguazú, 1,79 km) guarda sus tiempos en t/250.
-    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 260, sLine: 150, spawnAt: 40, stand: [20, 330],
+    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 260, sLine: 150, pits: pitLane(20),
     // selva misionera (CIRCUIT.jungle, world.js): monte con araucarias, palmeras pindó y algún lapacho rosado, una franja de tierra
     // colorada detrás de los muros, claros de tierra y yerbales; leca de tierra colorada; sierras bajas
     jungle: true, terrainSmooth: true, mountains: 60, hills: [[0, 0], [1000, 0]],   // (la tierra colorada necesita el suelo de terreno: pista plana)
@@ -924,9 +917,8 @@ function kerbH(ad) {
   return 0;
 }
 const CAR_HALF_W = 1.0;
-// the pit lane across (CIRCUIT.pits), metres to the right of the centreline: back of the pit wall, line between the fast lane and the
-// boxes, barrier where there are no garages, middle of the boxes, front of the garages
-const CAR_HALF_L = 2.3, PIT_NOSE = 4.1, PIT = { wall: 11.7, line: 16, lane: 18.6, box: 18.9, face: 22.5 };
+// half a car's length, and how long the noses of the pit wall are (CIRCUIT.pits)
+const CAR_HALF_L = 2.3, PIT_NOSE = 4.1;
 const SESSION_MS = 10 * 60 * 1000;    // session length (racing time)
 const SESSION_MIN = SESSION_MS / 60000;
 const MAX_RACERS = 5;   // drivers on track at once in a session (the rest wait in the selector)
@@ -1077,28 +1069,33 @@ function buildTrack(THREE) {
   track.wall = (i, side) => side > 0 ? wallP[i] : wallM[i];
   // CIRCUIT.pits: the pit lane on the right of the main straight. The barrier on that side opens round it (and is the front of the
   // garages along the building), and the pit wall stands between the track and the lane, with its face to the track where the
-  // barrier was (WALL). d of each thing across: PIT
+  // barrier was (WALL). `at`: d of each thing across, metres to the right of the centreline: back of the pit wall, line between the
+  // fast lane and the boxes, barrier where there are no garages, middle of the boxes, front of the garages
   if (CIRCUIT.pits) {
-    const Q = CIRCUIT.pits, F = PIT.face - 0.3, [w0, w1] = Q.wall, [g0, g1] = Q.garages, mid = (WALL + PIT.wall) / 2;
+    const Q = CIRCUIT.pits, A = { wall: WALL + 2.3, line: WALL + 6.6, lane: WALL + 9.2, box: WALL + 9.5, face: WALL + 13.1 };
+    const F = A.face - 0.3, [w0, w1] = Q.wall, [g0, g1] = Q.garages, mid = (WALL + A.wall) / 2, L = n * ds;
     const ease = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
-    for (let i = 0; i < n; i++) { const s = i * ds; if (s < Q.open || s > Q.close) continue;
-      wallP[i] = WALL + (PIT.lane - WALL) * Math.min(ease(s, Q.open, w0 - 9), 1 - ease(s, w1 + 4, Q.close)) + (F - PIT.lane) * Math.min(ease(s, g0 - 19, g0 - 2), 1 - ease(s, g1 + 2, g1 + 22)); }
-    const inner = s => ROAD_HALF + (PIT.wall - ROAD_HALF) * Math.pow(Math.max(0, Math.min(1, (s - Q.open - 17) / (w0 - Q.open - 22), (Q.close - 20 - s) / (Q.close - 25 - w1))), 1.7);
-    const outer = s => { const i = Math.max(0, Math.min(n - 1, Math.round(s / ds))); return wallP[i] - (WALL - ROAD_HALF) * (1 - Math.min(ease(s, Q.open, w0 - 9), 1 - ease(s, w1 + 4, Q.close))); };
-    track.pit = { mid, wall: [w0, w1], garages: [g0, g1], open: Q.open, close: Q.close, 
+    const loc = s => { s = ((s % L) + L) % L; return s > L / 2 ? s - L : s; };   // distances counted from the start of segs, the end of the loop below 0
+    const wide = s => Math.min(ease(s, Q.open, w0 - 9), 1 - ease(s, w1 + 4, Q.close));   // how far the lane has opened, 0 to 1
+    const edge = s => WALL + (A.lane - WALL) * wide(s) + (F - A.lane) * Math.min(ease(s, g0 - 19, g0 - 2), 1 - ease(s, g1 + 2, g1 + 22));   // its barrier (or the garages)
+    for (let i = 0; i < n; i++) { const s = loc(i * ds); if (s > Q.open && s < Q.close) wallP[i] = Math.max(wallP[i], edge(s)); }   // (a run-off may have it further out already)
+    // the lane goes from inner(s) to outer(s): at both ends they leave the track's white line and come back to it in long curves
+    const inner = s => ROAD_HALF + (A.wall - ROAD_HALF) * Math.pow(Math.max(0, Math.min(1, (loc(s) - Q.open - 17) / (w0 - Q.open - 22), (Q.close - 20 - loc(s)) / (Q.close - 25 - w1))), 1.7);
+    const outer = s => edge(loc(s)) - (WALL - ROAD_HALF) * (1 - wide(loc(s)));
+    // and its asphalt: the wedges between it and the track, before and after the pit wall, are asphalt too, unless the circuit paints its run-offs
+    const floor = s => CIRCUIT.paint || (loc(s) >= w0 && loc(s) <= w1) ? inner(s) : ROAD_HALF;
+    track.pit = { mid, at: A, wall: [w0, w1], garages: [g0, g1], open: Q.open, close: Q.close, loc, inner, outer, floor,
       // the pit wall as a car finds it, a block with a tapered nose at each end (PIT_NOSE long): how deep the car at (s, d) is in it and
       // which way out, along the track (lon: -1 back, 1 forward) or across it (lat: -1 to the track, 1 to the lane); null if it is not
       // touching. Along the noses the car's own corners are taken as rounded, so one that shaves past them does not catch
       hit: (s, d) => {
-        const e = d - mid, ae = Math.abs(e), a = s - (w0 - PIT_NOSE), b = w1 + PIT_NOSE - s, m = Math.min(a, b) + 1, front = m + CAR_HALF_L - 1;
+        s = loc(s); const e = d - mid, ae = Math.abs(e), a = s - (w0 - PIT_NOSE), b = w1 + PIT_NOSE - s, m = Math.min(a, b) + 1, front = m + CAR_HALF_L - 1;
         if (front > 0 && front < 1.6 && ae < 0.8) return { pen: front, lon: a < b ? -1 : 1, lat: 0 };
-        const t = Math.min(1, m / PIT_NOSE), across = 1.15 + t * ((PIT.wall - WALL) / 2 + CAR_HALF_W - 1.15) - ae;
+        const t = Math.min(1, m / PIT_NOSE), across = 1.15 + t * ((A.wall - WALL) / 2 + CAR_HALF_W - 1.15) - ae;
         return m > 0 && across > 0 ? { pen: across, lon: 0, lat: e < 0 ? -1 : 1 } : null;
       },
-      // the lane's asphalt goes from inner(s) to outer(s): at both ends they leave the track's white line and come back to it in long
-      // curves; the run-off paint fills what is left on either side
-      inner, outer, road: (s, d) => d > ROAD_HALF && s > Q.open && s < Q.close && d > inner(s) && d < outer(s),
-      boxes: Array.from({ length: Q.n }, (_, k) => ({ s: g0 + (g1 - g0) * (k + 0.5) / Q.n, d: PIT.box })) };
+      road: (s, d) => { const q = loc(s); return d > ROAD_HALF && q > Q.open && q < Q.close && d > floor(q) && d < outer(q); },
+      boxes: Array.from({ length: Q.n }, (_, k) => ({ s: g0 + (g1 - g0) * (k + 0.5) / Q.n, d: A.box })) };
   }
   track.wallMax = Math.max(...wallP, ...wallM);
   // CIRCUIT.paint (Abu Dhabi style): everything from the white line to the barriers is painted asphalt (light blue; grey bands
@@ -1111,8 +1108,7 @@ function buildTrack(THREE) {
   track.height = (i, d) => elev[i] + (bank[i] ? (WALL - inside[i] * d) * Math.tan(bank[i]) : 0);
   track.heightAtS = (s, d) => { const f = ((s / ds) % n + n) % n, i0 = Math.floor(f) % n, i1 = (i0 + 1) % n, t = f - Math.floor(f); return track.height(i0, d) * (1 - t) + track.height(i1, d) * t; };
   track.sLine = CIRCUIT.sLine;                     // start/finish line distance along track
-  track.sSpawn = CIRCUIT.spawnAt != null ? CIRCUIT.spawnAt : n * ds - CIRCUIT.spawnBack;   // grid slot: far enough before the line to cross it at speed
-  track.stand = CIRCUIT.stand || [25, 330];
+  track.sSpawn = CIRCUIT.spawnAt;   // where the cars start on a circuit without pits (the editor's test track)
   // bounds, used to place scenery and the lobby camera
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < n; i++) { x0 = Math.min(x0, P[i * 2]); x1 = Math.max(x1, P[i * 2]); z0 = Math.min(z0, P[i * 2 + 1]); z1 = Math.max(z1, P[i * 2 + 1]); }
@@ -1153,17 +1149,20 @@ const PH = {
   gearTop: [18.75, 31.25, 45.83, 66.67, 80, 96],
   physGearTop: [27, 45, 66, 96],   // the old 4-speed box: only times the torque cut of a shift in the physics
   redline: 12500, idle: 4200,
+  // handbrake (CarSim.step): it locks the rear wheels. drag: how much it slows the car (m/s2); slide: share of the sideways grip that is
+  // lost with the rear loose; spin: how fast the car can turn on itself then (rad/s), up to spinV m/s, less and less above
+  hand: { drag: 11, slide: 0.74, spin: 3.3, spinV: 24 },
 };
 
 function CarSim() {
   this.x = 0; this.z = 0; this.h = 0; this.vx = 0; this.vz = 0; this.steer = 0; this.ti = 0;
   this.gear = 1; this.rpm = PH.idle; this.shiftT = 0; this.slip = 0; this.surface = 0; this.impact = 0; this.d = 0; this.s = 0;
-  this.vl = 0; this.yaw = 0; this.locked = true; this.throttle = 0; this.braking = 0; this.shifted = 0;
+  this.vl = 0; this.yaw = 0; this.hand = 0; this.loose = 0; this.looseDir = 1; this.locked = true; this.throttle = 0; this.braking = 0; this.shifted = 0;
 }
 CarSim.prototype.place = function (tr, s, d = 0) {
   const i = Math.floor(s / tr.ds) % tr.n;
   this.x = tr.P[i * 2] + tr.N[i * 2] * d; this.z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * d; this.h = Math.atan2(tr.T[i * 2], tr.T[i * 2 + 1]);
-  this.vx = this.vz = 0; this.steer = 0; this.ti = i; this.gear = 1; this.pgear = 1; this.cutT = 0; this.rpm = PH.idle; this.vl = 0; this.yaw = 0; this.slip = 0;
+  this.vx = this.vz = 0; this.steer = 0; this.ti = i; this.gear = 1; this.pgear = 1; this.cutT = 0; this.rpm = PH.idle; this.vl = 0; this.yaw = 0; this.slip = 0; this.hand = 0; this.loose = 0;
   const nr = trackNearest(tr, i, this.x, this.z, 3); this.s = nr.s; this.d = nr.d;
   this.px = this.x; this.pz = this.z; this.ph = this.h;
 };
@@ -1193,15 +1192,28 @@ CarSim.prototype.step = function (dt, inp, tr) {
   const vt0 = this.vx * rx + this.vz * rz;
   const slipAng = Math.atan2(Math.abs(vt0), Math.max(Math.abs(vl), 1));
   if (wT * vt0 > 0) { const k = 1 - (slipAng - 0.05) / 0.1; wT *= k < 0.25 ? 0.25 : k > 1 ? 1 : k; }
+  // handbrake: while it is held the rear wheels are locked and the tail loses its grip (loose, 0 to 1); on release the grip comes back
+  // in about half a second, later with the throttle down and the car still sideways. Without it loose is 0 and none of this counts
+  const hand = this.hand = inp.hand && !this.locked ? 1 : 0;
+  if (hand && speed > 1.5) { if (!this.loose) this.looseDir = vl < 0 ? -1 : 1; this.loose = Math.min(1, this.loose + dt / 0.1); }
+  else if (this.loose > 0) this.loose = Math.max(0, this.loose - dt * (inp.up && this.slip > 3 ? 1.3 : 2.2));
+  const loose = this.loose, H = PH.hand;
+  if (loose > 0) {
+    // the front wheels pull the nose round with nothing holding the tail: it can turn right round. Held, a tail that is already out
+    // goes on by itself; let go, the car straightens towards where it is going
+    let w = -this.steer * this.looseDir * H.spin * Math.min(1, speed / 7) * Math.min(1, H.spinV / Math.max(speed, 1));
+    w += Math.sign(vt0) * Math.min(1, slipAng) * Math.min(1, speed / 10) * (hand ? 0.7 : -1.5);
+    wT += (w - wT) * loose;
+  }
   // yaw rate eases toward its target so the car rotates without steps
-  this.yaw += (wT - this.yaw) * Math.min(1, dt * 14);
+  this.yaw += (wT - this.yaw) * Math.min(1, dt * (14 - 9 * loose));
   this.h += this.yaw * dt;
   fx = Math.sin(this.h); fz = Math.cos(this.h); rx = -Math.cos(this.h); rz = Math.sin(this.h);
   vl = this.vx * fx + this.vz * fz; let vt = this.vx * rx + this.vz * rz;
 
   // longitudinal
   // throttle and brake go from 0 to 1 (keys give 1, the controller triggers anything in between)
-  let a = 0; const thr = this.locked ? 0 : Math.min(1, +inp.up || 0), brk = this.locked ? 0 : Math.min(1, +inp.down || 0);
+  let a = 0; const thr = this.locked || hand ? 0 : Math.min(1, +inp.up || 0), brk = this.locked || (hand && vl <= 0.8) ? 0 : Math.min(1, +inp.down || 0);   // (locked wheels do not drive)
   const up = thr > 0, down = brk > 0;
   this.throttle = thr; this.braking = 0;
   if (up) {
@@ -1209,10 +1221,11 @@ CarSim.prototype.step = function (dt, inp, tr) {
     else a += PH.brake * 0.8 * thr;
   }
   if (down) {
-    if (vl > 0.8) { a -= PH.brake * brk * (this.surface === 2 || this.surface === 3 ? 0.55 : 1); this.braking = brk; }
+    if (vl > 0.8) { a -= PH.brake * brk * (1 - 0.3 * hand) * (this.surface === 2 || this.surface === 3 ? 0.55 : 1); this.braking = brk; }
     else if (!up) a -= 9 * brk;
   }
   const sg = vl >= 0 ? 1 : -1;
+  if (hand) a -= sg * H.drag * grip;
   a -= sg * PH.drag(Math.abs(vl));
   if (tr.slope) a -= 9.81 * tr.slope[nr0.i] * (fx * tr.T[nr0.i * 2] + fz * tr.T[nr0.i * 2 + 1]);   // climbing slows, descending helps
   if (!up && !down) a -= sg * 1.4;
@@ -1222,14 +1235,16 @@ CarSim.prototype.step = function (dt, inp, tr) {
   let nvl = vl + a * dt;
   if (!down || vl > 0.8) { if (vl > 0 && nvl < 0 && !(down && !up)) nvl = 0; }
   if (vl < 0 && nvl > 0 && !up) nvl = 0;
-  if (nvl < -14) nvl = -14;
+  if (hand && vl * nvl <= 0) nvl = 0;
+  if (nvl < -14) nvl = loose > 0 || this.spun ? Math.min(-14, vl + 25 * dt) : -14;   // (spun round at speed it goes on backwards, slowing down)
+  this.spun = nvl < -14;
   if (nvl > PH.vTop) nvl = PH.vTop;
   vl = nvl;
   // lateral grip
-  const corr = aLat * dt;
+  const corr = aLat * dt * (1 - H.slide * loose);
   if (Math.abs(vt) <= corr) vt = 0; else vt -= Math.sign(vt) * corr;
   this.slip = Math.abs(vt);
-  if (this.slip > 0.5) vl -= Math.sign(vl) * Math.min(Math.abs(vl), this.slip * 1.1 * dt);
+  if (this.slip > 0.5) vl -= Math.sign(vl) * Math.min(Math.abs(vl), this.slip * 1.1 * (1 - 0.75 * loose) * dt);
   this.vx = fx * vl + rx * vt; this.vz = fz * vl + rz * vt; this.vl = vl;
   this.x += this.vx * dt; this.z += this.vz * dt;
 
@@ -1482,9 +1497,9 @@ function cutKeep(tr, keep, [s0, s1]) {
 // Everything is laid in track coordinates: s along the main straight, d metres to the right of the centreline.
 const TEAM_COLS = [0xd7262e, 0x1747c9, 0xf4c24a, 0x1e6b47, 0xe86a2a, 0x23272e, 0x2aa3d4, 0x8e3bd1, 0xffffff, 0xd7262e, 0x2a9d5c, 0xc0c4cc];   // one per garage
 function addPitLane(scene, tr, M) {
-  const Q = tr.pit, [w0, w1] = Q.wall, [g0, g1] = Q.garages, ds = tr.ds, gW = (g1 - g0) / Q.boxes.length, R = rng(20261224);
-  const at = (s, d) => { const f = s / ds, i = Math.floor(f) % tr.n, j = (i + 1) % tr.n, t = f - Math.floor(f), m = (A, k) => A[i * 2 + k] + (A[j * 2 + k] - A[i * 2 + k]) * t; return [m(tr.P, 0) + m(tr.N, 0) * d, m(tr.P, 1) + m(tr.N, 1) * d]; };
-  const wallAt = s => { const f = s / ds, i = Math.floor(f), t = f - i; return tr.wall(i, 1) + (tr.wall(i + 1, 1) - tr.wall(i, 1)) * t; };
+  const Q = tr.pit, A = Q.at, [w0, w1] = Q.wall, [g0, g1] = Q.garages, ds = tr.ds, gW = (g1 - g0) / Q.boxes.length, mid = A.wall + 2.25, R = rng(20261224);
+  const at = (s, d) => { const f = ((s % tr.L) + tr.L) / ds, i = Math.floor(f) % tr.n, j = (i + 1) % tr.n, t = f - Math.floor(f), m = (V, k) => V[i * 2 + k] + (V[j * 2 + k] - V[i * 2 + k]) * t; return [m(tr.P, 0) + m(tr.N, 0) * d, m(tr.P, 1) + m(tr.N, 1) * d]; };
+  const wallAt = s => { const f = ((s % tr.L) + tr.L) / ds, k = Math.floor(f), a = tr.wall(k % tr.n, 1); return a + (tr.wall((k + 1) % tr.n, 1) - a) * (f - k); };
   // flat pieces gathered into one mesh: corners [s, d] in order round the piece, with their colour or their texture coordinates
   const sheet = (y) => { const pos = [], uv = [], col = [], idx = [], c = new THREE.Color();
     const quad = (a, b, p, q, hex, t) => { const k = pos.length / 3; c.set(hex == null ? 0xffffff : hex).convertSRGBToLinear(); [a, b, p, q].forEach(([s, d], n) => { const [x, z] = at(s, d); pos.push(x, y, z); col.push(c.r, c.g, c.b); const w = t ? t[n] : [d / 5, s / 5]; uv.push(w[0], w[1]); });
@@ -1501,18 +1516,18 @@ function addPitLane(scene, tr, M) {
   const Y = 0.036, flat = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }, o));
   // ---------- the floor: asphalt from the pit wall (or from the track's white line, at both ends) to the barrier, concrete in the boxes ----------
   const road = sheet(Y), edge = s => { const w = wallAt(s), o = Q.outer(s); return o > w - 0.35 ? w + 0.02 : o; };   // (up to the foot of the barrier)
-  for (let s = Q.open; s < Q.close - 0.01; s += 1) { const e = Math.min(Q.close, s + 1); road.quad([s, Q.inner(s)], [s, edge(s)], [e, edge(e)], [e, Q.inner(e)]); }
+  for (let s = Q.open; s < Q.close - 0.01; s += 1) { const e = Math.min(Q.close, s + 1); road.quad([s, Q.floor(s)], [s, edge(s)], [e, edge(e)], [e, Q.floor(e)]); }
   const at2 = M.asphalt.clone(); at2.needsUpdate = true; at2.repeat.set(1, 1); road.mesh(flat({ map: at2, bumpMap: at2, bumpScale: 0.5, roughness: 0.93 }), 1);
   { const c = makeCanvas(512, 512), g = c.getContext('2d'); g.fillStyle = '#7d7f7f'; g.fillRect(0, 0, 512, 512);   // slabs of 5 m with their joints, speckled and stained
     for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '40,42,44' : '225,226,224'},${0.05 + R() * 0.12})`; g.fillRect(R() * 512, R() * 512, 1 + R() * 2, 1 + R() * 2); }
     for (let k = 0; k < 16; k++) { const x = R() * 512, y = R() * 512, r = 14 + R() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(30,30,32,${0.08 + R() * 0.14})`); gr.addColorStop(1, 'rgba(30,30,32,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
     g.strokeStyle = 'rgba(35,36,38,0.7)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
-    const conc = sheet(Y); conc.rect(g0, g1, PIT.line, PIT.face + 0.1); conc.mesh(flat({ map: texFrom(c, 1, 1, M.aniso) }), 2); }
+    const conc = sheet(Y); conc.rect(g0, g1, A.line, A.face + 0.1); conc.mesh(flat({ map: texFrom(c, 1, 1, M.aniso) }), 2); }
   // ---------- rubber: the two tracks of the fast lane, and the dark marks of the cars that stop and leave each box ----------
   { const c = makeCanvas(32, 256), g = c.getContext('2d'), im = g.createImageData(32, 256);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 32; x++) { const e = Math.min(1, Math.min(x, 31 - x) / 7), l = Math.min(1, Math.min(y, 255 - y) / 60), k = (y * 32 + x) * 4; im.data[k + 3] = 255 * e * l * (0.55 + 0.45 * R()); }
     g.putImageData(im, 0, 0); const T = [[0, 0], [1, 0], [1, 1], [0, 1]], rub = sheet(Y);
-    for (const o of [-0.8, 0.8]) for (let s = w0 - 14; s < w1 + 20; s += 22) rub.rect(s, s + 30, 13.95 + o - 0.28, 13.95 + o + 0.28, null, T);
+    for (const o of [-0.8, 0.8]) for (let s = w0 - 14; s < w1 + 20; s += 22) rub.rect(s, s + 30, mid + o - 0.28, mid + o + 0.28, null, T);
     for (const b of Q.boxes) for (const o of [-0.78, 0.78]) { rub.rect(b.s - 3.4, b.s + 2.4, b.d + o - 0.2, b.d + o + 0.2, null, T); rub.quad([b.s - 1.6, b.d + o - 0.17], [b.s - 1.6, b.d + o + 0.17], [b.s + 6.6, b.d + o - 1.1], [b.s + 6.6, b.d + o - 1.44], null, T); }
     rub.mesh(flat({ map: new THREE.CanvasTexture(c), color: 0x000000, transparent: true, opacity: 0.4 }), -1); }
   // ---------- painted lines ----------
@@ -1521,40 +1536,44 @@ function addPitLane(scene, tr, M) {
   const follow = (a, b, f, w) => { for (let s = a; s < b - 0.01; s += 1) { const e = Math.min(b, s + 1); L.quad([s, f(s) - w / 2], [s, f(s) + w / 2], [e, f(e) + w / 2], [e, f(e) - w / 2], W); } };
   // the right-hand line, in one piece from the entry to the exit: beside the barrier, then between the fast lane and the boxes
   const mix = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const rim = s => { const o = Math.min(Q.outer(s), PIT.lane) - 0.45 * Math.min(1, (s - Q.open) / 30, (Q.close - s) / 30); return o + (PIT.line - o) * Math.min(mix(s, g0 - 30, g0), 1 - mix(s, g1, g1 + 30)); };
+  const rim = s => { const o = Math.min(Q.outer(s), A.lane) - 0.45 * Math.min(1, (s - Q.open) / 30, (Q.close - s) / 30); return o + (A.line - o) * Math.min(mix(s, g0 - 30, g0), 1 - mix(s, g1, g1 + 30)); };
   follow(Q.open, Q.close, rim, 0.18);
   // the line that parts the lane from the track, solid from end to end, and the hatched wedges before the pit wall's nose and after its tail
   const in0 = Q.open + 17, in1 = Q.close - 20, part = s => Q.inner(s) + 0.39 * Math.min(1, (s - in0) / 12, (in1 - s) / 12);
   follow(in0, in1, part, 0.18);
   for (const [a, b, k] of [[in0 + 8, w0 - 5.5, 1], [w1 + PIT_NOSE + 1.5, in1 - 13, -1]]) for (let s = a; s < b; s += 3) { const h = part(s) - 6.3, q = s - k * h * 0.8; L.quad([q, 6.3], [q + 0.9, 6.3], [s + 0.9, part(s + 0.9)], [s, part(s)], W); }
   // where the lane proper starts and ends: a line across the lane with a chequered strip of red and white
-  for (const s of [w0 + 2, w1 - 12]) { const a = PIT.wall + 0.48, n = 8, w = (rim(s) - 0.09 - a) / n; L.rect(s, s + 0.35, a, rim(s) - 0.09, W); for (let k = 0; k < n; k++) L.rect(s + 0.5, s + 0.95, a + k * w, a + (k + 1) * w, k % 2 ? W : RED); }
+  for (const s of [w0 + 2, w1 - 12]) { const a = A.wall + 0.48, n = 8, w = (rim(s) - 0.09 - a) / n; L.rect(s, s + 0.35, a, rim(s) - 0.09, W); for (let k = 0; k < n; k++) L.rect(s + 0.5, s + 0.95, a + k * w, a + (k + 1) * w, k % 2 ? W : RED); }
   // arrows along the fast lane
   const arrow = (s, d) => { L.rect(s, s + 2.2, d - 0.11, d + 0.11, W); L.quad([s + 2.0, d - 0.5], [s + 2.0, d + 0.5], [s + 3.7, d], [s + 3.7, d], W); };
-  for (const s of [g0 + gW * 0.5, g0 + gW * 3.5, g0 + gW * 6.5, g0 + gW * 9.5]) arrow(s - 1.8, 13.95);
+  for (const s of [g0 + gW * 0.5, g0 + gW * 3.5, g0 + gW * 6.5, g0 + gW * 9.5]) if (s < g1) arrow(s - 1.8, mid);
   // the boxes: outline, stop bar for the nose, marks for the four wheels, the way in and out, the team's stripe by its garage
   Q.boxes.forEach((b, k) => {
     const a = b.s - 2.95, e = b.s + 2.95, l = b.d - 1.6, r = b.d + 1.6, tc = TEAM_COLS[k % TEAM_COLS.length];
     L.rect(a, e, l - 0.06, l + 0.06, W); L.rect(a, e, r - 0.06, r + 0.06, W); L.rect(a, a + 0.12, l, r, W);
     L.rect(e - 0.3, e, l - 0.06, r + 0.06, YEL); L.rect(e, e + 1.0, b.d - 0.1, b.d + 0.1, YEL);
     for (const o of [-1.42, 1.42]) for (const q of [-1, 1]) { L.rect(b.s + o - 0.5, b.s + o + 0.5, b.d + q * 1.24 - 0.05, b.d + q * 1.24 + 0.05, YEL); L.rect(b.s + o - 0.05, b.s + o + 0.05, b.d + q * 1.24 - 0.17, b.d + q * 1.24 + 0.17, YEL); }
-    for (let t = 0; t < 3; t++) L.line(b.s - gW / 2 + 0.4 + t * 1.15, PIT.line + 0.25 + t * 0.36, b.s - gW / 2 + 1.1 + t * 1.15, PIT.line + 0.47 + t * 0.36, 0.12, YEL);
-    L.rect(b.s - gW / 2 + 0.6, b.s + gW / 2 - 0.6, 21.35, 21.75, tc);
-    L.rect(b.s - gW / 2 - 0.06, b.s - gW / 2 + 0.06, 20.9, PIT.face, W);
+    for (let t = 0; t < 3; t++) L.line(b.s - gW / 2 + 0.4 + t * 1.15, A.line + 0.25 + t * 0.36, b.s - gW / 2 + 1.1 + t * 1.15, A.line + 0.47 + t * 0.36, 0.12, YEL);
+    L.rect(b.s - gW / 2 + 0.6, b.s + gW / 2 - 0.6, A.face - 1.15, A.face - 0.75, tc);
+    L.rect(b.s - gW / 2 - 0.06, b.s - gW / 2 + 0.06, A.face - 1.6, A.face, W);
   });
-  L.rect(g0, g1, 21.05, 21.15, W);
+  L.rect(g0, g1, A.face - 1.45, A.face - 1.35, W);
   L.mesh(flat({ vertexColors: true, roughness: 0.7 }), 3);
   // ---------- words and numbers painted on the floor, drawn long as on the road (read from the car) ----------
   { const c = makeCanvas(1024, 512), g = c.getContext('2d'), T = sheet(Y); g.textAlign = 'center'; g.textBaseline = 'middle';
     const put = (txt, x, y, w, h, s0, s1, d0, d1, px) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#f2f4f7'; g.font = `800 ${px}px Saira, "Arial Narrow", Arial, sans-serif`; g.fillText(txt, x + w / 2, y + h / 2 + px * 0.05, w * 0.94); g.restore();
       T.rect(s0, s1, d0, d1, null, [[x / 1024, 1 - (y + h) / 512], [(x + w) / 1024, 1 - (y + h) / 512], [(x + w) / 1024, 1 - y / 512], [x / 1024, 1 - y / 512]]); };
-    put('BOXES', 0, 0, 512, 256, g0 - 13.5, g0 - 8, 12.35, 15.65, 190);
-    put('SALIDA', 512, 0, 512, 256, g1 + 9, g1 + 14.5, 12.35, 15.65, 180);
+    put('BOXES', 0, 0, 512, 256, g0 - 13.5, g0 - 8, mid - 1.6, mid + 1.7, 190);
+    put('SALIDA', 512, 0, 512, 256, g1 + 9, g1 + 14.5, mid - 1.6, mid + 1.7, 180);
     Q.boxes.forEach((b, k) => put(String(k + 1), (k % 8) * 128, 256 + Math.floor(k / 8) * 128, 128, 128, b.s + 4.2, b.s + 6.0, b.d - 0.62, b.d + 0.62, k > 8 ? 96 : 112));
     const tx = texFrom(c, 1, 1, M.aniso); T.mesh(flat({ map: tx, transparent: true, roughness: 0.7 }), 0); }
   // ---------- the pit wall: a solid wall as high as the boards on both sides, with the sponsors towards the track and plain concrete
   // towards the lane, scuffed by the cars; a red and white nose at each end ----------
-  { const keep = [[w0 / ds / 2, w1 / ds / 2]], y0 = 1.05, b = PIT.wall;
+  { const y0 = 1.05, b = A.wall;
+    // a profile [[d, y, u], ...] (from the track side to the lane's) run along the wall, a tile of the artwork every `tile` metres
+    const run = (prof, tile) => { const pos = [], uv = [], idx = [], m = prof.length, n = Math.round((w1 - w0) / 4.2);
+      for (let r = 0; r <= n; r++) for (let q = 0; q < m; q++) { const s = w0 + 4.2 * r, [d, y, u] = prof[q], [x, z] = at(s, d); pos.push(x, y, z); uv.push((s - w0) / tile, u); if (r && q) { const k = r * m + q; idx.push(k - m - 1, k - 1, k - m, k - m, k - 1, k); } }
+      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); o.setIndex(idx); o.computeVertexNormals(); return o; };
     // 21 m of wall: joints every 4.2 m, dirt at the foot, rubber and scrapes at the height of the wheels and the bodywork
     const pc = makeCanvas(2048, 128), g = pc.getContext('2d'); g.fillStyle = '#a4a8ad'; g.fillRect(0, 0, 2048, 128);
     for (let k = 0; k < 5000; k++) { g.fillStyle = `rgba(${R() < 0.6 ? '50,52,56' : '220,222,224'},${0.04 + R() * 0.1})`; g.fillRect(R() * 2048, R() * 128, 1 + R() * 5, 1 + R() * 2); }
@@ -1566,9 +1585,9 @@ function addPitLane(scene, tr, M) {
       for (let q = 0; q < n; q++) { const a = x + R() * len * 0.3, e = x + len * (0.65 + R() * 0.35), o = y + (R() - 0.5) * 22; g.strokeStyle = `rgba(${ink},${0.18 + R() * 0.45})`; g.lineWidth = 1 + R() * R() * 7; g.beginPath(); g.moveTo(a, o); g.quadraticCurveTo((a + e) / 2, o + tilt * 0.8, e, o + tilt); g.stroke(); }
     }
     const conc = new THREE.MeshStandardMaterial({ map: texFrom(pc, 1, 1, M.aniso), roughness: 0.85, side: THREE.DoubleSide }), top = new THREE.MeshStandardMaterial({ color: 0xb4b8bd, roughness: 0.85, side: THREE.DoubleSide });
-    const face = new THREE.Mesh(trackWall(tr, 1, boardFace(), 5 * BOARD_LEN, false, keep), M.face);
-    const cap = new THREE.Mesh(trackWall(tr, 1, [[WALL + 0.12, y0, 0], [b - 0.12, y0, 1]], 8, false, keep), top);
-    const back = new THREE.Mesh(trackWall(tr, 1, [[b - 0.12, y0, 1], [b, -0.05, 0]], 5 * BOARD_LEN, false, keep), conc);
+    const face = new THREE.Mesh(run(boardFace(), 5 * BOARD_LEN), M.face);
+    const cap = new THREE.Mesh(run([[WALL + 0.12, y0, 0], [b - 0.12, y0, 1]], 8), top);
+    const back = new THREE.Mesh(run([[b - 0.12, y0, 1], [b, -0.05, 0]], 5 * BOARD_LEN), conc);
     // the noses: a wedge that points away from the wall
     const c = makeCanvas(128, 64), q = c.getContext('2d'); q.fillStyle = '#f2f4f7'; q.fillRect(0, 0, 128, 64); q.fillStyle = '#d7262e'; for (let k = -1; k < 3; k++) { q.beginPath(); q.moveTo(k * 64, 64); q.lineTo(k * 64 + 32, 64); q.lineTo(k * 64 + 64 + 32, 0); q.lineTo(k * 64 + 64, 0); q.fill(); }
     const np = [], nu = [];
@@ -1988,13 +2007,12 @@ function mergeParts(list) {
   out.setIndex(new THREE.BufferAttribute(idx, 1)); return out;
 }
 function boxAt(w, h, d, x, y, z, rx, ry) { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; }
-function planeAt(w, h, x, y, z, rx, ry) { const g = new THREE.PlaneGeometry(w, h); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; }
 
 
 // ===================== rolling terrain (circuits with CIRCUIT.hills) =====================
 // Ground heights: right next to the track the ground is the track's own height (so the grass, kerbs and barriers sit on it);
 // past the barrier it blends into a smooth height field (inverse-distance average of the track heights) plus rolling hills
-// that grow away from the track. Around the main straight it stays flat for the grandstand and the pits.
+// that grow away from the track. Around the main straight it stays flat for the pits.
 function valueNoise2(seed) {
   const h = (x, z) => { let t = Math.imul(x * 374761393 + z * 668265263 + seed * 1442695041, 1274126177); t ^= t >>> 13; t = Math.imul(t, 1103515245); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
   return (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
@@ -2040,7 +2058,7 @@ function makeTerrain(tr) {
   for (let i = 0; i < n; i += step) { cx.push(tr.P[i * 2]); cz.push(tr.P[i * 2 + 1]); ce.push(tr.elev[i]); ci.push(i); }
   const m = cx.length, nz = valueNoise2(7), SMOOTH = typeof CIRCUIT !== 'undefined' && !!CIRCUIT.terrainSmooth;
   const FLATLAND = typeof CIRCUIT !== 'undefined' && !!CIRCUIT.flatland;   // flat land at the track's height (a port): no rolling hills
-  const flatS = s => s < (tr.stand ? tr.stand[1] + 60 : 330) || s > tr.L - 140;
+  const flatS = s => s < 390 || s > tr.L - 140;
   const info = (x, z) => {
     let best = 1e18, b = 0, emin = 1e9; const R2 = (KERB_OUT + 9) ** 2;
     for (let k = 0; k < m; k++) { const dx = x - cx[k], dz = z - cz[k], d = dx * dx + dz * dz; if (d < best) { best = d; b = k; } }
@@ -2152,8 +2170,8 @@ function addRunoff(scene, tr, R, aniso) {
     let prev = -1;
     for (let k = 0; k <= n; k++) {
       const i = k % n; if (!tr.paint && tr.grav[i] !== side) { prev = -1; continue; }
-      const pit = tr.pit && side > 0 && i * tr.ds >= tr.pit.wall[0] && i * tr.ds <= tr.pit.wall[1];   // beside the pit wall it ends there (at both ends of the lane its asphalt goes on top: addPitLane)
-      const base = pos.length / 3, d0 = tr.paint ? KERB_OUT : tr.gravelIn, by = tr.pit && side > 0 && i * tr.ds > tr.pit.open && i * tr.ds < tr.pit.close, d1 = pit ? WALL : tr.wall(i, side) - (by ? 0 : 0.3),
+      const sP = tr.pit && side > 0 ? tr.pit.loc(i * tr.ds) : 1e9, pit = tr.pit && sP >= tr.pit.wall[0] && sP <= tr.pit.wall[1];   // beside the pit wall it ends there (at both ends of the lane its asphalt goes on top: addPitLane)
+      const base = pos.length / 3, d0 = tr.paint ? KERB_OUT : tr.gravelIn, by = tr.pit && sP > tr.pit.open && sP < tr.pit.close, d1 = pit ? WALL : tr.wall(i, side) - (by ? 0 : 0.3),
         us = by ? Math.min(1, 2.1 / (d1 - d0)) : 1;   // (round the pit lane, all light blue: the grey bands start 2.2 m in)
       for (let q = 0; q <= 4; q++) { const d = d0 + (d1 - d0) * q / 4, x = tr.P[i * 2] + tr.N[i * 2] * side * d, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d;
         pos.push(x, tr.height(i, side * d) + 0.012, z); if (tr.paint) uv.push((d - d0) * us / 8, k * tr.ds / 8); else uv.push(x / 7, z / 7); }
@@ -2412,14 +2430,12 @@ function buildWorld(scene, tr, renderer) {
   const finish = new THREE.Mesh(lineGeo, new THREE.MeshStandardMaterial({ map: chk, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
   finish.rotation.x = -Math.PI / 2; finish.rotation.z = -Math.atan2(tr.N[iL * 2 + 1], tr.N[iL * 2]);
   finish.position.set(tr.P[iL * 2], 0.03 + tr.height(iL, 0), tr.P[iL * 2 + 1]); scene.add(finish);
-  // grid slot: soft white bracket marking where the car's nose sits
-  const iS = Math.round(tr.sSpawn / tr.ds) % tr.n;
+  // a grid slot: soft white bracket marking where the car's nose sits
   const gridMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.75, transparent: true, opacity: 0.82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   const slot = new THREE.Group();
   const bar = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.22), gridMat); bar.rotation.x = -Math.PI / 2; bar.position.set(0, 0, 3.45); slot.add(bar);
   for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.0), gridMat); leg.rotation.x = -Math.PI / 2; leg.position.set(s * 1.17, 0, 2.95 + 0.11); slot.add(leg); }
-  slot.position.set(tr.P[iS * 2], 0.035 + tr.height(iS, 0), tr.P[iS * 2 + 1]); slot.rotation.y = Math.atan2(tr.T[iS * 2], tr.T[iS * 2 + 1]);
-  slot.children.forEach(m => { m.renderOrder = 3; }); if (!tr.pit) scene.add(slot);   // (with a pit lane the cars start from their boxes)
+  slot.children.forEach(m => { m.renderOrder = 3; });
   // F1 starting grid behind the line: 10 slots with their number, staggered left/right 8 m apart (p = 0 is the pole)
   for (let p = 0; p < 10; p++) {
     const g = { s: ((tr.sLine - 9 - p * 8) % tr.L + tr.L) % tr.L, lat: (p % 2 ? 1 : -1) * 2.4 }, i = Math.floor(g.s / tr.ds) % tr.n, sl = slot.clone();
@@ -2514,12 +2530,13 @@ function buildWorld(scene, tr, renderer) {
   // ---------- raised stretches (bridge): retaining walls, abutments and the deck over the road below ----------
   if ((tr.bridge || tr.elev) && (tr.bridge || tr.elev).some(h => h > 0.05)) {
     const n = tr.n, E = tr.bridge || tr.elev, OUT = WALL + 0.62, DECK = 0.9;
-    const below = new Float32Array(n).fill(1e9);   // distance to the part of the track that passes underneath
+    const below = new Float32Array(n).fill(1e9);   // how far beyond the walls of the part of the track that passes underneath (its pit lane included)
     for (let i = 0; i < n; i++) if (E[i] > 0.05) for (let j = 0; j < n; j++) {
       const along = Math.min(Math.abs(i - j), n - Math.abs(i - j)) * tr.ds; if (along < 80 || E[j] > 0.5) continue;
-      const d = Math.hypot(tr.P[i * 2] - tr.P[j * 2], tr.P[i * 2 + 1] - tr.P[j * 2 + 1]); if (d < below[i]) below[i] = d;
+      const d = Math.hypot(tr.P[i * 2] - tr.P[j * 2], tr.P[i * 2 + 1] - tr.P[j * 2 + 1]); const e = d - tr.wall(j, (tr.P[i * 2] - tr.P[j * 2]) * tr.N[j * 2] + (tr.P[i * 2 + 1] - tr.P[j * 2 + 1]) * tr.N[j * 2 + 1] > 0 ? 1 : -1);
+      if (e < below[i]) below[i] = e;
     }
-    const span = i => E[i] > 0.05 && below[i] < WALL + 3.2;
+    const span = i => E[i] > 0.05 && below[i] < 3.2;
     // the strip between the asphalt and the barriers has no ground under it on raised stretches: give it a surface
     const sgt = grassTex.clone(); sgt.needsUpdate = true; sgt.repeat.set(0.7, 1);
     const shoulder = new THREE.Mesh(trackRibbon(tr, -(WALL + 0.62), WALL + 0.62, -0.012, { filter: i => E[i] > 0.02, vScale: 29 }),
@@ -2587,7 +2604,10 @@ function buildWorld(scene, tr, renderer) {
 
   // ---------- helpers for distance to track ----------
   const coarse = []; for (let i = 0; i < tr.n; i += 4) coarse.push([tr.P[i * 2], tr.P[i * 2 + 1]]);
-  W.distToTrack = (x, z) => { let m = 1e9; for (const p of coarse) { const d = (x - p[0]) ** 2 + (z - p[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+  // (for the scenery the pits are track too: a line of points down the lane and another along the back of the garages)
+  const near = coarse.slice(); for (let s = tr.pit.open; s <= tr.pit.close; s += 4) { const [g0, g1] = tr.pit.garages, i = ((Math.round(s / tr.ds) % tr.n) + tr.n) % tr.n;
+    for (const d of s > g0 - 6 && s < g1 + 6 ? [9, 18, 27] : [Math.max(0, tr.wall(i, 1) - WALL)]) near.push([tr.P[i * 2] + tr.N[i * 2] * d, tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * d]); }
+  W.distToTrack = (x, z) => { let m = 1e9; for (const p of near) { const d = (x - p[0]) ** 2 + (z - p[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
   // how far a point is beyond the barriers (negative: inside them), counting the run-offs that push the walls back
   W.pastWall = (x, z) => { let m = 1e9; for (let k = 0; k < coarse.length; k++) { const p = coarse[k], i = k * 4; m = Math.min(m, Math.hypot(x - p[0], z - p[1]) - Math.max(tr.wall(i, 1), tr.wall(i, -1))); } return m; };
   const insideLoop = (x, z) => { let c = false; for (let i = 0, j = coarse.length - 1; i < coarse.length; j = i++) { const a = coarse[i], b = coarse[j]; if (((a[1] > z) !== (b[1] > z)) && (x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; };
@@ -3219,7 +3239,7 @@ function buildWorld(scene, tr, renderer) {
     const CCOL = [0xc0392b, 0x1f5fa8, 0xd99a1e, 0x2e7d4f, 0xb9bcbf, 0x7b3f8c, 0x1b8a9a, 0xe06a1c, 0x8a2a2a, 0x2b3a4f, 0xd8d4c8];
     const boxes = [];   // [x, y, z, rot, colour]
     const stack = (x, z, rot, h) => { const c = CCOL[Math.floor(RP() * CCOL.length)]; for (let k = 0; k < h; k++) boxes.push([x, gHp(x, z) + k * 2.6, z, rot, RP() < 0.7 ? c : CCOL[Math.floor(RP() * CCOL.length)]]); };
-    // keep clear: the main straight (grandstand, pits, gantry), the start of the lap and everything PO.clear lists
+    // keep clear: the main straight (pits, gantry), the start of the lap and everything PO.clear lists
     const clear = (x, z) => (PO.clear || []).some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3]);
     // the ship: hull with a pointed bow, red below the waterline, containers on deck in bays, the accommodation block aft
     if (PO.ship) {
@@ -3577,17 +3597,10 @@ function buildWorld(scene, tr, renderer) {
     };
   }
 
-  // ---------- main grandstand (outside the main straight) and pit building (infield side): 2026-12-18 design ----------
-  // Grandstand: a raked concrete bowl of 16 rows over a podium wall with the LED band, a glazed hospitality level on top and
-  // a cantilevered roof hung from white masts with tie cables (its shadow falls on the upper rows). The seats and the crowd
-  // are textured strips (one per row and bay between aisles, each taking a random stretch of a crowd atlas), so the whole
-  // grandstand is a dozen meshes and a few thousand triangles. Pit building: a clean two-storey block: the garages as one
-  // painted facade under the overhang of a glazed first floor, a white canopy and the sponsor sign; it glows at night.
-  const RS = rng(20261202);   // the scenery after this takes its numbers from this stream too
-  const iA = Math.round(tr.stand[0] / tr.ds), iB = Math.round(tr.stand[1] / tr.ds);
-  const gx0 = tr.P[iA * 2], gx1 = tr.P[iB * 2], gz = tr.P[iA * 2 + 1];
-  const standLen = gx1 - gx0, standZ = gz - 13, xm = (gx0 + gx1) / 2;
-  const PQ = tr.pit, pLen = PQ ? PQ.garages[1] - PQ.garages[0] : standLen - 10, px = PQ ? (PQ.garages[0] + PQ.garages[1]) / 2 : xm, pz = gz + (PQ ? PIT.face : 17);
+  // ---------- pit building (infield side of the main straight, behind the pit lane: CIRCUIT.pits, addPitLane) ----------
+  // a clean block on one floor: the garages as one painted facade under the eaves of a flat white roof
+  const RS = rng(20261202);   // the scenery after this takes its numbers from this stream
+  const [pg0, pg1] = tr.pit.garages, nG = tr.pit.boxes.length, pLen = pg1 - pg0, px = (pg0 + pg1) / 2, pz = tr.pit.at.face;   // (the main straight runs along x, from the origin)
   const m4 = new THREE.Matrix4(), col = new THREE.Color();   // (the scenery after this uses them too)
   // undersides of roofs and slabs: unlit (lit, they took the green of the ground light and looked flat), painted with a gradient
   // along v: v = 0 at the open edge, light, to v = 1 where they meet the building, darker, as if the light came in from the side.
@@ -3603,121 +3616,9 @@ function buildWorld(scene, tr, renderer) {
     g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, zF, x1, y, zF, x1, y, zB, x0, y, zB], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 2, 1, 0, 3, 2]); return g; };
   {   // (in a block: its names stay local)
-  const RG2 = rng(20261218);   // the new buildings' own numbers
-  // the stand's cross-section, u = metres back from its front face (at standZ), y up: podium, rows, hospitality level, roof
-  const NR = 16, TD = 0.85, RH = 0.45, H0 = 2.2, U1 = NR * TD, YB = H0 + NR * RH, UB = U1 + 3.0, HB = 3.0;
-  const at = (x, u, y) => [x, y, standZ - u];
-  const extrude = (pts, len, x0) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) sh.lineTo(p[0], p[1]);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false }); g.rotateY(Math.PI / 2); g.translate(x0, 0, standZ); return g; };   // shape (u, y) -> world (x0 + along, y, standZ - u)
-  // the glass of the upper floors: dark, with mullions and warm light inside (it glows at night)
-  let glassM; const makeGlass = () => {
-    const gc = makeCanvas(512, 128), g2 = gc.getContext('2d');
-    { const gr = g2.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2c4157'); gr.addColorStop(0.55, '#19283a'); gr.addColorStop(1, '#0e1722'); g2.fillStyle = gr; g2.fillRect(0, 0, 512, 128);
-      for (let k = 0; k < 7; k++) { const x = RG2() * 512, w = 30 + RG2() * 60; g2.fillStyle = `rgba(255,214,150,${0.12 + RG2() * 0.18})`; g2.fillRect(x, 40, w, 70); }   // lit rooms
-      for (let k = 0; k < 14; k++) { const x = RG2() * 512; g2.fillStyle = 'rgba(8,12,18,0.7)'; g2.fillRect(x, 66, 10, 42); g2.beginPath(); g2.arc(x + 5, 60, 7, 0, 7); g2.fill(); }   // guests
-      g2.fillStyle = 'rgba(255,255,255,0.07)'; for (let k = 0; k < 5; k++) { g2.beginPath(); g2.moveTo(k * 110, 0); g2.lineTo(k * 110 + 50, 0); g2.lineTo(k * 110 - 10, 128); g2.lineTo(k * 110 - 60, 128); g2.fill(); }   // reflections
-      g2.fillStyle = '#0a0d12'; for (let x = 0; x < 512; x += 64) g2.fillRect(x, 0, 5, 128); g2.fillRect(0, 0, 512, 6); g2.fillRect(0, 122, 512, 6); }
-    const glassT = texFrom(gc, standLen / 8, 1, aniso); glassM = new THREE.MeshStandardMaterial({ map: glassT, emissiveMap: glassT, emissive: NIGHT ? 0xffffff : 0x000000, emissiveIntensity: 0.7, roughness: 0.15, metalness: 0.5 });
-  };
   const underM = NIGHT ? underGrad(0x2a2e33, 0x08090b) : underGrad(0x8c9299, 0x202328);   // (light edge, dark back)
-  if (CIRCUIT.grandstand === false) makeGlass();   // (the straight without its stand: open ground there)
-  else {
-  // concrete: podium wall, the stepped rows, the hospitality floor and the back wall, in one piece
-  const prof = [[0, 0], [0, H0]]; for (let t = 0; t < NR; t++) prof.push([t * TD + TD, H0 + t * RH], [t * TD + TD, H0 + (t + 1) * RH]);
-  prof.push([UB, YB], [UB, 0]);
-  const concM = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, vertexColors: true, roughness: 0.92 });
-  const bowlG = extrude(prof, standLen, gx0);
-  { const pa = bowlG.attributes.position, cl = new Float32Array(pa.count * 3); for (let k = 0; k < pa.count; k++) { const sh = 0.42 - 0.22 * Math.min(1, Math.max(0, pa.getY(k) / YB)); cl.set([sh, sh, sh], k * 3); }
-    bowlG.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }   // darker, more so towards the top rows under the roof
-  const bowl = new THREE.Mesh(bowlG, concM); scene.add(bowl);
-  // end walls: dark cladding, a little proud of the bowl
-  const cladM = new THREE.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.6, metalness: 0.1, vertexColors: true });   // light grey, a touch darker at the foot
-  const endP = [[-0.3, 0], [-0.3, H0 + 0.9], [U1, YB + 0.9], [UB + 0.3, YB + HB + 0.5], [UB + 0.3, 0]], clad = [];
-  for (const ex of [gx0 - 0.5, gx1]) clad.push(extrude(endP, 0.5, ex));
-  // seats and crowd: an atlas of two seat colours (top half deep blue, bottom half light blue), 24 m of a row per tile width
-  const CW = 2048, CH = 256, cc = makeCanvas(CW, CH), q = cc.getContext('2d'); q.clearRect(0, 0, CW, CH);
-  const shirtC = ['#d7262e', '#f4c24a', '#ffffff', '#1747c9', '#e86a2a', '#23272e', '#6cace4', '#6cace4', '#ffffff', '#2a9d5c', '#c0c4cc', '#8e3bd1', '#111418', '#ff8a1e'];
-  const skinC = ['#f1c8a5', '#e0ac84', '#c68863', '#9b6744', '#f6d6bd'], PXM = CW / 24;
-  for (const [v0, seat, seatHi] of [[0, '#163f8c', '#2457b8'], [128, '#5aa3dc', '#86c0ea']]) {
-    for (let x = 0.25 * PXM; x < CW; x += 0.5 * PXM) {   // a seat every 0.5 m: back and its top edge
-      q.fillStyle = seat; q.fillRect(x - 0.2 * PXM, v0 + 64, 0.4 * PXM, 52); q.fillStyle = seatHi; q.fillRect(x - 0.2 * PXM, v0 + 64, 0.4 * PXM, 6);
-      if (RG2() < 0.24) continue;   // an empty seat
-      const dx = (RG2() - 0.5) * 6, w = 0.36 * PXM * (0.9 + RG2() * 0.2), y = v0 + 46 + RG2() * 10, c = shirtC[Math.floor(RG2() * shirtC.length)];
-      q.fillStyle = c; q.beginPath(); q.moveTo(x + dx - w / 2, v0 + 128); q.lineTo(x + dx - w / 2, y + 20); q.quadraticCurveTo(x + dx, y + 8, x + dx + w / 2, y + 20); q.lineTo(x + dx + w / 2, v0 + 128); q.fill();
-      if (RG2() < 0.18) { q.fillRect(x + dx + (RG2() < 0.5 ? -w / 2 - 6 : w / 2), y - 14 + RG2() * 10, 6, 30); }   // a raised arm
-      q.fillStyle = skinC[Math.floor(RG2() * skinC.length)]; q.beginPath(); q.arc(x + dx, y + 4, 0.11 * PXM, 0, 7); q.fill();
-      if (RG2() < 0.22) { q.fillStyle = shirtC[Math.floor(RG2() * shirtC.length)]; q.fillRect(x + dx - 0.12 * PXM, y - 6, 0.24 * PXM, 8); }   // a cap
-    }
-  }
-  const crowdT = texFrom(cc, 1, 1, aniso); crowdT.wrapS = THREE.RepeatWrapping;
-  const crowdM = new THREE.MeshStandardMaterial({ map: crowdT, vertexColors: true, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide });
-  // the rows are cut into bays by the aisles (stairs every ~15 m): one quad per row and bay, each with its own stretch of the atlas
-  const nBay = Math.max(2, Math.round(standLen / 15)), bayL = standLen / nBay, AW = 1.3, cPos = [], cUv = [], cIdx = [], cCol = [], nose = [];
-  for (let b = 0; b < nBay; b++) {
-    const x0 = gx0 + b * bayL + (b ? AW / 2 : 0.3), x1 = gx0 + (b + 1) * bayL - (b < nBay - 1 ? AW / 2 : 0.3), half = (b % 3 === 1) ? 0.5 : 0;   // every third bay light blue
-    for (let t = 0; t < NR; t++) {
-      const u = t * TD + TD * 0.55, y0 = H0 + t * RH, u0 = RG2() * 0.9, len = (x1 - x0) / 24, k = cPos.length / 3;
-      cPos.push(...at(x0, u, y0), ...at(x1, u, y0), ...at(x1, u, y0 + 1.0), ...at(x0, u, y0 + 1.0));
-      cUv.push(u0, 1 - half - 0.5, u0 + len, 1 - half - 0.5, u0 + len, 1 - half, u0, 1 - half);
-      cIdx.push(k, k + 1, k + 2, k, k + 2, k + 3);
-      const sh = 0.45 - 0.27 * Math.pow(t / (NR - 1), 1.1); cCol.push(sh, sh, sh, sh, sh, sh, sh, sh, sh, sh, sh, sh);   // darker, more so up under the roof
-    }
-    if (b) for (let t = 0; t < NR; t++) nose.push(boxAt(AW, 0.03, 0.06, gx0 + b * bayL, H0 + t * RH + 0.016, standZ - t * TD - 0.03));   // yellow nosing on the aisle steps
-  }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(cUv, 2)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cCol, 3)); cg.setIndex(cIdx); cg.computeVertexNormals();
-  const crowd = new THREE.Mesh(cg, crowdM); scene.add(crowd);
-  scene.add(new THREE.Mesh(mergeParts(nose), new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 })));
-  // podium: the LED sponsor band along the front
-  const band = new THREE.Mesh(new THREE.PlaneGeometry(standLen, 1.0), new THREE.MeshStandardMaterial({ map: texFrom(lc, standLen / 22, 1, aniso), emissiveMap: null, roughness: 0.5 }));
-  band.position.set(xm, 1.15, standZ + 0.02); scene.add(band);
-  makeGlass();
-  const hosp = new THREE.Mesh(new THREE.PlaneGeometry(standLen, HB - 0.3), glassM); hosp.position.set(xm, YB + (HB - 0.3) / 2, standZ - U1 - 0.4); scene.add(hosp);
-  const whiteM = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.55, metalness: 0.15 });
-  const under = [];
-  const white = [boxAt(standLen + 1, 0.35, UB - U1 + 1.2, xm, YB + HB, standZ - (U1 + UB) / 2 + 0.1)];   // its roof slab
-  // roof: a thin, slightly cambered blade hung from the masts, from behind the stand to over the front rows; lights under its edge
-  const RB = UB + 2.2, RF = -0.8, YRb = YB + HB + 3.4, YRf = YRb - 1.6, roofP = [], NS = 10;
-  for (let k = 0; k <= NS; k++) { const f = k / NS, u = RB + (RF - RB) * f; roofP.push([u, YRb + (YRf - YRb) * f + Math.sin(f * Math.PI) * 0.7]); }
-  for (let k = NS; k >= 0; k--) { const f = k / NS, u = RB + (RF - RB) * f; roofP.push([u, YRb + (YRf - YRb) * f + Math.sin(f * Math.PI) * 0.7 - 0.28 - 0.25 * (1 - f)]); }
-  const roof = new THREE.Mesh(extrude(roofP, standLen + 6, gx0 - 3), whiteM);
-  { const bot = roofP.slice(NS + 1), pos = [], uvs = [], idx = []; bot.forEach(([u, y], k) => { pos.push(...at(gx0 - 3, u, y - 0.02), ...at(gx1 + 3, u, y - 0.02)); const v = k / NS; uvs.push(0, v, 1, v); if (k) idx.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2); });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); under.push(g); } scene.add(roof);
-  const lightStrip = new THREE.Mesh(boxAt(standLen + 4, 0.12, 0.3, xm, YRf - 0.34, standZ - RF - 0.6), new THREE.MeshBasicMaterial({ color: NIGHT ? 0xfff6df : 0xdfe4ea }));
-  scene.add(lightStrip);
-  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(standLen + 6, 1.3), new THREE.MeshStandardMaterial({ map: texFrom(lc, (standLen + 6) / 26, 1, aniso), emissiveMap: null, roughness: 0.5 }));
-  fascia.position.set(xm, YRf - 0.2, standZ - RF + 0.04); scene.add(fascia);
-  // masts behind the stand every ~30 m: tapered white steel, a tie up to the roof's front edge and a back stay to the ground
-  const steel = [], nM = Math.max(2, Math.round(standLen / 30)), MU = UB + 2.6, MH = YRb + 7.5;
-  const rod = (a, b, r) => { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = v.length(), g = new THREE.CylinderGeometry(r, r, L, 5, 1, true);
-    g.translate(0, L / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()))); g.translate(a[0], a[1], a[2]); return g; };
-  for (let k = 0; k <= nM; k++) {
-    const x = gx0 + standLen * k / nM, top = at(x, MU, MH);
-    const mast = new THREE.CylinderGeometry(0.22, 0.5, MH, 8); mast.translate(x, MH / 2, standZ - MU); steel.push(mast);
-    steel.push(rod(top, at(x, RF + 1.2, YRf + 0.3), 0.045), rod(top, at(x, (RF + RB) / 2, YRb + 0.9), 0.04), rod(top, at(x, MU + 3.6, 0), 0.06));
-  }
-  const steelM = new THREE.MeshStandardMaterial({ color: 0xeef1f5, roughness: 0.35, metalness: 0.5 });
-  scene.add(new THREE.Mesh(mergeParts(steel), steelM));
-  // flags on the back stays
-  const flagC = makeCanvas(96, 64), f2 = flagC.getContext('2d');
-  f2.fillStyle = '#74acdf'; f2.fillRect(0, 0, 96, 64); f2.fillStyle = '#fff'; f2.fillRect(0, 21, 96, 22); f2.fillStyle = '#f6b40e'; f2.beginPath(); f2.arc(48, 32, 6, 0, 7); f2.fill();
-  const flagGeo = new THREE.PlaneGeometry(1.8, 1.2, 8, 1); { const p = flagGeo.attributes.position; for (let k = 0; k < p.count; k++) { const u = (p.getX(k) + 0.9) / 1.8; p.setZ(k, Math.sin(u * 5.5) * 0.12 * u); } flagGeo.translate(0.9, 0, 0); flagGeo.computeVertexNormals(); }
-  const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ map: texFrom(flagC, 1, 1, aniso), side: THREE.DoubleSide, roughness: 0.8 }), nM + 1);
-  for (let k = 0; k <= nM; k++) { m4.makeRotationY(0.5).setPosition(gx0 + standLen * k / nM, MH - 1.0, standZ - MU); flags.setMatrixAt(k, m4); }
-  scene.add(flags);
-  scene.add(new THREE.Mesh(wallShade(mergeParts(clad), YB + HB, 0.72, 1), cladM));
-  under.push(underQuad(gx0 - 0.5, gx1 + 0.5, YB + HB - 0.19, standZ - U1 + 0.6, standZ - UB - 0.4));   // under the hospitality roof slab: light over the rows, dark at the glass
-  scene.add(new THREE.Mesh(mergeParts(under), underM)); under.length = 0;
-  { // back wall: vertical aluminium fins over dark glass, a grey plinth (the side the paddock and the far stretches see)
-    const bc2 = makeCanvas(256, 256), b3 = bc2.getContext('2d'); b3.fillStyle = '#3a434e'; b3.fillRect(0, 0, 256, 256);
-    for (let x = 0; x < 256; x += 32) { b3.fillStyle = '#aeb6bf'; b3.fillRect(x, 0, 12, 256); b3.fillStyle = '#d6dbe0'; b3.fillRect(x, 0, 4, 256); }
-    b3.fillStyle = '#8e959d'; b3.fillRect(0, 220, 256, 36);
-    const bw = new THREE.Mesh(boxAt(standLen + 1, YB + HB + 0.5, 0.4, xm, (YB + HB + 0.5) / 2, standZ - UB - 0.2), new THREE.MeshStandardMaterial({ map: texFrom(bc2, standLen / 8, 1, aniso), roughness: 0.5, metalness: 0.3 }));
-    scene.add(bw); }
-  blocked.push([gx0 - 6, gx1 + 6, standZ - 19.7, standZ + 3]);
-  }
-  // ---------- pit building (infield side of the main straight) ----------
   // local frame of the building: x along the straight, -z towards the track; facade of the garages at z = -6 (world pz)
-  const pit = new THREE.Group(), nG = 12, gW = pLen / nG, teamCols = TEAM_COLS;
+  const pit = new THREE.Group(), gW = pLen / nG, teamCols = TEAM_COLS;
   const hex = c => '#' + c.toString(16).padStart(6, '0');
   // the garages: one painted facade (an atlas of the 12 boxes, 4 x 3): open doors, the team's back wall and its light, the
   // ceiling lights, a header with the number in the team colour
@@ -3747,42 +3648,15 @@ function buildWorld(scene, tr, renderer) {
   }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(fUv, 2)); fg.setIndex(fIdx); fg.computeVertexNormals();
   pit.add(new THREE.Mesh(fg, facM));
-  // body, first-floor overhang and canopy (white), the glazed first floor (the grandstand's glass) and dark trims
-  // (with a real pit lane, CIRCUIT.pits: the garages alone, under a flat roof with short eaves)
-  const pb = [boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95)]; if (!PQ) pb.push(boxAt(pLen, 3.5, 12.4, 0, 6.6, 1.8));   // the two floors' blocks (light grey)
-  pit.add(new THREE.Mesh(wallShade(mergeParts(pb), 8.4, 0.72, 1), new THREE.MeshStandardMaterial({ color: 0xbdc2c8, roughness: 0.75, vertexColors: true })));   // light grey, a touch darker at the foot
-  const pw = PQ ? [boxAt(pLen + 1.2, 0.4, 15.5, 0, 4.6, 0.75)] : [
-    boxAt(pLen + 0.6, 0.5, 16.2, 0, 4.65, -0.6),                          // first floor slab, 2 m out over the pit lane
-    boxAt(pLen + 1.2, 0.45, 18.2, 0, 8.6, -1.1)];                         // roof canopy, 3 m out
+  // body, flat roof with short eaves and its dark edge
+  pit.add(new THREE.Mesh(wallShade(boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95), 8.4, 0.72, 1), new THREE.MeshStandardMaterial({ color: 0xbdc2c8, roughness: 0.75, vertexColors: true })));   // light grey, a touch darker at the foot
+  const pw = [boxAt(pLen + 1.2, 0.4, 15.5, 0, 4.6, 0.75)];
   for (let k = 0; k <= nG; k++) pw.push(boxAt(0.7, 4.4, 0.5, -pLen / 2 + k * gW, 2.2, -6.1));   // pillars between the garages
-  pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0xccd0d4, roughness: 0.55, metalness: 0.15 })));   // (a touch darker than the grandstand's white)
-  pit.add(new THREE.Mesh(mergeParts(PQ ? [underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 4.39, -7, -5.85)] : [underQuad(-pLen / 2 - 0.3, pLen / 2 + 0.3, 4.39, -8.7, -5.85), underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 8.36, -10.2, -4.35)]), underM));   // under the slab and the canopy, out over the pit lane
-  const darkM = new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 });
-  if (PQ) pit.add(new THREE.Mesh(boxAt(pLen + 1.22, 0.1, 0.1, 0, 4.76, -7.02), darkM));   // dark edge of the roof
-  else {
-  const pg = new THREE.Mesh(new THREE.PlaneGeometry(pLen - 0.4, 3.5), glassM.clone()); pg.material.map = glassM.map.clone(); pg.material.map.repeat.set(pLen / 8, 1); pg.material.map.needsUpdate = true; pg.material.emissiveMap = pg.material.map;
-  pg.rotation.y = Math.PI; pg.position.set(0, 6.6, -4.42); pit.add(pg);
-  const pgB = new THREE.Mesh(pg.geometry, pg.material); pgB.position.set(0, 6.6, 8.02); pit.add(pgB);   // and the paddock side
-  const pd = [boxAt(pLen + 0.62, 0.12, 0.1, 0, 4.92, -7.72), boxAt(pLen + 1.22, 0.1, 0.1, 0, 8.86, -10.22)];   // dark edges of the slab and the canopy
-  for (let x = -pLen / 2 + 4; x < pLen / 2 - 2; x += 8) pd.push(boxAt(0.18, 3.2, 0.18, x, 6.6, -7.4));     // slim columns under the canopy
-  pit.add(new THREE.Mesh(mergeParts(pd), darkM));
-  const pitSign = new THREE.Mesh(new THREE.PlaneGeometry(pLen * 0.55, 2.0), new THREE.MeshStandardMaterial({ map: texFrom(lc, pLen * 0.55 / 40, 1, aniso), emissiveMap: null, roughness: 0.5 }));
-  pitSign.position.set(0, 10.1, -5.2); pitSign.rotation.y = Math.PI; pit.add(pitSign);
-  pit.add(new THREE.Mesh(boxAt(pLen * 0.55 + 0.4, 2.3, 0.3, 0, 10.1, -5.0), darkM));
-  }
+  pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0xccd0d4, roughness: 0.55, metalness: 0.15 })));
+  pit.add(new THREE.Mesh(underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 4.39, -7, -5.85), underM));
+  pit.add(new THREE.Mesh(boxAt(pLen + 1.22, 0.1, 0.1, 0, 4.76, -7.02), new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 })));
   pit.position.set(px, 0, pz + 6); scene.add(pit);
   blocked.push([px - pLen / 2 - 4, px + pLen / 2 + 4, pz - 2, pz + 16]);
-  // pit lane: asphalt between the pit wall and the garages, with its white line and the garage boxes painted on it (only for show;
-  // a circuit with a real one, CIRCUIT.pits, has it made by addPitLane)
-  if (!PQ) {
-    const lane = new THREE.Mesh(new THREE.PlaneGeometry(pLen + 30, pz - (gz + WALL + 0.7)), new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9 }));
-    lane.material.map = asphalt.clone(); lane.material.map.needsUpdate = true; lane.material.map.repeat.set((pLen + 30) / 5, (pz - gz - WALL - 0.7) / 5);
-    lane.rotation.x = -Math.PI / 2; lane.position.set(px, 0.01, (pz + gz + WALL + 0.7) / 2); scene.add(lane);
-    const lineM = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.6 });
-    const lines = [planeAt(pLen + 30, 0.2, px, 0.02, pz - 3.2, -Math.PI / 2)];
-    for (let k = 0; k <= nG; k++) lines.push(planeAt(0.12, 3, px - pLen / 2 + k * gW, 0.02, pz - 1.5, -Math.PI / 2));
-    scene.add(new THREE.Mesh(mergeParts(lines), lineM));
-  }
   }
 
   {
@@ -4140,86 +4014,6 @@ function buildWorld(scene, tr, renderer) {
     W.tunnel = [i0, i1];
   }
 
-  // ---------- extra grandstands along the track (CIRCUIT.stands: [[s0, s1, side], ...]) ----------
-  // concrete tiers swept along the track (they follow the curves), a crowd painted on each riser, a roof on posts with a
-  // light strip, and sponsor boards on the front. Each piece is checked against the rest of the circuit and the pits.
-  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.stands) {
-    const OPEN = !!CIRCUIT.standsOpen;   // open concrete terraces: no roof, no posts
-    const RT = rng(20261206), D0 = WALL + 2.6, NT = 7, TD = 0.9, TH = 0.55, Y0 = 3.0, DB = D0 + NT * TD, YT = Y0 + NT * TH, YR = YT + 3.4;
-    // crowd strip: 6 m x 1.2 m per tile, people in random shirts with a few empty seats
-    const cc = makeCanvas(512, 128), q = cc.getContext('2d'); q.clearRect(0, 0, 512, 128);
-    const shirts = ['#d8262e', '#f2f2f2', '#2a62c9', '#75aadb', '#f5c518', '#1e9e57', '#ff7a1a', '#7a3fc2', '#222', '#e85d9b'], skin = ['#f1c7a5', '#d9a47e', '#b57a55', '#8a5638', '#f6d8c0'];
-    for (let x = 4; x < 508; x += 15 + RT() * 4) { if (RT() < 0.12) continue;
-      const w = 10 + RT() * 3, y = 40 + RT() * 10; q.fillStyle = shirts[Math.floor(RT() * shirts.length)];
-      q.beginPath(); q.moveTo(x - w / 2, 128); q.lineTo(x - w / 2, y + 12); q.quadraticCurveTo(x, y + 4, x + w / 2, y + 12); q.lineTo(x + w / 2, 128); q.fill();
-      if (RT() < 0.25) q.fillRect(x + (RT() < 0.5 ? -w / 2 - 3 : w / 2), y - 6 + RT() * 8, 3, 16);   // a raised arm
-      q.fillStyle = skin[Math.floor(RT() * skin.length)]; q.beginPath(); q.arc(x, y, 5.2, 0, 7); q.fill(); }
-    const crowdTex = texFrom(cc, 1 / 6, 1, aniso); crowdTex.wrapT = THREE.ClampToEdgeWrapping;
-    const crowdMat = new THREE.MeshStandardMaterial({ map: crowdTex, emissiveMap: crowdTex, emissive: 0xffffff, emissiveIntensity: 0.02, color: 0x5c5c5c, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });   // (dark: in the background)
-    const concrete = new THREE.MeshStandardMaterial({ color: 0x7a7e85, roughness: 0.9, side: THREE.DoubleSide });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: 0.6, metalness: 0.4, side: THREE.DoubleSide });
-    const fasc = [-1, 1].map(sd => { const t = boardTex.clone(); t.needsUpdate = true; t.repeat.set(sd > 0 ? -1 / 22 : 1 / 22, 1);
-      return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.32, roughness: 0.35, side: THREE.DoubleSide }); });
-    const sweepS = (side, prof, ok) => {
-      const pos = [], uv = [], idx = [], m = prof.length; let prev = -1, rows = 0;
-      for (let k = 0; k <= tr.n; k += 2) {
-        const i = k % tr.n; if (!ok(i)) { prev = -1; continue; }
-        const nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side, sh = tr.wall ? tr.wall(i, side) - WALL : 0;
-        // the foot of the stand (y = -2): on banked corners it goes down to the ground, below the embankment
-        for (const [d0, y, v] of prof) { const d = d0 + sh, yy = y <= -2 && tr.bank[i] > 0.0005 ? -1.5 : y + tr.height(i, side * d); pos.push(tr.P[i * 2] + nx * d, yy, tr.P[i * 2 + 1] + nz * d); uv.push(k * tr.ds, v); }
-        if (prev >= 0) for (let j = 0; j < m - 1; j++) { const a = prev * m + j, b = a + 1, c = rows * m + j, d = c + 1; idx.push(a, c, b, b, c, d); }
-        prev = rows; rows++;
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      g.setIndex(idx); g.computeVertexNormals(); return g;
-    };
-    const tiers = [[D0, -2, 0], [D0, Y0, 0]];
-    for (let k = 0; k < NT; k++) tiers.push([D0 + k * TD, Y0 + k * TH, 0], [D0 + (k + 1) * TD, Y0 + k * TH, 0], [D0 + (k + 1) * TD, Y0 + (k + 1) * TH, 0]);
-    tiers.push([DB + 0.3, YT, 0], [DB + 0.3, -2, 0]);
-    const conc = [], crowd = [], roof = [], posts = [], strip = [], fronts = [[], []], slope = [], under = [], SLN = 24;   // slope: grass bank behind open terraces
-    let nStand = 0;
-    for (const [s0, s1, side] of CIRCUIT.stands) {
-      const i0 = Math.round(s0 / tr.ds), i1 = Math.round(s1 / tr.ds), inR = i => i0 <= i1 ? i >= i0 && i <= i1 : i >= i0 || i <= i1;
-      const pt = (i, d0) => { const d = d0 + (tr.wall ? tr.wall(i, side) - WALL : 0); return [tr.P[i * 2] + tr.N[i * 2] * side * d, tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d]; };
-      // a slice is usable if nothing else of the circuit is closer than the stand itself, and the pits are clear
-      const good = new Uint8Array(tr.n);
-      for (let i = 0; i < tr.n; i++) if (inR(i)) { let ok = true;
-        for (const d of [D0, (D0 + DB) / 2, DB + 1]) { const [x, z] = pt(i, d); if (W.distToTrack(x, z) < d + (tr.wall ? tr.wall(i, side) - WALL : 0) - 2.5 || isBlocked(x, z, 1.5)) { ok = false; break; } }
-        good[i] = ok ? 1 : 0; }
-      const ok = i => good[i] === 1;
-      conc.push(sweepS(side, tiers, ok));
-      for (let k = 0; k < NT; k++) { const d = D0 + k * TD + 0.32, y = Y0 + k * TH - 0.05; crowd.push(sweepS(side, [[d, y, 0], [d, y + 1.2, 1]], ok)); }
-      if (!OPEN) roof.push(sweepS(side, [[D0 - 0.6, YR - 0.5, 0], [D0 - 0.6, YR, 0], [DB + 0.6, YR + 0.9, 0], [DB + 0.6, YR + 0.5, 0]], ok));
-      if (!OPEN) strip.push(sweepS(side, [[D0 - 0.45, YR - 0.62, 0], [D0 - 0.2, YR - 0.62, 0]], ok));
-      if (!OPEN) under.push(sweepS(side, [[D0 - 0.58, YR - 0.52, 0], [DB + 0.58, YR + 0.48, 1]], ok));   // the roof's underside, with its gradient
-      fronts[side > 0 ? 1 : 0].push(sweepS(side, [[D0 - 0.02, 1.9, 0], [D0 - 0.02, Y0, 1]], ok));
-      if (OPEN) slope.push(sweepS(side, [[DB + 0.32, YT - 0.4, 0], [DB + 0.32 + SLN, -2, SLN]], ok));   // open terraces sit on an earth bank
-      // side walls at both ends of each stretch of stand
-      for (let i = 0; i < tr.n; i++) {
-        const a = ok(i), pv = ok((i - 2 + tr.n) % tr.n), nx2 = ok((i + 2) % tr.n);
-        if (!a || (pv && nx2)) continue;
-        if ((i & 1) !== 0) continue;   // the sweep samples every other point
-        const y0 = tr.height(i, side * D0), q = [[D0 - 0.6, -2], [DB + 0.6, -2], [DB + 0.6, OPEN ? YT : YR + 0.9], [D0 - 0.6, OPEN ? Y0 : YR]].map(([d, y]) => { const [x, z] = pt(i, d); return [x, y <= -2 && tr.bank[i] > 0.0005 ? -1.5 : y0 + y, z]; });
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]], 3));
-        g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 3, 4, 5]); g.computeVertexNormals(); conc.push(g);
-        if (OPEN) { const t = [[DB + 0.32, YT - 0.4], [DB + 0.32, -2], [DB + 0.32 + SLN, -2]].map(([d, y]) => { const [x, z] = pt(i, d); return [x, y <= -2 && tr.bank[i] > 0.0005 ? -1.5 : y0 + y, z]; });
-          const gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.Float32BufferAttribute([...t[0], ...t[1], ...t[2]], 3)); gs.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 8, SLN, 8], 2)); gs.setIndex([0, 1, 2]); gs.computeVertexNormals(); slope.push(gs); }
-      }
-      let run = 0;
-      for (let i = 0; i < tr.n; i++) { if (!ok(i)) { run = 0; continue; }
-        if (run++ % 10 === 0) { const [bx, bz] = pt(i, DB + 0.4), y0 = tr.height(i, side * (DB + 0.4)) - 0.3; if (!OPEN) posts.push(boxAt(0.35, YR + 0.7, 0.35, bx, y0 + (YR + 0.7) / 2, bz));
-          const [mx, mz] = pt(i, (D0 + DB) / 2); blocked.push([mx - 9, mx + 9, mz - 9, mz + 9]);
-          if (OPEN) { const [sx, sz] = pt(i, DB + SLN * 0.6); blocked.push([sx - 13, sx + 13, sz - 13, sz + 13]); } } }
-      nStand++;
-    }
-    const add = (list, mat) => { const g = list.filter(x => x.index.count); if (g.length) { const m = new THREE.Mesh(mergeParts(g), mat); scene.add(m); } };
-    if (slope.length) { const st = grassTex.clone(); st.needsUpdate = true; st.repeat.set(1 / 9, 1 / 9); add(slope, new THREE.MeshStandardMaterial({ map: st, roughness: 1, side: THREE.DoubleSide })); }
-    add(conc, concrete); add(crowd, crowdMat); add(roof, roofMat); add(posts, roofMat); add(fronts[0], fasc[0]); add(fronts[1], fasc[1]);
-    add(strip, new THREE.MeshBasicMaterial({ color: 0xfff6e0, toneMapped: false }));
-    add(under, NIGHT ? underGrad(0x1c1f23, 0x060708) : underGrad(0x3e4248, 0x0d0e10));
-    W.extraStands = nStand;
-  }
-
   // ---------- night street circuit (CIRCUIT.theme === 'night'): city blocks, catch fences, light towers ----------
   if (NIGHT) {
     const RC = rng(20261205);
@@ -4287,6 +4081,8 @@ function buildWorld(scene, tr, renderer) {
     // a galvanised frame (posts every 3 m, four rails) and, above, a lighting rig: poles behind the fence carrying a
     // continuous beam with a floodlight every 3 m pointing down at the track ----------
     const iS = Math.round(tr.sLine / tr.ds), nearGantry = i => { const d = Math.abs(i - iS); return Math.min(d, tr.n - d) < 7; };
+    // on the pits' side they stand on the pit wall, and leave the ways in and out of the lane open
+    const mouth = (i, side) => { const s = side > 0 ? tr.pit.loc(i * tr.ds) : 1e9, [w0, w1] = tr.pit.wall; return (s > tr.pit.open - 2 && s < w0) || (s > w1 && s < tr.pit.close + 2); };
     // inside the tunnel (CIRCUIT.tunnel) there is no catch fence and no lighting rig: the tunnel has its own lights
     const TU = CIRCUIT.tunnel, inTun = i => !!TU && i >= Math.round(TU.s0 / tr.ds) - 3 && i <= Math.round(TU.s1 / tr.ds) + 3, outTun = i => !inTun(i);
     // sweep a profile [[offset, height, v], ...] along one side; u runs in metres, rows only where ok(i)
@@ -4316,12 +4112,12 @@ function buildWorld(scene, tr, renderer) {
     const F0 = WALL + 0.36, FK = 4.0, FT = WALL - 0.42, FY = 4.85;   // fence foot offset, knee height, cantilever tip
     const frame = [], marks = [], rigSteel = [], lamps = [], glowPos = [];
     for (const side of [-1, 1]) {
-      const fence = new THREE.Mesh(sweep(side, [[F0, 1.05, 0], [F0, FK, FK - 1.05], [FT, FY, FK - 1.05 + Math.hypot(F0 - FT, FY - FK)]], outTun), fenceMat);
+      const fence = new THREE.Mesh(sweep(side, [[F0, 1.05, 0], [F0, FK, FK - 1.05], [FT, FY, FK - 1.05 + Math.hypot(F0 - FT, FY - FK)]], i => outTun(i) && !mouth(i, side)), fenceMat);
       fence.renderOrder = 1; scene.add(fence);
-      for (const [d, y] of [[F0, 1.12], [F0, 2.55], [F0, FK], [FT, FY]]) frame.push(sweep(side, tube(d, y, 0.035, 0.035), outTun));
+      for (const [d, y] of [[F0, 1.12], [F0, 2.55], [F0, FK], [FT, FY]]) frame.push(sweep(side, tube(d, y, 0.035, 0.035), i => outTun(i) && !mouth(i, side)));
       const at = (i, d, y) => new V3(tr.P[i * 2] + tr.N[i * 2] * side * d, y + tr.height(i, side * d), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d);
       for (let i = 0; i < tr.n; i += 3) {
-        if (inTun(i)) continue;
+        if (inTun(i) || mouth(i, side)) continue;
         frame.push(bar(at(i, F0, 1.05), at(i, F0, FK + 0.04), 0.075), bar(at(i, F0, FK), at(i, FT, FY), 0.065));
         if (i % 117 === 0) { const nx = tr.N[i * 2] * side, nz = tr.N[i * 2 + 1] * side, p = at(i + 1 < tr.n ? i + 1 : i, F0 - 0.05, 2.25);   // orange marshal-post panel
           marks.push(boxAt(0.62, 0.72, 0.03, 0, 0, 0).rotateY(Math.atan2(nx, nz)).translate(p.x, p.y, p.z)); }
@@ -4332,7 +4128,7 @@ function buildWorld(scene, tr, renderer) {
       rigSteel.push(sweep(side, tube(RB, RY, 0.16, 0.2), rigOk), sweep(side, tube(RB + 0.55, RY + 0.32, 0.05, 0.05), rigOk));
       for (let i = 0; i < tr.n; i += 3) {
         if (!rigOk(i)) continue;
-        if (i % 24 === 0) { const foot = at(i, WALL + 1.05, 0), top = at(i, WALL + 1.05, RY + 0.45);
+        if (i % 24 === 0 && !mouth(i, side)) { const foot = at(i, WALL + 1.05, 0), top = at(i, WALL + 1.05, RY + 0.45);
           rigSteel.push(bar(foot, top, 0.3), bar(at(i, WALL + 1.05, RY + 0.1), at(i, RB, RY + 0.1), 0.16), bar(at(i, WALL + 1.05, RY - 1.4), at(i, RB + 0.2, RY - 0.1), 0.1)); }
         if (i % 6 === 0) rigSteel.push(bar(at(i, RB, RY + 0.15), at(i, RB + 0.55, RY + 0.32), 0.05));
         const a = at(i, RB - 0.42, RY - 0.34), b = at(i, RB - 0.12, RY - 0.24), dir = new V3().subVectors(a, b).normalize();
@@ -4714,7 +4510,7 @@ function buildWorld(scene, tr, renderer) {
       const L = wallLine(tr, side), rows = [];
       for (let r = 0; r < L.x.length; r++) {
         const i = (r * 2) % n, a = H * (ox * L.nx[r] + oz * L.nz[r]), d = tr.wall(i, side);   // a < 0: towards the track
-        if (side > 0 && tr.pit && i * tr.ds > tr.pit.garages[0] && i * tr.ds < tr.pit.garages[1]) { rows.push(null); continue; }   // (no barrier along the garages)
+        if (side > 0 && i * tr.ds > tr.pit.garages[0] && i * tr.ds < tr.pit.garages[1]) { rows.push(null); continue; }   // (no barrier along the garages)
         if (a > 0 && ((tr.bridge && tr.bridge[i] > 0.05) || tr.bank[i] > 0.0005)) { rows.push(null); continue; }   // behind the wall of a bridge or a banked corner: no ground there
         const e = a < 0 ? 0 : 0.62, x0 = L.x[r] + L.nx[r] * e, z0 = L.z[r] + L.nz[r] * e, y0 = tr.height(i, side * (d + e)), y1 = tr.height(i, side * (d + e + a));
         rows.push([x0, y0 + 0.03, z0, x0 + ox * H, y1 + 0.03, z0 + oz * H]);
@@ -5226,8 +5022,9 @@ GameAudio.prototype.update = function (car, active, dt, kerbWheels) {
   this.prevThr = thr;
   this.engTone.frequency.setTargetAtTime(3200 + 9000 * (0.25 + 0.75 * thr) * (0.4 + 0.6 * r), t, 0.05);
   const sp = Math.hypot(car.vx, car.vz);
-  this.tyre.g.gain.setTargetAtTime(active ? Math.min(0.18, Math.max(0, car.slip - 1.0) * 0.04) : 0, t, 0.05);
-  this.tyre.fl.frequency.setTargetAtTime(850 + Math.min(400, car.slip * 40), t, 0.05);
+  const locked = car.surface < 2 ? car.loose : 0, skid = car.slip + (car.hand && locked ? Math.min(5, sp * 0.3) : 0);   // the handbrake: locked wheels squeal even in a straight line, and louder
+  this.tyre.g.gain.setTargetAtTime(active ? Math.min(0.18 + 0.12 * locked, Math.max(0, skid - 1.0) * 0.04) : 0, t, 0.05);
+  this.tyre.fl.frequency.setTargetAtTime(850 + Math.min(400, skid * 40), t, 0.05);
   this.wind.g.gain.setTargetAtTime(active ? Math.min(0.2, sp * sp * 0.000028) : 0, t, 0.1);
   this.wind.fl.frequency.setTargetAtTime(380 + sp * 7, t, 0.1);
   this.grass.g.gain.setTargetAtTime(active && car.surface === 2 ? Math.min(0.45, sp * 0.011) : active && car.surface === 3 ? Math.min(0.25, sp * 0.006) : 0, t, 0.05);
@@ -5772,11 +5569,11 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 
 const G = {
   mode: 'lobby', nick: '', colorIdx: 0, carKind: -1, nextKind: null, sessionId: null, sessionBest: null, bestSplits: null, bestSec: [], secDirty: false, lastLap: null, pb: null,
-  t: 0, acc: 0, keys: { up: 0, down: 0, left: 0, right: 0 }, touch: { up: 0, down: 0, left: 0, right: 0 },
+  t: 0, acc: 0, keys: { up: 0, down: 0, left: 0, right: 0, hand: 0 }, touch: { up: 0, down: 0, left: 0, right: 0 },
   cdStart: 0, cdStep: 0.4, cdHold: 0.4, cdLit: 0, remote: new Map(), camH: 0, orbit: 0, rx: 0, rz: 0, rh: 0, lastPresence: 0, presenceRacing: false,
   hudCache: {}, flashUntil: 0, secCls: [null, null, null], secResetAt: 0, lastRankSig: '', focusLost: false, cpFlash: [], prevGear: 1,
 };
-let renderer, scene, camera, track, world, mine, sim, timer, audio, sparks;
+let renderer, scene, camera, track, world, mine, sim, timer, audio, sparks, smoke;
 const tmpV = new THREE.Vector3();
 
 function fmt(t, withMin) {
@@ -5937,7 +5734,7 @@ async function boot() {
   G.nick = (store.get('gp-nick') || '').slice(0, 18);
   G.colorIdx = 0; G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null;
   mine = { group: new THREE.Group(), placeholder: true }; mine.group.visible = false; scene.add(mine.group);   // my car: built when I go out (setMyCar)
-  sparks = makeSparks(scene, mine);
+  sparks = makeSparks(scene, mine); smoke = makeSmoke(scene);
   sim = new CarSim(); placeCar();
   timer = new LapTimer(track);
   audio = new GameAudio();
@@ -5974,7 +5771,7 @@ function loaderShow(id, label, extra) {
     $('ldTrack').setAttribute('points', pts.concat([pts[0]]).map(([x, z]) => ((x - x0) * k + ox).toFixed(1) + ',' + ((z - z0) * k + oz).toFixed(1)).join(' '));
   } catch (e) { $('ldTrack').setAttribute('points', ''); }
   void el.offsetWidth; el.classList.add('ld-go');
-  const steps = ['Armando la pista…', 'Levantando las tribunas…', 'Pintando los pianos…', 'Plantando el paisaje…', 'Ubicando los autos en la grilla…'];
+  const steps = ['Armando la pista…', 'Levantando los boxes…', 'Pintando los pianos…', 'Plantando el paisaje…', 'Ubicando los autos en la grilla…'];
   let n = 0; $('ldStep').textContent = steps[0]; clearInterval(LOADER.timer);
   LOADER.timer = setInterval(() => { n = Math.min(steps.length - 1, n + 1); $('ldStep').textContent = steps[n]; }, 380);
   LOADER.shownAt = performance.now();
@@ -6094,6 +5891,7 @@ function setupInput() {
   const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
   const codes = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };   // WASD too (by key position)
   const dirOf = e => map[e.key] || codes[e.code];
+  const isHand = e => e.code === 'Space' && !G.exitAsk && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting');   // the handbrake (elsewhere the bar presses buttons, as usual)
   addEventListener('keydown', e => {
     if (G.exitAsk) {   // the "¿Salir del circuito?" window takes the keyboard: Esc stays, Enter leaves
       if (dirOf(e) || e.key === 'Enter' || e.key === 'Escape') e.preventDefault();
@@ -6102,6 +5900,7 @@ function setupInput() {
     }
     const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
     if (dirOf(e) && !typing) { e.preventDefault(); G.keys[dirOf(e)] = 1; }
+    if (isHand(e) && !typing) { e.preventDefault(); G.keys.hand = 1; }
     if (typing) { if (e.key === 'Enter' && G.mode === 'lobby') enterRace(); return; }
     if ((e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
     if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) { if (!SEL.open) enterRace(); else if (!GAR.open) selGo(); }
@@ -6110,8 +5909,8 @@ function setupInput() {
     if (GP_LAB && (e.key === 'k' || e.key === 'K') && !e.repeat) setMyCar((G.carKind + 1) % CAR_KINDS.length);   // the lab: try every car
     if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
-  addEventListener('keyup', e => { if (dirOf(e)) { G.keys[dirOf(e)] = 0; } });
-  addEventListener('blur', () => { G.keys = { up: 0, down: 0, left: 0, right: 0 }; if (G.mode === 'racing' || G.mode === 'countdown') { G.focusLost = true; $('focusHint').classList.remove('hidden'); } });
+  addEventListener('keyup', e => { if (dirOf(e)) G.keys[dirOf(e)] = 0; if (e.code === 'Space') { G.keys.hand = 0; if (isHand(e)) e.preventDefault(); } });
+  addEventListener('blur', () => { G.keys = { up: 0, down: 0, left: 0, right: 0, hand: 0 }; if (G.mode === 'racing' || G.mode === 'countdown') { G.focusLost = true; $('focusHint').classList.remove('hidden'); } });
   addEventListener('focus', () => { G.focusLost = false; $('focusHint').classList.add('hidden'); });
   $('gl').addEventListener('pointerdown', () => { window.focus(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
   // look around the car: hold the left mouse button on the track and drag (sideways turns round the car, up and down raises
@@ -6126,7 +5925,7 @@ function setupInput() {
 }
 // Xbox controller (any pad with the standard layout): nothing to set up and no messages. The browser shows a pad to the
 // page once one of its buttons or sticks is touched; from then on it is read every frame. RT throttle and LT brake, both
-// progressive; the left stick steers progressively (small dead zone, finer near the centre); the D-pad works like the arrows.
+// progressive; the left stick steers progressively (small dead zone, finer near the centre); the D-pad works like the arrows; A is the handbrake.
 let padSeen = false;
 addEventListener('gamepadconnected', () => { padSeen = true; });
 function padInput() {
@@ -6137,11 +5936,11 @@ function padInput() {
   const b = i => p.buttons[i], on = i => b(i) && b(i).pressed ? 1 : 0;
   const trig = i => { const v = b(i) ? b(i).value : 0; return v < 0.05 ? 0 : Math.min(1, (v - 0.05) / 0.9); };
   const x = p.axes[0] || 0, ax = Math.abs(x), st = ax < 0.1 ? 0 : Math.pow(Math.min(1, (ax - 0.1) / 0.85), 1.4) * Math.sign(x);
-  return { up: Math.max(trig(7), on(12)), down: Math.max(trig(6), on(13)), left: on(14), right: on(15), steer: st };
+  return { up: Math.max(trig(7), on(12)), down: Math.max(trig(6), on(13)), left: on(14), right: on(15), steer: st, hand: on(0) };
 }
 function input() {
   const k = G.keys, t = G.touch, p = padInput();
-  const i = { up: k.up || t.up, down: k.down || t.down, left: k.left || t.left, right: k.right || t.right };
+  const i = { up: k.up || t.up, down: k.down || t.down, left: k.left || t.left, right: k.right || t.right, hand: k.hand || (p && p.hand) || 0 };
   if (p) {
     i.up = Math.max(i.up, p.up); i.down = Math.max(i.down, p.down); i.left = i.left || p.left; i.right = i.right || p.right;
     if (p.steer && !i.left && !i.right) { i.steer = p.steer; i.pad = 1; }
@@ -6526,7 +6325,7 @@ function landscapeOff() {
 }
 // leaving the track asks first ("¿Salir del circuito?"); meanwhile the car gets no input (the session goes on: it can't be paused)
 function askExit() {
-  G.exitAsk = true; G.keys = { up: 0, down: 0, left: 0, right: 0 };
+  G.exitAsk = true; G.keys = { up: 0, down: 0, left: 0, right: 0, hand: 0 };
   $('exitAsk').classList.remove('hidden'); $('exitGo').focus();
 }
 function closeExitAsk() { if (!G.exitAsk) return; G.exitAsk = false; $('exitAsk').classList.add('hidden'); if (document.activeElement) document.activeElement.blur(); }
@@ -6812,7 +6611,7 @@ function sizeMinimap() {
   path(); g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 7 * dpr; g.stroke();
   path(); g.strokeStyle = 'rgba(255,255,255,0.88)'; g.lineWidth = 3.2 * dpr; g.stroke();
   if (track.pit) {   // the pit lane, a thin line beside the straight
-    const Q = track.pit, at = (s, d) => { const i = Math.round(s / track.ds); return [(R[i * 2] + track.N[i * 2] * d) * sc + ox, (R[i * 2 + 1] + track.N[i * 2 + 1] * d) * sc + oz]; };
+    const Q = track.pit, at = (s, d) => { const i = ((Math.round(s / track.ds) % track.n) + track.n) % track.n; return [(R[i * 2] + track.N[i * 2] * d) * sc + ox, (R[i * 2 + 1] + track.N[i * 2 + 1] * d) * sc + oz]; };
     g.beginPath(); for (const [s, d] of [[Q.open, 0], [Q.wall[0], 20], [Q.wall[1], 20], [Q.close, 0]]) g.lineTo(...at(s, d));
     g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1.4 * dpr; g.stroke();
   }
@@ -6956,7 +6755,8 @@ function frame(dt, now) {
   let dhh = sim.h - sim.ph; while (dhh > Math.PI) dhh -= 2 * Math.PI; while (dhh < -Math.PI) dhh += 2 * Math.PI;
   G.rx = sim.px + (sim.x - sim.px) * al; G.rz = sim.pz + (sim.z - sim.pz) * al; G.rh = sim.ph + dhh * al;
   if (mine.group.visible) {
-    const sp = sim.vl; G.spin = (G.spin || 0) + sp * dt / 0.35; mine.wheels.forEach(w => w.rotation.x = G.spin);
+    const sp = sim.vl; G.spin = (G.spin || 0) + sp * dt / 0.35; if (!sim.hand) G.spinR = (G.spinR || 0) + sp * dt / 0.35;   // (the handbrake locks the rear wheels)
+    mine.wheels.forEach((w, i) => w.rotation.x = i < 2 ? G.spin : G.spinR);
     mine.steerers.forEach(w => w.rotation.y = -sim.steer * 0.35);
     const kk = Math.min(1, dt * 6);
     G.roll = (G.roll || 0) + (Math.max(-0.025, Math.min(0.025, sim.yaw * Math.abs(sp) * 0.0005)) - (G.roll || 0)) * kk;
@@ -6969,7 +6769,7 @@ function frame(dt, now) {
     if (G.mode === 'racing') checkSparks();
     mine.updateFire(dt);
   }
-  sparks.update(dt);
+  sparks.update(dt); smoke.update(dt);
   updateRemote(dt);
   updateCamera(dt);
   updateGhost(dt);
@@ -6996,7 +6796,7 @@ function updateCamera(dt) {
   if (mine.group.visible) {
     const sp = Math.hypot(sim.vx, sim.vz);
     let dh = G.rh - G.camH; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
-    G.camH += dh * (1 - Math.exp(-dt * 6));
+    G.camH += dh * (1 - Math.exp(-dt * (6 - 3 * sim.loose)));   // (it comes round more slowly in a handbrake slide: the car is seen from the side)
     // close behind the car when slow or stopped, backing off gently as speed builds (all the way at ~80 m/s, 288 km/h)
     const ke = Math.min(1, sp / 80), dist = 4.5 + 1.1 * ke, hgt = 1.9 + 0.3 * ke;
     const fx = Math.sin(G.camH), fz = Math.cos(G.camH);
@@ -7190,6 +6990,43 @@ function makeSparks(scene, car) {
         pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true;
       }
       lines.visible = points.visible = alive > 0;
+    }
+  };
+}
+// ---------- tyre smoke: off the locked rear wheels while the car slides with the handbrake (asphalt only) ----------
+function makeSmoke(scene) {
+  const N = 90, P = new Float32Array(N * 3), S = new Float32Array(N), A = new Float32Array(N), V = new Float32Array(N * 3), age = new Float32Array(N).fill(1), life = new Float32Array(N).fill(1), dens = new Float32Array(N);
+  const g = new THREE.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage));
+  at('position', P, 3); at('size', S, 1); at('alpha', A, 1);
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, col: { value: 0.85 } },
+    vertexShader: 'attribute float size; attribute float alpha; uniform float px; varying float a; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); a = alpha * smoothstep(0.6, 2.2, -p.z); gl_Position = projectionMatrix * p; gl_PointSize = min(420.0, size * px / max(0.1, -p.z)); }',
+    fragmentShader: 'varying float a; uniform float col; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(col), a * pow(max(0.0, 1.0 - r), 1.4)); }' }));
+  pts.frustumCulled = false; pts.renderOrder = 7; pts.visible = false; scene.add(pts);
+  let next = 0, acc = 0; const v = new THREE.Vector3(), rnd = k => (Math.random() - 0.5) * k;
+  return {
+    update(dt) {
+      const sp = Math.hypot(sim.vx, sim.vz), rub = sim.surface < 2 && mine.group.visible ? sim.loose * Math.min(1, (sim.slip + (sim.hand ? sp * 0.35 : 0)) / 12) : 0;   // how much the tyres scrub
+      if (rub > 0.15 && sp > 4) {
+        mine.group.updateMatrixWorld();
+        for (acc += dt * 60 * rub; acc >= 1; acc--) {
+          const i = next, j = i * 3; next = (next + 1) % N;
+          mine.wheels[2 + (i & 1)].getWorldPosition(v);
+          P[j] = v.x + rnd(0.3); P[j + 1] = v.y - 0.22; P[j + 2] = v.z + rnd(0.3);
+          V[j] = sim.vx * 0.22 + rnd(1.2); V[j + 1] = 0.5 + Math.random() * 0.7; V[j + 2] = sim.vz * 0.22 + rnd(1.2);
+          age[i] = 0; life[i] = 0.7 + Math.random() * 0.7; dens[i] = 0.16 + 0.24 * rub;
+        }
+      } else acc = 0;
+      let alive = 0; const drag = Math.max(0, 1 - dt * 1.8);
+      for (let i = 0; i < N; i++) {
+        if (age[i] >= 1) { A[i] = 0; continue; }
+        const j = i * 3; alive++; age[i] += dt / life[i];
+        V[j] *= drag; V[j + 2] *= drag; P[j] += V[j] * dt; P[j + 1] += V[j + 1] * dt; P[j + 2] += V[j + 2] * dt;
+        const f = Math.min(1, age[i]); S[i] = 0.5 + 2.3 * Math.sqrt(f); A[i] = dens[i] * Math.min(1, f * 10) * (1 - f);
+      }
+      if (alive || pts.visible) for (const k of ['position', 'size', 'alpha']) g.attributes[k].needsUpdate = true;
+      if (alive) pts.material.uniforms.px.value = renderer.domElement.height * 0.5 * camera.projectionMatrix.elements[5];
+      pts.material.uniforms.col.value = 0.3 + 0.55 * Math.min(1, scene.fog.color.g * 1.3);   // (darker at night)
+      pts.visible = alive > 0;
     }
   };
 }
