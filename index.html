@@ -385,16 +385,21 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
   padding: calc(env(safe-area-inset-top, 0px) + 24px) clamp(20px, 3vw, 48px) calc(env(safe-area-inset-bottom, 0px) + 22px);
   background: radial-gradient(ellipse 60% 46% at 50% 44%, #31435f 0%, rgba(29, 42, 64, 0) 100%), linear-gradient(#0b111b 0%, #131d2d 58%, #080c14 100%); }
 .gar.hidden { display: none; }
+.gar-top, .gar-list { position: relative; z-index: 1; }
 .gar-top { display: flex; align-items: center; gap: 22px; flex: none; }
 .gar-top h2 { margin: 0; font-size: clamp(30px, 2.8vw, 46px); line-height: 1; font-weight: 900; font-stretch: 70%; }
 .gar-top p { margin: 5px 0 0; font-size: clamp(15px, 1.2vw, 19px); line-height: 1.2; font-weight: 600; color: #ffd21a; }
 .gar-back { flex: none; height: 44px; padding: 0 18px 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .gar-back:hover { background: rgba(255, 255, 255, .12); }
-.gar-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.gar-stage { cursor: grab; touch-action: none; user-select: none; position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .gar-stage::before { content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 1150px); height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 178, 220, .30), rgba(150, 178, 220, 0)); pointer-events: none; }
 .gar-word { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: min(25vw, 46vh); line-height: .8; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .045); pointer-events: none; user-select: none; }
 #garImg { position: relative; max-width: min(100%, 1180px); max-height: 100%; width: 100%; height: 100%; object-fit: contain; animation: garIn .38s cubic-bezier(.2, .8, .3, 1); }
+.gar-3d { position: absolute; pointer-events: none; }
+.gar-hint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); margin: 0; font-size: 13.5px; color: rgba(242, 245, 250, .55); white-space: nowrap; pointer-events: none; }
+.gar-hint span + span, .gar-hint.wait span { display: none; } .gar-hint.wait span + span { display: inline; }
 @keyframes garIn { from { opacity: 0; transform: translateX(46px); } }
+.gar-word.long { font-size: min(14vw, 40vh); }
 .gar-name { position: absolute; left: 0; bottom: 4px; display: grid; gap: 2px; text-shadow: 0 2px 14px rgba(8, 12, 20, .8); }
 .gar-name small { font-size: clamp(16px, 1.3vw, 21px); font-weight: 700; color: rgba(242, 245, 250, .66); }
 .gar-name b { max-width: 9em; font-size: clamp(34px, 3.7vw, 62px); line-height: .92; font-weight: 900; font-stretch: 68%; }
@@ -408,7 +413,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gc img { width: 100%; height: clamp(74px, 13vh, 132px); object-fit: contain; }
 .gc-txt { display: grid; min-width: 0; }
 .gc-txt small { font-size: 13px; line-height: 1.2; font-weight: 600; color: rgba(242, 245, 250, .6); }
-.gc-txt b { font-size: clamp(16px, 1.35vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-txt b { font-size: clamp(14.5px, 1.08vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gc-tag { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 4px 9px; border-radius: 7px; background: #38e27a; color: #062312; font-size: 12.5px; line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gc-tag:empty { display: none; }
 .gc.taken { cursor: not-allowed; transform: none; background: rgba(255, 255, 255, .02); }
@@ -517,7 +522,8 @@ body.touchui .intro-skip { display: none; }
 <!-- car picker (garage.js): after choosing the circuit, before going out -->
 <section class="gar hidden" id="gar" aria-labelledby="garTtl">
   <header class="gar-top"><button type="button" class="gar-back" id="garBack">‹ Circuitos</button><div><h2 id="garTtl">Elegí tu auto</h2><p id="garWhere"></p></div></header>
-  <div class="gar-stage"><span class="gar-word" id="garWord" aria-hidden="true"></span><img id="garImg" alt="" draggable="false">
+  <div class="gar-stage" id="garStage"><span class="gar-word" id="garWord" aria-hidden="true"></span><img id="garImg" alt="" draggable="false">
+    <p class="gar-hint" id="garHint"><span>Mantené apretado y arrastrá para girarlo</span><span>Cargando el modelo…</span></p>
     <div class="gar-name" aria-live="polite"><small id="garBrand"></small><b id="garModel"></b></div>
     <div class="gar-cta"><button type="button" class="go" id="garGo">Salir a pista</button><p id="garNote"></p></div>
   </div>
@@ -633,7 +639,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=44ddcfc5a7'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181' };</script>
+<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] }, am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, su: { hi: ['supra_detalle.1.bin?v=27b39a4160', 'supra_detalle.2.bin?v=27b39a4160'], lo: ['supra_liviano.1.bin?v=4a6b1e64d9'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=fb9d2a504d'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181', am: 'vantage.webp?v=24a013cb8d', su: 'supra.webp?v=8d3ac38bea' };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -4548,63 +4554,83 @@ function buildWorld(scene, tr, renderer) {
 // one (~53k, 256 px textures) for the rivals and the ghost.
 // build.py gives their addresses in window.CAR_GLB[id] (production: pieces of the files; the lab: base64 in car_<id>_lo.js,
 // and for the detailed one { js: 'car_<id>_hi.js' }, a script that is loaded only when that car is driven).
-// Every player loads the light model of every car (a rival can bring any of them) and the detailed one of their own car only
-// (carModelLoad), in the background while choosing a circuit, never at the page's start. Which car each player has travels
-// in their position array (main.js, myPosArray).
+// Every player loads their own car (both models: the light one gives its shadow and the ghost) and the light model of the cars
+// that are on track or about to go out, no others (main.js, loadTrackCars). Never at the page's start. Which car each player has
+// travels in their position array (main.js, myPosArray).
 // The model's wheels come as four nodes (wheel_FL, FR, RL, RR): each becomes a pivot (the front ones steer) with a spinning
 // group inside. Car frame: +z forward, y up, x lateral, ground at y = 0, the middle between the axles at z = -0.1 (where
 // the physics has always had it).
 // Two materials have a job: "brake_light" (the tail lamps' red glass, lit when braking) and "sidewall" (the tyres: each
 // wheel's axle is found from them).
-// exhausts: the tips' centres [x, y, z] in the car frame, measured on each model: the flames come out of there
+// exhausts: the tips' centres [x, y, z] in the car frame, measured on each model: the flames come out of there,
+// backwards or, with a fourth number, to that side (the Aston's come out under the doors). brand: when it is more than the name's first word. The place in
+// this list travels between players: never reorder it, add at the end; last: true shows a car at the end of the picker
 const CAR_KINDS = [
   { id: 'po', name: 'Porsche 911 GT3 RS', exhausts: [[-0.08, 0.245, -2.33], [0.08, 0.245, -2.33]] },
   { id: 'mu', name: 'Ford Mustang GTD', exhausts: [[-0.36, 0.28, -2.5], [0.36, 0.28, -2.5]] },
   { id: 'bm', name: 'BMW M4 G82 ADRO', exhausts: [[-0.39, 0.273, -2.62], [-0.27, 0.273, -2.62], [0.27, 0.273, -2.62], [0.39, 0.273, -2.62]] },
   { id: 'au', name: 'Audi R8 LMS', exhausts: [[-0.514, 0.261, -2.16], [0.514, 0.261, -2.16]] },
-  { id: 'pa', name: 'Pagani Huayra R Evo Roadster', exhausts: [[-0.04, 0.515, -2.77], [0.04, 0.515, -2.77], [-0.04, 0.595, -2.76], [0.04, 0.595, -2.76]] },
+  { id: 'pa', name: 'Pagani Huayra R Evo Roadster', last: true, exhausts: [[-0.04, 0.515, -2.77], [0.04, 0.515, -2.77], [-0.04, 0.595, -2.76], [0.04, 0.595, -2.76]] },
+  { id: 'am', name: 'Aston Martin Vantage GTE', brand: 'Aston Martin', exhausts: [[-0.89, 0.18, 0.62, -1], [0.89, 0.18, 0.62, 1]] },
+  { id: 'su', name: 'Toyota GR Supra ADRO', exhausts: [[-0.522, 0.28, -2.22], [0.522, 0.28, -2.22]] },
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
 const carLoads = {};     // id + level -> the promise of that model (each one is fetched once)
-// the light model of every car and the detailed one of car `kind` (index in CAR_KINDS); resolves when they are all ready.
-// Not at the page's start: the selector draws the next car and calls this in the background (main.js, drawNextCar), and
-// going out on a circuit waits for it under the loading screen (waitCars). The files are fetched all at once, but turned
-// into models one at a time with a pause between them, so the page never freezes for long. onStep(): once per model ready
-// (the ones already there count at once). A model that failed is fetched again on the next call.
+// The files are fetched all at once, but turned into models one at a time with a pause between them, so the page never freezes for
+// long, and while racing in tiny steps between frames (carPause). A model that failed is fetched again the next time it is asked for
 let carQ = Promise.resolve();
-function carModelLoad(kind, onStep) {
-  const script = u => new Promise((res, rej) => { const e = document.createElement('script'); e.src = u; e.onload = res; e.onerror = () => rej(new Error(u)); document.head.appendChild(e); });
-  const src = (id, lv) => { const v = window.CAR_GLB[id][lv]; return v && v.js ? script(v.js).then(() => window.CAR_GLB[id][lv]) : Promise.resolve(v); };
-  // a model is one address (the lab: a data: URL) or a list of pieces of the file (production): its bytes, joined. A data: URL is
-  // decoded here, not fetched: the lab runs as a Claude artifact, whose page may not fetch data: URLs (the car never loaded)
-  const bytes = u => {
+const carSerial = f => { const p = carQ.then(() => new Promise(r => setTimeout(r, 40))).then(f); carQ = p.catch(() => { }); return p; };
+// gives the page back every few milliseconds of work: 8 in the menus (more on a slow computer, where every pause costs a slow frame); while racing (CAR_SHARED.racing, main.js) about a quarter of
+// each frame, and then not until the next one has been drawn
+function carPause() {
+  let t0 = performance.now(), budget = 0; const race = () => !!CAR_SHARED.racing && CAR_SHARED.racing();
+  return async () => { const t1 = performance.now(); if (t1 - t0 < Math.max(budget, race() ? 4 : 8)) return;
+    await new Promise(r => { if (!race()) return setTimeout(r, 0); const id = setTimeout(r, 80); requestAnimationFrame(() => { clearTimeout(id); setTimeout(r, 0); }); });
+    t0 = performance.now(); budget = race() ? Math.min(12, (t0 - t1) * 0.25) : Math.min(80, t0 - t1); };
+}
+// a model is one address (the lab: a data: URL) or a list of pieces of the file (production): its bytes, joined. A data: URL is
+// decoded here, not fetched: the lab runs as a Claude artifact, whose page may not fetch data: URLs (the car never loaded)
+function carBytes(s) {
+  const one = u => {
     if (u.startsWith('data:')) return Promise.resolve().then(() => { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; });
     return fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }); };
-  const join = s => Array.isArray(s) ? Promise.all(s.map(bytes)).then(bufs => {
+  return Array.isArray(s) ? Promise.all(s.map(one)).then(bufs => {
     const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0)); let o = 0; for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
-    return all.buffer; }) : bytes(s);
-  const parse = buf => new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', g => res(carModelPrep(g.scene)), rej));
-  const serial = f => { const p = carQ.then(() => new Promise(r => setTimeout(r, 40))).then(f); carQ = p.catch(() => { }); return p; };
-  const get = (id, lv) => carLoads[id + lv] || (carLoads[id + lv] = src(id, lv).then(join).then(buf => serial(() => parse(buf).then(m => {
-    const M = CAR_MODELS[id] || (CAR_MODELS[id] = {}); M[lv] = m; if (lv === 'lo') M.shadow = shadowTex(m); }))).catch(e => { delete carLoads[id + lv]; throw e; }));
-  // the driver: one file with him seated in every car (a mesh per car, named after its id, already in the car frame),
-  // with a little light of his own: he sits in the shade, behind dark glass
-  const driver = CAR_SHARED.driver ? null : carLoads.driver || (carLoads.driver = join(window.CAR_GLB.driver).then(buf => serial(() => new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', g => {
-    const D = {}; g.scene.traverse(o => { if (o.isMesh) { const m = o.material; m.map.anisotropy = 8; m.emissiveMap = m.map; m.emissive.setScalar(0.3); D[o.name] = o; } }); CAR_SHARED.driver = D; res(); }, rej)))).catch(e => { delete carLoads.driver; console.error('driver', e); }));   // (without him the cars still go out)
-  const K = CAR_KINDS[kind].id, step = p => onStep ? p.then(() => onStep()) : p;
-  // my car first (its light model gives its shadow), then the rest
-  return Promise.all([driver, ...[get(K, 'lo'), get(K, 'hi'), ...CAR_KINDS.filter(k => k.id !== K).map(k => get(k.id, 'lo'))].map(step)]);
+    return all.buffer; }) : one(s);
 }
-// everything carModelLoad(kind) brings is already there
-function carModelsReady(kind) { const M = CAR_MODELS[CAR_KINDS[kind].id]; return !!(M && M.hi) && CAR_KINDS.every(k => CAR_MODELS[k.id] && CAR_MODELS[k.id].lo); }
+const carParse = buf => new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', g => res(g.scene), rej));
+// one model of a car: lv 'lo' (light) or 'hi' (detailed)
+function carGet(id, lv) {
+  const script = u => new Promise((res, rej) => { const e = document.createElement('script'); e.src = u; e.onload = res; e.onerror = () => rej(new Error(u)); document.head.appendChild(e); });
+  const src = () => { const v = window.CAR_GLB[id][lv]; return v && v.js ? script(v.js).then(() => window.CAR_GLB[id][lv]) : Promise.resolve(v); };
+  return carLoads[id + lv] || (carLoads[id + lv] = src().then(carBytes).then(buf => carSerial(async () => {
+    const m = await carModelPrep(await carParse(buf)), M = CAR_MODELS[id] || (CAR_MODELS[id] = {});
+    if (lv === 'lo') M.shadow = await shadowTex(m);
+    M[lv] = m; })).catch(e => { delete carLoads[id + lv]; throw e; }));
+}
+// the driver: one file with him seated in every car (a mesh per car, named after its id, already in the car frame), with a little
+// light of his own: he sits in the shade, behind dark glass. Without him the cars still go out
+function carDriver() {
+  return CAR_SHARED.driver ? null : carLoads.driver || (carLoads.driver = carBytes(window.CAR_GLB.driver).then(buf => carSerial(async () => {
+    const D = {}; (await carParse(buf)).traverse(o => { if (o.isMesh) { const m = o.material; m.map.anisotropy = 8; m.emissiveMap = m.map; m.emissive.setScalar(0.3); D[o.name] = o; } }); CAR_SHARED.driver = D; })).catch(e => { delete carLoads.driver; console.error('driver', e); }));
+}
+// everything to go out with car `kind`, and the light model of the cars in `others` (indices in CAR_KINDS), after mine; one of
+// those that fails does not keep me from racing. onStep(): once per model ready (the ones already there count at once)
+function carModelLoad(kind, others, onStep) {
+  const K = CAR_KINDS[kind].id, step = p => onStep ? p.then(() => onStep()) : p;
+  return Promise.all([carDriver(), step(carGet(K, 'lo')), step(carGet(K, 'hi')), ...(others || []).map(k => step(carGet(CAR_KINDS[k].id, 'lo').catch(e => console.error('car model', e))))]);
+}
+const carLight = kind => !!(CAR_MODELS[CAR_KINDS[kind].id] || {}).lo;   // its light model is there
+function carModelsReady(kind) { return carLight(kind) && !!CAR_MODELS[CAR_KINDS[kind].id].hi; }   // both are
 // the car's shadow: its outline seen from above (the light model's triangles drawn flat, then blurred so the edge is soft)
 // on a canvas: 50 px per metre, with room around it for the blur. Returns two textures (the cast shadow, softer, and the
 // contact shadow right under the car, sharper) and where they go under the car
-function shadowTex(M) {
+async function shadowTex(M) {
+  const pause = carPause();
   const tris = [], v = new THREE.Vector3(), add = (g, m) => { const a = g.attributes.position, ix = g.index ? g.index.array : null, n = ix ? ix.length : a.count;
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(a, ix ? ix[i] : i); if (m) v.applyMatrix4(m); tris.push(v.x, v.z); } };
-  for (const p of M.body) add(p.g);
+  for (const p of M.body) { add(p.g); await pause(); }
   for (const k in M.wheels) { const w = M.wheels[k], m = new THREE.Matrix4().compose(w.c, w.q, new THREE.Vector3(1, 1, 1)); for (const p of w.parts) add(p.g, m); }
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < tris.length; i += 2) { x0 = Math.min(x0, tris[i]); x1 = Math.max(x1, tris[i]); z0 = Math.min(z0, tris[i + 1]); z1 = Math.max(z1, tris[i + 1]); }
@@ -4614,6 +4640,7 @@ function shadowTex(M) {
   // canvas path, ~50k triangles, froze the page for 2-3 s per car)
   const S = 2, MW = W * S, ML = L * S, K = PX * S, mask = new Uint8Array(MW * ML);
   for (let i = 0; i < tris.length; i += 6) {
+    if (i % 1536 === 0) await pause();
     const ax = (tris[i] - x0) * K, az = (tris[i + 1] - z0) * K, bx = (tris[i + 2] - x0) * K, bz = (tris[i + 3] - z0) * K, cx = (tris[i + 4] - x0) * K, cz = (tris[i + 5] - z0) * K;
     const area = (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (area === 0) continue;
     const sg = area > 0 ? 1 : -1;
@@ -4632,11 +4659,10 @@ function shadowTex(M) {
   return { tex: soft(3), contact: soft(1.5), w: x1 - x0, l: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 }
 // every mesh baked into the car frame; the wheel parts re-centred on their own wheel. It runs in the background while the
-// selector is open, so it gives the page back every few milliseconds (pause(): after 8 ms of work), the longest stretch
-// being one wheel's axle (tyreAxis, ~60 ms): a click in the selector is never kept waiting
+// selector is open, and also while racing, so it gives the page back every few milliseconds (carPause), the longest stretch
+// being one big mesh, a few ms: a click in the selector is never kept waiting
 async function carModelPrep(root) {
-  let t0 = performance.now();
-  const pause = async () => { if (performance.now() - t0 > 8) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } };
+  const pause = carPause();
   root.updateMatrixWorld(true);
   const body = [], wh = { FL: [], FR: [], RL: [], RR: [] }, meshes = [];
   root.traverse(o => { if (o.isMesh) meshes.push(o); });
@@ -4665,10 +4691,9 @@ async function carModelPrep(root) {
   for (const k in wh) {
     await pause();
     const pts = []; for (const p of wh[k]) if (/sidewall/.test(p.m.name)) { const a = p.g.attributes.position; for (let i = 0; i < a.count; i++) pts.push(a.getX(i) - cen[k].x, a.getY(i) - cen[k].y, a.getZ(i) - cen[k].z); }
-    const ax = tyreAxis(pts), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), ax), rot = new THREE.Matrix4().makeRotationFromQuaternion(q.clone().invert());
+    const ax = await tyreAxis(pts, pause), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), ax), rot = new THREE.Matrix4().makeRotationFromQuaternion(q.clone().invert());
     for (const p of wh[k]) { p.g.translate(-cen[k].x, -cen[k].y, -cen[k].z); p.g.applyMatrix4(rot); }
     wheels[k] = { c: cen[k].clone().add(sh), q, parts: wh[k] };
-    t0 = 0;   // (a pause after every wheel)
   }
   // the tail lamps in stretches of 30 cm: the middle of each one, at its rearmost (where buildCar puts the glows)
   const L = {}; for (const p of body) if (p.m.name === 'brake_light') { const a = p.g.attributes.position;
@@ -4680,10 +4705,12 @@ async function carModelPrep(root) {
 // roundest and its two edges run truest, among those within 4.6° of straight sideways (camber and toe are never more). (A
 // principal axis of the points is no good to start from: on a tyre about as wide as tall it can be several degrees off, and
 // the wheel wobbled.) Points to +x
-function tyreAxis(p) {
-  const n = p.length / 3, ax0 = new THREE.Vector3(1, 0, 0), u0 = new THREE.Vector3(0, 0, -1), w0 = new THREE.Vector3(0, 1, 0);
+async function tyreAxis(p, pause) {
+  let n = p.length / 3; const ax0 = new THREE.Vector3(1, 0, 0), u0 = new THREE.Vector3(0, 0, -1), w0 = new THREE.Vector3(0, 1, 0);
   const ax = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
   let R = 0; for (let i = 0; i < p.length; i += 3) R = Math.max(R, Math.hypot(p[i], p[i + 1], p[i + 2]));
+  // only the outer part of the tyre counts (below), once per place: the same answer in less than half the time
+  { const seen = new Set(), q = []; for (let i = 0; i < p.length; i += 3) { if (Math.hypot(p[i + 1], p[i + 2]) < 0.7 * R) continue; const k = p[i].toFixed(5) + p[i + 1].toFixed(5) + p[i + 2].toFixed(5); if (!seen.has(k)) { seen.add(k); q.push(p[i], p[i + 1], p[i + 2]); } } p = q; n = p.length / 3; }
   const r = new Float32Array(24), hi = new Float32Array(24), lo = new Float32Array(24);
   const wobble = (b, c) => {
     ax.copy(ax0).addScaledVector(u0, b).addScaledVector(w0, c).normalize(); u.copy(w0).cross(ax).normalize(); w.crossVectors(u, ax);
@@ -4694,8 +4721,8 @@ function tyreAxis(p) {
     return Math.max(...r) - Math.min(...r) + Math.max(...hi) - Math.min(...hi) + Math.max(...lo) - Math.min(...lo);
   };
   let bb = 0, bc = 0, best = wobble(0, 0);
-  for (const st of [0.008, 0.002, 0.0005]) { const cb = bb, cc = bc; for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) {
-    if (st < 0.008 && (Math.abs(i) > 4 || Math.abs(j) > 4)) continue; const b = cb + i * st, c = cc + j * st, v = wobble(b, c); if (v < best) { best = v; bb = b; bc = c; } } }
+  for (const st of [0.008, 0.002, 0.0005]) { const cb = bb, cc = bc; for (let i = -10; i <= 10; i++) { await pause(); for (let j = -10; j <= 10; j++) {
+    if (st < 0.008 && (Math.abs(i) > 4 || Math.abs(j) > 4)) continue; const b = cb + i * st, c = cc + j * st, v = wobble(b, c); if (v < best) { best = v; bb = b; bc = c; } } } }
   return ax.copy(ax0).addScaledVector(u0, bb).addScaledVector(w0, bc).normalize();
 }
 // shared pieces: the red glow of the lit brake lamps, their lit glass, and their light on the ground
@@ -4779,7 +4806,8 @@ function buildCar(opts) {
     F.t = Math.max(0, F.t - dt); const u = 1 - F.t / FIRE_T, on = F.t > 0;
     F.m.opacity = Math.min(1, (1 - u) * 2.5);
     F.s.forEach(({ sp, e, k }) => { sp.visible = on; const sc = (0.3 - k * 0.055) * F.r * (0.85 + 0.45 * Math.sqrt(u)) * (0.85 + 0.3 * Math.random());
-      sp.scale.set(sc, sc * 0.85, 1); sp.position.set(e[0] + (Math.random() - 0.5) * 0.025, e[1] + (Math.random() - 0.5) * 0.025, e[2] - (k + 0.6) * (0.07 + 0.13 * u)); });
+      sp.scale.set(sc, sc * 0.85, 1); const far = (k + 0.6) * (0.07 + 0.13 * u), sd = e[3] || 0;
+      sp.position.set(e[0] + sd * far + (Math.random() - 0.5) * 0.025, e[1] + (Math.random() - 0.5) * 0.025, e[2] - far * (sd ? 0.5 : 1)); });
   };
   return car;
 }
@@ -5456,7 +5484,7 @@ async function selEnter() {
   if (lap && racersOnTrack() >= MAX_RACERS) { landscapeOff(); fullToast(); return; }   // (the button is off then; just in case)
   SEL.busy = true; claimCar(true);
   try {
-    // never onto the circuit before every car is ready: they load in the background since the selector opened
+    // never onto the circuit before my car and the ones on track are ready (waitCars)
     { const k = G.nextKind; if (!await waitCars(k, lap ? Net.session.circuit : id)) { landscapeOff(); return; } if (k !== G.carKind) await setMyCar(k); }
     if (lap) {   // join the session on track
       if (Net.session.circuit !== CIRCUIT_ID) { await new Promise(r => switchCircuit(Net.session.circuit, true, r)); }
@@ -5495,14 +5523,16 @@ function aerialIntro(sec) {
 // ===================== Car picker: between choosing a circuit and going out on track =====================
 // A big picture of the car being looked at and, under it, all of them. The ones already on track (or just taken by somebody
 // about to go out: claimCar) are grey and cannot be picked, unless every car is taken: then any of them can (carFree, main.js).
-// The pictures are assets/<car>.webp (window.CAR_IMG, build.py), taken in a studio from the game's own models.
+// The pictures are assets/<car>.webp (window.CAR_IMG, build.py), taken in a studio from the game's own models. Dragging on the
+// stage turns the car round in 3D, like the camera on track (GV, below); on release it eases back and the picture returns.
 const GAR = { built: false, open: false, k: 0, sig: '' };
-const carBrand = k => CAR_KINDS[k].name.split(' ')[0], carModel = k => CAR_KINDS[k].name.split(' ').slice(1).join(' ');
+const GAR_ORDER = CAR_KINDS.map((c, k) => k).sort((a, b) => !!CAR_KINDS[a].last - !!CAR_KINDS[b].last);   // left to right
+const carBrand = k => CAR_KINDS[k].brand || CAR_KINDS[k].name.split(' ')[0], carModel = k => CAR_KINDS[k].name.slice(carBrand(k).length + 1);
 
 function buildGarage() {
   if (GAR.built) return; GAR.built = true;
-  CAR_KINDS.forEach((c, k) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'gc'; b.setAttribute('role', 'radio');
+  GAR_ORDER.forEach(k => {
+    const c = CAR_KINDS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'gc'; b.dataset.k = k; b.setAttribute('role', 'radio');
     b.innerHTML = '<img alt="" draggable="false"><span class="gc-txt"><small></small><b></b></span><span class="gc-tag"></span>';
     b.querySelector('img').src = window.CAR_IMG[c.id]; b.querySelector('small').textContent = carBrand(k); b.querySelector('b').textContent = carModel(k);
     b.addEventListener('click', () => garageLook(k)); b.addEventListener('dblclick', () => garageGo());
@@ -5513,37 +5543,40 @@ function buildGarage() {
   addEventListener('keydown', e => {
     if (!GAR.open || SEL.busy) return;
     const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (step) { let k = GAR.k; do k = (k + step + CAR_KINDS.length) % CAR_KINDS.length; while (!carFree(k)); garageLook(k); }
+    if (step) { const n = GAR_ORDER.length; let i = GAR_ORDER.indexOf(GAR.k); do i = (i + step + n) % n; while (!carFree(GAR_ORDER[i])); garageLook(GAR_ORDER[i]); }
     else if (e.key === 'Escape') closeGarage();
     else if (e.key === 'Enter' && !e.repeat && document.activeElement !== $('garBack')) garageGo();
     else return;
     e.preventDefault(); e.stopPropagation();
   }, true);
+  garageDrag();
 }
 // the car to show first: the last one used, if it is free
 function openGarage() {
   buildGarage(); GAR.open = true; GAR.sig = '';
   $('gar').classList.remove('hidden'); $('sel').inert = true;
   const last = CAR_KINDS.findIndex(c => c.id === store.get('gp-car'));
-  garageLook(last >= 0 && carFree(last) ? last : CAR_KINDS.findIndex((c, k) => carFree(k)));
+  garageLook(last >= 0 && carFree(last) ? last : GAR_ORDER.find(carFree));
 }
-function closeGarage() { GAR.open = false; $('gar').classList.add('hidden'); $('sel').inert = false; }
-// look at a car: its picture on the stage; if it stays there, its model starts loading, so going out does not wait for it
+function closeGarage() { GAR.open = false; viewFree(); $('gar').classList.add('hidden'); $('sel').inert = false; }
+// look at a car: its picture on the stage; if it stays there, its model starts loading, so neither turning it round nor going out
+// has to wait for it
 function garageLook(k) {
   if (!carFree(k) || SEL.busy) return;
-  GAR.k = k; renderGarage(); clearTimeout(GAR.loadT);
-  GAR.loadT = setTimeout(() => { if (GAR.open) carModelLoad(k).catch(e => console.error('car model', e)); }, 500);
+  GAR.k = k; viewStop(); renderGarage(); clearTimeout(GAR.loadT);
+  $('garList').querySelector(`[data-k="${k}"]`).scrollIntoView({ block: 'nearest', inline: 'center' });   // (on a phone the row scrolls sideways)
+  GAR.loadT = setTimeout(() => { if (GAR.open) carModelLoad(k).then(() => viewWarm(k)).catch(e => console.error('car model', e)); }, 500);
 }
 function renderGarage() {
   const used = carsInUse(), lap = liveLapSession(), s = Net.session, full = lap && racersOnTrack() >= MAX_RACERS;
-  if (!carFree(GAR.k) && !SEL.busy) { const w = used[GAR.k]; toast(`<b>${esc(w)}</b> salió con el ${esc(CAR_KINDS[GAR.k].name)}. Elegí otro.`, 4000); GAR.k = CAR_KINDS.findIndex((c, k) => carFree(k)); }
+  if (!carFree(GAR.k) && !SEL.busy) { const w = used[GAR.k]; toast(`<b>${esc(w)}</b> salió con el ${esc(CAR_KINDS[GAR.k].name)}. Elegí otro.`, 4000); GAR.k = GAR_ORDER.find(carFree); viewStop(); }
   const circ = CIRCUITS[lap ? s.circuit : SEL.id], where = 'Corrés en ' + (circ.place || circ.name) + (lap ? ' · sesión en curso, quedan ' + fmtClock(s.endAt - serverNow()) : '');
   const sig = [GAR.k, used.join('|'), where, full, SEL.busy].join('/'); if (sig === GAR.sig) return; GAR.sig = sig;
   const k = GAR.k, img = $('garImg'), src = window.CAR_IMG[CAR_KINDS[k].id];
   $('garWhere').textContent = where;
   if (img.getAttribute('src') !== src) { img.src = src; img.alt = CAR_KINDS[k].name; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
-  $('garWord').textContent = $('garBrand').textContent = carBrand(k); $('garModel').textContent = carModel(k);
-  [...$('garList').children].forEach((b, i) => { const free = carFree(i);
+  $('garWord').textContent = $('garBrand').textContent = carBrand(k); $('garWord').classList.toggle('long', carBrand(k).length > 9); $('garModel').textContent = carModel(k);
+  [...$('garList').children].forEach(b => { const i = +b.dataset.k, free = carFree(i);
     b.classList.toggle('on', i === k); b.setAttribute('aria-checked', String(i === k)); b.classList.toggle('taken', !free); b.disabled = !free;
     b.querySelector('.gc-tag').textContent = used[i] ? 'En pista · ' + used[i] : ''; });
   $('garNote').textContent = full ? `Hay ${MAX_RACERS} pilotos corriendo. Entrá cuando se libere un lugar.` : used.every(Boolean) ? 'Todos los autos están en pista: podés repetir cualquiera.' : 'Todos los autos andan igual: elegí el que más te guste.';
@@ -5553,6 +5586,99 @@ function garageGo() {
   if (SEL.busy || !carFree(GAR.k)) { renderGarage(); return; }
   G.nextKind = GAR.k; store.set('gp-car', CAR_KINDS[GAR.k].id); clearTimeout(GAR.loadT);
   selEnter();
+}
+
+// ---------- the car in 3D on the stage: hold the left button (or a finger) and drag ----------
+// The same studio as the pictures (camera, lights and shadow of the tool that takes them), so the change from the picture to the
+// model and back does not show. It has a canvas and a renderer of its own, made when the first car is ready and thrown away on
+// leaving the picker: nothing of it is left in the graphics card while racing. It only draws while the car is being turned.
+const GV = { r: null, kind: -1, on: false, drag: null, yaw: 0, pitch: 0 };
+function viewRenderer() {
+  if (GV.r) return;
+  const cv = document.createElement('canvas'); cv.className = 'gar-3d hidden'; $('garImg').after(cv);
+  const r = GV.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  // a dark room with long soft lights, so the bodywork gets clean streaks
+  const room = new THREE.Scene(), junk = []; room.background = new THREE.Color(0x15181d);
+  const add = (geo, col, i) => { const mt = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(i), side: THREE.DoubleSide }), m = new THREE.Mesh(geo, mt); junk.push(geo, mt); room.add(m); return m; };
+  for (const [w, h, x, y, z, i, col] of [[9, 2.6, 0, 7, 0, 7, 0xffffff], [8, 1.4, 7, 3.2, 3, 5, 0xffffff], [8, 1.2, -7, 3, 2, 4, 0xdfe9ff], [5, 2, 1, 2.4, 9, 3.2, 0xffffff], [6, 1.6, -2, 3, -8, 3.5, 0xffe6cc]]) {
+    const m = add(new THREE.PlaneGeometry(w, h), col, i); m.position.set(x, y, z); m.lookAt(0, 0.5, 0); }
+  { const f = add(new THREE.CircleGeometry(12, 40), 0x24272c, 1); f.rotation.x = -Math.PI / 2; f.position.y = -0.02; }
+  const s = GV.scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); GV.env = pm.fromScene(room, 0.02); s.environment = GV.env.texture; pm.dispose(); junk.forEach(o => o.dispose());
+  const d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(3, 6, 5); s.add(d, new THREE.HemisphereLight(0xffffff, 0x30343a, 0.35));
+  GV.cam = new THREE.PerspectiveCamera(19, 2, 0.1, 100);
+}
+// the detailed model of car k on the stage. Its materials, textures and geometries are light copies (the data is shared): this
+// renderer's and the game's never mix, and they go with it
+function viewCar(k) {
+  if (GV.kind === k) return; viewRenderer(); viewDrop();
+  const CM = CAR_MODELS[CAR_KINDS[k].id], M = CM.hi, grp = new THREE.Group(), made = GV.made = [], mm = new Map(), tt = new Map(); GV.meshes = [];
+  const tex = t => { if (!tt.has(t)) { const c = t.clone(); c.needsUpdate = true; tt.set(t, c); made.push(c); } return tt.get(t); };
+  const mat = m => { if (!mm.has(m)) { const c = m.clone(); made.push(c); mm.set(m, c); c.envMap = null; c.envMapIntensity = /rim|chrome/i.test(m.name) ? 1.2 : 0.95;
+    for (const q of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) if (c[q]) c[q] = tex(c[q]);
+    // (on a see-through canvas an opaque part must not take the alpha of its texture)
+    if (!c.transparent) c.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a = 1.0;'); }; } return mm.get(m); };
+  const put = (p, to) => { const g = new THREE.BufferGeometry(); g.setIndex(p.g.index); for (const a in p.g.attributes) g.setAttribute(a, p.g.attributes[a]); made.push(g); const o = new THREE.Mesh(g, mat(p.m)); to.add(o); GV.meshes.push(o); };
+  for (const p of M.body) put(p, grp);
+  for (const w of Object.values(M.wheels)) { const o = new THREE.Group(); o.position.copy(w.c); o.quaternion.copy(w.q); grp.add(o); for (const p of w.parts) put(p, o); }
+  const b = new THREE.Box3().setFromObject(grp); grp.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+  // its shadow: the outline from above (shadowTex), blurred wide and, right under it, sharper
+  const SH = CM.shadow, pad = 1, px = 50, cv = document.createElement('canvas'); cv.width = (SH.w + 2 * pad) * px; cv.height = (SH.l + 2 * pad) * px; const q = cv.getContext('2d');
+  q.fillStyle = '#000'; q.fillRect(0, 0, cv.width, cv.height); q.globalCompositeOperation = 'lighter';
+  for (const [blur, a] of [[9, 0.6], [2.5, 0.35]]) { q.filter = `blur(${blur}px)`; q.globalAlpha = a; q.drawImage(SH.contact.image, pad * px, pad * px); }
+  const st = new THREE.CanvasTexture(cv), sg = new THREE.PlaneGeometry(SH.w + 2 * pad, SH.l + 2 * pad), sm = new THREE.MeshBasicMaterial({ color: 0, alphaMap: st, transparent: true, depthWrite: false, toneMapped: false }), sh = new THREE.Mesh(sg, sm);
+  sh.rotation.x = -Math.PI / 2; sh.position.set(SH.cx, -grp.position.y + 0.004, SH.cz); sh.renderOrder = -1; grp.add(sh); made.push(st, sg, sm);
+  GV.scene.add(grp); GV.car = grp; GV.kind = k;
+}
+function viewDrop() { if (GV.car) { GV.scene.remove(GV.car); GV.made.forEach(o => o.dispose()); } GV.car = GV.made = GV.meshes = null; GV.kind = -1; }
+// ahead of time, one piece per frame: the first drag then turns the car at once
+async function viewWarm(k) {
+  if (!GAR.open || GAR.k !== k || GV.kind === k || SEL.busy) return;
+  try { viewCar(k); } catch (e) { console.error('car view', e); viewFree(); return; }
+  if (GV.drag) { viewStart(); return; }   // somebody is already dragging, waiting for it
+  const all = GV.meshes; GV.r.setSize(16, 8, false); GV.cam.position.set(0, 3, 14); GV.cam.lookAt(0, 0.5, 0); GV.cam.clearViewOffset();
+  for (const o of all) o.visible = false;
+  for (const o of all) { await new Promise(r => requestAnimationFrame(r)); if (GV.on || GV.meshes !== all) break; o.visible = true; GV.r.render(GV.scene, GV.cam); o.visible = false; }
+  for (const o of all) o.visible = true;
+}
+function viewStart() {
+  if (GV.on || GV.kind !== GAR.k) return;
+  for (const o of GV.meshes) o.visible = true;
+  GV.on = true; GV.t = performance.now(); viewFrame(GV.t);
+}
+// the picture is a window of 1690 x 800 at (590, 360) in the studio's frame of 3000 x 1500; the canvas is that whole frame, laid
+// out so that the window falls right on the picture: seen from the side or from above, the car is longer than the picture
+function viewFrame(now) {
+  if (!GV.on) return;
+  const dt = Math.min(0.1, (now - GV.t) / 1000), cv = GV.r.domElement, img = $('garImg'); GV.t = now;
+  if (!GV.drag) { const k = Math.exp(-dt * 5); GV.yaw = Math.atan2(Math.sin(GV.yaw), Math.cos(GV.yaw)) * k; GV.pitch *= k; if (Math.abs(GV.yaw) + Math.abs(GV.pitch) < 0.002) { viewStop(); return; } }
+  const s = Math.min(img.offsetWidth / 1690, img.offsetHeight / 800), w = 3000 * s, h = 1500 * s, sz = w + '/' + devicePixelRatio;
+  if (GV.size !== sz || cv.width < 100) { GV.size = sz; GV.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2, 3000 / w)); GV.r.setSize(w, h); }
+  cv.style.left = img.offsetLeft + (img.offsetWidth - 1690 * s) / 2 - 590 * s + 'px'; cv.style.top = img.offsetTop + (img.offsetHeight - 800 * s) / 2 - 360 * s + 'px';
+  const yaw = Math.atan2(5.6, 8.2) + GV.yaw, el = 0.2037 + GV.pitch, D = 14.2 * (1 + 0.3 * Math.max(0, GV.pitch));   // (a little farther off from above: the car takes more height)
+  GV.cam.position.set(D * Math.sin(yaw) * Math.cos(el), D * Math.sin(el), D * Math.cos(yaw) * Math.cos(el)); GV.cam.lookAt(0, 0.47, 0);
+  GV.r.render(GV.scene, GV.cam);
+  cv.classList.remove('hidden'); img.style.visibility = $('garHint').style.visibility = 'hidden';
+  requestAnimationFrame(viewFrame);
+}
+function viewStop() {
+  GV.on = false; GV.drag = null; GV.yaw = GV.pitch = 0; $('garHint').classList.remove('wait'); document.body.style.cursor = '';
+  if (GV.r) GV.r.domElement.classList.add('hidden'); $('garImg').style.visibility = $('garHint').style.visibility = '';
+}
+function viewFree() {
+  viewStop(); if (!GV.r) return;
+  viewDrop(); if (GV.env) GV.env.dispose(); GV.r.domElement.remove(); GV.r.dispose(); GV.r.forceContextLoss(); GV.r = GV.scene = GV.env = null; GV.size = '';
+}
+// like the camera on track (setupInput, main.js): sideways turns round the car, up and down raises or lowers the view
+function garageDrag() {
+  const st = $('garStage'), end = () => { if (!GV.drag) return; GV.drag = null; document.body.style.cursor = ''; $('garHint').classList.remove('wait'); };
+  st.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('button') || GV.drag || SEL.busy) return;
+    e.preventDefault(); GV.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; st.setPointerCapture(e.pointerId); document.body.style.cursor = 'grabbing';
+    if (GV.kind === GAR.k) viewStart(); else { const k = GAR.k; $('garHint').classList.add('wait'); clearTimeout(GAR.loadT); carModelLoad(k).then(() => viewWarm(k)).catch(e => { end(); console.error('car model', e); }); } });
+  st.addEventListener('pointermove', e => { const d = GV.drag; if (!d || e.pointerId !== d.id) return;
+    if (GV.on) $('garHint').classList.remove('wait');
+    GV.yaw -= (e.clientX - d.x) * 0.008; GV.pitch = Math.max(-0.17, Math.min(0.85, GV.pitch + (e.clientY - d.y) * 0.005)); d.x = e.clientX; d.y = e.clientY; });
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); addEventListener('blur', end);
 }
 
 // ===================== Game =====================
@@ -5642,12 +5768,13 @@ function myGhostPath() {
   if (G.ghostMine && G.ghostMine.sid === G.sessionId) return G.ghostMine.g;
   const r = Net.times.find(x => x.id === Net.uid && x.sid === G.sessionId); return r && r.g && r.best === G.sessionBest ? r.g : null;
 }
-// the ghost is a plain car, the same whoever set the lap: the Porsche's light model in one see-through dark grey, without
+// the ghost is a plain car, whoever set the lap: my own car's light model (already loaded) in one see-through dark grey, without
 // livery, lights or shadow. Its shape is drawn first into the depth only, so the grey is even: what is inside or behind (seats,
 // engine, the far side) does not show through
 function ghostCar() {
+  if (GHOST.car && GHOST.car.kind !== G.carKind) { scene.remove(GHOST.car.group); GHOST.car = null; }
   if (!GHOST.car) {
-    const car = buildCar({ kind: 0, lod: true, empty: true }), mat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.3, transparent: true, depthWrite: false, opacity: GHOST_OP });
+    const car = buildCar({ kind: G.carKind, lod: true, empty: true }), mat = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.3, transparent: true, depthWrite: false, opacity: GHOST_OP });
     const shape = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 }), solid = [];
     car.group.traverse(o => { if (o.isMesh && o !== car.shadow && o.parent !== car.shadow && !car.lit.includes(o)) solid.push(o); });
     for (const o of solid) { o.material = mat; o.renderOrder = 5; const d = new THREE.Mesh(o.geometry, shape); d.renderOrder = 4.5; o.add(d); }
@@ -5729,7 +5856,7 @@ async function boot() {
     faces.push(c);
   }
   const envCube = new THREE.CubeTexture(faces); envCube.encoding = THREE.sRGBEncoding; envCube.needsUpdate = true;
-  CAR_SHARED.env = envCube;
+  CAR_SHARED.env = envCube; CAR_SHARED.racing = () => G.mode === 'racing' || G.mode === 'countdown';
 
   G.nick = (store.get('gp-nick') || '').slice(0, 18);
   G.colorIdx = 0; G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null;
@@ -5883,7 +6010,7 @@ function setupUI() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.resume(); });
   addEventListener('pointerdown', () => audio.resume()); addEventListener('keydown', () => audio.resume());
   setInterval(() => {
-    checkColorClash(); renderLobbyStatus(); renderRank(); if (G.mode === 'ended') renderNextBox();
+    checkColorClash(); renderLobbyStatus(); renderRank(); loadTrackCars(); if (G.mode === 'ended') renderNextBox();
   }, 1000);
   renderRank(); renderLobbyStatus();
 }
@@ -6168,7 +6295,15 @@ function carsInUse() {
 }
 // a car can be picked while nobody has it, or when they are all taken
 function carFree(k) { const u = carsInUse(); return !u[k] || u.every(Boolean); }
-// my next car, chosen in the picker (garage.js): its model and the light ones of every car load in the background. In the lab,
+// the other cars I have to be able to draw: the ones on track and the ones somebody is about to go out with
+function trackCars(mine) { return carsInUse().map((n, k) => n && k !== mine ? k : -1).filter(k => k >= 0); }
+// once a second: their light models load in the background, also while racing (a player who joins shows theirs from the moment they
+// press the button, several seconds before being on track)
+function loadTrackCars() {
+  for (const k of trackCars()) if (!carLight(k) && !(CAR_KINDS[k].retry > performance.now()))
+    carGet(CAR_KINDS[k].id, 'lo').catch(e => { CAR_KINDS[k].retry = performance.now() + 5000; console.error('car model', e); });
+}
+// my next car, chosen in the picker (garage.js): it loads in the background. In the lab,
 // which has no picker, and before the first choice: the last one used or any free one
 function drawNextCar() { if (G.nextKind == null) { const k = CAR_KINDS.findIndex(c => c.id === store.get('gp-car')); G.nextKind = k >= 0 && carFree(k) ? k : pickCar(); } carModelLoad(G.nextKind).catch(e => console.error('car model', e)); }
 function pickCar() { return pickAny(CAR_KINDS.map((c, k) => k).filter(carFree)); }
@@ -6188,18 +6323,18 @@ function claimCar(on) {
   tell(); G.claimT = setInterval(tell, 5000); G.claimTell = tell;
 }
 function checkCarClash() { if (!G.claimAt || G.mode !== 'lobby') return; const k = G.nextKind; if (carToGo() !== k) G.claimTell(); }
-// going out only with every car ready: if they are still loading, the loading screen (on circuit id) until they are, with how
+// going out only with my car and the ones on track ready: if they are still loading, the loading screen (on circuit id) until they are, with how
 // many are ready. False if they could not be loaded (back to the selector with a notice)
 async function waitCars(k, id) {
-  if (carModelsReady(k)) return true;
-  const total = CAR_KINDS.length + 1; let n = 0;
+  const others = trackCars(k); if (carModelsReady(k) && others.every(carLight)) return true;
+  const total = others.length + 2; let n = 0;
   loaderShow(id, 'Preparando los autos'); clearInterval(LOADER.timer);
   const show = () => { $('ldStep').textContent = 'Cargando los autos… ' + Math.min(n, total) + ' de ' + total; };
   show();
-  try { await carModelLoad(k, () => { n++; show(); }); return true; }
+  try { await carModelLoad(k, others, () => { n++; show(); }); return true; }
   catch (e) { console.error('car model', e); loaderHide(); toast('No se pudieron cargar los autos. Probá de nuevo.', 4000); return false; }
 }
-// change my car: its detailed model loads first (the light ones are always there); the new car takes the old one's place
+// change my car: its models load first; the new car takes the old one's place
 async function setMyCar(kind) {
   try { await carModelLoad(kind); } catch (e) { console.error('car model', e); return; }
   const old = mine; mine = buildCar({ kind }); G.carKind = kind;
@@ -6465,12 +6600,16 @@ function updateRemote(dt) {
     const upd = p.updatedAt;
     seen.add(p.peer);
     let rc = G.remote.get(p.peer);
-    const ci = Math.abs(p.presence.c | 0) % CAR_COLORS.length, kind = carOf(p), ready = !!(CAR_MODELS[CAR_KINDS[kind].id] || {}).lo;
+    const ci = Math.abs(p.presence.c | 0) % CAR_COLORS.length, kind = carOf(p), ready = carLight(kind);
     if (!rc && !ready) { seen.delete(p.peer); continue; }   // its car's model still on its way (the selector is loading them): drawn when it is there
     const rivalCar = () => {   // its car's light model, with its own see-through copy of each material (it fades out near me)
       const car = buildCar({ kind, lod: true }), mm = new Map();
       car.group.traverse(o => { if (o.isMesh) { if (!mm.has(o.material)) { const c = o.material.clone(); c.transparent = true; mm.set(o.material, c); } o.material = mm.get(o.material); } });
-      scene.add(car.group); return car;
+      scene.add(car.group);
+      // a new car costs the graphics card a hitch the first time it is drawn: its pieces go one per frame, far under the ground
+      // (car.warm), and once they have all been through it comes up whole
+      car.warm = []; car.group.traverse(o => { if (o.isMesh && o.visible && o.frustumCulled) { o.visible = o.frustumCulled = false; car.warm.push(o); } });
+      return car;
     };
     if (!rc) {
       const tag = document.createElement('div'); tag.className = 'tag'; const i = document.createElement('i'); const nm = document.createElement('span'); tag.append(i, nm); $('tags').appendChild(tag);
@@ -6527,6 +6666,10 @@ function updateRemote(dt) {
       rc.x = P[i0 * 2] + (P[i1 * 2] - P[i0 * 2]) * u + (N[i0 * 2] + (N[i1 * 2] - N[i0 * 2]) * u) * rc.dS;
       rc.z = P[i0 * 2 + 1] + (P[i1 * 2 + 1] - P[i0 * 2 + 1]) * u + (N[i0 * 2 + 1] + (N[i1 * 2 + 1] - N[i0 * 2 + 1]) * u) * rc.dS; }
     rc.y = poseOnTrack(rc.car.group, rc.x, rc.z, rc.h, { i: nrr.i, s: nrr.s, d: rc.dS }, 0, 0); rc.v = s[3];
+    if (rc.car.warm) {
+      const w = rc.car.warm, n = rc.car.warmed = (rc.car.warmed || 0) + 1; rc.car.group.position.y -= 400;
+      if (n <= w.length) w[n - 1].visible = true; else { for (const o of w) o.frustumCulled = true; rc.car.warm = null; rc.car.group.position.y += 400; }
+    }
     updateCarLights(rc.car, s[12] === 1);
     // held at the start: its revs, for its engine's sound below; letting go from high up spits a flame, as in revEngine
     const revs = typeof s[13] === 'number' ? s[13] : 0;
