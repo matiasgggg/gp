@@ -391,13 +391,13 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gar-top p { margin: 5px 0 0; font-size: clamp(15px, 1.2vw, 19px); line-height: 1.2; font-weight: 600; color: #ffd21a; }
 .gar-back { flex: none; height: 44px; padding: 0 18px 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .gar-back:hover { background: rgba(255, 255, 255, .12); }
-.gar-stage { cursor: grab; touch-action: none; user-select: none; position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.gar-stage { user-select: none; position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .gar-stage::before { content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 1150px); height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 178, 220, .30), rgba(150, 178, 220, 0)); pointer-events: none; }
 .gar-word { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: min(25vw, 46vh); line-height: .8; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .045); pointer-events: none; user-select: none; }
 #garImg { position: relative; max-width: min(100%, 1180px); max-height: 100%; width: 100%; height: 100%; object-fit: contain; animation: garIn .38s cubic-bezier(.2, .8, .3, 1); }
+@media (hover: hover) and (pointer: fine) { .gar-stage { cursor: grab; } }
 .gar-3d { position: absolute; pointer-events: none; }
 .gar-hint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); margin: 0; font-size: 13.5px; color: rgba(242, 245, 250, .55); white-space: nowrap; pointer-events: none; }
-.gar-hint span + span, .gar-hint.wait span { display: none; } .gar-hint.wait span + span { display: inline; }
 @keyframes garIn { from { opacity: 0; transform: translateX(46px); } }
 .gar-word.long { font-size: min(14vw, 40vh); }
 .gar-name { position: absolute; left: 0; bottom: 4px; display: grid; gap: 2px; text-shadow: 0 2px 14px rgba(8, 12, 20, .8); }
@@ -411,9 +411,9 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gc:hover { background: rgba(255, 255, 255, .09); transform: translateY(-2px); }
 .gc.on { background: rgba(255, 255, 255, .12); border-color: #d7262e; box-shadow: inset 0 0 0 1px #d7262e; }
 .gc img { width: 100%; height: clamp(74px, 13vh, 132px); object-fit: contain; }
-.gc-txt { display: grid; min-width: 0; }
-.gc-txt small { font-size: 13px; line-height: 1.2; font-weight: 600; color: rgba(242, 245, 250, .6); }
-.gc-txt b { font-size: clamp(14.5px, 1.08vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-txt { display: grid; min-width: 0; align-content: start; min-height: 2.9em; }
+.gc-txt small { white-space: nowrap; font-size: 13px; line-height: 1.2; font-weight: 600; color: rgba(242, 245, 250, .6); }
+.gc-txt b { font-size: clamp(14.5px, 1.08vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; text-wrap: balance; }
 .gc-tag { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 4px 9px; border-radius: 7px; background: #38e27a; color: #062312; font-size: 12.5px; line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gc-tag:empty { display: none; }
 .gc.taken { cursor: not-allowed; transform: none; background: rgba(255, 255, 255, .02); }
@@ -422,6 +422,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gar button:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
 @media (max-width: 820px), (max-height: 520px) {
   .gar { gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  .gc-txt { min-height: 0; }
   .gar-list { grid-auto-columns: minmax(132px, 1fr); overflow-x: auto; padding: 3px; } .gc { padding: 6px 10px 8px; } .gc img { height: 58px; }
   .gar-cta { width: 210px; } .gar-cta .go { height: 50px; font-size: 20px; } .gar-cta p { font-size: 12.5px; }
 }
@@ -523,7 +524,7 @@ body.touchui .intro-skip { display: none; }
 <section class="gar hidden" id="gar" aria-labelledby="garTtl">
   <header class="gar-top"><button type="button" class="gar-back" id="garBack">‹ Circuitos</button><div><h2 id="garTtl">Elegí tu auto</h2><p id="garWhere"></p></div></header>
   <div class="gar-stage" id="garStage"><span class="gar-word" id="garWord" aria-hidden="true"></span><img id="garImg" alt="" draggable="false">
-    <p class="gar-hint" id="garHint"><span>Mantené apretado y arrastrá para girarlo</span><span>Cargando el modelo…</span></p>
+    <p class="gar-hint hidden" id="garHint">Cargando el modelo…</p>
     <div class="gar-name" aria-live="polite"><small id="garBrand"></small><b id="garModel"></b></div>
     <div class="gar-cta"><button type="button" class="go" id="garGo">Salir a pista</button><p id="garNote"></p></div>
   </div>
@@ -639,7 +640,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] }, am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, su: { hi: ['supra_detalle.1.bin?v=27b39a4160', 'supra_detalle.2.bin?v=27b39a4160'], lo: ['supra_liviano.1.bin?v=4a6b1e64d9'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=fb9d2a504d'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181', am: 'vantage.webp?v=24a013cb8d', su: 'supra.webp?v=8d3ac38bea' };</script>
+<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] }, am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, su: { hi: ['supra_detalle.1.bin?v=27b39a4160', 'supra_detalle.2.bin?v=27b39a4160'], lo: ['supra_liviano.1.bin?v=4a6b1e64d9'] }, me: { hi: ['amg_detalle.1.bin?v=79907ff2ab', 'amg_detalle.2.bin?v=79907ff2ab'], lo: ['amg_liviano.1.bin?v=14bb829df5'] }, fe: { hi: ['f488_detalle.1.bin?v=a1b6a78201'], lo: ['f488_liviano.1.bin?v=69c23cf9e1'] }, ni: { hi: ['gtr_detalle.1.bin?v=67a649655c', 'gtr_detalle.2.bin?v=67a649655c'], lo: ['gtr_liviano.1.bin?v=4faac2f3be'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=be06c7ac08'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181', am: 'vantage.webp?v=24a013cb8d', su: 'supra.webp?v=8d3ac38bea', me: 'amg.webp?v=c21fafd0c0', fe: 'f488.webp?v=fd6abd6dc7', ni: 'gtr.webp?v=d5a8c842d1' };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -4573,6 +4574,9 @@ const CAR_KINDS = [
   { id: 'pa', name: 'Pagani Huayra R Evo Roadster', last: true, exhausts: [[-0.04, 0.515, -2.77], [0.04, 0.515, -2.77], [-0.04, 0.595, -2.76], [0.04, 0.595, -2.76]] },
   { id: 'am', name: 'Aston Martin Vantage GTE', brand: 'Aston Martin', exhausts: [[-0.89, 0.18, 0.62, -1], [0.89, 0.18, 0.62, 1]] },
   { id: 'su', name: 'Toyota GR Supra ADRO', exhausts: [[-0.522, 0.28, -2.22], [0.522, 0.28, -2.22]] },
+  { id: 'me', name: 'Mercedes-AMG GT3', exhausts: [[-0.98, 0.19, -0.34, -1], [0.98, 0.19, -0.34, 1]] },
+  { id: 'fe', name: 'Ferrari 488 GT3', exhausts: [[-0.361, 0.373, -2.2], [0.361, 0.373, -2.2]] },
+  { id: 'ni', name: 'Nissan GT-R Nismo GT3', exhausts: [[-1.0, 0.15, -0.55, -1], [1.0, 0.15, -0.55, 1]] },   // model: "gtr_gt3" by MattDoesBlender (sketchfab.com/MattDoesBlender), CC BY-NC-SA 4.0, adapted
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
@@ -5588,10 +5592,11 @@ function garageGo() {
   selEnter();
 }
 
-// ---------- the car in 3D on the stage: hold the left button (or a finger) and drag ----------
+// ---------- the car in 3D on the stage: hold the left button and drag (with a mouse; not on phones) ----------
 // The same studio as the pictures (camera, lights and shadow of the tool that takes them), so the change from the picture to the
 // model and back does not show. It has a canvas and a renderer of its own, made when the first car is ready and thrown away on
 // leaving the picker: nothing of it is left in the graphics card while racing. It only draws while the car is being turned.
+const GV_MOUSE = matchMedia('(hover: hover) and (pointer: fine)');
 const GV = { r: null, kind: -1, on: false, drag: null, yaw: 0, pitch: 0 };
 function viewRenderer() {
   if (GV.r) return;
@@ -5633,7 +5638,7 @@ function viewCar(k) {
 function viewDrop() { if (GV.car) { GV.scene.remove(GV.car); GV.made.forEach(o => o.dispose()); } GV.car = GV.made = GV.meshes = null; GV.kind = -1; }
 // ahead of time, one piece per frame: the first drag then turns the car at once
 async function viewWarm(k) {
-  if (!GAR.open || GAR.k !== k || GV.kind === k || SEL.busy) return;
+  if (!GV_MOUSE.matches || !GAR.open || GAR.k !== k || GV.kind === k || SEL.busy) return;
   try { viewCar(k); } catch (e) { console.error('car view', e); viewFree(); return; }
   if (GV.drag) { viewStart(); return; }   // somebody is already dragging, waiting for it
   const all = GV.meshes; GV.r.setSize(16, 8, false); GV.cam.position.set(0, 3, 14); GV.cam.lookAt(0, 0.5, 0); GV.cam.clearViewOffset();
@@ -5658,12 +5663,12 @@ function viewFrame(now) {
   const yaw = Math.atan2(5.6, 8.2) + GV.yaw, el = 0.2037 + GV.pitch, D = 14.2 * (1 + 0.3 * Math.max(0, GV.pitch));   // (a little farther off from above: the car takes more height)
   GV.cam.position.set(D * Math.sin(yaw) * Math.cos(el), D * Math.sin(el), D * Math.cos(yaw) * Math.cos(el)); GV.cam.lookAt(0, 0.47, 0);
   GV.r.render(GV.scene, GV.cam);
-  cv.classList.remove('hidden'); img.style.visibility = $('garHint').style.visibility = 'hidden';
+  cv.classList.remove('hidden'); img.style.visibility = 'hidden';
   requestAnimationFrame(viewFrame);
 }
 function viewStop() {
-  GV.on = false; GV.drag = null; GV.yaw = GV.pitch = 0; $('garHint').classList.remove('wait'); document.body.style.cursor = '';
-  if (GV.r) GV.r.domElement.classList.add('hidden'); $('garImg').style.visibility = $('garHint').style.visibility = '';
+  GV.on = false; GV.drag = null; GV.yaw = GV.pitch = 0; $('garHint').classList.add('hidden'); document.body.style.cursor = '';
+  if (GV.r) GV.r.domElement.classList.add('hidden'); $('garImg').style.visibility = '';
 }
 function viewFree() {
   viewStop(); if (!GV.r) return;
@@ -5671,12 +5676,12 @@ function viewFree() {
 }
 // like the camera on track (setupInput, main.js): sideways turns round the car, up and down raises or lowers the view
 function garageDrag() {
-  const st = $('garStage'), end = () => { if (!GV.drag) return; GV.drag = null; document.body.style.cursor = ''; $('garHint').classList.remove('wait'); };
-  st.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('button') || GV.drag || SEL.busy) return;
+  const st = $('garStage'), end = () => { if (!GV.drag) return; GV.drag = null; document.body.style.cursor = ''; $('garHint').classList.add('hidden'); };
+  st.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !GV_MOUSE.matches || e.button !== 0 || e.target.closest('button') || GV.drag || SEL.busy) return;
     e.preventDefault(); GV.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; st.setPointerCapture(e.pointerId); document.body.style.cursor = 'grabbing';
-    if (GV.kind === GAR.k) viewStart(); else { const k = GAR.k; $('garHint').classList.add('wait'); clearTimeout(GAR.loadT); carModelLoad(k).then(() => viewWarm(k)).catch(e => { end(); console.error('car model', e); }); } });
+    if (GV.kind === GAR.k) viewStart(); else { const k = GAR.k; $('garHint').classList.remove('hidden'); clearTimeout(GAR.loadT); carModelLoad(k).then(() => viewWarm(k)).catch(e => { end(); console.error('car model', e); }); } });
   st.addEventListener('pointermove', e => { const d = GV.drag; if (!d || e.pointerId !== d.id) return;
-    if (GV.on) $('garHint').classList.remove('wait');
+    if (GV.on) $('garHint').classList.add('hidden');
     GV.yaw -= (e.clientX - d.x) * 0.008; GV.pitch = Math.max(-0.17, Math.min(0.85, GV.pitch + (e.clientY - d.y) * 0.005)); d.x = e.clientX; d.y = e.clientY; });
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); addEventListener('blur', end);
 }
