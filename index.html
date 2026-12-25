@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Gran Premio Argentina</title>
 <meta name="description" content="Juego de carreras multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos contra tus amigos en 12 circuitos: Rosario, Córdoba, Mar del Plata, Ushuaia, Rafaela, San Luis, Bahía Blanca, San Juan, Salinas Grandes, Colón, Iguazú y Mendoza.">
 <meta name="application-name" content="Gran Premio Argentina">
@@ -42,6 +42,10 @@
 :root[data-theme="dark"] { color-scheme: dark; --ink: #eef3fa; --ink-2: #a9b6c8; --surface: rgba(12, 20, 33, 0.88); --surface-2: rgba(255, 255, 255, 0.07); --line: rgba(255, 255, 255, 0.14); --bg: #0c1421; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 *, *::before, *::after { box-sizing: border-box; }
+/* no zooming with the fingers anywhere (lists still scroll), and while driving no gesture of the browser at all: a thumb that slides
+   off a button is not a pinch (iOS ignores the viewport's user-scalable: touch-action, and gesturestart in main.js) */
+* { touch-action: pan-x pan-y; }
+body.play, body.play * { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 button, input { font-family: inherit; }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -227,7 +231,7 @@ body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset
 /* ---------- touch controls ---------- */
 .touch { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); display: flex; justify-content: space-between; padding: 0 14px; pointer-events: none; }
 .touch div { display: flex; gap: 12px; pointer-events: auto; }
-.touch button { width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(9,16,28,0.5); color: #fff; font-size: 28px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.touch button { width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(9,16,28,0.5); color: #fff; font-size: 28px; }
 .touch button.on { background: rgba(255,255,255,0.35); }
 
 @media (max-width: 760px) {
@@ -387,7 +391,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gar-back { flex: none; height: 44px; padding: 0 18px 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .gar-back:hover { background: rgba(255, 255, 255, .12); }
 .gar-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.gar-stage::before { content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 1150px); height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 178, 220, .30), rgba(150, 178, 220, 0)); }
+.gar-stage::before { content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 1150px); height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 178, 220, .30), rgba(150, 178, 220, 0)); pointer-events: none; }
 .gar-word { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: min(25vw, 46vh); line-height: .8; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .045); pointer-events: none; user-select: none; }
 #garImg { position: relative; max-width: min(100%, 1180px); max-height: 100%; width: 100%; height: 100%; object-fit: contain; animation: garIn .38s cubic-bezier(.2, .8, .3, 1); }
 @keyframes garIn { from { opacity: 0; transform: translateX(46px); } }
@@ -416,7 +420,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
   .gar-list { grid-auto-columns: minmax(132px, 1fr); overflow-x: auto; padding: 3px; } .gc { padding: 6px 10px 8px; } .gc img { height: 58px; }
   .gar-cta { width: 210px; } .gar-cta .go { height: 50px; font-size: 20px; } .gar-cta p { font-size: 12.5px; }
 }
-@media (max-width: 820px) and (orientation: portrait) { .gar-stage { flex-direction: column; } #garImg { flex: 1 1 auto; min-height: 0; height: auto; } .gar-name, .gar-cta { position: static; width: 100%; } }
+@media (max-width: 820px) and (orientation: portrait) { .gar-stage { flex-direction: column; } #garImg { flex: 1 1 auto; min-height: 0; height: auto; } .gar-name, .gar-cta { position: relative; bottom: auto; width: 100%; } }
 @media (prefers-reduced-motion: reduce) { #garImg { animation: none; } .gc { transition: none; } }
 
 /* ---------- touch HUD (body.touchui, set when the main pointer is coarse) ----------
@@ -645,6 +649,10 @@ const GP_LAB = false, GP_LAB_START = '';
 //   banks: banked corners (peralte), corner = index in segs ({ seg, deg })
 //   sLine: start/finish line distance from the start of segs; spawnBack: grid slot distance before the end of the loop
 //   spawnAt: grid slot distance from the start (overrides spawnBack)
+//   grandstand: false = no grandstand on the main straight
+//   pits: a pit lane on the right of the main straight (it must be flat): { open: where its entry leaves the track, wall: [s0, s1] the
+//     pit wall between track and lane, garages: [s0, s1] the pit building, close: where the exit has joined the track, n: boxes }.
+//     The cars start from their boxes (track.pit, core.js) instead of from the grid slot: all from the second one, counting from the entry
 //   elev:  raised stretches [{ at, h, flat, ramp }]: height h (m) for ±flat m around `at`, smooth ramps of `ramp` m
 //   stand: [s0, s1] stretch of the first straight where the grandstand and pits go (default [25, 330])
 //   lake:  { cx, cz, rx, rz, rot, shore, boats } water clipped `shore` m from the track centre
@@ -819,6 +827,9 @@ const CIRCUITS = {
     // (28°, r 75), izquierda (39°, r 82), derecha (46°, r 46), izquierda (34°, r 79) y derecha (52°, r 93) → recta de 202 m →
     // horquilla (der. 145°, r 60) a la recta principal.
     name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 320, sLine: 150, spawnAt: 40, stand: [45, 250],
+    grandstand: false,   // sin la tribuna de la recta principal (prueba)
+    // calle de boxes a la derecha de la recta principal; los autos largan desde el segundo box
+    pits: { open: 20, wall: [63, 298.2], garages: [86, 242], close: 364, n: 12 },
     // viñedos con álamos al pie de la cordillera nevada (el Aconcagua al fondo)
     vineyards: { n: 8 }, mountains: 300, snowCaps: true, dry: [1.08, 1.0, 0.74],
     gravel: [[573, 700, 18], [1306, 1450, 16]],   // escapes amplios (pintados) en la segunda curva y la horquilla final
@@ -913,6 +924,9 @@ function kerbH(ad) {
   return 0;
 }
 const CAR_HALF_W = 1.0;
+// the pit lane across (CIRCUIT.pits), metres to the right of the centreline: back of the pit wall, line between the fast lane and the
+// boxes, barrier where there are no garages, middle of the boxes, front of the garages
+const CAR_HALF_L = 2.3, PIT_NOSE = 4.1, PIT = { wall: 11.7, line: 16, lane: 18.6, box: 18.9, face: 22.5 };
 const SESSION_MS = 10 * 60 * 1000;    // session length (racing time)
 const SESSION_MIN = SESSION_MS / 60000;
 const MAX_RACERS = 5;   // drivers on track at once in a session (the rest wait in the selector)
@@ -1061,6 +1075,31 @@ function buildTrack(THREE) {
   }
   const track = { n, L: n * ds, ds, P, T, N, K, off, kerb, kerbT, curve, bank, inside, elev, slope, bridge, wallP, wallM, grav };
   track.wall = (i, side) => side > 0 ? wallP[i] : wallM[i];
+  // CIRCUIT.pits: the pit lane on the right of the main straight. The barrier on that side opens round it (and is the front of the
+  // garages along the building), and the pit wall stands between the track and the lane, with its face to the track where the
+  // barrier was (WALL). d of each thing across: PIT
+  if (CIRCUIT.pits) {
+    const Q = CIRCUIT.pits, F = PIT.face - 0.3, [w0, w1] = Q.wall, [g0, g1] = Q.garages, mid = (WALL + PIT.wall) / 2;
+    const ease = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < n; i++) { const s = i * ds; if (s < Q.open || s > Q.close) continue;
+      wallP[i] = WALL + (PIT.lane - WALL) * Math.min(ease(s, Q.open, w0 - 9), 1 - ease(s, w1 + 4, Q.close)) + (F - PIT.lane) * Math.min(ease(s, g0 - 19, g0 - 2), 1 - ease(s, g1 + 2, g1 + 22)); }
+    const inner = s => ROAD_HALF + (PIT.wall - ROAD_HALF) * Math.pow(Math.max(0, Math.min(1, (s - Q.open - 17) / (w0 - Q.open - 22), (Q.close - 20 - s) / (Q.close - 25 - w1))), 1.7);
+    const outer = s => { const i = Math.max(0, Math.min(n - 1, Math.round(s / ds))); return wallP[i] - (WALL - ROAD_HALF) * (1 - Math.min(ease(s, Q.open, w0 - 9), 1 - ease(s, w1 + 4, Q.close))); };
+    track.pit = { mid, wall: [w0, w1], garages: [g0, g1], open: Q.open, close: Q.close, 
+      // the pit wall as a car finds it, a block with a tapered nose at each end (PIT_NOSE long): how deep the car at (s, d) is in it and
+      // which way out, along the track (lon: -1 back, 1 forward) or across it (lat: -1 to the track, 1 to the lane); null if it is not
+      // touching. Along the noses the car's own corners are taken as rounded, so one that shaves past them does not catch
+      hit: (s, d) => {
+        const e = d - mid, ae = Math.abs(e), a = s - (w0 - PIT_NOSE), b = w1 + PIT_NOSE - s, m = Math.min(a, b) + 1, front = m + CAR_HALF_L - 1;
+        if (front > 0 && front < 1.6 && ae < 0.8) return { pen: front, lon: a < b ? -1 : 1, lat: 0 };
+        const t = Math.min(1, m / PIT_NOSE), across = 1.15 + t * ((PIT.wall - WALL) / 2 + CAR_HALF_W - 1.15) - ae;
+        return m > 0 && across > 0 ? { pen: across, lon: 0, lat: e < 0 ? -1 : 1 } : null;
+      },
+      // the lane's asphalt goes from inner(s) to outer(s): at both ends they leave the track's white line and come back to it in long
+      // curves; the run-off paint fills what is left on either side
+      inner, outer, road: (s, d) => d > ROAD_HALF && s > Q.open && s < Q.close && d > inner(s) && d < outer(s),
+      boxes: Array.from({ length: Q.n }, (_, k) => ({ s: g0 + (g1 - g0) * (k + 0.5) / Q.n, d: PIT.box })) };
+  }
   track.wallMax = Math.max(...wallP, ...wallM);
   // CIRCUIT.paint (Abu Dhabi style): everything from the white line to the barriers is painted asphalt (light blue; grey bands
   // where the run-offs open out), with no grass and no gravel; it barely slows the car
@@ -1121,9 +1160,9 @@ function CarSim() {
   this.gear = 1; this.rpm = PH.idle; this.shiftT = 0; this.slip = 0; this.surface = 0; this.impact = 0; this.d = 0; this.s = 0;
   this.vl = 0; this.yaw = 0; this.locked = true; this.throttle = 0; this.braking = 0; this.shifted = 0;
 }
-CarSim.prototype.place = function (tr, s) {
+CarSim.prototype.place = function (tr, s, d = 0) {
   const i = Math.floor(s / tr.ds) % tr.n;
-  this.x = tr.P[i * 2]; this.z = tr.P[i * 2 + 1]; this.h = Math.atan2(tr.T[i * 2], tr.T[i * 2 + 1]);
+  this.x = tr.P[i * 2] + tr.N[i * 2] * d; this.z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * d; this.h = Math.atan2(tr.T[i * 2], tr.T[i * 2 + 1]);
   this.vx = this.vz = 0; this.steer = 0; this.ti = i; this.gear = 1; this.pgear = 1; this.cutT = 0; this.rpm = PH.idle; this.vl = 0; this.yaw = 0; this.slip = 0;
   const nr = trackNearest(tr, i, this.x, this.z, 3); this.s = nr.s; this.d = nr.d;
   this.px = this.x; this.pz = this.z; this.ph = this.h;
@@ -1138,7 +1177,7 @@ CarSim.prototype.step = function (dt, inp, tr) {
   const nr0 = trackNearest(tr, this.ti, this.x, this.z, 30);
   const ad = Math.abs(nr0.d);
   // surfaces: 0 asphalt, 1 kerb, 2 grass, 3 gravel, 4 painted run-off (CIRCUIT.paint)
-  this.surface = ad <= ROAD_HALF ? 0 : (ad <= KERB_OUT && nr0.kerb ? 1 : tr.paint ? 4 : (ad <= KERB_OUT ? 0 : (tr.isGravel && tr.isGravel(nr0.i, nr0.d) ? 3 : 2)));
+  this.surface = ad <= ROAD_HALF ? 0 : (ad <= KERB_OUT && nr0.kerb ? 1 : tr.pit && tr.pit.road(nr0.s, nr0.d) ? 0 : tr.paint ? 4 : (ad <= KERB_OUT ? 0 : (tr.isGravel && tr.isGravel(nr0.i, nr0.d) ? 3 : 2)));
   const grip = this.surface === 3 ? 0.45 : this.surface === 2 ? 0.62 : this.surface === 1 || this.surface === 4 ? 0.96 : 1;
 
   let fx = Math.sin(this.h), fz = Math.cos(this.h), rx = -Math.cos(this.h), rz = Math.sin(this.h);
@@ -1198,9 +1237,13 @@ CarSim.prototype.step = function (dt, inp, tr) {
   const nr = trackNearest(tr, nr0.i, this.x, this.z, 8);
   this.ti = nr.i; this.impact = 0;
   const lim = (tr.wall ? tr.wall(nr.i, nr.d > 0 ? 1 : -1) : WALL) - CAR_HALF_W;
-  if (Math.abs(nr.d) > lim) {
-    const side = Math.sign(nr.d), ox = nr.nx * side, oz = nr.nz * side, pen = Math.abs(nr.d) - lim;
+  const side = Math.sign(nr.d); let pen = Math.abs(nr.d) - lim;
+  let ox = nr.nx * side, oz = nr.nz * side;   // towards the wall
+  const pw = tr.pit && pen <= 0 ? tr.pit.hit(nr.s, nr.d) : null;   // the pit wall, from the track, from the lane or end on
+  if (pw) { pen = pw.pen; const t = nr.i * 2; ox = -(nr.nx * pw.lat + tr.T[t] * pw.lon); oz = -(nr.nz * pw.lat + tr.T[t + 1] * pw.lon); }
+  if (pen > 0) {
     this.x -= ox * pen; this.z -= oz * pen;
+    if (pw && pw.lon) { const k = (nr.d > tr.pit.mid ? 1.5 : -1.5) * dt; this.x += nr.nx * k; this.z += nr.nz * k; }   // end on against its nose: it slips off to the side it is on
     const vn = this.vx * ox + this.vz * oz;
     if (vn > 0) {
       this.vx -= 1.25 * vn * ox; this.vz -= 1.25 * vn * oz; this.impact = vn;
@@ -1359,7 +1402,7 @@ function trackWall(tr, side, profile, vScale, follow, keep) {
     for (let r = 0; r < L.x.length; r++) { if (r) len += Math.hypot(L.x[r] + L.nx[r] * d0 - L.x[r - 1] - L.nx[r - 1] * d0, L.z[r] + L.nz[r] * d0 - L.z[r - 1] - L.nz[r - 1] * d0); at.push(len); }
     const f = Math.max(1, Math.round(len / vScale)) / len; for (let r = 0; r < at.length; r++) at[r] *= f; }
   for (let k = 0; k <= n; k += step) {
-    const i = k % n, v = byLen ? at[rows] : k * tr.ds / vScale;
+    const i = k + step > n ? 0 : k, v = byLen ? at[rows] : k * tr.ds / vScale;   // (the last row closes the lap on the first one, also when n is odd)
     for (const [d0, y, u] of profile) {
       let x, z, dd;
       if (moves) { const o = d0 - WALL; x = L.x[rows] + L.nx[rows] * o; z = L.z[rows] + L.nz[rows] * o; dd = (x - tr.P[i * 2]) * tr.N[i * 2] + (z - tr.P[i * 2 + 1]) * tr.N[i * 2 + 1]; }
@@ -1392,7 +1435,7 @@ function trackWall(tr, side, profile, vScale, follow, keep) {
 function wallLine(tr, side) {
   const key = side > 0 ? '_wlP' : '_wlM'; if (tr[key]) return tr[key];
   const n = tr.n, x = [], z = [], w = [];
-  for (let k = 0; k <= n; k += 2) { const i = k % n, d = tr.wall(i, side); w.push(d); x.push(tr.P[i * 2] + tr.N[i * 2] * side * d); z.push(tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d); }
+  for (let k = 0; k <= n; k += 2) { const i = k + 2 > n ? 0 : k, d = tr.wall(i, side); w.push(d); x.push(tr.P[i * 2] + tr.N[i * 2] * side * d); z.push(tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d); }
   const R = x.length, nx = new Float32Array(R), nz = new Float32Array(R), rad = new Float32Array(R), wrap = r => (r + R - 1) % (R - 1);
   for (let r = 0; r < R; r++) {
     const a = wrap(r - 1), b = wrap(r + 1), i = (r * 2) % n;
@@ -1409,6 +1452,9 @@ function wallLine(tr, side) {
 // shows black and white chequers instead, so no artwork is squeezed or bent. The chequers always run from the edge of one
 // board to the edge of another (never half a sponsor): null, or { cheq, face } as stretches for trackWall's keep
 const BOARD_MIN_R = 6, BOARD_LEN = 4.2;
+// the barrier's face across (trackWall's profile): the artwork takes just the 1.05 m one sees; what goes on under the ground repeats
+// its bottom edge
+const BOARD_FACE = [[WALL, -0.3, 0], [WALL + 0.027, 0, 0], [WALL + 0.12, 1.05, 1]];
 function chequerRanges(tr, side) {
   const L = wallLine(tr, side), R = L.x.length, out = new Uint8Array(R);
   for (let r = 0; r < R; r++) if (L.rad[r] < BOARD_MIN_R) for (let q = -2; q <= 2; q++) out[Math.min(R - 2, Math.max(0, r + q))] = 1;
@@ -1425,6 +1471,117 @@ function chequerRanges(tr, side) {
   return { cheq, face };
 }
 
+
+// the barrier's stretches (rows, trackWall's keep; null = all of it) without the one from s0 to s1
+function cutKeep(tr, keep, [s0, s1]) {
+  const a = s0 / tr.ds / 2, b = s1 / tr.ds / 2;
+  return (keep || [[0, Math.floor(tr.n / 2)]]).flatMap(([f0, f1]) => f1 <= a || f0 >= b ? [[f0, f1]] : [[f0, Math.max(f0, a)], [Math.min(f1, b), f1]]);
+}
+
+// ===================== the pit lane (CIRCUIT.pits; its shape and its walls for the car are track.pit, core.js) =====================
+// Everything is laid in track coordinates: s along the main straight, d metres to the right of the centreline.
+const TEAM_COLS = [0xd7262e, 0x1747c9, 0xf4c24a, 0x1e6b47, 0xe86a2a, 0x23272e, 0x2aa3d4, 0x8e3bd1, 0xffffff, 0xd7262e, 0x2a9d5c, 0xc0c4cc];   // one per garage
+function addPitLane(scene, tr, M) {
+  const Q = tr.pit, [w0, w1] = Q.wall, [g0, g1] = Q.garages, ds = tr.ds, gW = (g1 - g0) / Q.boxes.length, R = rng(20261224);
+  const at = (s, d) => { const f = s / ds, i = Math.floor(f) % tr.n, j = (i + 1) % tr.n, t = f - Math.floor(f), m = (A, k) => A[i * 2 + k] + (A[j * 2 + k] - A[i * 2 + k]) * t; return [m(tr.P, 0) + m(tr.N, 0) * d, m(tr.P, 1) + m(tr.N, 1) * d]; };
+  const wallAt = s => { const f = s / ds, i = Math.floor(f), t = f - i; return tr.wall(i, 1) + (tr.wall(i + 1, 1) - tr.wall(i, 1)) * t; };
+  // flat pieces gathered into one mesh: corners [s, d] in order round the piece, with their colour or their texture coordinates
+  const sheet = (y) => { const pos = [], uv = [], col = [], idx = [], c = new THREE.Color();
+    const quad = (a, b, p, q, hex, t) => { const k = pos.length / 3; c.set(hex == null ? 0xffffff : hex).convertSRGBToLinear(); [a, b, p, q].forEach(([s, d], n) => { const [x, z] = at(s, d); pos.push(x, y, z); col.push(c.r, c.g, c.b); const w = t ? t[n] : [d / 5, s / 5]; uv.push(w[0], w[1]); });
+      const up = (b[1] - a[1]) * (p[0] - a[0]) - (b[0] - a[0]) * (p[1] - a[1]) > 0; idx.push(...(up ? [k, k + 1, k + 2, k, k + 2, k + 3] : [k, k + 2, k + 1, k, k + 3, k + 2])); };   // always facing up
+    // (a = near left, b = near right, p = far right, q = far left, as the driver sees them)
+    const rect = (s0, s1, d0, d1, hex, t) => quad([s0, d0], [s0, d1], [s1, d1], [s1, d0], hex, t);
+    const line = (s0, d0, s1, d1, w, hex) => { const l = Math.hypot(s1 - s0, d1 - d0), a = (d1 - d0) / l * w / 2, b = (s1 - s0) / l * w / 2; quad([s0 + a, d0 - b], [s0 - a, d0 + b], [s1 - a, d1 + b], [s1 + a, d1 - b], hex); };
+    const mesh = (mat, order) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); if (mat.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const nm = new Float32Array(pos.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1; g.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); g.setIndex(idx);
+      const m = new THREE.Mesh(g, mat); m.renderOrder = order; scene.add(m); return m; };
+    return { quad, rect, line, mesh }; };
+  // every layer lies at the same height and leaves no depth: they are drawn in order, each over the last, and the shadows over all of
+  // them (layers a few millimetres apart flicker from afar, and lifted ones climb over the foot of the barriers)
+  const Y = 0.036, flat = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }, o));
+  // ---------- the floor: asphalt from the pit wall (or from the track's white line, at both ends) to the barrier, concrete in the boxes ----------
+  const road = sheet(Y), edge = s => { const w = wallAt(s), o = Q.outer(s); return o > w - 0.35 ? w + 0.02 : o; };   // (up to the foot of the barrier)
+  for (let s = Q.open; s < Q.close - 0.01; s += 1) { const e = Math.min(Q.close, s + 1); road.quad([s, Q.inner(s)], [s, edge(s)], [e, edge(e)], [e, Q.inner(e)]); }
+  const at2 = M.asphalt.clone(); at2.needsUpdate = true; at2.repeat.set(1, 1); road.mesh(flat({ map: at2, bumpMap: at2, bumpScale: 0.5, roughness: 0.93 }), 1);
+  { const c = makeCanvas(512, 512), g = c.getContext('2d'); g.fillStyle = '#7d7f7f'; g.fillRect(0, 0, 512, 512);   // slabs of 5 m with their joints, speckled and stained
+    for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '40,42,44' : '225,226,224'},${0.05 + R() * 0.12})`; g.fillRect(R() * 512, R() * 512, 1 + R() * 2, 1 + R() * 2); }
+    for (let k = 0; k < 16; k++) { const x = R() * 512, y = R() * 512, r = 14 + R() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(30,30,32,${0.08 + R() * 0.14})`); gr.addColorStop(1, 'rgba(30,30,32,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    g.strokeStyle = 'rgba(35,36,38,0.7)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
+    const conc = sheet(Y); conc.rect(g0, g1, PIT.line, PIT.face + 0.1); conc.mesh(flat({ map: texFrom(c, 1, 1, M.aniso) }), 2); }
+  // ---------- rubber: the two tracks of the fast lane, and the dark marks of the cars that stop and leave each box ----------
+  { const c = makeCanvas(32, 256), g = c.getContext('2d'), im = g.createImageData(32, 256);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 32; x++) { const e = Math.min(1, Math.min(x, 31 - x) / 7), l = Math.min(1, Math.min(y, 255 - y) / 60), k = (y * 32 + x) * 4; im.data[k + 3] = 255 * e * l * (0.55 + 0.45 * R()); }
+    g.putImageData(im, 0, 0); const T = [[0, 0], [1, 0], [1, 1], [0, 1]], rub = sheet(Y);
+    for (const o of [-0.8, 0.8]) for (let s = w0 - 14; s < w1 + 20; s += 22) rub.rect(s, s + 30, 13.95 + o - 0.28, 13.95 + o + 0.28, null, T);
+    for (const b of Q.boxes) for (const o of [-0.78, 0.78]) { rub.rect(b.s - 3.4, b.s + 2.4, b.d + o - 0.2, b.d + o + 0.2, null, T); rub.quad([b.s - 1.6, b.d + o - 0.17], [b.s - 1.6, b.d + o + 0.17], [b.s + 6.6, b.d + o - 1.1], [b.s + 6.6, b.d + o - 1.44], null, T); }
+    rub.mesh(flat({ map: new THREE.CanvasTexture(c), color: 0x000000, transparent: true, opacity: 0.4 }), -1); }
+  // ---------- painted lines ----------
+  const W = 0xf2f4f7, YEL = 0xffc814, RED = 0xd7262e, L = sheet(Y);
+  // the edges: along the barrier at both ends, along the pit wall, and the line between the fast lane and the boxes
+  const follow = (a, b, f, w) => { for (let s = a; s < b - 0.01; s += 1) { const e = Math.min(b, s + 1); L.quad([s, f(s) - w / 2], [s, f(s) + w / 2], [e, f(e) + w / 2], [e, f(e) - w / 2], W); } };
+  // the right-hand line, in one piece from the entry to the exit: beside the barrier, then between the fast lane and the boxes
+  const mix = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const rim = s => { const o = Math.min(Q.outer(s), PIT.lane) - 0.45 * Math.min(1, (s - Q.open) / 30, (Q.close - s) / 30); return o + (PIT.line - o) * Math.min(mix(s, g0 - 30, g0), 1 - mix(s, g1, g1 + 30)); };
+  follow(Q.open, Q.close, rim, 0.18);
+  // the line that parts the lane from the track, solid from end to end, and the hatched wedges before the pit wall's nose and after its tail
+  const in0 = Q.open + 17, in1 = Q.close - 20, part = s => Q.inner(s) + 0.39 * Math.min(1, (s - in0) / 12, (in1 - s) / 12);
+  follow(in0, in1, part, 0.18);
+  for (const [a, b, k] of [[in0 + 8, w0 - 5.5, 1], [w1 + PIT_NOSE + 1.5, in1 - 13, -1]]) for (let s = a; s < b; s += 3) { const h = part(s) - 6.3, q = s - k * h * 0.8; L.quad([q, 6.3], [q + 0.9, 6.3], [s + 0.9, part(s + 0.9)], [s, part(s)], W); }
+  // where the lane proper starts and ends: a line across the lane with a chequered strip of red and white
+  for (const s of [w0 + 2, w1 - 12]) { const a = PIT.wall + 0.48, n = 8, w = (rim(s) - 0.09 - a) / n; L.rect(s, s + 0.35, a, rim(s) - 0.09, W); for (let k = 0; k < n; k++) L.rect(s + 0.5, s + 0.95, a + k * w, a + (k + 1) * w, k % 2 ? W : RED); }
+  // arrows along the fast lane
+  const arrow = (s, d) => { L.rect(s, s + 2.2, d - 0.11, d + 0.11, W); L.quad([s + 2.0, d - 0.5], [s + 2.0, d + 0.5], [s + 3.7, d], [s + 3.7, d], W); };
+  for (const s of [g0 + gW * 0.5, g0 + gW * 3.5, g0 + gW * 6.5, g0 + gW * 9.5]) arrow(s - 1.8, 13.95);
+  // the boxes: outline, stop bar for the nose, marks for the four wheels, the way in and out, the team's stripe by its garage
+  Q.boxes.forEach((b, k) => {
+    const a = b.s - 2.95, e = b.s + 2.95, l = b.d - 1.6, r = b.d + 1.6, tc = TEAM_COLS[k % TEAM_COLS.length];
+    L.rect(a, e, l - 0.06, l + 0.06, W); L.rect(a, e, r - 0.06, r + 0.06, W); L.rect(a, a + 0.12, l, r, W);
+    L.rect(e - 0.3, e, l - 0.06, r + 0.06, YEL); L.rect(e, e + 1.0, b.d - 0.1, b.d + 0.1, YEL);
+    for (const o of [-1.42, 1.42]) for (const q of [-1, 1]) { L.rect(b.s + o - 0.5, b.s + o + 0.5, b.d + q * 1.24 - 0.05, b.d + q * 1.24 + 0.05, YEL); L.rect(b.s + o - 0.05, b.s + o + 0.05, b.d + q * 1.24 - 0.17, b.d + q * 1.24 + 0.17, YEL); }
+    for (let t = 0; t < 3; t++) L.line(b.s - gW / 2 + 0.4 + t * 1.15, PIT.line + 0.25 + t * 0.36, b.s - gW / 2 + 1.1 + t * 1.15, PIT.line + 0.47 + t * 0.36, 0.12, YEL);
+    L.rect(b.s - gW / 2 + 0.6, b.s + gW / 2 - 0.6, 21.35, 21.75, tc);
+    L.rect(b.s - gW / 2 - 0.06, b.s - gW / 2 + 0.06, 20.9, PIT.face, W);
+  });
+  L.rect(g0, g1, 21.05, 21.15, W);
+  L.mesh(flat({ vertexColors: true, roughness: 0.7 }), 3);
+  // ---------- words and numbers painted on the floor, drawn long as on the road (read from the car) ----------
+  { const c = makeCanvas(1024, 512), g = c.getContext('2d'), T = sheet(Y); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const put = (txt, x, y, w, h, s0, s1, d0, d1, px) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#f2f4f7'; g.font = `800 ${px}px Saira, "Arial Narrow", Arial, sans-serif`; g.fillText(txt, x + w / 2, y + h / 2 + px * 0.05, w * 0.94); g.restore();
+      T.rect(s0, s1, d0, d1, null, [[x / 1024, 1 - (y + h) / 512], [(x + w) / 1024, 1 - (y + h) / 512], [(x + w) / 1024, 1 - y / 512], [x / 1024, 1 - y / 512]]); };
+    put('BOXES', 0, 0, 512, 256, g0 - 13.5, g0 - 8, 12.35, 15.65, 190);
+    put('SALIDA', 512, 0, 512, 256, g1 + 9, g1 + 14.5, 12.35, 15.65, 180);
+    Q.boxes.forEach((b, k) => put(String(k + 1), (k % 8) * 128, 256 + Math.floor(k / 8) * 128, 128, 128, b.s + 4.2, b.s + 6.0, b.d - 0.62, b.d + 0.62, k > 8 ? 96 : 112));
+    const tx = texFrom(c, 1, 1, M.aniso); T.mesh(flat({ map: tx, transparent: true, roughness: 0.7 }), 0); }
+  // ---------- the pit wall: a solid wall as high as the boards on both sides, with the sponsors towards the track and plain concrete
+  // towards the lane, scuffed by the cars; a red and white nose at each end ----------
+  { const keep = [[w0 / ds / 2, w1 / ds / 2]], y0 = 1.05, b = PIT.wall;
+    // 21 m of wall: joints every 4.2 m, dirt at the foot, rubber and scrapes at the height of the wheels and the bodywork
+    const pc = makeCanvas(2048, 128), g = pc.getContext('2d'); g.fillStyle = '#a4a8ad'; g.fillRect(0, 0, 2048, 128);
+    for (let k = 0; k < 5000; k++) { g.fillStyle = `rgba(${R() < 0.6 ? '50,52,56' : '220,222,224'},${0.04 + R() * 0.1})`; g.fillRect(R() * 2048, R() * 128, 1 + R() * 5, 1 + R() * 2); }
+    const dirt = g.createLinearGradient(0, 128, 0, 60); dirt.addColorStop(0, 'rgba(38,38,40,0.55)'); dirt.addColorStop(1, 'rgba(38,38,40,0)'); g.fillStyle = dirt; g.fillRect(0, 0, 2048, 128);
+    g.fillStyle = 'rgba(40,42,46,0.75)'; for (let k = 0; k < 5; k++) g.fillRect(k * 409.6, 0, 4, 128);
+    g.lineCap = 'round';
+    for (let k = 0; k < 22; k++) {   // a rub: a bundle of nearly level strokes, black to grey
+      const len = 50 + R() * R() * 420, x = R() * (2048 - len), y = 34 + R() * 66, tilt = (R() - 0.5) * 14, ink = R() < 0.65 ? '16,16,18' : '78,80,84', n = 3 + Math.floor(R() * 7);
+      for (let q = 0; q < n; q++) { const a = x + R() * len * 0.3, e = x + len * (0.65 + R() * 0.35), o = y + (R() - 0.5) * 22; g.strokeStyle = `rgba(${ink},${0.18 + R() * 0.45})`; g.lineWidth = 1 + R() * R() * 7; g.beginPath(); g.moveTo(a, o); g.quadraticCurveTo((a + e) / 2, o + tilt * 0.8, e, o + tilt); g.stroke(); }
+    }
+    const conc = new THREE.MeshStandardMaterial({ map: texFrom(pc, 1, 1, M.aniso), roughness: 0.85, side: THREE.DoubleSide }), top = new THREE.MeshStandardMaterial({ color: 0xb4b8bd, roughness: 0.85, side: THREE.DoubleSide });
+    const face = new THREE.Mesh(trackWall(tr, 1, BOARD_FACE, 5 * BOARD_LEN, false, keep), M.face);
+    const cap = new THREE.Mesh(trackWall(tr, 1, [[WALL + 0.12, y0, 0], [b - 0.12, y0, 1]], 8, false, keep), top);
+    const back = new THREE.Mesh(trackWall(tr, 1, [[b - 0.12, y0, 1], [b, -0.05, 0]], 5 * BOARD_LEN, false, keep), conc);
+    // the noses: a wedge that points away from the wall
+    const c = makeCanvas(128, 64), q = c.getContext('2d'); q.fillStyle = '#f2f4f7'; q.fillRect(0, 0, 128, 64); q.fillStyle = '#d7262e'; for (let k = -1; k < 3; k++) { q.beginPath(); q.moveTo(k * 64, 64); q.lineTo(k * 64 + 32, 64); q.lineTo(k * 64 + 64 + 32, 0); q.lineTo(k * 64 + 64, 0); q.fill(); }
+    const np = [], nu = [];
+    for (const [s, f] of [[w0, -1], [w1, 1]]) {
+      const out = [[s, WALL], [s + f * (PIT_NOSE - 0.5), Q.mid - 0.45], [s + f * PIT_NOSE, Q.mid], [s + f * (PIT_NOSE - 0.5), Q.mid + 0.45], [s, b]]; let u = 0;
+      const V = (p, y, U, v) => { const [x, z] = at(p[0], p[1]); np.push(x, y, z); nu.push(U, v); };
+      for (let k = 0; k < out.length - 1; k++) { const p = out[k], r = out[k + 1], v = u + Math.hypot(r[0] - p[0], r[1] - p[1]) / 2; V(p, 0, u, 0); V(r, 0, v, 0); V(r, y0, v, 1); V(p, 0, u, 0); V(r, y0, v, 1); V(p, y0, u, 1); u = v; }
+      for (let k = 1; k < out.length - 1; k++) { V(out[0], y0, 0.02, 0.98); V(out[k], y0, 0.02, 0.98); V(out[k + 1], y0, 0.02, 0.98); }
+    }
+    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(np, 3)); ng.setAttribute('uv', new THREE.Float32BufferAttribute(nu, 2)); ng.computeVertexNormals();
+    const nose = new THREE.Mesh(ng, new THREE.MeshStandardMaterial({ map: texFrom(c, 1, 1, M.aniso), roughness: 0.6, side: THREE.DoubleSide }));
+    scene.add(face, cap, back, nose); M.casters.push([face, 0], [cap, 0], [back, 0], [nose, 0]); }
+}
 
 // Sponsor boards: the artwork the user supplied for each sponsor, cropped into one 5-panel atlas (2560x160 WebP, 512x160 per panel).
 // BRANDS (plain lettering in each brand's colours) is only drawn while the atlas image is still loading.
@@ -1995,9 +2152,11 @@ function addRunoff(scene, tr, R, aniso) {
     let prev = -1;
     for (let k = 0; k <= n; k++) {
       const i = k % n; if (!tr.paint && tr.grav[i] !== side) { prev = -1; continue; }
-      const base = pos.length / 3, d0 = tr.paint ? KERB_OUT : tr.gravelIn, d1 = tr.wall(i, side) - 0.3;
+      const pit = tr.pit && side > 0 && i * tr.ds >= tr.pit.wall[0] && i * tr.ds <= tr.pit.wall[1];   // beside the pit wall it ends there (at both ends of the lane its asphalt goes on top: addPitLane)
+      const base = pos.length / 3, d0 = tr.paint ? KERB_OUT : tr.gravelIn, by = tr.pit && side > 0 && i * tr.ds > tr.pit.open && i * tr.ds < tr.pit.close, d1 = pit ? WALL : tr.wall(i, side) - (by ? 0 : 0.3),
+        us = by ? Math.min(1, 2.1 / (d1 - d0)) : 1;   // (round the pit lane, all light blue: the grey bands start 2.2 m in)
       for (let q = 0; q <= 4; q++) { const d = d0 + (d1 - d0) * q / 4, x = tr.P[i * 2] + tr.N[i * 2] * side * d, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * side * d;
-        pos.push(x, tr.height(i, side * d) + 0.012, z); if (tr.paint) uv.push((d - d0) / 8, k * tr.ds / 8); else uv.push(x / 7, z / 7); }
+        pos.push(x, tr.height(i, side * d) + 0.012, z); if (tr.paint) uv.push((d - d0) * us / 8, k * tr.ds / 8); else uv.push(x / 7, z / 7); }
       if (prev >= 0) for (let q = 0; q < 4; q++) { const a = prev + q, b = base + q; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); }
       prev = base;
     }
@@ -2260,7 +2419,7 @@ function buildWorld(scene, tr, renderer) {
   const bar = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.22), gridMat); bar.rotation.x = -Math.PI / 2; bar.position.set(0, 0, 3.45); slot.add(bar);
   for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.0), gridMat); leg.rotation.x = -Math.PI / 2; leg.position.set(s * 1.17, 0, 2.95 + 0.11); slot.add(leg); }
   slot.position.set(tr.P[iS * 2], 0.035 + tr.height(iS, 0), tr.P[iS * 2 + 1]); slot.rotation.y = Math.atan2(tr.T[iS * 2], tr.T[iS * 2 + 1]);
-  slot.children.forEach(m => { m.renderOrder = 3; }); scene.add(slot);
+  slot.children.forEach(m => { m.renderOrder = 3; }); if (!tr.pit) scene.add(slot);   // (with a pit lane the cars start from their boxes)
   // F1 starting grid behind the line: 10 slots with their number, staggered left/right 8 m apart (p = 0 is the pole)
   for (let p = 0; p < 10; p++) {
     const g = { s: ((tr.sLine - 9 - p * 8) % tr.L + tr.L) % tr.L, lat: (p % 2 ? 1 : -1) * 2.4 }, i = Math.floor(g.s / tr.ds) % tr.n, sl = slot.clone();
@@ -2311,20 +2470,21 @@ function buildWorld(scene, tr, renderer) {
   const capMat = new THREE.MeshStandardMaterial({ color: 0xe9edf2, roughness: 0.55, side: THREE.DoubleSide });
   W.capMat = capMat;
   const backMat = new THREE.MeshStandardMaterial({ color: 0xd9dee5, roughness: 0.8, side: THREE.DoubleSide });
-  // chequers for the stretches too tight for a board: 3 squares up the 1.35 m face, 2 along every 0.9 m
+  // chequers for the stretches too tight for a board: 3 squares up the 1.05 m face, 2 along every 0.9 m
   const cq = makeCanvas(64, 96), cg = cq.getContext('2d'); cg.fillStyle = '#f2f2f2'; cg.fillRect(0, 0, 64, 96); cg.fillStyle = '#111';
   for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2) cg.fillRect(a * 32, b * 32, 32, 32);
   const cqTex = texFrom(cq, 1, 1, aniso); cqTex.magFilter = THREE.NearestFilter;
   const chequerMat = new THREE.MeshStandardMaterial({ map: cqTex, roughness: 0.6, side: THREE.DoubleSide });
   for (const side of [-1, 1]) {
-    const cr = chequerRanges(tr, side);
-    const face = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 5 * BOARD_LEN, true, cr && cr.face), faceMat);
-    if (cr) { const ch = new THREE.Mesh(trackWall(tr, side, [[WALL, -0.3, 0], [WALL + 0.12, 1.05, 1]], 0.9, true, cr.cheq), chequerMat); scene.add(ch); }
-    const cap = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.12, 1.05, 0], [WALL + 0.5, 1.05, 1]], 8, true), capMat);
-    const back = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.5, 1.05, 0], [WALL + 0.62, -0.3, 1]], 16, true), backMat);
+    const cr = chequerRanges(tr, side), pit = side > 0 && tr.pit, cut = pit ? k => cutKeep(tr, k, pit.garages) : k => k;   // (no barrier along the garages)
+    const face = new THREE.Mesh(trackWall(tr, side, BOARD_FACE, 5 * BOARD_LEN, true, cut(cr && cr.face)), faceMat);
+    if (cr) { const ch = new THREE.Mesh(trackWall(tr, side, BOARD_FACE, 0.9, true, cut(cr.cheq)), chequerMat); scene.add(ch); }
+    const cap = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.12, 1.05, 0], [WALL + 0.5, 1.05, 1]], 8, true, cut(null)), capMat);
+    const back = new THREE.Mesh(trackWall(tr, side, [[WALL + 0.5, 1.05, 0], [WALL + 0.62, -0.3, 1]], 16, true, cut(null)), backMat);
     scene.add(face, cap, back);
     // mirror the sponsor boards on the +N side so text reads correctly from the track
     if (side > 0) { face.material = faceMat.clone(); face.material.map = boardTex.clone(); face.material.map.needsUpdate = true; face.material.map.repeat.set(-1, 1); face.material.emissiveMap = face.material.map; }
+    if (pit) addPitLane(scene, tr, { aniso, asphalt, face: face.material, casters });
   }
 
   // ---------- banked corners: raised run-off and the embankment behind the outer wall ----------
@@ -3427,7 +3587,7 @@ function buildWorld(scene, tr, renderer) {
   const iA = Math.round(tr.stand[0] / tr.ds), iB = Math.round(tr.stand[1] / tr.ds);
   const gx0 = tr.P[iA * 2], gx1 = tr.P[iB * 2], gz = tr.P[iA * 2 + 1];
   const standLen = gx1 - gx0, standZ = gz - 13, xm = (gx0 + gx1) / 2;
-  const pLen = standLen - 10, px = xm, pz = gz + 17;
+  const PQ = tr.pit, pLen = PQ ? PQ.garages[1] - PQ.garages[0] : standLen - 10, px = PQ ? (PQ.garages[0] + PQ.garages[1]) / 2 : xm, pz = gz + (PQ ? PIT.face : 17);
   const m4 = new THREE.Matrix4(), col = new THREE.Color();   // (the scenery after this uses them too)
   // undersides of roofs and slabs: unlit (lit, they took the green of the ground light and looked flat), painted with a gradient
   // along v: v = 0 at the open edge, light, to v = 1 where they meet the building, darker, as if the light came in from the side.
@@ -3449,6 +3609,19 @@ function buildWorld(scene, tr, renderer) {
   const at = (x, u, y) => [x, y, standZ - u];
   const extrude = (pts, len, x0) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) sh.lineTo(p[0], p[1]);
     const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false }); g.rotateY(Math.PI / 2); g.translate(x0, 0, standZ); return g; };   // shape (u, y) -> world (x0 + along, y, standZ - u)
+  // the glass of the upper floors: dark, with mullions and warm light inside (it glows at night)
+  let glassM; const makeGlass = () => {
+    const gc = makeCanvas(512, 128), g2 = gc.getContext('2d');
+    { const gr = g2.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2c4157'); gr.addColorStop(0.55, '#19283a'); gr.addColorStop(1, '#0e1722'); g2.fillStyle = gr; g2.fillRect(0, 0, 512, 128);
+      for (let k = 0; k < 7; k++) { const x = RG2() * 512, w = 30 + RG2() * 60; g2.fillStyle = `rgba(255,214,150,${0.12 + RG2() * 0.18})`; g2.fillRect(x, 40, w, 70); }   // lit rooms
+      for (let k = 0; k < 14; k++) { const x = RG2() * 512; g2.fillStyle = 'rgba(8,12,18,0.7)'; g2.fillRect(x, 66, 10, 42); g2.beginPath(); g2.arc(x + 5, 60, 7, 0, 7); g2.fill(); }   // guests
+      g2.fillStyle = 'rgba(255,255,255,0.07)'; for (let k = 0; k < 5; k++) { g2.beginPath(); g2.moveTo(k * 110, 0); g2.lineTo(k * 110 + 50, 0); g2.lineTo(k * 110 - 10, 128); g2.lineTo(k * 110 - 60, 128); g2.fill(); }   // reflections
+      g2.fillStyle = '#0a0d12'; for (let x = 0; x < 512; x += 64) g2.fillRect(x, 0, 5, 128); g2.fillRect(0, 0, 512, 6); g2.fillRect(0, 122, 512, 6); }
+    const glassT = texFrom(gc, standLen / 8, 1, aniso); glassM = new THREE.MeshStandardMaterial({ map: glassT, emissiveMap: glassT, emissive: NIGHT ? 0xffffff : 0x000000, emissiveIntensity: 0.7, roughness: 0.15, metalness: 0.5 });
+  };
+  const underM = NIGHT ? underGrad(0x2a2e33, 0x08090b) : underGrad(0x8c9299, 0x202328);   // (light edge, dark back)
+  if (CIRCUIT.grandstand === false) makeGlass();   // (the straight without its stand: open ground there)
+  else {
   // concrete: podium wall, the stepped rows, the hospitality floor and the back wall, in one piece
   const prof = [[0, 0], [0, H0]]; for (let t = 0; t < NR; t++) prof.push([t * TD + TD, H0 + t * RH], [t * TD + TD, H0 + (t + 1) * RH]);
   prof.push([UB, YB], [UB, 0]);
@@ -3497,17 +3670,10 @@ function buildWorld(scene, tr, renderer) {
   // podium: the LED sponsor band along the front
   const band = new THREE.Mesh(new THREE.PlaneGeometry(standLen, 1.0), new THREE.MeshStandardMaterial({ map: texFrom(lc, standLen / 22, 1, aniso), emissiveMap: null, roughness: 0.5 }));
   band.position.set(xm, 1.15, standZ + 0.02); scene.add(band);
-  // hospitality level: dark glass with mullions and warm light inside (it glows at night)
-  const gc = makeCanvas(512, 128), g2 = gc.getContext('2d');
-  { const gr = g2.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2c4157'); gr.addColorStop(0.55, '#19283a'); gr.addColorStop(1, '#0e1722'); g2.fillStyle = gr; g2.fillRect(0, 0, 512, 128);
-    for (let k = 0; k < 7; k++) { const x = RG2() * 512, w = 30 + RG2() * 60; g2.fillStyle = `rgba(255,214,150,${0.12 + RG2() * 0.18})`; g2.fillRect(x, 40, w, 70); }   // lit rooms
-    for (let k = 0; k < 14; k++) { const x = RG2() * 512; g2.fillStyle = 'rgba(8,12,18,0.7)'; g2.fillRect(x, 66, 10, 42); g2.beginPath(); g2.arc(x + 5, 60, 7, 0, 7); g2.fill(); }   // guests
-    g2.fillStyle = 'rgba(255,255,255,0.07)'; for (let k = 0; k < 5; k++) { g2.beginPath(); g2.moveTo(k * 110, 0); g2.lineTo(k * 110 + 50, 0); g2.lineTo(k * 110 - 10, 128); g2.lineTo(k * 110 - 60, 128); g2.fill(); }   // reflections
-    g2.fillStyle = '#0a0d12'; for (let x = 0; x < 512; x += 64) g2.fillRect(x, 0, 5, 128); g2.fillRect(0, 0, 512, 6); g2.fillRect(0, 122, 512, 6); }
-  const glassT = texFrom(gc, standLen / 8, 1, aniso), glassM = new THREE.MeshStandardMaterial({ map: glassT, emissiveMap: glassT, emissive: NIGHT ? 0xffffff : 0x000000, emissiveIntensity: 0.7, roughness: 0.15, metalness: 0.5 });
+  makeGlass();
   const hosp = new THREE.Mesh(new THREE.PlaneGeometry(standLen, HB - 0.3), glassM); hosp.position.set(xm, YB + (HB - 0.3) / 2, standZ - U1 - 0.4); scene.add(hosp);
   const whiteM = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.55, metalness: 0.15 });
-  const underM = NIGHT ? underGrad(0x2a2e33, 0x08090b) : underGrad(0x8c9299, 0x202328), under = [];   // (light edge, dark back)
+  const under = [];
   const white = [boxAt(standLen + 1, 0.35, UB - U1 + 1.2, xm, YB + HB, standZ - (U1 + UB) / 2 + 0.1)];   // its roof slab
   // roof: a thin, slightly cambered blade hung from the masts, from behind the stand to over the front rows; lights under its edge
   const RB = UB + 2.2, RF = -0.8, YRb = YB + HB + 3.4, YRf = YRb - 1.6, roofP = [], NS = 10;
@@ -3548,10 +3714,10 @@ function buildWorld(scene, tr, renderer) {
     const bw = new THREE.Mesh(boxAt(standLen + 1, YB + HB + 0.5, 0.4, xm, (YB + HB + 0.5) / 2, standZ - UB - 0.2), new THREE.MeshStandardMaterial({ map: texFrom(bc2, standLen / 8, 1, aniso), roughness: 0.5, metalness: 0.3 }));
     scene.add(bw); }
   blocked.push([gx0 - 6, gx1 + 6, standZ - 19.7, standZ + 3]);
+  }
   // ---------- pit building (infield side of the main straight) ----------
   // local frame of the building: x along the straight, -z towards the track; facade of the garages at z = -6 (world pz)
-  const pit = new THREE.Group(), nG = 12, gW = pLen / nG;
-  const teamCols = [0xd7262e, 0x1747c9, 0xf4c24a, 0x1e6b47, 0xe86a2a, 0x23272e, 0x2aa3d4, 0x8e3bd1, 0xffffff, 0xd7262e, 0x2a9d5c, 0xc0c4cc];
+  const pit = new THREE.Group(), nG = 12, gW = pLen / nG, teamCols = TEAM_COLS;
   const hex = c => '#' + c.toString(16).padStart(6, '0');
   // the garages: one painted facade (an atlas of the 12 boxes, 4 x 3): open doors, the team's back wall and its light, the
   // ceiling lights, a header with the number in the team colour
@@ -3582,28 +3748,33 @@ function buildWorld(scene, tr, renderer) {
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(fUv, 2)); fg.setIndex(fIdx); fg.computeVertexNormals();
   pit.add(new THREE.Mesh(fg, facM));
   // body, first-floor overhang and canopy (white), the glazed first floor (the grandstand's glass) and dark trims
-  const pb = [boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95), boxAt(pLen, 3.5, 12.4, 0, 6.6, 1.8)];   // the two floors' blocks (light grey)
+  // (with a real pit lane, CIRCUIT.pits: the garages alone, under a flat roof with short eaves)
+  const pb = [boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95)]; if (!PQ) pb.push(boxAt(pLen, 3.5, 12.4, 0, 6.6, 1.8));   // the two floors' blocks (light grey)
   pit.add(new THREE.Mesh(wallShade(mergeParts(pb), 8.4, 0.72, 1), new THREE.MeshStandardMaterial({ color: 0xbdc2c8, roughness: 0.75, vertexColors: true })));   // light grey, a touch darker at the foot
-  const pw = [
+  const pw = PQ ? [boxAt(pLen + 1.2, 0.4, 15.5, 0, 4.6, 0.75)] : [
     boxAt(pLen + 0.6, 0.5, 16.2, 0, 4.65, -0.6),                          // first floor slab, 2 m out over the pit lane
     boxAt(pLen + 1.2, 0.45, 18.2, 0, 8.6, -1.1)];                         // roof canopy, 3 m out
   for (let k = 0; k <= nG; k++) pw.push(boxAt(0.7, 4.4, 0.5, -pLen / 2 + k * gW, 2.2, -6.1));   // pillars between the garages
   pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0xccd0d4, roughness: 0.55, metalness: 0.15 })));   // (a touch darker than the grandstand's white)
-  pit.add(new THREE.Mesh(mergeParts([underQuad(-pLen / 2 - 0.3, pLen / 2 + 0.3, 4.39, -8.7, -5.85), underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 8.36, -10.2, -4.35)]), underM));   // under the slab and the canopy, out over the pit lane
-  const pg = new THREE.Mesh(new THREE.PlaneGeometry(pLen - 0.4, 3.5), glassM.clone()); pg.material.map = glassT.clone(); pg.material.map.repeat.set(pLen / 8, 1); pg.material.map.needsUpdate = true; pg.material.emissiveMap = pg.material.map;
+  pit.add(new THREE.Mesh(mergeParts(PQ ? [underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 4.39, -7, -5.85)] : [underQuad(-pLen / 2 - 0.3, pLen / 2 + 0.3, 4.39, -8.7, -5.85), underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 8.36, -10.2, -4.35)]), underM));   // under the slab and the canopy, out over the pit lane
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 });
+  if (PQ) pit.add(new THREE.Mesh(boxAt(pLen + 1.22, 0.1, 0.1, 0, 4.76, -7.02), darkM));   // dark edge of the roof
+  else {
+  const pg = new THREE.Mesh(new THREE.PlaneGeometry(pLen - 0.4, 3.5), glassM.clone()); pg.material.map = glassM.map.clone(); pg.material.map.repeat.set(pLen / 8, 1); pg.material.map.needsUpdate = true; pg.material.emissiveMap = pg.material.map;
   pg.rotation.y = Math.PI; pg.position.set(0, 6.6, -4.42); pit.add(pg);
   const pgB = new THREE.Mesh(pg.geometry, pg.material); pgB.position.set(0, 6.6, 8.02); pit.add(pgB);   // and the paddock side
-  const darkM = new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 });
   const pd = [boxAt(pLen + 0.62, 0.12, 0.1, 0, 4.92, -7.72), boxAt(pLen + 1.22, 0.1, 0.1, 0, 8.86, -10.22)];   // dark edges of the slab and the canopy
   for (let x = -pLen / 2 + 4; x < pLen / 2 - 2; x += 8) pd.push(boxAt(0.18, 3.2, 0.18, x, 6.6, -7.4));     // slim columns under the canopy
   pit.add(new THREE.Mesh(mergeParts(pd), darkM));
   const pitSign = new THREE.Mesh(new THREE.PlaneGeometry(pLen * 0.55, 2.0), new THREE.MeshStandardMaterial({ map: texFrom(lc, pLen * 0.55 / 40, 1, aniso), emissiveMap: null, roughness: 0.5 }));
   pitSign.position.set(0, 10.1, -5.2); pitSign.rotation.y = Math.PI; pit.add(pitSign);
   pit.add(new THREE.Mesh(boxAt(pLen * 0.55 + 0.4, 2.3, 0.3, 0, 10.1, -5.0), darkM));
+  }
   pit.position.set(px, 0, pz + 6); scene.add(pit);
   blocked.push([px - pLen / 2 - 4, px + pLen / 2 + 4, pz - 2, pz + 16]);
-  // pit lane: asphalt between the pit wall and the garages, with its white line and the garage boxes painted on it
-  {
+  // pit lane: asphalt between the pit wall and the garages, with its white line and the garage boxes painted on it (only for show;
+  // a circuit with a real one, CIRCUIT.pits, has it made by addPitLane)
+  if (!PQ) {
     const lane = new THREE.Mesh(new THREE.PlaneGeometry(pLen + 30, pz - (gz + WALL + 0.7)), new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9 }));
     lane.material.map = asphalt.clone(); lane.material.map.needsUpdate = true; lane.material.map.repeat.set((pLen + 30) / 5, (pz - gz - WALL - 0.7) / 5);
     lane.rotation.x = -Math.PI / 2; lane.position.set(px, 0.01, (pz + gz + WALL + 0.7) / 2); scene.add(lane);
@@ -4553,6 +4724,7 @@ function buildWorld(scene, tr, renderer) {
       const L = wallLine(tr, side), rows = [];
       for (let r = 0; r < L.x.length; r++) {
         const i = (r * 2) % n, a = H * (ox * L.nx[r] + oz * L.nz[r]), d = tr.wall(i, side);   // a < 0: towards the track
+        if (side > 0 && tr.pit && i * tr.ds > tr.pit.garages[0] && i * tr.ds < tr.pit.garages[1]) { rows.push(null); continue; }   // (no barrier along the garages)
         if (a > 0 && ((tr.bridge && tr.bridge[i] > 0.05) || tr.bank[i] > 0.0005)) { rows.push(null); continue; }   // behind the wall of a bridge or a banked corner: no ground there
         const e = a < 0 ? 0 : 0.62, x0 = L.x[r] + L.nx[r] * e, z0 = L.z[r] + L.nz[r] * e, y0 = tr.height(i, side * (d + e)), y1 = tr.height(i, side * (d + e + a));
         rows.push([x0, y0 + 0.03, z0, x0 + ox * H, y1 + 0.03, z0 + oz * H]);
@@ -4726,46 +4898,27 @@ async function carModelPrep(root) {
   const lamps = Object.values(L).filter(l => l.n > 8).map(l => ({ x: l.x / l.n, y: l.y / l.n, z: l.z }));
   return { body, wheels, lamps, tail: all.min.z };
 }
-// a wheel's axle from its sidewall points (x, y, z flat, measured from the wheel's centre): first the principal axis of the
-// cloud (covariance about its mean, by Jacobi rotations) that points most sideways, then the nearby
-// direction (within ±4.6°) about which the tyre, spun round, moves least: the inner and outer edge of its top, which is
-// what one sees from the chase camera (the sampling of the model is uneven, so the first guess can be off enough for the
-// wheel to wobble). Points to +x
+// a wheel's axle from its sidewall points (x, y, z flat, measured from the wheel's centre): the direction about which the tyre is
+// roundest and its two edges run truest, among those within 4.6° of straight sideways (camber and toe are never more). (A
+// principal axis of the points is no good to start from: on a tyre about as wide as tall it can be several degrees off, and
+// the wheel wobbled.) Points to +x
 function tyreAxis(p) {
-  const n = p.length / 3, m = [0, 0, 0], C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) m[a] += p[i + a] / n;
-  for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += (p[i + a] - m[a]) * (p[i + b] - m[b]) / n;
-  const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-  for (let it = 0; it < 30; it++) for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {
-    if (Math.abs(C[a][b]) < 1e-12) continue;
-    const th = 0.5 * Math.atan2(2 * C[a][b], C[b][b] - C[a][a]), c = Math.cos(th), s = Math.sin(th);
-    for (let k = 0; k < 3; k++) { const x = C[k][a], y = C[k][b]; C[k][a] = c * x - s * y; C[k][b] = s * x + c * y; }
-    for (let k = 0; k < 3; k++) { const x = C[a][k], y = C[b][k]; C[a][k] = c * x - s * y; C[b][k] = s * x + c * y; }
-    for (let k = 0; k < 3; k++) { const x = V[k][a], y = V[k][b]; V[k][a] = c * x - s * y; V[k][b] = s * x + c * y; }
-  }
-  // of the three principal axes, the one closest to the car's lateral axis (x): the axle always points roughly sideways, and
-  // on a wide tyre (the Audi's rear ones) the cloud is about as wide as it is tall, so "thinnest" alone can pick another one
-  // (a wheel's camber and toe are a few degrees: if even that one is more than 10° off, the cloud is too round to say, so
-  // start from sideways and let the search below find it)
-  const mi = [0, 1, 2].reduce((i, j) => Math.abs(V[0][j]) > Math.abs(V[0][i]) ? j : i, 0), ax0 = new THREE.Vector3(V[0][mi], V[1][mi], V[2][mi]).normalize();
-  if (Math.abs(ax0.x) < Math.cos(10 * Math.PI / 180)) ax0.set(1, 0, 0);
-  const u0 = new THREE.Vector3(0, 1, 0).cross(ax0).normalize(), w0 = new THREE.Vector3().crossVectors(ax0, u0);
+  const n = p.length / 3, ax0 = new THREE.Vector3(1, 0, 0), u0 = new THREE.Vector3(0, 0, -1), w0 = new THREE.Vector3(0, 1, 0);
   const ax = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
   let R = 0; for (let i = 0; i < p.length; i += 3) R = Math.max(R, Math.hypot(p[i], p[i + 1], p[i + 2]));
+  const r = new Float32Array(24), hi = new Float32Array(24), lo = new Float32Array(24);
   const wobble = (b, c) => {
     ax.copy(ax0).addScaledVector(u0, b).addScaledVector(w0, c).normalize(); u.copy(w0).cross(ax).normalize(); w.crossVectors(u, ax);
     for (let i = 0, j = 0; i < p.length; i += 3, j++) { X[j] = p[i] * ax.x + p[i + 1] * ax.y + p[i + 2] * ax.z; Y[j] = p[i] * u.x + p[i + 1] * u.y + p[i + 2] * u.z; Z[j] = p[i] * w.x + p[i + 1] * w.y + p[i + 2] * w.z; }
-    let a1 = -9, b1 = 9, a0 = -9, b0 = 9;
-    for (let d = 0; d < 24; d++) { const t = d * Math.PI / 12, ct = Math.cos(t), st = Math.sin(t); let hi = -9, lo = 9;
-      for (let j = 0; j < n; j++) if (Y[j] * ct - Z[j] * st > 0.8 * R) { if (X[j] > hi) hi = X[j]; if (X[j] < lo) lo = X[j]; }
-      a1 = Math.max(a1, hi); b1 = Math.min(b1, hi); a0 = Math.max(a0, lo); b0 = Math.min(b0, lo); }
-    return a1 - b1 + a0 - b0;
+    // round the wheel in 24 sectors: how far out the tyre reaches, and where its two edges are; about the true axle, all alike
+    r.fill(0); hi.fill(-9); lo.fill(9);
+    for (let j = 0; j < n; j++) { const q = Math.hypot(Y[j], Z[j]), k = Math.floor((Math.atan2(Z[j], Y[j]) / Math.PI + 1) * 12) % 24; if (q > r[k]) r[k] = q; if (q > 0.8 * R) { if (X[j] > hi[k]) hi[k] = X[j]; if (X[j] < lo[k]) lo[k] = X[j]; } }
+    return Math.max(...r) - Math.min(...r) + Math.max(...hi) - Math.min(...hi) + Math.max(...lo) - Math.min(...lo);
   };
   let bb = 0, bc = 0, best = wobble(0, 0);
   for (const st of [0.008, 0.002, 0.0005]) { const cb = bb, cc = bc; for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) {
     if (st < 0.008 && (Math.abs(i) > 4 || Math.abs(j) > 4)) continue; const b = cb + i * st, c = cc + j * st, v = wobble(b, c); if (v < best) { best = v; bb = b; bc = c; } } }
-  ax.copy(ax0).addScaledVector(u0, bb).addScaledVector(w0, bc).normalize();
-  return ax.x < 0 ? ax.negate() : ax;
+  return ax.copy(ax0).addScaledVector(u0, bb).addScaledVector(w0, bc).normalize();
 }
 // shared pieces: the red glow of the lit brake lamps, their lit glass, and their light on the ground
 function carShared() {
@@ -5803,7 +5956,7 @@ async function boot() {
   G.colorIdx = 0; G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null;
   mine = { group: new THREE.Group(), placeholder: true }; mine.group.visible = false; scene.add(mine.group);   // my car: built when I go out (setMyCar)
   sparks = makeSparks(scene, mine);
-  sim = new CarSim(); sim.place(track, track.sSpawn);
+  sim = new CarSim(); placeCar();
   timer = new LapTimer(track);
   audio = new GameAudio();
   setupUI(); setupInput(); setupCircuitUI();
@@ -5896,7 +6049,7 @@ function switchCircuitNow(id, picked) {
   scene.remove(worldRoot); disposeTree(worldRoot);
   buildCircuitWorld();
   timer = new LapTimer(track);
-  sim.place(track, track.sSpawn); sim.locked = true; G.camH = sim.h; G.acc = 0; G.sparkPlan = null; G.sparkS = null;
+  placeCar(); sim.locked = true; G.camH = sim.h; G.acc = 0; G.sparkPlan = null; G.sparkS = null;
   // rivals are rebuilt from their next position update on the new circuit
   for (const rc of G.remote.values()) { scene.remove(rc.car.group); rc.tag.remove(); }
   G.remote.clear();
@@ -5937,6 +6090,7 @@ function setupUI() {
   new MutationObserver(syncRaceLayout).observe($('hud'), { attributes: true, attributeFilter: ['class'] }); syncRaceLayout();
   $('focusHint').addEventListener('click', () => { $('focusHint').classList.add('hidden'); G.focusLost = false; window.focus(); });
   buildGauge();
+  document.addEventListener('gesturestart', e => e.preventDefault());   // iOS: no pinch zoom (style.css, touch-action)
   if (matchMedia('(pointer: coarse)').matches) {
     document.body.classList.add('touchui');   // touch layout of the HUD (style.css): buttons in the corners, only the lap timer (top right)
     $('touch').classList.remove('hidden');
@@ -6328,14 +6482,19 @@ async function enterRace() {
   if (document.activeElement) document.activeElement.blur(); window.focus();
   mine.group.visible = true;
   if (s.startAt > serverNow() + 150) {
-    G.mode = 'waiting'; G.waitUntil = s.startAt; sim.place(track, track.sSpawn); sim.locked = true; timer.reset(); G.camH = sim.h; G.acc = 0;
+    G.mode = 'waiting'; G.waitUntil = s.startAt; placeCar(); sim.locked = true; timer.reset(); G.camH = sim.h; G.acc = 0;
     $('lights').classList.add('hidden'); ltClear();
   } else restartRun(true);
   renderRank();
 }
+// where every car starts: the second box on a circuit with a pit lane, else the grid slot
+function placeCar() {
+  const b = track.pit && track.pit.boxes[1];
+  if (b) sim.place(track, b.s, b.d); else sim.place(track, track.sSpawn);
+}
 function restartRun(first) {
   if ((G.mode !== 'racing' && G.mode !== 'countdown' || shotLeft() > 0) && !first) return;
-  sim.place(track, track.sSpawn); sim.locked = true; timer.reset();
+  placeCar(); sim.locked = true; timer.reset();
   G.mode = 'countdown'; G.cdStart = performance.now() + shotLeft();   // (the lights wait for the opening shot to end)
   G.cdStep = first ? 0.42 : 0.2; G.cdHold = first ? 0.35 + Math.random() * 0.3 : 0.18; G.cdLit = 0;
   G.camH = sim.h; G.acc = 0; planSparks();
@@ -6358,7 +6517,7 @@ const shotLook = new THREE.Vector3(), shotPos = new THREE.Vector3();
 function shotCamera(tx, ty, tz) {
   const left = shotLeft(); if (left <= 0) return;
   const smooth = x => x * x * (3 - 2 * x), u = 1 - left / SHOT_MS, k = smooth(Math.max(0, (u - 0.78) / 0.22));
-  const e = u < 0.12 ? u * u / 0.24 : u - 0.06, th = 0.5 + (Math.PI * 2 - 0.5) * Math.min(1, e / 0.94);   // from behind, on one side, all the way round
+  const e = u < 0.12 ? u * u / 0.24 : u - 0.06, th0 = track.pit ? Math.PI - 0.5 : 0.5, th = th0 + (Math.PI * 2 - th0) * Math.min(1, e / 0.94);   // from behind, on one side, all the way round (in a box, from the front and by the lane: the garage is on the other side)
   const a = G.camH + th, side = Math.abs(Math.sin(th)), front = Math.max(0, -Math.cos(th));
   const r = 5.7 - 0.5 * side - 0.5 * front, y = 0.95 + 0.35 * Math.cos(th * 2) - 0.25 * front;
   shotPos.set(G.rx - Math.sin(a) * r, 0, G.rz - Math.cos(a) * r);
@@ -6674,6 +6833,11 @@ function sizeMinimap() {
   const path = () => { g.beginPath(); for (let i = 0; i <= track.n; i += 3) { const j = i % track.n; const x = R[j * 2] * sc + ox, y = R[j * 2 + 1] * sc + oz; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
   path(); g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 7 * dpr; g.stroke();
   path(); g.strokeStyle = 'rgba(255,255,255,0.88)'; g.lineWidth = 3.2 * dpr; g.stroke();
+  if (track.pit) {   // the pit lane, a thin line beside the straight
+    const Q = track.pit, at = (s, d) => { const i = Math.round(s / track.ds); return [(R[i * 2] + track.N[i * 2] * d) * sc + ox, (R[i * 2 + 1] + track.N[i * 2 + 1] * d) * sc + oz]; };
+    g.beginPath(); for (const [s, d] of [[Q.open, 0], [Q.wall[0], 20], [Q.wall[1], 20], [Q.close, 0]]) g.lineTo(...at(s, d));
+    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1.4 * dpr; g.stroke();
+  }
   // raised stretches drawn again on top, with a dark edge, so the bridge reads over the road below
   const BR = track.bridge || track.elev;
   if (BR && BR.some(h => h > 2)) {
@@ -6892,8 +7056,10 @@ function updateCamera(dt) {
   }
 }
 function setText(id, v) { if (G.hudCache[id] !== v) { G.hudCache[id] = v; $(id).textContent = v; } }
-// ---------- F1-style gauge (bottom-right): speed ring 0-360 km/h, throttle and brake arcs, speed and gear ----------
-const GAUGE = { S0: 135, S1: 405, RO: 106, RI: 80, T0: 140, T1: 262, B0: 40, B1: -82, MAX: 360 };
+// ---------- F1-style gauge (bottom-right): speed ring, throttle and brake arcs, speed and gear ----------
+// The speed shown is only for show: the car's real top speed (PH.vTop, 342 km/h) reads as MAX, what a car of this kind reaches, and
+// everything below in proportion. The physics and the times know nothing about it.
+const GAUGE = { S0: 135, S1: 405, RO: 106, RI: 80, T0: 140, T1: 262, B0: 40, B1: -82, MAX: 300 };
 function gaugeArc(r, a0, a1) {
   const pt = d => { const a = d * Math.PI / 180; return (120 + Math.cos(a) * r).toFixed(2) + ' ' + (120 + Math.sin(a) * r).toFixed(2); };
   return `M${pt(a0)} A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${pt(a1)}`;
@@ -6901,7 +7067,7 @@ function gaugeArc(r, a0, a1) {
 function buildGauge() {
   const { S0, S1, RO, RI, T0, T1, B0, B1, MAX } = GAUGE;
   let ticks = '';
-  for (let v = 0; v <= MAX; v += 60) {
+  for (let v = 0; v <= MAX; v += 50) {
     const d = S0 + (S1 - S0) * v / MAX, a = d * Math.PI / 180, x = (120 + Math.cos(a) * RO).toFixed(1), y = (120 + Math.sin(a) * RO).toFixed(1);
     ticks += `<text class="g-tick" x="${x}" y="${y}" transform="rotate(${(d + 90).toFixed(1)} ${x} ${y})">${v}</text>`;
   }
@@ -6946,7 +7112,7 @@ function updateHud(now) {
   if (G.flashUntil && now > G.flashUntil) { $('ltFlash').className = 'lt-flash hidden'; $('ltCur').style.visibility = ''; G.flashUntil = 0; }
   if (G.secResetAt && now > G.secResetAt) { G.secCls = [null, null, null]; G.secResetAt = 0; }   // a new lap: the sectors start grey again
   const sig = G.secCls.join(); if (G.hudCache.ltSec !== sig) { G.hudCache.ltSec = sig; G.secCls.forEach((c, k) => { $('ltS' + k).className = 'lt-s' + (c ? ' ' + c : ''); }); }
-  const kmh = Math.round(Math.abs(sim.vl) * 3.6); setText('spd', String(kmh)); setText('gear', sim.vl < -0.5 ? 'R' : String(sim.gear));
+  const kmh = Math.round(Math.abs(sim.vl) / PH.vTop * GAUGE.MAX); setText('spd', String(kmh)); setText('gear', sim.vl < -0.5 ? 'R' : String(sim.gear));
   updateGauge(now, kmh);
   if (G.bannerUntil && now > G.bannerUntil) { $('banner').classList.add('hidden'); G.bannerUntil = 0; }
 }
