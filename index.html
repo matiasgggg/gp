@@ -128,8 +128,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lights i { width: 34px; height: 34px; border-radius: 50%; background: #2a0b0b; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.6); transition: background .05s; }
 .lights i.on { background: radial-gradient(circle at 40% 35%, #ff8a80, #ff1a1a 55%, #b00000); box-shadow: 0 0 18px 4px rgba(255, 30, 30, 0.55); }
 .banner { font-size: 22px; font-weight: 800; font-stretch: 72%; color: #fff; background: var(--red); padding: 6px 18px; border-radius: 10px; }
-/* lap timer, F1 broadcast style (bottom centre) */
-.hud-bc { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); }
+/* bottom centre: the tyres. Top centre: the lap timer, F1 broadcast style, and under it the lights and the notices */
+.hud-bc { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); pointer-events: none; }
 .lt { width: 350px; border-radius: 7px; overflow: hidden; color: #fff; background: #131b2e; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); --car: #2b4db8; }
 .lt-top { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 8px; background: #070a12; border-bottom: 3px solid var(--car); }
 .lt-car { width: 4px; height: 18px; border-radius: 1px; background: var(--car); }
@@ -150,11 +150,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lt-s i { display: block; height: 4px; border-radius: 1px; background: var(--sc); }
 .lt-s.best { --sc: #b14dff; } .lt-s.pb { --sc: #19c35a; } .lt-s.slow { --sc: #ffe100; }
 /* the lap timer at the top (setting "Tiempo de vuelta: Arriba"): top centre, and the lights and notices go below it */
-body.lt-up .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 14px); bottom: auto; }
-body.lt-up .hud-tc { top: calc(env(safe-area-inset-top, 0px) + 150px); }
-.hbtn .hval { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.12); }
 .hud-br { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); right: 14px; }
-/* gauge: speed and gear inside a ring that fills with the speed */
+/* gauge: speed and gear inside a ring that fills with the engine's revs */
 .gauge { width: 185px; height: 185px; pointer-events: none; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.45)); }
 .gauge svg { display: block; width: 100%; height: 100%; overflow: visible; } .gauge text { font-family: var(--font); font-weight: 800; fill: #fff; text-anchor: middle; }
 .gauge .g-disc { fill: rgba(7, 9, 12, .9); stroke: rgba(255, 255, 255, .3); stroke-width: 2.5; }
@@ -400,7 +397,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 /* ---------- tyres and pit stops (stint.js) ---------- */
 .tyi { display: grid; place-items: center; flex: none; width: var(--ts, 34px); height: var(--ts, 34px); border-radius: 50%; border: calc(var(--ts, 34px) * .11) solid var(--c); background: #101319; color: var(--c); font: 800 calc(var(--ts, 34px) * .5)/1 var(--font); }
 .ty-hud { display: none; padding: 9px 18px 9px 12px; border-radius: 14px; color: #fff; background: rgba(14, 16, 24, .86); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); }
-body.tyres .ty-hud:not(.off) { display: flex; align-items: center; gap: 18px; } body.tyres #restartBtn { display: none; } body.tyres .toasts { top: calc(env(safe-area-inset-top, 0px) + 148px); }
+body.tyres .ty-hud:not(.off) { display: flex; align-items: center; gap: 18px; } body.tyres #restartBtn { display: none; } body.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 212px); }
 .ty-top { --ts: 42px; display: flex; align-items: center; gap: 10px; min-width: 122px; } .ty-top b { font-size: 24px; font-weight: 800; font-stretch: 85%; } .ty-top span { display: flex; }
 .ty-rows { display: grid; gap: 6px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .16); } .ty-row { display: grid; grid-template-columns: 88px 128px 58px; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.15; } .ty-row span { color: #c3c9d6; } .ty-row b { font-weight: 700; }
 .ty-row em, .ty-work em, .tyl { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; } .ty-row em i, .tyl i { display: block; height: 100%; border-radius: 4px; background: #e9ecf1; }
@@ -414,7 +411,7 @@ body.tyres .ty-hud:not(.off) { display: flex; align-items: center; gap: 18px; } 
 .ty-pick footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 12px; } .ty-pick p { margin: 0; font-size: 16.5px; line-height: 1.3; color: #c3c9d6; }
 .ty-go { flex: none; min-width: 150px; padding: 11px 26px; border: 0; border-radius: 12px; background: #e10600; color: #fff; font: 800 21px/1.1 var(--font); font-stretch: 85%; cursor: pointer; } .ty-go:hover { background: #ff1a10; } .ty-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .ty-go.hidden { display: none; }
 .ty-work { display: grid; justify-items: center; gap: 12px; padding: 8px 0 4px; } .ty-work b { font-size: 62px; line-height: 1; } .ty-work em { width: 100%; height: 12px; } .ty-work i { display: block; height: 100%; background: #19c35a; transform: scaleX(0); transform-origin: left; }
-body:has(#tyPick:not(.hidden)) .hud-bc { visibility: hidden; }
+body:has(#tyPick:not(.hidden)) :is(#tyHud, #lapBox) { visibility: hidden; }
 
 /* ---------- touch HUD (body.touchui, set when the main pointer is coarse) ----------
    steering buttons in the bottom-left corner, brake / throttle in the bottom-right one, nothing on top of them;
@@ -429,10 +426,11 @@ body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
 body.touchui .lt { width: 260px; } body.touchui .lt-top { height: 28px; } body.touchui .lt-name { font-size: 16px; } body.touchui .lt-cur { font-size: 30px; } body.touchui .lt-mid { height: 44px; } body.touchui .lt-flash b { font-size: 26px; } body.touchui .lt-rec b { font-size: 17px; }
 /* phones and tablets: only the lap timer, top right (no records box, no session tower, no speedometer) */
-body.touchui #gauge, body.touchui.in-race .rec-top, body.touchui.in-race #rank, body.touchui #ltPosBtn { display: none; }
-body.touchui .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 12px); bottom: auto; left: auto; transform: none; }
+body.touchui #gauge, body.touchui.in-race .rec-top, body.touchui.in-race #rank { display: none; }
+body.touchui .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; left: calc((100vw + env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 272px) / 2); }   /* the tyres at the top too: the thumbs are at the bottom */
 @media (pointer: coarse) and (max-height: 520px), (max-width: 760px) { body.touchui #minimap { display: none; } body.touchui .hud-cog { left: 14px; } }
-body.touchui.tyres .hud-tc { left: calc(env(safe-area-inset-left, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 284px); top: calc(env(safe-area-inset-top, 0px) + 10px); transform: none; }   /* the room the lap timer leaves */
+body.touchui .hud-tc { left: calc(env(safe-area-inset-left, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 284px); top: calc(env(safe-area-inset-top, 0px) + 66px); transform: none; }   /* under the tyres, in the room the lap timer leaves */
+body.touchui #lapBox { position: absolute; top: -56px; right: -272px; } body.touchui.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 148px); }
 body.touchui .ty-hud { padding: 6px 12px 6px 9px; } body.touchui.tyres .ty-hud:not(.off) { gap: 11px; } body.touchui .ty-top { --ts: 30px; gap: 7px; min-width: 0; } body.touchui .ty-top b { font-size: 17px; } body.touchui .ty-rows { gap: 4px; padding-left: 11px; } body.touchui .ty-row { grid-template-columns: auto minmax(34px, 72px) auto; gap: 7px; font-size: 12.5px; } body.touchui .ty-row span { width: 74px; } body.touchui .ty-row b { width: 47px; }
 body.touchui .tyc kbd { display: none; }
 @media (max-height: 520px) { .ty-pick { bottom: 10px; padding: 12px 14px 10px; } .ty-pick header { margin-bottom: 8px; } .ty-pick h2 { font-size: 22px; } .tyc { --ts: 36px; padding: 8px 8px; gap: 3px; } .tyc b { font-size: 17px; } .ty-pick footer { margin-top: 8px; } .ty-pick p { font-size: 14.5px; } .ty-go { min-width: 120px; padding: 8px 20px; font-size: 18px; } .ty-work b { font-size: 44px; } }
@@ -549,13 +547,16 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
   <div id="cine" class="cine-bars hidden" aria-hidden="true"><b id="cineName"></b></div>
   <div id="hud" class="hidden">
     <div class="hud-tc">
-      <!-- the tyres (stint.js): the set on the car, how warm and how worn it is -->
-      <div class="ty-hud off" id="tyHud" aria-label="Neumáticos">
-        <div class="ty-top"><span id="tyIcon"></span><b id="tyName"></b></div>
-        <div class="ty-rows">
-          <div class="ty-row"><span>Temperatura</span><em><i id="tyTempB"></i></em><b id="tyTemp"></b></div>
-          <div class="ty-row"><span>Desgaste</span><em><i id="tyWearB"></i></em><b id="tyWear"></b></div>
+      <!-- lap timer, F1 broadcast style: car colour, name and tyre; the running lap (or, for a few seconds, the
+           difference of a sector or the lap just done); the all-time record with its driver; the three sectors -->
+      <div class="lt" id="lapBox">
+        <div class="lt-top"><i class="lt-car"></i><b class="lt-name" id="ltName"></b><span class="lt-tyre" id="ltTyre" title="Neumáticos">S</span></div>
+        <div class="lt-mid">
+          <div class="lt-cur num" id="ltCur">0:00.0</div>
+          <div class="lt-flash hidden" id="ltFlash"><b class="num" id="ltFBig"></b><span class="num" id="ltFSub"></span></div>
+          <div class="lt-rec"><b class="num" id="ltRec">–</b><span id="ltRecWho"></span></div>
         </div>
+        <div class="lt-secs"><div class="lt-s" id="ltS0"><span>S1</span><i></i></div><div class="lt-s" id="ltS1"><span>S2</span><i></i></div><div class="lt-s" id="ltS2"><span>S3</span><i></i></div></div>
       </div>
       <div class="lights hidden" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="pit-tip hidden" id="pitTip"><span class="pit-cap" id="pitCap">80</span><b id="pitTxt"></b></div>
@@ -564,32 +565,28 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
     <!-- minimap: top-right on a computer (while racing the records box goes to the bottom-left corner), bottom-left on touch
          screens -->
     <div class="hud-map"><canvas id="minimap" aria-label="Mapa de la pista"></canvas></div>
-    <!-- the settings (volume, lap timer, ghost, restart, exit) behind the cog: on a computer at the bottom right of the
+    <!-- the settings (volume, ghost, restart, exit) behind the cog: on a computer at the bottom right of the
          records box, on touch screens beside the minimap; the menu opens upwards -->
     <div class="hud-cog">
       <div class="cog-wrap">
         <div class="cog-menu hidden" id="cogMenu">
           <label class="hbtn vol" for="vol"><span>Volumen</span><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volumen del sonido"></label>
-          <button type="button" class="hbtn" id="ltPosBtn" title="Dónde va el cuadro del tiempo de vuelta">Tiempo de vuelta <span class="hval" id="ltPosVal">Abajo</span></button>
           <button type="button" class="hbtn ghost" id="ghostBtn" title="Mostrar u ocultar el auto fantasma (mejor vuelta de la sesión)">Fantasma <kbd>Z</kbd></button>
           <button type="button" class="hbtn" id="restartBtn" title="Reiniciar la vuelta">Reiniciar <kbd>Enter</kbd></button>
           <button type="button" class="hbtn" id="exitBtn">Salir</button>
         </div>
-        <button class="cog" id="cogBtn" aria-label="Ajustes: volumen, tiempo de vuelta, fantasma, reiniciar y salir" aria-expanded="false" aria-controls="cogMenu">
+        <button class="cog" id="cogBtn" aria-label="Ajustes: volumen, fantasma, reiniciar y salir" aria-expanded="false" aria-controls="cogMenu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="3.4 3.35"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
         </button>
       </div>
     </div>
-    <!-- lap timer, F1 broadcast style: car colour, name and tyre; the running lap (or, for a few seconds, the
-         difference of a sector or the lap just done); the all-time record with its driver; the three sectors -->
-    <div class="hud-bc lt" id="lapBox">
-      <div class="lt-top"><i class="lt-car"></i><b class="lt-name" id="ltName"></b><span class="lt-tyre" id="ltTyre" title="Neumáticos">S</span></div>
-      <div class="lt-mid">
-        <div class="lt-cur num" id="ltCur">0:00.0</div>
-        <div class="lt-flash hidden" id="ltFlash"><b class="num" id="ltFBig"></b><span class="num" id="ltFSub"></span></div>
-        <div class="lt-rec"><b class="num" id="ltRec">–</b><span id="ltRecWho"></span></div>
+    <!-- the tyres (stint.js): the set on the car, how warm and how worn it is -->
+    <div class="hud-bc ty-hud off" id="tyHud" aria-label="Neumáticos">
+      <div class="ty-top"><span id="tyIcon"></span><b id="tyName"></b></div>
+      <div class="ty-rows">
+        <div class="ty-row"><span>Temperatura</span><em><i id="tyTempB"></i></em><b id="tyTemp"></b></div>
+        <div class="ty-row"><span>Desgaste</span><em><i id="tyWearB"></i></em><b id="tyWear"></b></div>
       </div>
-      <div class="lt-secs"><div class="lt-s" id="ltS0"><span>S1</span><i></i></div><div class="lt-s" id="ltS1"><span>S2</span><i></i></div><div class="lt-s" id="ltS2"><span>S3</span><i></i></div></div>
     </div>
     <div class="hud-br gauge" id="gauge" role="img" aria-label="Velocímetro"></div>
     <div class="touch hidden" id="touch">
@@ -6138,13 +6135,9 @@ function setupUI() {
   const vol = $('vol'); const v0 = parseInt(store.get('gp-vol') || '40', 10); vol.value = isNaN(v0) ? 40 : v0; audio.setVolume(vol.value / 100);
   vol.addEventListener('input', () => { audio.setMuted(false); audio.setVolume(vol.value / 100); store.set('gp-vol', String(vol.value)); });
   vol.addEventListener('change', () => vol.blur());
-  // settings behind the cog (next to the minimap): volume, lap timer position, ghost, restart, exit
+  // settings behind the cog (next to the minimap): volume, ghost, restart, exit
   const blurBtn = e => { if (e && e.currentTarget) e.currentTarget.blur(); window.focus(); };
   $('ghostBtn').addEventListener('click', e => { blurBtn(e); toggleGhost(); }); $('ghostBtn').classList.toggle('on', GHOST.on);
-  // where the lap timer goes (bottom centre by default, or top centre), remembered on this device
-  const ltPos = up => { document.body.classList.toggle('lt-up', up); $('ltPosVal').textContent = up ? 'Arriba' : 'Abajo'; store.set('gp-lt-pos', up ? 'up' : 'down'); };
-  ltPos(store.get('gp-lt-pos') === 'up');
-  $('ltPosBtn').addEventListener('click', e => { blurBtn(e); ltPos(!document.body.classList.contains('lt-up')); });
   const cog = $('cogBtn'), cogMenu = $('cogMenu');
   const setCog = open => { cogMenu.classList.toggle('hidden', !open); cog.setAttribute('aria-expanded', String(open)); };
   cog.addEventListener('click', e => { e.stopPropagation(); setCog(cogMenu.classList.contains('hidden')); cog.blur(); });
@@ -7105,21 +7098,21 @@ function updateCamera(dt) {
   }
 }
 function setText(id, v) { if (G.hudCache[id] !== v) { G.hudCache[id] = v; $(id).textContent = v; } }
-// ---------- gauge (bottom-right): speed and gear, and round them a ring of segments that fills with the speed, from grey to red ----------
+// ---------- gauge (bottom-right): speed and gear, and round them a ring of segments that fills with the engine's revs, from grey to red ----------
 // The speed shown is only for show: the car's real top speed (PH.vTop, 342 km/h) reads as MAX, what a car of this kind reaches, and
 // everything below in proportion. The physics and the times know nothing about it.
 const GAUGE = { MAX: 300 };
 function buildGauge() {
   const A0 = 135, SPAN = 270, N = 20, R0 = 91, R1 = 111, pt = (r, d) => (120 + Math.cos(d * Math.PI / 180) * r).toFixed(2) + ' ' + (120 + Math.sin(d * Math.PI / 180) * r).toFixed(2);
-  const hues = [[0, 118, 125, 135], [0.6, 226, 230, 236], [0.78, 238, 84, 66], [1, 255, 24, 14]];   // share of the top speed, and its colour
+  const hues = [[0, 118, 125, 135], [0.6, 226, 230, 236], [0.78, 238, 84, 66], [1, 255, 24, 14]];   // share of the revs, and its colour
   let off = '', on = '';
   for (let k = 0; k < N; k++) {
     const a = A0 + k * SPAN / N, b = a + SPAN / N - 2, d = `<path d="M${pt(R1, a)}A${R1} ${R1} 0 0 1 ${pt(R1, b)}L${pt(R0, b)}A${R0} ${R0} 0 0 0 ${pt(R0, a)}Z"`, t = k / (N - 1), q = t < hues[1][0] ? 0 : t < hues[2][0] ? 1 : 2, [p0, ...c0] = hues[q], [p1, ...c1] = hues[q + 1], f = (t - p0) / (p1 - p0);
     off += d + '/>'; on += d + ` fill="rgb(${c0.map((v, c) => Math.round(v + (c1[c] - v) * f)).join()})"/>`;
   }
-  // the lit segments show through a mask: an arc as long as the speed
+  // the lit segments show through a mask: an arc as long as the revs
   $('gauge').innerHTML = `<svg viewBox="0 0 240 240" aria-hidden="true">
-    <mask id="gMask" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><path id="gSpd" d="M${pt(101, A0)}A101 101 0 1 1 ${pt(101, A0 + SPAN)}" pathLength="100" fill="none" stroke="#fff" stroke-width="24" stroke-dasharray="0 200"/></mask>
+    <mask id="gMask" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><path id="gRev" d="M${pt(101, A0)}A101 101 0 1 1 ${pt(101, A0 + SPAN)}" pathLength="100" fill="none" stroke="#fff" stroke-width="24" stroke-dasharray="0 200"/></mask>
     <circle class="g-disc" cx="120" cy="120" r="118"/><g fill="rgba(255,255,255,.13)">${off}</g><g mask="url(#gMask)">${on}</g>
     <text class="g-spd num" id="spd" x="120" y="113">0</text><text class="g-unit" x="120" y="133">KM/H</text>
     <linearGradient id="gLine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><rect x="50" y="145" width="140" height="1.6" fill="url(#gLine)"/>
@@ -7138,7 +7131,8 @@ function updateHud(now) {
   if (G.secResetAt && now > G.secResetAt) { G.secCls = [null, null, null]; G.secResetAt = 0; }   // a new lap: the sectors start grey again
   const sig = G.secCls.join(); if (G.hudCache.ltSec !== sig) { G.hudCache.ltSec = sig; G.secCls.forEach((c, k) => { $('ltS' + k).className = 'lt-s' + (c ? ' ' + c : ''); }); }
   const kmh = Math.round(Math.abs(sim.vl) / PH.vTop * GAUGE.MAX); setText('spd', String(kmh)); setText('gear', sim.vl < -0.5 ? 'R' : String(sim.gear));
-  const sp = Math.min(100, kmh / GAUGE.MAX * 100).toFixed(1); if (G.hudCache.gSpd !== sp) { G.hudCache.gSpd = sp; $('gSpd').setAttribute('stroke-dasharray', sp + ' 200'); }
+  // the ring: the engine's revs, the ones that are heard. Stretched so that each change of gear shows as a clear drop
+  const rv = (Math.max(0.05, Math.pow(Math.max(0, Math.min(1, (sim.rpm - 5000) / 7100)), 1.7)) * 100).toFixed(1); if (G.hudCache.gRev !== rv) { G.hudCache.gRev = rv; $('gRev').setAttribute('stroke-dasharray', rv + ' 200'); }
   if (G.bannerUntil && now > G.bannerUntil) { $('banner').classList.add('hidden'); G.bannerUntil = 0; }
 }
 
