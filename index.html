@@ -448,17 +448,23 @@ body.touchui .ty-keys, body.touchui .tyc kbd { display: none; }
 .turn p { margin: 0; max-width: 300px; font-size: 16px; line-height: 1.35; color: rgba(242, 245, 250, .72); }
 @media (prefers-reduced-motion: reduce) { .turn-ph { animation: none; transform: rotate(-90deg); } }
 
-/* aerial intro over the circuit before getting in the car (selector -> track) */
-.intro { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12vh; gap: 10px; cursor: pointer;
-  background: linear-gradient(to top, rgba(6, 12, 24, 0.55), rgba(6, 12, 24, 0) 38%); }
-.intro.hidden { display: none; }
-.intro-box { display: flex; align-items: baseline; gap: 14px; padding: 12px 26px; border-radius: 14px; background: rgba(12, 18, 32, 0.72); backdrop-filter: blur(6px); color: #fff;
-  font-weight: 700; letter-spacing: 0.04em; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
-.intro-box span { font-size: 22px; text-transform: uppercase; opacity: 0.9; }
-.intro-box b { font-size: 44px; min-width: 1ch; text-align: center; color: #ffd24a; font-variant-numeric: tabular-nums; }
-.intro-skip { color: rgba(255, 255, 255, 0.75); font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
-body.touchui .intro-skip { display: none; }
-@media (max-width: 600px) { .intro-box span { font-size: 16px; } .intro-box b { font-size: 34px; } }
+/* over the aerial view of the circuit, before getting in the car: how to play, in four pictures, and the button to start */
+.intro { position: fixed; inset: 0; z-index: 40; background: linear-gradient(to top, rgba(6, 12, 24, .6), rgba(6, 12, 24, 0) 55%); } .intro.hidden { display: none; }
+.in-p { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: min(1330px, calc(100vw - 32px)); padding: 18px 22px 20px; border-radius: 20px; color: #f2f5fa; background: rgba(12, 18, 29, .95); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 80px -20px #000; }
+.in-p header { display: flex; align-items: baseline; gap: 6px 18px; margin-bottom: 13px; white-space: nowrap; } .in-p h2 { margin: 0; font-size: 34px; line-height: 1; font-weight: 800; font-stretch: 74%; } .in-p header p { margin: 0; font-size: 19px; color: #c3c9d6; font-variant-numeric: tabular-nums; }
+.in-k { display: flex; gap: 22px; margin-left: auto; font-size: 15.5px; color: #c3c9d6; } .in-p kbd { display: inline-block; min-width: 27px; margin-right: 4px; padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 6px; background: rgba(255, 255, 255, .08); color: #f2f5fa; font: 600 15px var(--font); text-align: center; }
+.in-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 190px; gap: 13px; }
+.in-t { display: grid; gap: 4px; align-content: start; padding: 12px 14px 13px; border-radius: 15px; background: rgba(255, 255, 255, .055); } .in-t svg { width: 100%; height: clamp(96px, 17.5vh, 150px); margin-bottom: 5px; } .in-t svg text { font-family: var(--font); }
+.in-t b { display: flex; align-items: center; gap: 9px; font-size: 23px; line-height: 1.1; font-weight: 800; font-stretch: 80%; } .in-t i { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 50%; background: #fff; color: #0c121d; font-size: 17px; font-style: normal; font-stretch: 100%; } .in-t span { font-size: 16.5px; line-height: 1.25; color: #c3c9d6; }
+.in-b { display: grid; grid-template-rows: 1fr auto; gap: 9px; } .in-b button { border: 0; cursor: pointer; color: #fff; font-family: var(--font); }
+.in-go { display: grid; place-content: center; justify-items: center; gap: 12px; border-radius: 15px; background: #e10600; font-size: 31px; font-weight: 800; font-stretch: 85%; } .in-go:hover { background: #ff1a10; } .in-go:disabled { background: #4a505c; cursor: default; font-size: 22px; } .in-go kbd { margin: 0; background: rgba(0, 0, 0, .2); border-color: rgba(255, 255, 255, .4); }
+.in-back { padding: 9px; border-radius: 12px; background: rgba(255, 255, 255, .09); font-size: 16px; font-weight: 600; } .in-back:hover { background: rgba(255, 255, 255, .16); } .in-back kbd { margin: 0 0 0 4px; font-size: 13px; }
+.in-b button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 1180px) { .in-k { display: none; } .in-g { grid-template-columns: repeat(4, minmax(0, 1fr)) 150px; gap: 10px; } .in-go { font-size: 25px; } }
+body.touchui .in-p kbd { display: none; }
+body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
+@media (max-height: 520px) { .in-p { bottom: 8px; width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); padding: 10px 12px 11px; border-radius: 14px; } .in-p header { margin-bottom: 7px; } .in-p h2 { font-size: 21px; } .in-p header p { font-size: 14px; }
+  .in-g { grid-template-columns: repeat(4, minmax(0, 1fr)) 104px; gap: 7px; } .in-t { padding: 6px 8px 7px; border-radius: 10px; gap: 2px; } .in-t svg { height: 88px; margin-bottom: 2px; } .in-t b { gap: 6px; font-size: 16px; } .in-t i { width: 18px; height: 18px; font-size: 12px; } .in-t span { font-size: 12.5px; } .in-go { font-size: 19px; border-radius: 10px; } .in-go:disabled { font-size: 15px; } .in-back { padding: 6px; font-size: 14px; border-radius: 9px; } }
 
 /* ghost car toggle (Z): lit when on */
 .hbtn.ghost.on { background: rgba(120, 190, 255, 0.28); border-color: rgba(150, 205, 255, 0.7); }
@@ -624,13 +630,16 @@ body.touchui .intro-skip { display: none; }
       <div class="podium" id="podium"></div>
       <ol class="rlist" id="resList"></ol>
       <div class="next-box" id="resNextBox" role="timer" aria-live="off">
-        <div class="nb-txt"><small id="resNextLbl">Próximo circuito</small><b id="resNextName"></b><span id="resNextHint">Entrás a la grilla automáticamente.</span></div>
+        <div class="nb-txt"><small>Después</small><b>Elegís el próximo circuito</b><span id="resNextHint">Volvés al selector de circuitos.</span></div>
         <div class="nb-clock num" id="resNextClock"></div>
       </div>
     </div>
   </section>
 </div>
-<div class="intro hidden" id="intro" aria-live="polite"><div class="intro-box"><span>Comenzando en</span><b id="introN">6</b></div><small class="intro-skip">Enter para empezar ya</small></div>
+<div class="intro hidden" id="intro" role="dialog" aria-label="Cómo se juega"><div class="in-p" id="introP">
+  <header><h2>Gana la vuelta más rápida</h2><p id="introSub"></p><div class="in-k"><span><kbd>↑</kbd><kbd>↓</kbd> acelerar y frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Espacio</kbd> freno de mano</span></div></header>
+  <div class="in-g"><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><circle cx="54" cy="72" r="38" fill="#101319" stroke="#23272f" stroke-width="15.959999999999999"/><circle cx="54" cy="72" r="32.68" fill="none" stroke="#ff2d2d" stroke-width="4.94"/><text x="54" y="82.26" text-anchor="middle" font-size="29.64" font-weight="800" fill="#ff2d2d">S</text><text x="54" y="150" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" class="inL">3</text><text x="54" y="173" text-anchor="middle" font-size="20" fill="#c3c9d6">vueltas</text><circle cx="150" cy="72" r="38" fill="#101319" stroke="#23272f" stroke-width="15.959999999999999"/><circle cx="150" cy="72" r="32.68" fill="none" stroke="#ffd21a" stroke-width="4.94"/><text x="150" y="82.26" text-anchor="middle" font-size="29.64" font-weight="800" fill="#ffd21a">M</text><text x="150" y="150" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" class="inL">5</text><text x="150" y="173" text-anchor="middle" font-size="20" fill="#c3c9d6">vueltas</text><circle cx="246" cy="72" r="38" fill="#101319" stroke="#23272f" stroke-width="15.959999999999999"/><circle cx="246" cy="72" r="32.68" fill="none" stroke="#ffffff" stroke-width="4.94"/><text x="246" y="82.26" text-anchor="middle" font-size="29.64" font-weight="800" fill="#ffffff">H</text><text x="246" y="150" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" class="inL">8</text><text x="246" y="173" text-anchor="middle" font-size="20" fill="#c3c9d6">vueltas</text></svg><b><i>1</i>Elegí la goma</b><span>La roja es la más rápida.</span></div><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><path d="M42.0 150.0A108 108 0 0 1 92.8 58.4" fill="none" stroke="#4aa8ff" stroke-width="24"/><path d="M97.6 55.5A108 108 0 0 1 202.4 55.5" fill="none" stroke="#ffd21a" stroke-width="24"/><path d="M207.2 58.4A108 108 0 0 1 258.0 150.0" fill="none" stroke="#19c35a" stroke-width="24"/><path d="M144 146L222 92L156 156Z" fill="#fff"/><circle cx="150" cy="150" r="11" fill="#fff"/><text x="44" y="181" text-anchor="middle" font-size="22" fill="#8cc6ff" font-weight="700">Fría</text><text x="252" y="181" text-anchor="middle" font-size="22" fill="#37d67a" font-weight="700">Óptima</text></svg><b><i>2</i>Calentala</b><span>Fría agarra menos.</span></div><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><path d="M20 58H118C168 58 188 82 280 146" fill="none" stroke="#ff9a2e" stroke-width="9" stroke-linecap="round"/><path d="M20 58H118" stroke="#b14cff" stroke-width="9" stroke-linecap="round"/><path d="M20 58H118C168 58 188 82 280 146V168H20Z" fill="#ffffff0d"/><path d="M118 40V168" stroke="#fff" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="22" y="38" font-size="23" font-weight="800" fill="#cf91ff">Rápida</text><text x="170" y="58" font-size="23" font-weight="800" fill="#ffb566">Gastada</text><text x="69" y="112" text-anchor="middle" font-size="23" fill="#fff" font-weight="700">Atacá</text><text x="196" y="150" text-anchor="middle" font-size="22" fill="#fff" font-weight="700">Resbala</text></svg><b><i>3</i>Volá</b><span>Antes de que se gaste.</span></div><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><rect x="0" y="46" width="300" height="104" fill="#2b2f36" rx="8"/><rect x="142" y="54" width="136" height="88" fill="#ff950033"/><g fill="none" stroke="#ff9500" stroke-width="7"><path d="M142 78V54H170M250 54H278V78M278 118V142H250M170 142H142V118"/></g><g transform="translate(64 98) rotate(0) scale(0.98)"><g fill="#0b0d11"><rect x="-38" y="-24" width="19" height="8" rx="2"/><rect x="-38" y="16" width="19" height="8" rx="2"/><rect x="19" y="-24" width="17" height="8" rx="2"/><rect x="19" y="16" width="17" height="8" rx="2"/></g><path d="M-47-16Q-49 0-47 16L-20 21H22Q46 19 49 8Q51 0 49-8Q46-19 22-21H-20Z" fill="#e8452c"/><path d="M14-15Q24 0 14 15L2 12V-12Z" fill="#141a24"/><path d="M-27-12H-2V12H-27Q-31 0-27-12Z" fill="#141a24" opacity=".55"/><rect x="-53" y="-22" width="8" height="44" rx="2" fill="#141a24"/><rect x="26" y="-3" width="22" height="6" fill="#fff" opacity=".85"/></g><path d="M118 98h20m-9-9l10 9l-10 9" stroke="#fff" stroke-width="5" fill="none"/><rect x="165" y="6" width="90" height="32" rx="5" fill="#07090c"/><text x="210" y="29" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">TU BOX</text><circle cx="30" cy="24" r="17" fill="#fff" stroke="#e10600" stroke-width="6"/><text x="30" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#111">80</text></svg><b><i>4</i>Cambiala</b><span>Pará bajo las luces de tu box.</span></div><div class="in-b"><button type="button" class="in-go" id="introGo"><span>Comenzar</span><kbd>Enter</kbd></button><button type="button" class="in-back" id="introBack">Volver <kbd>Esc</kbd></button></div></div>
+</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -649,8 +658,8 @@ const GP_LAB = false;
 //          Regenerate it whenever segs or banks change.
 //   banks: banked corners (peralte), corner = index in segs ({ seg, deg })
 //   sLine: start/finish line distance from the start of segs
-//   tyres: the laps a set lasts at its best, [soft, medium, hard], the warm-up included (stint.js): some 4, 6 and 12 laps of a circuit of
-//     25 s, fewer on longer ones so that stopping pays in a session everywhere. lastLap: seconds after 0:00 to finish the last lap (60)
+//   tyres: the laps a set lasts at its best, [soft, medium, hard], the warm-up lap included (stint.js; the user's own numbers).
+//     lastLap: seconds after 0:00 to finish the last lap (60)
 //   pits: a pit lane on the right of the main straight (it must be flat): { open: where its entry leaves the track, wall: [s0, s1] the
 //     pit wall between track and lane, garages: [s0, s1] the pit building, close: where the exit has joined the track, n: boxes }.
 //     Distances from the start of segs; they may be negative (the end of the loop runs on into the main straight). pitLane(open, n) gives
@@ -664,7 +673,7 @@ const GP_LAB = false;
 const pitLane = (open, n = 12) => { const w0 = open + 43, g0 = w0 + 23, w1 = w0 + 4.2 * Math.round((13 * n + 79.2) / 4.2); return { open, wall: [w0, w1], garages: [g0, g0 + 13 * n], close: w1 + 65.8, n }; };
 const CIRCUITS = {
   rosario: {
-    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 400, flatVersion: 6, sLine: 150, tyres: [3, 5, 9], pits: pitLane(20),
+    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 400, flatVersion: 6, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
     // paisaje (2026-12-05): ver CONTEXTO 5.12
     waters: [{"pts":[[853.2,-2600],[862.5,-2560],[872.7,-2520],[881.1,-2480],[886.2,-2440],[887.4,-2400],[885.2,-2360],[881.4,-2320],[878.1,-2280],[877.0,-2240],[878.7,-2200],[882.8,-2160],[887.5,-2120],[890.8,-2080],[890.9,-2040],[886.8,-2000],[878.9,-1960],[868.8,-1920],[858.8,-1880],[851.2,-1840],[847.6,-1800],[848.1,-1760],[851.9,-1720],[857.1,-1680],[861.4,-1640],[863.4,-1600],[862.5,-1560],[859.5,-1520],[856.1,-1480],[854.3,-1440],[855.7,-1400],[861.1,-1360],[869.7,-1320],[879.7,-1280],[888.8,-1240],[894.8,-1200],[896.4,-1160],[893.8,-1120],[888.1,-1080],[881.5,-1040],[876.2,-1000],[873.4,-960],[873.7,-920],[876.0,-880],[878.5,-840],[879.3,-800],[876.9,-760],[870.9,-720],[862.4,-680],[853.2,-640],[845.6,-600],[841.8,-560],[842.5,-520],[847.4,-480],[854.9,-440],[862.7,-400],[868.8,-360],[871.9,-320],[871.9,-280],[869.8,-240],[867.7,-200],[867.3,-160],[870.0,-120],[875.9,-80],[883.7,-40],[891.5,0],[897.0,40],[898.5,80],[895.4,120],[888.4,160],[879.4,200],[870.7,240],[864.4,280],[861.5,320],[861.9,360],[864.3,400],[866.6,440],[867.1,480],[864.7,520],[859.5,560],[852.8,600],[846.7,640],[843.4,680],[844.3,720],[849.7,760],[858.3,800],[868.3,840],[877.2,880],[883.1,920],[885.1,960],[883.8,1000],[880.5,1040],[877.5,1080],[876.4,1120],[878.1,1160],[882.3,1200],[887.6,1240],[891.9,1280],[893.1,1320],[890.1,1360],[883.0,1400],[873.3,1440],[863.1,1480],[854.7,1520],[850.0,1560],[849.4,1600],[852.3,1640],[856.8,1680],[860.9,1720],[862.9,1760],[862.0,1800],[858.8,1840],[854.8,1880],[852.2,1920],[852.8,1960],[857.3,2000],[865.4,2040],[875.4,2080],[885.1,2120],[892.2,2160],[895.2,2200],[893.8,2240],[889.1,2280],[883.1,2320],[877.9,2360],[875.1,2400],[875.2,2440],[877.6,2480],[880.5,2520],[881.8,2560],[880.1,2600],[1558.8,2600],[1558.0,2560],[1553.3,2520],[1546.8,2480],[1540.9,2440],[1537.8,2400],[1538.4,2360],[1542.1,2320],[1546.8,2280],[1550.1,2240],[1549.6,2200],[1544.0,2160],[1533.5,2120],[1520.2,2080],[1506.6,2040],[1495.7,2000],[1489.5,1960],[1488.4,1920],[1491.5,1880],[1496.5,1840],[1500.9,1800],[1502.7,1760],[1501.4,1720],[1497.7,1680],[1493.8,1640],[1492.1,1600],[1494.9,1560],[1503.0,1520],[1515.7,1480],[1530.8,1440],[1545.4,1400],[1556.9,1360],[1563.5,1320],[1565.0,1280],[1562.8,1240],[1559.3,1200],[1557.1,1160],[1557.8,1120],[1562.0,1080],[1568.4,1040],[1574.8,1000],[1578.8,960],[1578.4,920],[1573.1,880],[1563.8,840],[1553.0,800],[1543.5,760],[1537.9,720],[1537.3,680],[1541.6,640],[1548.9,600],[1556.7,560],[1562.4,520],[1564.4,480],[1562.6,440],[1558.2,400],[1553.6,360],[1551.1,320],[1552.5,280],[1557.8,240],[1565.9,200],[1574.2,160],[1579.9,120],[1580.8,80],[1576.1,40],[1566.3,0],[1553.8,-40],[1541.2,-80],[1531.2,-120],[1525.0,-160],[1522.8,-200],[1522.9,-240],[1523.0,-280],[1520.8,-320],[1515.1,-360],[1505.9,-400],[1494.8,-440],[1484.4,-480],[1477.5,-520],[1475.9,-560],[1480.3,-600],[1489.4,-640],[1500.9,-680],[1511.9,-720],[1520.0,-760],[1524.1,-800],[1524.5,-840],[1523.1,-880],[1522.1,-920],[1523.9,-960],[1529.6,-1000],[1538.6,-1040],[1549.3,-1080],[1559.0,-1120],[1565.1,-1160],[1566.1,-1200],[1561.8,-1240],[1553.7,-1280],[1544.4,-1320],[1536.8,-1360],[1533.1,-1400],[1534.0,-1440],[1538.9,-1480],[1545.5,-1520],[1551.5,-1560],[1554.6,-1600],[1554.1,-1640],[1550.3,-1680],[1545.4,-1720],[1541.8,-1760],[1541.9,-1800],[1546.9,-1840],[1556.3,-1880],[1568.4,-1920],[1580.3,-1960],[1589.2,-2000],[1593.3,-2040],[1591.9,-2080],[1586.4,-2120],[1578.8,-2160],[1571.9,-2200],[1567.5,-2240],[1566.5,-2280],[1567.9,-2320],[1569.8,-2360],[1569.6,-2400],[1565.3,-2440],[1556.1,-2480],[1542.7,-2520],[1527.4,-2560],[1513.0,-2600]],"holes":[[[1291.3,-254.9],[1290.2,-171.7],[1279.4,-93.6],[1261.0,-36.8],[1240.9,-2.5],[1223.0,24.3],[1206.9,58.0],[1189.9,96.2],[1170.9,122.1],[1151.8,122.2],[1134.7,98.1],[1119.8,60.9],[1106.0,16.4],[1094.7,-39.6],[1089.3,-110.6],[1092.3,-189.9],[1101.5,-264.4],[1111.5,-329.1],[1118.6,-392.9],[1124.3,-466.4],[1133.5,-546.0],[1149.1,-612.1],[1169.4,-646.9],[1190.1,-650.2],[1208.9,-637.0],[1226.1,-620.4],[1242.4,-599.6],[1256.8,-565.0],[1267.1,-513.7],[1273.6,-453.4],[1279.2,-392.3],[1285.8,-328.7]],[[1345.2,814.9],[1352.1,889.7],[1347.4,957.7],[1333.5,1002.7],[1318.1,1030.2],[1305.4,1059.2],[1293.4,1095.2],[1278.1,1121.5],[1259.8,1121.8],[1241.1,1098.6],[1223.2,1064.4],[1205.9,1021.3],[1191.6,963.1],[1184.7,892.7],[1185.5,824.5],[1188.3,765.8],[1187.9,706.5],[1186.2,636.8],[1190.4,567.9],[1203.7,523.8],[1222.8,513.4],[1242.1,522.6],[1260.2,535.7],[1278.0,554.9],[1294.6,590.2],[1308.3,640.4],[1319.9,694.6],[1332.4,750.1]],[[1304.3,-1642.5],[1298.2,-1567.0],[1280.6,-1505.4],[1259.3,-1472.0],[1241.0,-1447.6],[1223.4,-1414.7],[1203.9,-1389.5],[1185.6,-1394.5],[1171.3,-1424.2],[1159.5,-1464.4],[1151.7,-1518.3],[1153.7,-1587.9],[1165.0,-1656.5],[1177.1,-1714.4],[1185.9,-1776.2],[1197.5,-1847.7],[1216.3,-1902.7],[1237.5,-1918.1],[1255.8,-1906.9],[1271.8,-1890.6],[1285.9,-1865.3],[1294.7,-1820.4],[1298.3,-1764.9],[1301.7,-1708.3]]],"color":8352855,"rough":0.35,"shore":{"color":13218954,"w":7}}],
     islandTrees: {"boxes":[[1100,-700,1300,150],[1180,500,1350,1120],[1160,-1950,1310,-1400],[1600,-1400,2150,1400]],"n":265},
@@ -681,7 +690,7 @@ const CIRCUITS = {
     // Ocho (v4) de los dibujos del usuario: recta principal larga que pasa bajo el puente, meta pasando el puente,
     // chicana tipo Monza, una sola curva grande y rápida de 180°, S suave, diagonal sobre el puente, lazo de arriba,
     // bajada, curva a la derecha, recta en diagonal y la horquilla muy cerrada como última curva. Lago chico abajo a la izquierda.
-    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 410, sLine: 262, tyres: [3, 5, 8], pits: pitLane(-66, 10),
+    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 410, sLine: 262, tyres: [4, 6, 10], pits: pitLane(-66, 10),
     // todo pintado de celeste hasta los carteles (como Abu Dabi), con escapes muy amplios (ver gravel)
     paint: true,
     // paisaje (2026-12-05): ver CONTEXTO 5.12
@@ -700,7 +709,7 @@ const CIRCUITS = {
     // Junto al canal Beagle: recta principal de 440 m, curva 1 y 2 rápidas hacia el puerto, recta que baja y entra al mar
     // por un muelle (unos 190 m sobre el agua, los dos carriles a 30 m), horquilla en la punta del muelle, vuelta por el otro carril,
     // izquierda de 90° en la costa, costanera con una chicana rápida y "La Bahía": curva de 180° con tres vértices pegada al mar.
-    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 420, sLine: 150, tyres: [3, 5, 8], pits: pitLane(20),
+    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 420, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
     snow: true, mountains: 260,
     hills: [[0, 0], [1000, 0]],   // pista plana; activa el terreno (lo necesita el mar)
     // mar: nivel del agua y contorno (polígono cerrado, del lado del mar); el muelle es la pista entre pier.s0 y pier.s1
@@ -716,7 +725,7 @@ const CIRCUITS = {
     // "El Óvalo": un óvalo peraltado (20°) como el del viejo Rafaela 500, con una zona mixta en el infield: recta principal de 450 m,
     // curvón 1 (der. 180°, r 115, peralte 20°), recta de atrás, se mete al infield con una derecha (r 28), lengua con horquilla
     // izquierda (180°, r 15) y vuelta, derecha (r 28), chicana rápida (r 32) y curvón final peraltado (der. 180°, r 115).
-    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 440, sLine: 150, tyres: [3, 5, 9], pits: pitLane(20),
+    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 440, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
     pampa: true, mountains: 8,   // llanura de la pampa gringa: campos sembrados en parcelas, cortinas de álamos, horizonte plano
     // plantas de silos [x, z, silos, giro, radio, alto]: una grande afuera del curvón 1, otra detrás de la recta de atrás y varias lejos
     silos: [[770, 160, 5, 1.5708, 6, 17], [-430, 345, 4, 0, 5.5, 16], [1180, -430, 4, 0.35, 5, 15], [-820, -260, 3, 1.2, 5, 14], [260, 840, 5, 0, 5.5, 16], [960, 690, 3, 0.8, 4.5, 13]],
@@ -728,7 +737,7 @@ const CIRCUITS = {
     // Estilo Monza, callejero nocturno: recta principal de 450 m, chicana (Rettifilo, suavizada: r 30), curva grande rápida, segunda chicana (Roggia, r 32),
     // dos curvas a la derecha (Lesmo; la segunda abierta, r 80), recta con un quiebre, zigzag rápido de cinco curvas (Ascari alargada),
     // recta paralela a la principal y curva final larga de 180° que se abre hacia la recta (Parabólica).
-    name: 'Gran Premio de Mar del Plata', place: 'Mar del Plata', corners: 15, version: 450, sLine: 150, tyres: [3, 5, 7], pits: pitLane(20),
+    name: 'Gran Premio de Mar del Plata', place: 'Mar del Plata', corners: 15, version: 450, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
     theme: 'night', wall: 7.8,   // callejero nocturno: ciudad alrededor, alambrado y viga de luces; muros pegados a la pista
     kerbR: 230,                  // pianos en toda curva de radio menor a 230 m (así cubren toda la Parabólica)
     casino: { s: 1024, side: -1 },   // casino a la salida de la segunda chicana, afuera del circuito
@@ -747,7 +756,7 @@ const CIRCUITS = {
     // Potrero de los Funes (San Luis): una vuelta entera alrededor de un lago entre sierras. La recta principal va por arriba del
     // paredón del dique (afuera, el muro baja al valle); curva 2, "del Embalse", larguísima y rapidísima siguiendo la costa; eses por
     // la costa de enfrente, horquilla en la punta del lago y vuelta al dique. La pista sube unos metros del lado de enfrente.
-    name: 'Gran Premio de San Luis', place: 'San Luis', corners: 10, version: 460, sLine: 150, tyres: [3, 5, 8], pits: pitLane(-60),
+    name: 'Gran Premio de San Luis', place: 'San Luis', corners: 10, version: 460, sLine: 150, tyres: [4, 6, 10], pits: pitLane(-60),
     mountains: 170, sierras: { at: 300, peak: 140, dir: 1.5708 }, boulders: 53, terrainSmooth: true, dry: [1.12, 0.96, 0.72],   // sierras de San Luis, pastizal de otoño
     hills: [[0, 0], [330, 0], [520, 5], [700, 9], [900, 11], [1100, 8], [1250, 12], [1450, 14], [1600, 10], [1800, 7], [1950, 3], [2120, 0]],   // fuera del dique la pista va por la ladera, hasta 14 m arriba del lago
     // el lago en el medio del circuito (lejos de la recta principal para que entren los boxes), con veleros
@@ -762,7 +771,7 @@ const CIRCUITS = {
     // "El Puerto" (Ingeniero White): callejero de día en el puerto. Recta principal por el muelle con un carguero amarrado, curvas en
     // ángulo recto entre paredes de contenedores, una vuelta por la punta de un muelle (agua a los tres lados), la recta de vuelta por
     // debajo de una grúa portacontenedores, y el oeste con los elevadores de granos y el castillo de ladrillo de la vieja usina.
-    name: 'Gran Premio de Bahía Blanca', place: 'Bahía Blanca', corners: 12, version: 470, sLine: 150, tyres: [3, 4, 6], lastLap: 80, pits: pitLane(-40), wall: 8,
+    name: 'Gran Premio de Bahía Blanca', place: 'Bahía Blanca', corners: 12, version: 470, sLine: 150, tyres: [4, 6, 10], lastLap: 80, pits: pitLane(-40), wall: 8,
     port: {   // playa de contenedores de hormigón, sin pasto ni árboles; alambrado como los callejeros
       ship: { x0: -150, x1: 170, z: -64 },                                     // portacontenedores amarrado al muelle norte, afuera de la recta principal
       cranes: [[291, 370, 0], [478, 55, 1.5708], [478, 120, 1.5708], [430, -26, 3.1416]],   // la primera pasa por encima de la pista (recta de vuelta del muelle)
@@ -783,7 +792,7 @@ const CIRCUITS = {
     // a fondo → recta → chicana "El Hexágono" con frenada fuerte (izq. 60°, der. 120°, izq. 60°, r 14: una "V" hacia afuera) →
     // recta de abajo → dos derechas de 90° (r 28) hacia el infield
     // → "La Apacheta": horquilla a la izquierda (180°, r 15, los dos carriles a 30 m) → recta de vuelta → dos derechas a la recta.
-    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 480, sLine: 150, tyres: [3, 5, 9], pits: pitLane(-16),
+    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 480, sLine: 150, tyres: [4, 6, 10], pits: pitLane(-16),
     // la Puna: salar blanco con hexágonos de sal hasta el horizonte, piletones de agua turquesa, montículos de sal y cerros con nieve
     salt: true, flatland: true, hills: [[0, 0], [1000, 0]], mountains: 360, snowCaps: true,
     gravel: [[332, 615, 26], [922, 978, 18], [1118, 1178, 20], [1405, 1490, 16]],   // escapes amplios (pintados)
@@ -796,7 +805,7 @@ const CIRCUITS = {
     // "El Palmar" (Colón, Entre Ríos): recta principal de 440 m → curva 1 (der. 90°, r 35) → bajada → "El Carrusel": derecha de
     // 270° (r 50) larga y constante, que deja saliendo en paralelo (a 34 m) al carril de entrada → izquierda (r 16) e izquierda
     // (r 30) → recta de vuelta → "ese" entre palmeras (izq.-der. 35°, r 90) → dos derechas (r 35 y r 40) a la recta.
-    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 490, sLine: 150, tyres: [3, 5, 10], pits: pitLane(8),
+    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 490, sLine: 150, tyres: [4, 6, 10], pits: pitLane(8),
     // palmar de yatay en el pastizal, el río Uruguay al este con playas e islas, la otra orilla con monte
     palms: 790, dry: [1.14, 0.96, 0.64], mountains: 10,
     waters: [{"pts":[[540,-2600],[565,-1800],[548,-1000],[530,-400],[545,150],[572,700],[560,1300],[600,2000],[640,2600],[1330,2600],[1290,1800],[1250,900],[1270,0],[1240,-900],[1280,-1800],[1250,-2600]],"holes":[[[760,-520],[900,-600],[980,-470],[900,-330],[780,-360]],[[820,420],[960,380],[1060,520],[990,640],[860,600]]],"color":0x4f5440,"rough":0.2,"shore":{"color":0xd8c39a,"w":22}}],
@@ -811,7 +820,7 @@ const CIRCUITS = {
     // trazados): recta principal de 386 m → curva 1 rápida (der. 42°, r 126) → derecha (119°, r 61) → vuelta enlazada: derecha
     // (28°, r 75), izquierda (39°, r 82), derecha (46°, r 46), izquierda (34°, r 79) y derecha (52°, r 93) → recta de 202 m →
     // horquilla (der. 145°, r 60) a la recta principal.
-    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 500, sLine: 150, tyres: [4, 6, 12], pits: pitLane(20),
+    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 500, sLine: 150, tyres: [4, 7, 11], pits: pitLane(20),
     // viñedos con álamos al pie de la cordillera nevada (el Aconcagua al fondo)
     vineyards: { n: 8 }, mountains: 300, snowCaps: true, dry: [1.08, 1.0, 0.74],
     gravel: [[573, 700, 18], [1306, 1450, 16]],   // escapes amplios (pintados) en la segunda curva y la horquilla final
@@ -825,7 +834,7 @@ const CIRCUITS = {
     // r 15) → recta paralela larga, con un quiebre (30°) que la separa de los boxes → "La Lengua": horquilla muy lenta (izq. 180°,
     // r 15) y vuelta por otra recta paralela → derecha amplia y rápida (110°, r 65) → diagonal → "La Punta" (der. 150°, r 20) y
     // enseguida una izquierda (80°, r 30) que deja en una recta paralela a la principal → curvón final a fondo (der. 180°, r 150).
-    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 510, sLine: 150, tyres: [3, 5, 8], pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
+    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 510, sLine: 150, tyres: [4, 6, 10], pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
     // valle sanjuanino: tierra roja, cardones y cerros de franjas de colores (como el Valle de la Luna), viñedos con álamos y piedras
     desert: true, terrainSmooth: true, mountains: 240, hills: [[0, 0], [1000, 0]],   // (el desierto necesita el suelo de terreno: pista plana)
     vineyards: { n: 8 }, boulders: 35,
@@ -843,7 +852,7 @@ const CIRCUITS = {
     // (der.-izq. 41°, r 101) → recta corta → curva 8, horquilla cerrada con la frenada más fuerte (der. 180°, r 31) → recta de vuelta
     // que pasa por el puente (7 m, rampas largas y suaves) → curvas 9 y 10.
     // La versión 250 (el primer trazado de Iguazú, 1,79 km) guarda sus tiempos en t/250.
-    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 520, sLine: 150, tyres: [3, 4, 5], lastLap: 120, pits: pitLane(20),
+    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 520, sLine: 150, tyres: [4, 6, 10], lastLap: 120, pits: pitLane(20),
     // selva misionera (CIRCUIT.jungle, world.js): monte con araucarias, palmeras pindó y algún lapacho rosado, una franja de tierra
     // colorada detrás de los muros, claros de tierra y yerbales; leca de tierra colorada; sierras bajas
     jungle: true, terrainSmooth: true, mountains: 60, hills: [[0, 0], [1000, 0]],   // (la tierra colorada necesita el suelo de terreno: pista plana)
@@ -5152,7 +5161,7 @@ const Net = {
 };
 function serverNow() { return Date.now() + Net.offset; }
 // The session at time t (its podium included). Since 2026-12-04 there is no rotation: a session exists only after
-// somebody picks a circuit in the selector (the "anchor" in t/rotacion: time + circuit). It lasts SESSION_MS plus the
+// somebody presses "Comenzar" on a circuit (the "anchor" in t/rotacion: time + circuit). It lasts SESSION_MS plus the
 // podium; after that there is no session ('idle') until the next pick.
 function cycleAt(t) {
   const A = Net.anchor, R = rotationList();
@@ -5171,7 +5180,7 @@ function displayList() { const R = liveList(), O = (typeof CIRCUIT_ORDER !== 'un
 function circuitOfSession(n) { return Net.sidCircuit[n] || CIRCUIT_ID; }
 // the circuit shown: the session's one (the podium still belongs to the session that ended)
 function circuitAt(t) { return cycleAt(t).circuit; }
-// somebody picked a circuit: a new anchor (the server stamps the time) starts a session there for everybody.
+// somebody starts on a circuit: a new anchor (the server stamps the time) starts a session there for everybody.
 // Resolves once the server's time is known here, so the session id is the same for all.
 async function startCircuitNow(id) {
   const R = rotationList(), first = Math.max(0, R.indexOf(id));
@@ -5210,7 +5219,7 @@ function fbConfig() { if (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG
 function configured() { const c = fbConfig(); return !!(c && typeof c.apiKey === 'string' && c.apiKey && !/PEG/i.test(c.apiKey) && c.databaseURL); }
 
 function netRefresh() {
-  if (Net.H && Net.H.onCircuit) { const want = circuitAt(serverNow()); if (want !== CIRCUIT_ID) Net.H.onCircuit(want); }
+  if (Net.H && Net.H.onCircuit) { const want = circuitAt(serverNow()); if (want !== CIRCUIT_ID && (racersOnTrack() > 0 || G.mode === 'racing' || G.mode === 'countdown')) Net.H.onCircuit(want); }   // (a session with nobody left on track moves nobody)
   if (Net.online && Net.recVersion !== TRACK_VERSION) subscribeRecords();
   const c = cycleAt(serverNow());
   if (!Net.session || c.id !== Net.session.id) {
@@ -5505,7 +5514,7 @@ function renderSelector() {
   go.disabled = false;
   if (lap && full) { go.textContent = `Pista completa (${top4} de ${top4})`; go.disabled = true; note.textContent = `Hay ${top4} pilotos corriendo. Entrá cuando se libere un lugar.`; }
   else if (lap) { go.textContent = 'Unirse a la sesión'; note.textContent = 'Quedan ' + fmtClock(s.endAt - serverNow()) + ' de sesión. Gana la vuelta más rápida.'; }
-  else { go.textContent = 'Correr en ' + (c.place || c.name); note.textContent = 'Arrancan ' + SESSION_MIN + ' minutos para todos los que estén conectados. Se corre con neumáticos y paradas en boxes.'; }
+  else { go.textContent = 'Correr en ' + (c.place || c.name); note.textContent = 'La sesión dura ' + SESSION_MIN + ' minutos y arranca cuando el primero comienza.'; }
 }
 
 // the notice under the name field ("Ingresá tu nombre…") and its red outline
@@ -5517,49 +5526,69 @@ function selGo() {
   if (!G.nick) { nickAsk(true); $('selNick').focus(); return; }
   openGarage();
 }
-// join the session on track, or start one on the selected circuit
+// onto the circuit: the one of the session on track or the one selected. Nothing starts for anybody until "Comenzar" (aerialIntro)
 async function selEnter() {
   audio.init(); landscapeOn();   // now, while the tap still counts (full screen needs it)
-  const lap = liveLapSession(), id = SEL.id;
+  const lap = liveLapSession(), id = lap ? Net.session.circuit : SEL.id;
   if (lap && racersOnTrack() >= PIT.racers) { landscapeOff(); fullToast(); return; }   // (the button is off then; just in case)
-  // somebody is still on the last lap of the session that has just ended there: a new one would cut it short
-  if (!lap && Net.session && !Net.session.idle && !sessionActive() && racersOnTrack() > 0) { landscapeOff(); toast('Esperá unos segundos: todavía están terminando la última vuelta.', 4000); return; }
   SEL.busy = true; claimCar(true);
   try {
     // never onto the circuit before my car and the ones on track are ready (waitCars)
-    { const k = G.nextKind; if (!await waitCars(k, lap ? Net.session.circuit : id)) { landscapeOff(); return; } if (k !== G.carKind) await setMyCar(k); }
-    if (lap) {   // join the session on track
-      if (Net.session.circuit !== CIRCUIT_ID) { await new Promise(r => switchCircuit(Net.session.circuit, true, r)); }
-      else { loaderShow(CIRCUIT_ID, 'Entrando a la sesión'); setTimeout(() => loaderHide(), 50); }
-    } else {     // a new session here, for everybody
-      loaderShow(id, 'Cargando circuito', 'Arranca una sesión de ' + SESSION_MIN + ' minutos');
-      await Promise.race([startCircuitNow(id), new Promise(r => setTimeout(r, 6000))]);
-      if (id !== CIRCUIT_ID) await new Promise(r => switchCircuit(id, true, r));
-      else setTimeout(() => loaderHide(1200), 50);
-    }
+    { const k = G.nextKind; if (!await waitCars(k, id)) { landscapeOff(); return; } if (k !== G.carKind) await setMyCar(k); }
+    if (id !== CIRCUIT_ID) await new Promise(r => switchCircuit(id, true, r));
+    else { loaderShow(id, lap ? 'Entrando a la sesión' : 'Cargando circuito'); setTimeout(() => loaderHide(), 50); }
     closeSelector();
-    await aerialIntro(6);   // a few seconds over the circuit before getting in the car
-    await enterRace();
-    if (G.mode === 'lobby') openSelector();   // could not enter (no session after all): back to choosing
+    if (await aerialIntro()) await enterRace(); else landscapeOff();
+    if (G.mode === 'lobby') openSelector();   // "Volver", or could not enter
   } finally { SEL.busy = false; claimCar(false); if (G.mode === 'lobby') sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); }
 }
 
-// ---------- aerial intro: entering a circuit from the selector, the camera circles over it for a few seconds first ----------
-// ("Comenzando en 6, 5, … 1"), so the whole place can be seen before the car view. Enter, a click or a tap skips it.
-function aerialIntro(sec) {
+// ---------- the camera circling over the circuit, with how to play and "Comenzar" ----------
+// The first one to press it starts the session, and its 10 minutes, for everybody; whoever presses it later joins that session
+// (if it started on another circuit, this one gives way to it meanwhile: net_fb.js, netRefresh). Resolves true to go in, false to go back
+function joinable() {   // a session with somebody on track, or started a moment ago by somebody who is still getting in the car
+  return liveLapSession() || (!!Net.session && !Net.session.idle && sessionActive() && serverNow() - Net.session.startAt < 15000);
+}
+function aerialIntro() {
   return new Promise(done => {
-    const el = $('intro'), n = $('introN'); let left = sec, t = null, started = false;
-    G.intro = true; G.orbit = Math.atan2(-track.bounds.cz, -track.bounds.cx) - 0.75;   // ends near the main straight's side
-    const finish = () => { if (!G.intro) return; G.intro = false; clearInterval(t); clearInterval(w); el.classList.add('hidden'); removeEventListener('keydown', key, true); el.removeEventListener('pointerdown', finish); done(); };
-    const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
-    const tick = () => { left--; if (left <= 0) finish(); else n.textContent = left; };
-    // the count starts once the loading screen is fading out (at most 9 s of waiting for it)
-    const t0 = performance.now(), w = setInterval(() => {
-      const ld = $('loader'); if (started || !(!ld || ld.classList.contains('ld-fade') || ld.classList.contains('ld-off') || performance.now() - t0 > 9000)) return;
-      started = true; clearInterval(w); n.textContent = left; el.classList.remove('hidden'); t = setInterval(tick, 1000);
-    }, 60);
-    addEventListener('keydown', key, true); el.addEventListener('pointerdown', finish);
+    const el = $('intro'), go = $('introGo'); let shown = false, busy = false;
+    G.intro = true; G.orbit = Math.atan2(-track.bounds.cz, -track.bounds.cx) - 0.75;   // starts near the main straight's side
+    const finish = ok => { G.intro = false; clearInterval(t); el.classList.add('hidden'); removeEventListener('keydown', key, true); camera.clearViewOffset(); done(ok); };
+    const start = async () => {
+      if (busy || !shown || go.disabled) return;
+      // somebody is still on the last lap of the session that has just ended: a new one would cut it short
+      if (!joinable() && Net.session && !Net.session.idle && !sessionActive() && racersOnTrack() > 0) { toast('Esperá unos segundos: todavía están terminando la última vuelta.', 4000); return; }
+      busy = true;
+      if (!joinable()) await Promise.race([startCircuitNow(CIRCUIT_ID).catch(e => console.warn('sesión', e)), new Promise(r => setTimeout(r, 6000))]);
+      else if (Net.session.circuit !== CIRCUIT_ID) await new Promise(r => switchCircuit(Net.session.circuit, false, r));
+      finish(true);
+    };
+    const key = e => { if (e.key !== 'Enter' && e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); if (e.repeat || busy) return; if (e.key === 'Enter') start(); else if (shown) finish(false); };
+    // shown once the loading screen is fading out (at most 9 s of waiting for it); then kept up to date
+    const t0 = performance.now(), tick = () => {
+      const ld = $('loader'); if (!shown && !(ld.classList.contains('ld-fade') || ld.classList.contains('ld-off') || performance.now() - t0 > 9000)) return;
+      const live = joinable(), full = live && racersOnTrack() >= PIT.racers;
+      setText('introSub', live ? 'Sesión en curso: quedan ' + fmtClock(Math.max(0, Net.session.endAt - serverNow())) + '.' : SESSION_MIN + ' minutos desde que comenzás.');
+      go.disabled = full; go.firstChild.textContent = full ? 'Pista completa' : 'Comenzar';
+      el.querySelectorAll('.inL').forEach((e, k) => { e.textContent = CIRCUIT.tyres[k]; });
+      if (!shown) { shown = true; el.classList.remove('hidden'); }
+      G.introTop = $('introP').offsetTop;
+    }, t = setInterval(tick, 100);
+    go.onclick = start; $('introBack').onclick = () => { if (!busy) finish(false); };
+    addEventListener('keydown', key, true);
   });
+}
+// the picture smaller and moved so that the whole circuit fits above the panel, and to the left of the records box
+const introP = new THREE.Vector3();
+function introView() {
+  const w = innerWidth, h = innerHeight, top = G.introTop || h; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  camera.clearViewOffset(); camera.updateMatrixWorld();
+  for (let q = 0; q < 60; q++) {
+    const i = Math.floor(q * track.n / 60); introP.set(track.P[i * 2], track.height(i, 0), track.P[i * 2 + 1]).project(camera);
+    const x = (introP.x + 1) * w / 2, y = (1 - introP.y) * h / 2; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const a = h * 0.09, b = top - h * 0.045, l = w * 0.04, r = ($('sideR').offsetLeft || w * 0.98) - w * 0.02, k = Math.min(1.15, (r - l) / (x1 - x0), (b - a) / (y1 - y0));
+  camera.setViewOffset(w * k, h * k, k * (x0 + x1) / 2 - (l + r) / 2, k * (y0 + y1) / 2 - (a + b) / 2, w, h);
 }
 
 // ===================== Car picker: between choosing a circuit and going out on track =====================
@@ -5648,8 +5677,8 @@ const PIT = {
 };
 const tyresOn = () => !!CIRCUIT.tyres;
 const lastLapMs = id => 1000 * ((id ? CIRCUITS[id] : CIRCUIT).lastLap || 60);   // after 0:00, to finish the lap one was on
-const lifeOf = c => CIRCUIT.tyres['smh'.indexOf(c)], warmOf = c => c === 'h' && lifeOf(c) >= 8 ? 2 : 1;   // laps a set lasts, and how many of them to get to temperature
-const lapSize = () => 12 / CIRCUIT.tyres[2];   // how much longer a lap is than the shortest circuit's: what counts by the second or by the lap goes with it
+const lifeOf = c => CIRCUIT.tyres['smh'.indexOf(c)];   // laps a set lasts, the first of them to get to temperature
+const lapSize = () => track.L / 1457;   // how much longer a lap is than the shortest circuit's: what counts by the second or by the lap goes with it
 const setLife = t => 1 - t.w / lifeOf(t.c);   // 1 new, 0 at the end of its best laps, below 0 fading
 const setDone = t => lifeOf(t.c) - t.w < 0.3;   // nothing worth fitting again
 function setGrip(t, heat) {
@@ -5691,7 +5720,7 @@ const tyresBusy = () => ST.phase === 'pick' || ST.phase === 'stop' || ST.phase =
 // while the panel is up the picture moves up a fifth of the screen, so the car on its jack is seen above it
 function stintView(dt) {
   const to = tyresBusy() ? 0.21 : 0; ST.view = Math.abs(to - ST.view) < 0.002 ? to : ST.view + (to - ST.view) * Math.min(1, dt * 5);
-  if (ST.view) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * ST.view, innerWidth, innerHeight); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+  if (ST.view) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * ST.view, innerWidth, innerHeight); else if (camera.view && camera.view.enabled && !G.intro) camera.clearViewOffset();
 }
 function stintLeave() { ST.phase = ''; ST.lift = ST.up = 0; ST.caught = false; audio.pitStop(); ST.flag = false; ST.flagEnd = 0; sim.tyre = 1; sim.vCap = 0; closeTyres(); $('pitTip').classList.add('hidden'); if (ST.sign) ST.sign.visible = false; }
 
@@ -5706,7 +5735,7 @@ function stintStep(dt) {
   const extra = laps * (sim.surface > 1 ? 1.5 : 0) + ((Math.max(0, sim.slip - 2) * 0.02 + (sim.hand && v > 3 ? 0.12 : 0)) * dt + (sim.impact > 2 ? 0.02 : 0)) / lapSize();
   ST.rub = Math.max(0, ST.rub + extra - laps * PIT.free); const over = Math.max(0, ST.rub - PIT.free); ST.rub -= over; t.w += laps + over;
   // (0.88: from the box to the line there is a little less than a lap, and the lane is slow)
-  ST.heat = Math.max(0, Math.min(1, ST.heat + laps / (warmOf(t.c) * 0.88) * Math.min(1, v / 30) - (v < 8 ? dt / 45 : 0)));
+  ST.heat = Math.max(0, Math.min(1, ST.heat + laps / 0.88 * Math.min(1, v / 30) - (v < 8 ? dt / 45 : 0)));
   sim.tyre = setGrip(t, ST.heat);
 }
 // ---------- each frame: the lane, the limiter and the stop ----------
@@ -6233,13 +6262,10 @@ function betweenSessions() { const s = Net.session; return !!s && !s.idle && !(N
 function podiumEnd() { if (tyresOn() && G.mode === 'ended' && otherRacers().length && serverNow() < G.sessionEnd + lastLapMs()) G.flagAt = serverNow(); return Math.max(G.sessionEnd || 0, G.flagAt || 0) + PODIUM_MS; }
 function renderNextBox() {
   if (!Net.session) return;
-  // after the podium everybody goes back to the circuit selector (unless somebody already picked the next one)
-  const s = Net.session, picked = s && !s.idle && s.id !== G.sessionId;
-  $('resNextLbl').textContent = picked ? 'Próxima sesión' : 'Después';
-  setText('resNextName', picked ? CIRCUITS[s.circuit].name : 'Elegís el próximo circuito');
-  const last = tyresOn() && !picked ? otherRacers() : [];
-  setText('resNextHint', last.length ? displayName(last[0].by, last[0].presence.n) + ' está terminando la última vuelta.' : picked ? 'Entrás a la grilla automáticamente.' : 'Volvés al selector de circuitos.');
-  setText('resNextClock', fmtClock(picked ? Math.max(0, s.startAt - serverNow()) : Math.max(0, podiumEnd() - serverNow())));
+  // after the podium everybody goes back to the circuit selector
+  const last = tyresOn() ? otherRacers() : [];
+  setText('resNextHint', last.length ? displayName(last[0].by, last[0].presence.n) + ' está terminando la última vuelta.' : 'Volvés al selector de circuitos.');
+  setText('resNextClock', fmtClock(Math.max(0, podiumEnd() - serverNow())));
 }
 
 function currentRows() {
@@ -6266,7 +6292,7 @@ function driverCode(name) {
 // the tower's header: time left in the session (or to the next one, during the podium)
 function tickTowerClock() {
   let lbl = 'SESIÓN', left = SESSION_MS;
-  if (Net.session && (G.mode === 'racing' || G.mode === 'countdown' || sessionActive())) left = Net.session.endAt - serverNow();
+  if (Net.session && (G.mode === 'racing' || G.mode === 'countdown' || joinable())) left = Net.session.endAt - serverNow();
   else if (G.mode === 'ended') { lbl = 'PODIO'; left = podiumEnd() - serverNow(); }
   if (G.mode === 'waiting') left = SESSION_MS;
   setText('sclock', fmtClock(Math.max(0, left)));
@@ -6337,7 +6363,7 @@ function renderRank() {
       li.append(p, ch, cd, t); ol.appendChild(li);
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
-    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión.' : !Net.session ? 'Sin sesión: elegí el circuito y salí a pista.' : 'La próxima sesión arranca enseguida.';
+    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión.' : !Net.session ? 'Sin sesión: elegí el circuito y salí a pista.' : 'Todavía no arrancó la sesión.';
     renderRecordsBox();
   }
 }
@@ -6949,8 +6975,8 @@ function poseOnTrack(obj, x, z, h, nr, roll, pitch) {
 function frame(dt, now) {
   // the selector covers the screen: no 3D at all while it is open (keeps the game light)
   if (G.selOpen && G.mode === 'lobby') return;
-  // end of the podium with nobody having picked the next circuit: back to the selector
-  if (G.mode === 'ended' && !G.entering && G.sessionEnd && serverNow() >= podiumEnd() && !(Net.session && !Net.session.idle && Net.session.id !== G.sessionId)) toLobby();
+  // end of the podium, or somebody has already started the next session: back to the selector
+  if (G.mode === 'ended' && !G.entering && G.sessionEnd && (serverNow() >= podiumEnd() || (sessionActive() && Net.session.id !== G.sessionId))) toLobby();
   // session end / countdown
   if ((G.mode === 'racing' || G.mode === 'countdown') && G.sessionEnd && serverNow() >= G.sessionEnd && !stintFlag(now)) endSession();
   if (G.mode === 'waiting') {
@@ -6958,7 +6984,6 @@ function frame(dt, now) {
     if (left <= 0) { netRefresh(); restartRun(true); }
     else { $('banner').textContent = 'La sesión arranca en ' + fmtClock(left); $('banner').classList.remove('hidden'); G.bannerUntil = now + 800; }
   }
-  if (G.mode === 'ended' && sessionActive() && Net.session.id !== G.sessionId && !G.entering) { netRefresh(); enterRace(); }
   if (G.mode === 'countdown') {
     const e = (now - G.cdStart) / 1000; const lit = Math.max(0, Math.min(5, Math.floor((e - 0.15) / G.cdStep) + 1));
     if (lit !== G.cdLit && lit > G.cdLit) { G.cdLit = lit; const ls = $('lights').children; for (let i = 0; i < 5; i++) ls[i].classList.toggle('on', i < lit); audio.beep(520, 0.12, 0.14, 'square'); }
@@ -7081,6 +7106,7 @@ function updateCamera(dt) {
     camera.position.set(cx + Math.cos(G.orbit) * r, B.ext * 0.42 + 20, cz + Math.sin(G.orbit) * r);
     camera.lookAt(cx, 0, cz);
     if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
+    if (G.intro) introView();
   }
 }
 function setText(id, v) { if (G.hudCache[id] !== v) { G.hudCache[id] = v; $(id).textContent = v; } }
