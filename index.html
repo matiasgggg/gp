@@ -640,7 +640,7 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, pa: { hi: ['pagani_detalle.1.bin?v=7a90829225', 'pagani_detalle.2.bin?v=7a90829225'], lo: ['pagani_liviano.1.bin?v=8bf94efb84'] }, am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, su: { hi: ['supra_detalle.1.bin?v=27b39a4160', 'supra_detalle.2.bin?v=27b39a4160'], lo: ['supra_liviano.1.bin?v=4a6b1e64d9'] }, me: { hi: ['amg_detalle.1.bin?v=79907ff2ab', 'amg_detalle.2.bin?v=79907ff2ab'], lo: ['amg_liviano.1.bin?v=14bb829df5'] }, fe: { hi: ['f488_detalle.1.bin?v=a1b6a78201'], lo: ['f488_liviano.1.bin?v=69c23cf9e1'] }, ni: { hi: ['gtr_detalle.1.bin?v=67a649655c', 'gtr_detalle.2.bin?v=67a649655c'], lo: ['gtr_liviano.1.bin?v=4faac2f3be'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=be06c7ac08'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', pa: 'pagani.webp?v=879a465181', am: 'vantage.webp?v=24a013cb8d', su: 'supra.webp?v=8d3ac38bea', me: 'amg.webp?v=c21fafd0c0', fe: 'f488.webp?v=fd6abd6dc7', ni: 'gtr.webp?v=d5a8c842d1' };</script>
+<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, su: { hi: ['supra_detalle.1.bin?v=27b39a4160', 'supra_detalle.2.bin?v=27b39a4160'], lo: ['supra_liviano.1.bin?v=4a6b1e64d9'] }, me: { hi: ['amg_detalle.1.bin?v=79907ff2ab', 'amg_detalle.2.bin?v=79907ff2ab'], lo: ['amg_liviano.1.bin?v=14bb829df5'] }, fe: { hi: ['f488_detalle.1.bin?v=a1b6a78201'], lo: ['f488_liviano.1.bin?v=69c23cf9e1'] }, ni: { hi: ['gtr_detalle.1.bin?v=67a649655c', 'gtr_detalle.2.bin?v=67a649655c'], lo: ['gtr_liviano.1.bin?v=4faac2f3be'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=4c788ad91a'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', am: 'vantage.webp?v=24a013cb8d', su: 'supra.webp?v=8d3ac38bea', me: 'amg.webp?v=c21fafd0c0', fe: 'f488.webp?v=fd6abd6dc7', ni: 'gtr.webp?v=d5a8c842d1' };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -668,7 +668,7 @@ const GP_LAB = false, GP_LAB_START = '';
 const pitLane = (open, n = 12) => { const w0 = open + 43, g0 = w0 + 23, w1 = w0 + 4.2 * Math.round((13 * n + 79.2) / 4.2); return { open, wall: [w0, w1], garages: [g0, g0 + 13 * n], close: w1 + 65.8, n }; };
 const CIRCUITS = {
   rosario: {
-    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 7, flatVersion: 6, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 400, flatVersion: 6, sLine: 150, pits: pitLane(20),
     // paisaje (2026-12-05): ver CONTEXTO 5.12
     waters: [{"pts":[[853.2,-2600],[862.5,-2560],[872.7,-2520],[881.1,-2480],[886.2,-2440],[887.4,-2400],[885.2,-2360],[881.4,-2320],[878.1,-2280],[877.0,-2240],[878.7,-2200],[882.8,-2160],[887.5,-2120],[890.8,-2080],[890.9,-2040],[886.8,-2000],[878.9,-1960],[868.8,-1920],[858.8,-1880],[851.2,-1840],[847.6,-1800],[848.1,-1760],[851.9,-1720],[857.1,-1680],[861.4,-1640],[863.4,-1600],[862.5,-1560],[859.5,-1520],[856.1,-1480],[854.3,-1440],[855.7,-1400],[861.1,-1360],[869.7,-1320],[879.7,-1280],[888.8,-1240],[894.8,-1200],[896.4,-1160],[893.8,-1120],[888.1,-1080],[881.5,-1040],[876.2,-1000],[873.4,-960],[873.7,-920],[876.0,-880],[878.5,-840],[879.3,-800],[876.9,-760],[870.9,-720],[862.4,-680],[853.2,-640],[845.6,-600],[841.8,-560],[842.5,-520],[847.4,-480],[854.9,-440],[862.7,-400],[868.8,-360],[871.9,-320],[871.9,-280],[869.8,-240],[867.7,-200],[867.3,-160],[870.0,-120],[875.9,-80],[883.7,-40],[891.5,0],[897.0,40],[898.5,80],[895.4,120],[888.4,160],[879.4,200],[870.7,240],[864.4,280],[861.5,320],[861.9,360],[864.3,400],[866.6,440],[867.1,480],[864.7,520],[859.5,560],[852.8,600],[846.7,640],[843.4,680],[844.3,720],[849.7,760],[858.3,800],[868.3,840],[877.2,880],[883.1,920],[885.1,960],[883.8,1000],[880.5,1040],[877.5,1080],[876.4,1120],[878.1,1160],[882.3,1200],[887.6,1240],[891.9,1280],[893.1,1320],[890.1,1360],[883.0,1400],[873.3,1440],[863.1,1480],[854.7,1520],[850.0,1560],[849.4,1600],[852.3,1640],[856.8,1680],[860.9,1720],[862.9,1760],[862.0,1800],[858.8,1840],[854.8,1880],[852.2,1920],[852.8,1960],[857.3,2000],[865.4,2040],[875.4,2080],[885.1,2120],[892.2,2160],[895.2,2200],[893.8,2240],[889.1,2280],[883.1,2320],[877.9,2360],[875.1,2400],[875.2,2440],[877.6,2480],[880.5,2520],[881.8,2560],[880.1,2600],[1558.8,2600],[1558.0,2560],[1553.3,2520],[1546.8,2480],[1540.9,2440],[1537.8,2400],[1538.4,2360],[1542.1,2320],[1546.8,2280],[1550.1,2240],[1549.6,2200],[1544.0,2160],[1533.5,2120],[1520.2,2080],[1506.6,2040],[1495.7,2000],[1489.5,1960],[1488.4,1920],[1491.5,1880],[1496.5,1840],[1500.9,1800],[1502.7,1760],[1501.4,1720],[1497.7,1680],[1493.8,1640],[1492.1,1600],[1494.9,1560],[1503.0,1520],[1515.7,1480],[1530.8,1440],[1545.4,1400],[1556.9,1360],[1563.5,1320],[1565.0,1280],[1562.8,1240],[1559.3,1200],[1557.1,1160],[1557.8,1120],[1562.0,1080],[1568.4,1040],[1574.8,1000],[1578.8,960],[1578.4,920],[1573.1,880],[1563.8,840],[1553.0,800],[1543.5,760],[1537.9,720],[1537.3,680],[1541.6,640],[1548.9,600],[1556.7,560],[1562.4,520],[1564.4,480],[1562.6,440],[1558.2,400],[1553.6,360],[1551.1,320],[1552.5,280],[1557.8,240],[1565.9,200],[1574.2,160],[1579.9,120],[1580.8,80],[1576.1,40],[1566.3,0],[1553.8,-40],[1541.2,-80],[1531.2,-120],[1525.0,-160],[1522.8,-200],[1522.9,-240],[1523.0,-280],[1520.8,-320],[1515.1,-360],[1505.9,-400],[1494.8,-440],[1484.4,-480],[1477.5,-520],[1475.9,-560],[1480.3,-600],[1489.4,-640],[1500.9,-680],[1511.9,-720],[1520.0,-760],[1524.1,-800],[1524.5,-840],[1523.1,-880],[1522.1,-920],[1523.9,-960],[1529.6,-1000],[1538.6,-1040],[1549.3,-1080],[1559.0,-1120],[1565.1,-1160],[1566.1,-1200],[1561.8,-1240],[1553.7,-1280],[1544.4,-1320],[1536.8,-1360],[1533.1,-1400],[1534.0,-1440],[1538.9,-1480],[1545.5,-1520],[1551.5,-1560],[1554.6,-1600],[1554.1,-1640],[1550.3,-1680],[1545.4,-1720],[1541.8,-1760],[1541.9,-1800],[1546.9,-1840],[1556.3,-1880],[1568.4,-1920],[1580.3,-1960],[1589.2,-2000],[1593.3,-2040],[1591.9,-2080],[1586.4,-2120],[1578.8,-2160],[1571.9,-2200],[1567.5,-2240],[1566.5,-2280],[1567.9,-2320],[1569.8,-2360],[1569.6,-2400],[1565.3,-2440],[1556.1,-2480],[1542.7,-2520],[1527.4,-2560],[1513.0,-2600]],"holes":[[[1291.3,-254.9],[1290.2,-171.7],[1279.4,-93.6],[1261.0,-36.8],[1240.9,-2.5],[1223.0,24.3],[1206.9,58.0],[1189.9,96.2],[1170.9,122.1],[1151.8,122.2],[1134.7,98.1],[1119.8,60.9],[1106.0,16.4],[1094.7,-39.6],[1089.3,-110.6],[1092.3,-189.9],[1101.5,-264.4],[1111.5,-329.1],[1118.6,-392.9],[1124.3,-466.4],[1133.5,-546.0],[1149.1,-612.1],[1169.4,-646.9],[1190.1,-650.2],[1208.9,-637.0],[1226.1,-620.4],[1242.4,-599.6],[1256.8,-565.0],[1267.1,-513.7],[1273.6,-453.4],[1279.2,-392.3],[1285.8,-328.7]],[[1345.2,814.9],[1352.1,889.7],[1347.4,957.7],[1333.5,1002.7],[1318.1,1030.2],[1305.4,1059.2],[1293.4,1095.2],[1278.1,1121.5],[1259.8,1121.8],[1241.1,1098.6],[1223.2,1064.4],[1205.9,1021.3],[1191.6,963.1],[1184.7,892.7],[1185.5,824.5],[1188.3,765.8],[1187.9,706.5],[1186.2,636.8],[1190.4,567.9],[1203.7,523.8],[1222.8,513.4],[1242.1,522.6],[1260.2,535.7],[1278.0,554.9],[1294.6,590.2],[1308.3,640.4],[1319.9,694.6],[1332.4,750.1]],[[1304.3,-1642.5],[1298.2,-1567.0],[1280.6,-1505.4],[1259.3,-1472.0],[1241.0,-1447.6],[1223.4,-1414.7],[1203.9,-1389.5],[1185.6,-1394.5],[1171.3,-1424.2],[1159.5,-1464.4],[1151.7,-1518.3],[1153.7,-1587.9],[1165.0,-1656.5],[1177.1,-1714.4],[1185.9,-1776.2],[1197.5,-1847.7],[1216.3,-1902.7],[1237.5,-1918.1],[1255.8,-1906.9],[1271.8,-1890.6],[1285.9,-1865.3],[1294.7,-1820.4],[1298.3,-1764.9],[1301.7,-1708.3]]],"color":8352855,"rough":0.35,"shore":{"color":13218954,"w":7}}],
     islandTrees: {"boxes":[[1100,-700,1300,150],[1180,500,1350,1120],[1160,-1950,1310,-1400],[1600,-1400,2150,1400]],"n":265},
@@ -685,7 +685,7 @@ const CIRCUITS = {
     // Ocho (v4) de los dibujos del usuario: recta principal larga que pasa bajo el puente, meta pasando el puente,
     // chicana tipo Monza, una sola curva grande y rápida de 180°, S suave, diagonal sobre el puente, lazo de arriba,
     // bajada, curva a la derecha, recta en diagonal y la horquilla muy cerrada como última curva. Lago chico abajo a la izquierda.
-    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 24, sLine: 262, pits: pitLane(-66, 10),
+    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 410, sLine: 262, pits: pitLane(-66, 10),
     // todo pintado de celeste hasta los carteles (como Abu Dabi), con escapes muy amplios (ver gravel)
     paint: true,
     // paisaje (2026-12-05): ver CONTEXTO 5.12
@@ -704,7 +704,7 @@ const CIRCUITS = {
     // Junto al canal Beagle: recta principal de 440 m, curva 1 y 2 rápidas hacia el puerto, recta que baja y entra al mar
     // por un muelle (unos 190 m sobre el agua, los dos carriles a 30 m), horquilla en la punta del muelle, vuelta por el otro carril,
     // izquierda de 90° en la costa, costanera con una chicana rápida y "La Bahía": curva de 180° con tres vértices pegada al mar.
-    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 70, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 420, sLine: 150, pits: pitLane(20),
     snow: true, mountains: 260,
     hills: [[0, 0], [1000, 0]],   // pista plana; activa el terreno (lo necesita el mar)
     // mar: nivel del agua y contorno (polígono cerrado, del lado del mar); el muelle es la pista entre pier.s0 y pier.s1
@@ -720,7 +720,7 @@ const CIRCUITS = {
     // Quebrada colorada: recta principal de 420 m, curva 1 a la derecha, "La Garganta" (eses rápidas entre paredes de roca roja,
     // con el río al costado), curva 5, "La serpentina" (Cuesta del Obispo: tres horquillas seguidas, der.-izq.-der., que suben
     // ~12 m con pendiente suave), recta del fondo, curva doble rápida con un arco de piedra natural encima y recta a la última curva.
-    name: 'Gran Premio de Salta', place: 'Salta', corners: 13, version: 80, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Salta', place: 'Salta', corners: 13, version: 430, sLine: 150, pits: pitLane(20),
     desert: true, terrainSmooth: true, mountains: 300,
     hills: [[0, 0], [990, 0], [1500, 12], [1700, 12], [2120, 0]],
     gravel: [[420, 520, 10], [845, 930, 10], [2135, 2220, 10]],
@@ -734,7 +734,7 @@ const CIRCUITS = {
     // "El Óvalo": un óvalo peraltado (20°) como el del viejo Rafaela 500, con una zona mixta en el infield: recta principal de 450 m,
     // curvón 1 (der. 180°, r 115, peralte 20°), recta de atrás, se mete al infield con una derecha (r 28), lengua con horquilla
     // izquierda (180°, r 15) y vuelta, derecha (r 28), chicana rápida (r 32) y curvón final peraltado (der. 180°, r 115).
-    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 90, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 440, sLine: 150, pits: pitLane(20),
     pampa: true, mountains: 8,   // llanura de la pampa gringa: campos sembrados en parcelas, cortinas de álamos, horizonte plano
     // plantas de silos [x, z, silos, giro, radio, alto]: una grande afuera del curvón 1, otra detrás de la recta de atrás y varias lejos
     silos: [[770, 160, 5, 1.5708, 6, 17], [-430, 345, 4, 0, 5.5, 16], [1180, -430, 4, 0.35, 5, 15], [-820, -260, 3, 1.2, 5, 14], [260, 840, 5, 0, 5.5, 16], [960, 690, 3, 0.8, 4.5, 13]],
@@ -746,7 +746,7 @@ const CIRCUITS = {
     // Estilo Monza, callejero nocturno: recta principal de 450 m, chicana (Rettifilo, suavizada: r 30), curva grande rápida, segunda chicana (Roggia, r 32),
     // dos curvas a la derecha (Lesmo; la segunda abierta, r 80), recta con un quiebre, zigzag rápido de cinco curvas (Ascari alargada),
     // recta paralela a la principal y curva final larga de 180° que se abre hacia la recta (Parabólica).
-    name: 'Gran Premio de Mar del Plata', place: 'Mar del Plata', corners: 15, version: 32, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Mar del Plata', place: 'Mar del Plata', corners: 15, version: 450, sLine: 150, pits: pitLane(20),
     theme: 'night', wall: 7.8,   // callejero nocturno: ciudad alrededor, alambrado y viga de luces; muros pegados a la pista
     kerbR: 230,                  // pianos en toda curva de radio menor a 230 m (así cubren toda la Parabólica)
     casino: { s: 1024, side: -1 },   // casino a la salida de la segunda chicana, afuera del circuito
@@ -765,7 +765,7 @@ const CIRCUITS = {
     // Potrero de los Funes (San Luis): una vuelta entera alrededor de un lago entre sierras. La recta principal va por arriba del
     // paredón del dique (afuera, el muro baja al valle); curva 2, "del Embalse", larguísima y rapidísima siguiendo la costa; eses por
     // la costa de enfrente, horquilla en la punta del lago y vuelta al dique. La pista sube unos metros del lado de enfrente.
-    name: 'Gran Premio de San Luis', place: 'San Luis', corners: 10, version: 140, sLine: 150, pits: pitLane(-60),
+    name: 'Gran Premio de San Luis', place: 'San Luis', corners: 10, version: 460, sLine: 150, pits: pitLane(-60),
     mountains: 170, sierras: { at: 300, peak: 140, dir: 1.5708 }, boulders: 53, terrainSmooth: true, dry: [1.12, 0.96, 0.72],   // sierras de San Luis, pastizal de otoño
     hills: [[0, 0], [330, 0], [520, 5], [700, 9], [900, 11], [1100, 8], [1250, 12], [1450, 14], [1600, 10], [1800, 7], [1950, 3], [2120, 0]],   // fuera del dique la pista va por la ladera, hasta 14 m arriba del lago
     // el lago en el medio del circuito (lejos de la recta principal para que entren los boxes), con veleros
@@ -780,7 +780,7 @@ const CIRCUITS = {
     // "El Puerto" (Ingeniero White): callejero de día en el puerto. Recta principal por el muelle con un carguero amarrado, curvas en
     // ángulo recto entre paredes de contenedores, una vuelta por la punta de un muelle (agua a los tres lados), la recta de vuelta por
     // debajo de una grúa portacontenedores, y el oeste con los elevadores de granos y el castillo de ladrillo de la vieja usina.
-    name: 'Gran Premio de Bahía Blanca', place: 'Bahía Blanca', corners: 12, version: 150, sLine: 150, pits: pitLane(-40), wall: 8,
+    name: 'Gran Premio de Bahía Blanca', place: 'Bahía Blanca', corners: 12, version: 470, sLine: 150, pits: pitLane(-40), wall: 8,
     port: {   // playa de contenedores de hormigón, sin pasto ni árboles; alambrado como los callejeros
       ship: { x0: -150, x1: 170, z: -64 },                                     // portacontenedores amarrado al muelle norte, afuera de la recta principal
       cranes: [[291, 370, 0], [478, 55, 1.5708], [478, 120, 1.5708], [430, -26, 3.1416]],   // la primera pasa por encima de la pista (recta de vuelta del muelle)
@@ -801,7 +801,7 @@ const CIRCUITS = {
     // a fondo → recta → chicana "El Hexágono" con frenada fuerte (izq. 60°, der. 120°, izq. 60°, r 14: una "V" hacia afuera) →
     // recta de abajo → dos derechas de 90° (r 28) hacia el infield
     // → "La Apacheta": horquilla a la izquierda (180°, r 15, los dos carriles a 30 m) → recta de vuelta → dos derechas a la recta.
-    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 230, sLine: 150, pits: pitLane(-16),
+    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 480, sLine: 150, pits: pitLane(-16),
     // la Puna: salar blanco con hexágonos de sal hasta el horizonte, piletones de agua turquesa, montículos de sal y cerros con nieve
     salt: true, flatland: true, hills: [[0, 0], [1000, 0]], mountains: 360, snowCaps: true,
     gravel: [[332, 615, 26], [922, 978, 18], [1118, 1178, 20], [1405, 1490, 16]],   // escapes amplios (pintados)
@@ -814,7 +814,7 @@ const CIRCUITS = {
     // "El Palmar" (Colón, Entre Ríos): recta principal de 440 m → curva 1 (der. 90°, r 35) → bajada → "El Carrusel": derecha de
     // 270° (r 50) larga y constante, que deja saliendo en paralelo (a 34 m) al carril de entrada → izquierda (r 16) e izquierda
     // (r 30) → recta de vuelta → "ese" entre palmeras (izq.-der. 35°, r 90) → dos derechas (r 35 y r 40) a la recta.
-    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 240, sLine: 150, pits: pitLane(8),
+    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 490, sLine: 150, pits: pitLane(8),
     // palmar de yatay en el pastizal, el río Uruguay al este con playas e islas, la otra orilla con monte
     palms: 790, dry: [1.14, 0.96, 0.64], mountains: 10,
     waters: [{"pts":[[540,-2600],[565,-1800],[548,-1000],[530,-400],[545,150],[572,700],[560,1300],[600,2000],[640,2600],[1330,2600],[1290,1800],[1250,900],[1270,0],[1240,-900],[1280,-1800],[1250,-2600]],"holes":[[[760,-520],[900,-600],[980,-470],[900,-330],[780,-360]],[[820,420],[960,380],[1060,520],[990,640],[860,600]]],"color":0x4f5440,"rough":0.2,"shore":{"color":0xd8c39a,"w":22}}],
@@ -829,7 +829,7 @@ const CIRCUITS = {
     // trazados): recta principal de 386 m → curva 1 rápida (der. 42°, r 126) → derecha (119°, r 61) → vuelta enlazada: derecha
     // (28°, r 75), izquierda (39°, r 82), derecha (46°, r 46), izquierda (34°, r 79) y derecha (52°, r 93) → recta de 202 m →
     // horquilla (der. 145°, r 60) a la recta principal.
-    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 320, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 500, sLine: 150, pits: pitLane(20),
     // viñedos con álamos al pie de la cordillera nevada (el Aconcagua al fondo)
     vineyards: { n: 8 }, mountains: 300, snowCaps: true, dry: [1.08, 1.0, 0.74],
     gravel: [[573, 700, 18], [1306, 1450, 16]],   // escapes amplios (pintados) en la segunda curva y la horquilla final
@@ -843,7 +843,7 @@ const CIRCUITS = {
     // r 15) → recta paralela larga, con un quiebre (30°) que la separa de los boxes → "La Lengua": horquilla muy lenta (izq. 180°,
     // r 15) y vuelta por otra recta paralela → derecha amplia y rápida (110°, r 65) → diagonal → "La Punta" (der. 150°, r 20) y
     // enseguida una izquierda (80°, r 30) que deja en una recta paralela a la principal → curvón final a fondo (der. 180°, r 150).
-    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 200, sLine: 150, pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
+    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 510, sLine: 150, pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
     // valle sanjuanino: tierra roja, cardones y cerros de franjas de colores (como el Valle de la Luna), viñedos con álamos y piedras
     desert: true, terrainSmooth: true, mountains: 240, hills: [[0, 0], [1000, 0]],   // (el desierto necesita el suelo de terreno: pista plana)
     vineyards: { n: 8 }, boulders: 35,
@@ -861,7 +861,7 @@ const CIRCUITS = {
     // (der.-izq. 41°, r 101) → recta corta → curva 8, horquilla cerrada con la frenada más fuerte (der. 180°, r 31) → recta de vuelta
     // que pasa por el puente (7 m, rampas largas y suaves) → curvas 9 y 10.
     // La versión 250 (el primer trazado de Iguazú, 1,79 km) guarda sus tiempos en t/250.
-    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 260, sLine: 150, pits: pitLane(20),
+    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 520, sLine: 150, pits: pitLane(20),
     // selva misionera (CIRCUIT.jungle, world.js): monte con araucarias, palmeras pindó y algún lapacho rosado, una franja de tierra
     // colorada detrás de los muros, claros de tierra y yerbales; leca de tierra colorada; sierras bajas
     jungle: true, terrainSmooth: true, mountains: 60, hills: [[0, 0], [1000, 0]],   // (la tierra colorada necesita el suelo de terreno: pista plana)
@@ -4571,12 +4571,11 @@ const CAR_KINDS = [
   { id: 'mu', name: 'Ford Mustang GTD', exhausts: [[-0.36, 0.28, -2.5], [0.36, 0.28, -2.5]] },
   { id: 'bm', name: 'BMW M4 G82 ADRO', exhausts: [[-0.39, 0.273, -2.62], [-0.27, 0.273, -2.62], [0.27, 0.273, -2.62], [0.39, 0.273, -2.62]] },
   { id: 'au', name: 'Audi R8 LMS', exhausts: [[-0.514, 0.261, -2.16], [0.514, 0.261, -2.16]] },
-  { id: 'pa', name: 'Pagani Huayra R Evo Roadster', last: true, exhausts: [[-0.04, 0.515, -2.77], [0.04, 0.515, -2.77], [-0.04, 0.595, -2.76], [0.04, 0.595, -2.76]] },
+  { id: 'ni', name: 'Nissan GT-R Nismo GT3', last: true, exhausts: [[-1.0, 0.15, -0.55, -1], [1.0, 0.15, -0.55, 1]] },   // model: "gtr_gt3" by MattDoesBlender (sketchfab.com/MattDoesBlender), CC BY-NC-SA 4.0, adapted
   { id: 'am', name: 'Aston Martin Vantage GTE', brand: 'Aston Martin', exhausts: [[-0.89, 0.18, 0.62, -1], [0.89, 0.18, 0.62, 1]] },
   { id: 'su', name: 'Toyota GR Supra ADRO', exhausts: [[-0.522, 0.28, -2.22], [0.522, 0.28, -2.22]] },
   { id: 'me', name: 'Mercedes-AMG GT3', exhausts: [[-0.98, 0.19, -0.34, -1], [0.98, 0.19, -0.34, 1]] },
   { id: 'fe', name: 'Ferrari 488 GT3', exhausts: [[-0.361, 0.373, -2.2], [0.361, 0.373, -2.2]] },
-  { id: 'ni', name: 'Nissan GT-R Nismo GT3', exhausts: [[-1.0, 0.15, -0.55, -1], [1.0, 0.15, -0.55, 1]] },   // model: "gtr_gt3" by MattDoesBlender (sketchfab.com/MattDoesBlender), CC BY-NC-SA 4.0, adapted
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
