@@ -1563,60 +1563,6 @@ function addPitLane(scene, tr, M) {
     scene.add(face, cap, back, nose); M.casters.push([face, 0], [cap, 0], [back, 0], [nose, 0]); }
 }
 
-// ===================== the teams' gear in the boxes (circuits with tyres) =====================
-// Over the box a frame of tubes on two columns by the garage: one stops under it. Beside the garage, stacked tyres and a tool cabinet;
-// nothing on the lane's side. Only the drivers of the session have it: W.gear, a group per box they can get, shown by boxesInUse
-// (stint.js). GEAR: the frame, in metres from the middle of the box (h: height of the tubes, f: the two arms before and after, r: the
-// rails on both sides)
-const GEAR = { h: 3, f: 2.1, r: 1.75 };
-// where things of a box go: a frame of its own with z along the lane, y up and x to the left (so what is on the right has x < 0)
-function boxFrame(tr, b) {
-  const i = ((Math.round(b.s / tr.ds) % tr.n) + tr.n) % tr.n, o = new THREE.Object3D();
-  o.position.set(tr.P[i * 2] + tr.N[i * 2] * b.d, tr.heightAtS(b.s, b.d), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * b.d); o.rotation.y = Math.atan2(tr.T[i * 2], tr.T[i * 2 + 1]); o.updateMatrix(); return o;
-}
-function addPitGear(scene, tr, W) {
-  const wall = -(tr.pit.at.face - tr.pit.at.box), H = GEAR.h, own = [], team = [];   // own: with their colours; team: white, tinted with the team's
-  const ink = (g, hex) => { const c = new THREE.Color(hex).convertSRGBToLinear(), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-  const add = (g, hex) => hex == null ? team.push(ink(g, 0xffffff)) : own.push(ink(g, hex));
-  const tube = (a, b, r, hex, n = 8) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), n);
-    g.applyMatrix4(new THREE.Matrix4().compose(A.add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1))); add(g, hex); };
-  const box = (w, h, d, x, y, z, hex) => add(boxAt(w, h, d, x, y, z), hex);
-  const hose = (pts, r, hex, n, m = 5) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, m), hex);
-  const DARK = 0x1b212c, STEEL = 0x8d949d, BLACK = 0x15171a, ORANGE = 0xf0641e;
-  // ---------- the frame ----------
-  for (const f of [-GEAR.f, GEAR.f]) {
-    box(0.16, H + 0.95, 0.16, wall + 0.16, (H + 0.95) / 2, f, DARK); box(0.34, 0.05, 0.34, wall + 0.2, 0.025, f, STEEL);
-    tube([wall + 0.16, H, f], [0.55, H, f], 0.075, DARK); tube([0.55, H, f], [GEAR.r + 0.3, H, f], 0.082, null); tube([GEAR.r + 0.3, H, f], [GEAR.r + 0.36, H, f], 0.09, STEEL);
-    tube([wall + 0.16, H + 0.88, f], [0.3, H + 0.06, f], 0.012, STEEL, 5); tube([wall + 0.16, H + 0.88, f], [-1.5, H + 0.06, f], 0.012, STEEL, 5);
-    hose([[wall + 0.25, H + 0.35, f + 0.1], [wall + 0.7, H - 0.12, f + 0.1], [-GEAR.r - 0.2, H - 0.1, f + 0.09], [-GEAR.r, H - 0.02, f * 0.8]], 0.018, BLACK, 14);
-    hose([[-GEAR.r, H - 0.05, f + 0.1], [0, H - 0.27, f + 0.1], [GEAR.r, H - 0.05, f + 0.1]], 0.018, ORANGE, 12);
-  }
-  for (const x of [-GEAR.r, GEAR.r]) {
-    tube([x, H, -GEAR.f - 0.35], [x, H, GEAR.f + 0.35], 0.06, DARK);
-    for (const f of [-1, 1]) box(0.16, 0.2, 0.16, x, H, f * GEAR.f, STEEL);
-    box(0.2, 0.09, 0.42, x, H - 0.13, 0, BLACK); box(0.15, 0.02, 0.36, x, H - 0.18, 0, 0xf4f6f8);   // a lamp
-  }
-  // ---------- beside the garages ----------
-  const X = wall + 0.5;
-  const prof = [[0.17, -0.1], [0.235, -0.14], [0.31, -0.15], [0.34, -0.11], [0.34, 0.11], [0.31, 0.15], [0.235, 0.14], [0.17, 0.1]].map(p => new THREE.Vector2(...p));
-  const tyre = (x, y, z, hex) => { const ring = new THREE.RingGeometry(0.25, 0.283, 16); ring.rotateX(-Math.PI / 2); ring.translate(0, 0.149, 0);
-    for (const [g, c] of [[new THREE.LatheGeometry(prof, 16), BLACK], [new THREE.CylinderGeometry(0.175, 0.175, 0.18, 10), 0x3a3f47], [new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), STEEL], [ring, hex]]) { g.translate(x, y, z); add(g, c); } };
-  const RED = TYRES.s.col, YEL = TYRES.m.col, WHITE = TYRES.h.col;
-  [[3.15, [RED, RED, RED, RED]], [3.92, [YEL, YEL, YEL, YEL]], [-5.55, [WHITE, WHITE, WHITE]]].forEach(([z, l]) => l.forEach((c, k) => tyre(X + (k % 2 ? 0.015 : -0.01), 0.15 + k * 0.3, z + (k % 3 - 1) * 0.012, c)));
-  // the tool cabinet: drawers towards the lane, a tray on top
-  const Z = 5.15, L = 1.3, h = 0.82, n = 5; box(0.5, h, L, X, 0.1 + h / 2, Z); box(0.54, 0.04, L + 0.04, X, 0.12 + h, Z, BLACK);
-  for (const q of [-1, 1]) for (const x of [-0.18, 0.18]) tube([X + x, 0.05, Z + q * (L / 2 - 0.12) - 0.02], [X + x, 0.05, Z + q * (L / 2 - 0.12) + 0.02], 0.05, BLACK, 10);
-  for (let k = 0; k < n; k++) { const y = 0.1 + h * (k + 0.5) / n; box(0.02, h / n - 0.025, L - 0.08, X + 0.25, y, Z, 0x262b33); box(0.02, 0.018, L - 0.2, X + 0.268, y + h / n * 0.28, Z, 0xc9ced4); }
-  box(0.36, 0.3, 0.7, X - 0.04, 1.11, 5.35); box(0.02, 0.22, 0.62, X + 0.145, 1.11, 5.35, 0x262b33); box(0.02, 0.018, 0.5, X + 0.16, 1.16, 5.35, 0xc9ced4);
-  box(0.2, 0.09, 0.32, X + 0.05, 1.0, 4.72, 0x2b3038); tube([X - 0.1, 0.99, 4.66], [X + 0.2, 0.99, 4.78], 0.02, STEEL, 6);
-  // the same for every box, in its team's colour, each with its shadow flattened on the floor like the others (W.shadowMat)
-  const gOwn = mergeGeos(own), gTeam = mergeGeos(team), mat = (r, m, color) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: m, color, side: THREE.DoubleSide }), mOwn = mat(0.62, 0.1, 0xffffff), S = W.sunDir, v = new THREE.Vector3();
-  W.gear = tr.pit.stops.map(k => { const g = boxFrame(tr, tr.pit.boxes[k]), sh = [], back = new THREE.Quaternion().copy(g.quaternion).invert(), sun = new THREE.Vector3(-S.x / S.y, 0, -S.z / S.y).applyQuaternion(back);
-    for (const q of [gOwn, gTeam]) { const P = q.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); sh.push(v.x + sun.x * v.y, 0.03, v.z + sun.z * v.y); } }
-    const gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.Float32BufferAttribute(sh, 3)); const shade = new THREE.Mesh(gs, W.shadowMat); shade.renderOrder = 1;
-    g.add(new THREE.Mesh(gOwn, mOwn), new THREE.Mesh(gTeam, mat(0.4, 0.15, TEAM_COLS[k % TEAM_COLS.length])), shade); g.visible = false; scene.add(g); return g; });
-}
-
 // Sponsor boards: the artwork the user supplied for each sponsor, cropped into one 5-panel atlas (2560x160 WebP, 512x160 per panel).
 // BRANDS (plain lettering in each brand's colours) is only drawn while the atlas image is still loading.
 // Pirelli (from the user's artwork): a full 640 x 160 slot, red logo on its yellow, painted after the atlas panels
@@ -3565,42 +3511,25 @@ function buildWorld(scene, tr, renderer) {
   const underM = NIGHT ? underGrad(0x2a2e33, 0x08090b) : underGrad(0x8c9299, 0x202328);   // (light edge, dark back)
   // local frame of the building: x along the straight, -z towards the track; facade of the garages at z = -6 (world pz)
   const pit = new THREE.Group(), gW = pLen / nG, teamCols = TEAM_COLS;
-  const hex = c => '#' + c.toString(16).padStart(6, '0');
-  // the garages: one painted facade (an atlas of the 12 boxes, 4 x 3): open doors, the team's back wall and its light, the
-  // ceiling lights, a header with the number in the team colour
-  const GA = 512, GB = 256, fc = makeCanvas(GA * 4, GB * 3), fq = fc.getContext('2d');
-  // two doors per team, the garages unlit inside: near black, a shade lighter at the floor and towards the door, so they read
-  // as deep and dark; the team's header with the number over them
-  for (let k = 0; k < nG; k++) {
-    const ox = (k % 4) * GA, oy = Math.floor(k / 4) * GB, tc = hex(teamCols[k]), light = [0xffffff, 0xf4c24a, 0xc0c4cc].includes(teamCols[k]);
-    fq.fillStyle = '#20262f'; fq.fillRect(ox, oy, GA, GB);                                    // frame and lintel
-    for (const d of [0, 1]) {
-      const x0 = ox + 14 + d * (GA / 2 - 4), w = GA / 2 - 24, y0 = oy + 46, h = GB - 46;
-      const gv = fq.createLinearGradient(0, y0, 0, oy + GB); gv.addColorStop(0, '#0b0d10'); gv.addColorStop(0.55, '#0e1115'); gv.addColorStop(1, '#23272d');
-      fq.fillStyle = gv; fq.fillRect(x0, y0, w, h);                                             // the dark inside, the floor catching a little light
-      const gh = fq.createLinearGradient(x0, 0, x0 + w, 0); gh.addColorStop(0, 'rgba(255,255,255,0.05)'); gh.addColorStop(0.15, 'rgba(0,0,0,0)'); gh.addColorStop(0.85, 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(255,255,255,0.05)');
-      fq.fillStyle = gh; fq.fillRect(x0, y0, w, h);                                             // the side walls by the door
-      fq.fillStyle = 'rgba(0,0,0,0.5)'; fq.fillRect(x0, y0, w, 10);                             // the lintel's shadow
-    }
-    fq.fillStyle = tc; fq.fillRect(ox + 14, oy + 8, GA - 28, 30);                               // header
-    fq.fillStyle = light ? '#10161f' : '#ffffff';
-    fq.font = '800 26px Saira, "Arial Narrow", Arial, sans-serif'; fq.textAlign = 'center'; fq.textBaseline = 'middle'; fq.fillText(String(k + 1).padStart(2, '0'), ox + GA / 2, oy + 24);
-  }
-  const facT = texFrom(fc, 1, 1, aniso), facM = new THREE.MeshStandardMaterial({ map: facT, emissiveMap: facT, emissive: 0xffffff, emissiveIntensity: NIGHT ? 0.35 : 0.0, roughness: 0.8 });
-  const fPos = [], fUv = [], fIdx = [];
-  for (let k = 0; k < nG; k++) {
-    const x0 = -pLen / 2 + k * gW, x1 = x0 + gW, u0 = (k % 4) / 4, u1 = u0 + 0.25, v1 = 1 - Math.floor(k / 4) / 3, v0 = v1 - 1 / 3, b = fPos.length / 3;
-    fPos.push(x1, 0, -6, x0, 0, -6, x0, 4.4, -6, x1, 4.4, -6); fUv.push(u0, v0, u1, v0, u1, v1, u0, v1); fIdx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  }
-  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(fUv, 2)); fg.setIndex(fIdx); fg.computeVertexNormals();
-  pit.add(new THREE.Mesh(fg, facM));
+  // the garages: one painted front (garageArt, pitart.js) for each box, every other one mirrored; over it, standing out, the team's sign with its number
+  const std = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.75 }, o)), relief = c => { const t = texFrom(c, 1, 1, aniso); t.encoding = THREE.LinearEncoding; return t; };
+  const [gc, gr] = garageArt(), facT = texFrom(gc, 1, 1, aniso), sg = signArt(teamCols.slice(0, nG)), sgT = texFrom(sg.cv, 1, 1, aniso), lit = t => ({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: NIGHT ? 0.35 : 0 });
+  const quads = (w, y0, y1, z, uv) => { const P = [], U = [], I = []; for (let k = 0; k < nG; k++) { const c = -pLen / 2 + (k + 0.5) * gW, [u0, u1, v0, v1] = uv(k), b = P.length / 3; P.push(c + w / 2, y0, z, c - w / 2, y0, z, c - w / 2, y1, z, c + w / 2, y1, z); U.push(u0, v0, u1, v0, u1, v1, u0, v1); I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; };
+  pit.add(new THREE.Mesh(quads(gW, 0, 4.4, -6, k => k % 2 ? [1, 0, 0, 1] : [0, 1, 0, 1]), std(Object.assign(lit(facT), { normalMap: relief(gr) }))));
+  const sw = gW - 1.3; pit.add(new THREE.Mesh(quads(sw, 3.62, 4.28, -6.13, k => [0, 1, 1 - (k + 1) * sg.row, 1 - k * sg.row]), std(Object.assign(lit(sgT), { roughness: 0.45 }))));
   // body, flat roof with short eaves and its dark edge
   pit.add(new THREE.Mesh(wallShade(boxAt(pLen, 4.4, 13.8, 0, 2.2, 0.95), 8.4, 0.72, 1), new THREE.MeshStandardMaterial({ color: 0xbdc2c8, roughness: 0.75, vertexColors: true })));   // light grey, a touch darker at the foot
-  const pw = [boxAt(pLen + 1.2, 0.4, 15.5, 0, 4.6, 0.75)];
-  for (let k = 0; k <= nG; k++) pw.push(boxAt(0.7, 4.4, 0.5, -pLen / 2 + k * gW, 2.2, -6.1));   // pillars between the garages
-  pit.add(new THREE.Mesh(mergeParts(pw), new THREE.MeshStandardMaterial({ color: 0xccd0d4, roughness: 0.55, metalness: 0.15 })));
+  { const g = boxAt(pLen + 1.2, 0.4, 15.5, 0, 4.6, 0.75), p = g.attributes.position, u = g.attributes.uv; for (let k = 0; k < p.count; k++) u.setX(k, (Math.abs(g.attributes.normal.getX(k)) > 0.5 ? p.getZ(k) : p.getX(k)) / 12);   // the roof: its edge stained by the rain
+    for (let k = 0; k < p.count; k++) if (g.attributes.normal.getY(k) > 0.5) u.setY(k, 0.97);
+    pit.add(new THREE.Mesh(g, std({ map: texFrom(edgeArt(), 1, 1, aniso), roughness: 0.6 }))); }
+  // pillars between the garages, and in dark: the frames of the signs, the brackets that hold them and a downpipe by each pillar
+  const pw = [], dk = [boxAt(pLen + 1.22, 0.1, 0.1, 0, 4.76, -7.02)], [pc, pr] = pillarArt();
+  for (let k = 0; k <= nG; k++) { const x = -pLen / 2 + k * gW, g = boxAt(0.7, 4.4, 0.5, x, 2.2, -6.1), u = g.attributes.uv; for (let q = 0; q < u.count; q++) u.setX(q, (k % 4 + 0.02 + 0.96 * u.getX(q)) / 4); pw.push(g);
+    if (k < nG) { const c = x + gW / 2; dk.push(boxAt(sw + 0.1, 0.76, 0.1, c, 3.95, -6.07)); for (const d of [-0.36, 0.36]) dk.push(boxAt(0.05, 0.2, 0.14, c + d * sw, 4.35, -6.08)); const t = new THREE.CylinderGeometry(0.045, 0.045, 4.3, 8, 1, true); t.translate(x + 0.42, 2.25, -6.07); dk.push(t); for (const y of [0.6, 2, 3.4]) dk.push(boxAt(0.13, 0.04, 0.1, x + 0.42, y, -6.06)); } }
+  pit.add(new THREE.Mesh(mergeParts(pw), std({ map: texFrom(pc, 1, 1, aniso), normalMap: relief(pr) })));
   pit.add(new THREE.Mesh(underQuad(-pLen / 2 - 0.6, pLen / 2 + 0.6, 4.39, -7, -5.85), underM));
-  pit.add(new THREE.Mesh(boxAt(pLen + 1.22, 0.1, 0.1, 0, 4.76, -7.02), new THREE.MeshStandardMaterial({ color: 0x1d232c, roughness: 0.6 })));
+  pit.add(new THREE.Mesh(mergeParts(dk), std({ color: 0x1d232c, roughness: 0.6 })));
   pit.position.set(px, 0, pz + 6); scene.add(pit);
   blocked.push([px - pLen / 2 - 4, px + pLen / 2 + 4, pz - 2, pz + 16]);
   }
@@ -4490,6 +4419,269 @@ function buildWorld(scene, tr, renderer) {
   return W;
 }
 
+// ===================== The pits up close: the drawings and the teams' gear (circuits with tyres) =====================
+// Everything is drawn here once per circuit, no image files: one atlas for the gear (colour, relief, and how rough and how metallic
+// each thing is) and the painted front of the garages (world.js puts it on the building).
+// Worn paint, dust and scratches come from the same few brushes (`brush`).
+const artFont = (px, w = 800) => `${w} ${px}px Saira, "Arial Narrow", Arial, sans-serif`;
+// relief from a height drawing (grey 128 = flat; lighter stands out), as a normal map
+function reliefFrom(cv, k) {
+  const w = cv.width, h = cv.height, s = cv.getContext('2d').getImageData(0, 0, w, h).data, out = makeCanvas(w, h), q = out.getContext('2d'), im = q.createImageData(w, h), d = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, a = s[i + (x < w - 1 ? 4 : 0)] - s[i - (x ? 4 : 0)], b = s[i + (y < h - 1 ? w * 4 : 0)] - s[i - (y ? w * 4 : 0)];
+    const nx = -a * k, ny = b * k, l = 127 / Math.sqrt(nx * nx + ny * ny + 1); d[i] = 128 + nx * l; d[i + 1] = 128 + ny * l; d[i + 2] = 128 + l; d[i + 3] = 255;
+  }
+  q.putImageData(im, 0, 0); return out;
+}
+const brush = R => ({
+  // fine grain over the whole piece
+  grain(c, w, h, n, a, dark = '0,0,0', pale = '255,255,255') { for (let k = 0; k < n; k++) { c.fillStyle = `rgba(${R() < 0.55 ? dark : pale},${R() * a})`; c.fillRect(R() * w, R() * h, 1 + R() * 2.5, 1 + R() * 2.5); } },
+  // soft stains
+  stains(c, w, h, n, r, a, ink = '20,18,16') { for (let k = 0; k < n; k++) { const x = R() * w, y = R() * h, q = r * (0.35 + R()), g = c.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, `rgba(${ink},${a * (0.4 + R() * 0.6)})`); g.addColorStop(1, `rgba(${ink},0)`); c.fillStyle = g; c.fillRect(x - q, y - q, 2 * q, 2 * q); } },
+  // scratches, nearly level
+  scrapes(c, w, h, n, len, a, ink = '235,238,242') { c.lineCap = 'round'; for (let k = 0; k < n; k++) { const x = R() * w, y = R() * h, l = len * (0.2 + R()), t = (R() - 0.5) * l * 0.35; c.strokeStyle = `rgba(${ink},${a * (0.3 + R() * 0.7)})`; c.lineWidth = 0.6 + R() * 1.3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l / 2, y + t, x + l, y + t * 0.6); c.stroke(); } },
+  // water marks running down from y0
+  runs(c, w, y0, n, len, a, ink = '26,22,18') { for (let k = 0; k < n; k++) { const x = R() * w, l = len * (0.25 + R()), b = 2 + R() * 9, g = c.createLinearGradient(0, y0, 0, y0 + l); g.addColorStop(0, `rgba(${ink},${a * (0.35 + R() * 0.65)})`); g.addColorStop(1, `rgba(${ink},0)`); c.fillStyle = g; c.fillRect(x, y0, b, l); } },
+  // dust that thickens towards the foot
+  foot(c, w, h, k, a, ink = '58,52,46') { const g = c.createLinearGradient(0, h, 0, h * (1 - k)); g.addColorStop(0, `rgba(${ink},${a})`); g.addColorStop(0.35, `rgba(${ink},${a * 0.45})`); g.addColorStop(1, `rgba(${ink},0)`); c.fillStyle = g; c.fillRect(0, 0, w, h); },
+});
+// diagonal warning stripes
+function hazard(c, x, y, w, h, p) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = '#e8b51c'; c.fillRect(x, y, w, h); c.fillStyle = '#17181a'; for (let k = -Math.ceil(h / p); k < w / p + 1; k += 2) { c.beginPath(); c.moveTo(x + k * p, y + h); c.lineTo(x + (k + 1) * p, y + h); c.lineTo(x + (k + 1) * p + h, y); c.lineTo(x + k * p + h, y); c.fill(); } c.restore(); }
+
+// ---------- the front of the garages ----------
+// One garage, 13 m by 4.4: two openings, dark inside, with their shutters rolled up, between clad walls. Returns [colour, relief]
+function garageArt() {
+  const W = 2048, H = 704, cv = makeCanvas(W, H), c = cv.getContext('2d'), hv = makeCanvas(W / 2, H / 2), h = hv.getContext('2d'), R = rng(20261226), B = brush(R); h.scale(0.5, 0.5);
+  h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
+  // the wall: clad in dark panels, each a shade of its own
+  c.fillStyle = '#3a424d'; c.fillRect(0, 0, W, H);
+  const TOP = 190, DW = 880, X = [92, W - 92 - DW];   // the openings: their top and width, and where each starts
+  for (let k = 0; k < 8; k++) { const x = k * 256; c.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${0.02 + R() * 0.05})`; c.fillRect(x, 0, 256, TOP); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x - 2, 0, 4, TOP); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x + 2, 0, 2, TOP); h.fillStyle = '#3c3c3c'; h.fillRect(x - 3, 0, 6, TOP);
+    for (const y of [16, TOP - 26]) for (const d of [16, 240]) { c.fillStyle = '#1c2026'; c.beginPath(); c.arc(x + d, y, 4.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x + d - 2, y - 3, 3, 2); h.fillStyle = '#c8c8c8'; h.beginPath(); h.arc(x + d, y, 5, 0, 7); h.fill(); } }
+  B.grain(c, W, H, 9000, 0.1); B.stains(c, W, TOP, 26, 90, 0.2); B.runs(c, W, 0, 46, 190, 0.34); B.runs(c, W, 128, 40, 70, 0.4, '96,88,76');
+  // a cable tray along the top of the openings
+  c.fillStyle = '#23282f'; c.fillRect(0, 148, W, 20); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(0, 148, W, 3); h.fillStyle = '#c0c0c0'; h.fillRect(0, 148, W, 20);
+  for (let x = 20; x < W; x += 34) { c.fillStyle = '#12151a'; c.fillRect(x, 155, 18, 7); h.fillStyle = '#606060'; h.fillRect(x, 155, 18, 7); }
+  for (const x0 of X) {
+    const x1 = x0 + DW;
+    // the inside: near black, the floor catching the light of the door, a hint of the ceiling lamps, shelves and a parked trolley
+    const g = c.createLinearGradient(0, TOP, 0, H); g.addColorStop(0, '#07080a'); g.addColorStop(0.5, '#0b0d10'); g.addColorStop(0.82, '#14171b'); g.addColorStop(1, '#30343a'); c.fillStyle = g; c.fillRect(x0, TOP, DW, H - TOP);
+    c.save(); c.beginPath(); c.rect(x0, TOP, DW, H - TOP); c.clip();
+    for (const d of [0.34, 0.66]) { const x = x0 + DW * d; c.fillStyle = 'rgba(214,226,240,.16)'; c.beginPath(); c.moveTo(x - 34, TOP + 92); c.lineTo(x + 34, TOP + 92); c.lineTo(x + 25, TOP + 118); c.lineTo(x - 25, TOP + 118); c.fill(); const s = c.createLinearGradient(0, H - 90, 0, H); s.addColorStop(0, 'rgba(205,216,230,0)'); s.addColorStop(1, 'rgba(205,216,230,.1)'); c.fillStyle = s; c.fillRect(x - 60, H - 90, 120, 90); }
+    c.fillStyle = 'rgba(128,140,156,.12)'; for (let k = 0; k < 3; k++) c.fillRect(x0 + 60, TOP + 190 + k * 66, 210, 5); for (const d of [60, 264]) c.fillRect(x0 + d, TOP + 170, 6, 232);
+    for (let k = 0; k < 9; k++) { const y = TOP + 190 + (k % 3) * 66; c.fillStyle = `rgba(${['150,60,52', '92,104,120', '150,132,70'][k % 3]},.16)`; const t = 22 + R() * 26; c.fillRect(x0 + 72 + Math.floor(k / 3) * 64, y - t, 42, t); }
+    c.fillStyle = 'rgba(120,132,150,.13)'; c.fillRect(x1 - 290, H - 190, 200, 120); c.fillStyle = 'rgba(0,0,0,.4)'; for (let k = 0; k < 4; k++) c.fillRect(x1 - 284, H - 164 + k * 27, 188, 3); c.fillStyle = 'rgba(70,220,130,.5)'; c.fillRect(x1 - 120, TOP + 180, 5, 5); c.fillStyle = 'rgba(235,70,60,.45)'; c.fillRect(x1 - 104, TOP + 180, 5, 5);
+    const e = c.createLinearGradient(x0, 0, x1, 0); e.addColorStop(0, 'rgba(150,162,178,.2)'); e.addColorStop(0.07, 'rgba(0,0,0,0)'); e.addColorStop(0.93, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(150,162,178,.2)'); c.fillStyle = e; c.fillRect(x0, TOP, DW, H - TOP);
+    // the shutter, rolled up but for its last slats
+    for (let k = 0; k < 6; k++) { const y = TOP + k * 14, s = c.createLinearGradient(0, y, 0, y + 14); s.addColorStop(0, '#8d949c'); s.addColorStop(0.45, '#6d747d'); s.addColorStop(1, '#31363d'); c.fillStyle = s; c.fillRect(x0, y, DW, 14); h.fillStyle = '#b0b0b0'; h.fillRect(x0, y + 2, DW, 8); h.fillStyle = '#505050'; h.fillRect(x0, y + 11, DW, 3); }
+    c.fillStyle = '#23272d'; c.fillRect(x0, TOP + 84, DW, 9); c.fillStyle = '#c9a21c'; c.fillRect(x0, TOP + 86, DW, 3);
+    for (let k = 0; k < 16; k++) { const x = x0 + R() * DW; c.fillStyle = `rgba(24,20,16,${0.1 + R() * 0.24})`; c.fillRect(x, TOP, 3 + R() * 26, 84); }
+    c.restore();
+    // its guides, aluminium, and the jambs with worn warning tape up to the height of a car
+    for (const [x, w] of [[x0 - 16, 16], [x1, 16]]) { const s = c.createLinearGradient(x, 0, x + w, 0); s.addColorStop(0, '#59616b'); s.addColorStop(0.4, '#b4bbc3'); s.addColorStop(1, '#454c55'); c.fillStyle = s; c.fillRect(x, TOP - 6, w, H - TOP + 6); h.fillStyle = '#d0d0d0'; h.fillRect(x, TOP - 6, w, H - TOP + 6); hazard(c, x, H - 176, w, 176, 16); }
+    c.fillStyle = '#9aa1aa'; c.fillRect(x0 - 16, TOP - 12, DW + 32, 10); h.fillStyle = '#d8d8d8'; h.fillRect(x0 - 16, TOP - 12, DW + 32, 10);
+  }
+  // the wall between the two openings: a switchboard, conduits and an extinguisher with its sign
+  const m0 = X[0] + DW + 18, mw = X[1] - 18 - m0;
+  c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(m0, TOP, mw, H - TOP);
+  for (const d of [14, 26]) { c.fillStyle = '#7e868f'; c.fillRect(m0 + d, 168, 6, 210); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(m0 + d + 6, 168, 3, 210); h.fillStyle = '#d0d0d0'; h.fillRect(m0 + d, 168, 6, 210); }
+  c.fillStyle = '#aab0b7'; c.fillRect(m0 + 6, 372, 58, 82); c.fillStyle = '#82898f'; c.fillRect(m0 + 10, 378, 50, 70); h.fillStyle = '#d8d8d8'; h.fillRect(m0 + 6, 372, 58, 82); c.fillStyle = '#e8b51c'; c.beginPath(); c.moveTo(m0 + 35, 388); c.lineTo(m0 + 47, 410); c.lineTo(m0 + 23, 410); c.fill(); c.fillStyle = '#17181a'; c.fillRect(m0 + 34, 395, 3, 9); for (const [k, q] of ['#c9322b', '#2f9e57', '#2c62c9'].entries()) { c.fillStyle = q; c.beginPath(); c.arc(m0 + 21 + k * 14, 430, 4.5, 0, 7); c.fill(); }
+  if (mw > 84) { const x = m0 + 84; c.fillStyle = '#c1261f'; c.fillRect(x - 12, 372, 24, 24); c.fillStyle = '#fff'; c.fillRect(x - 3, 377, 6, 14); }
+  { const x = m0 + mw / 2 + 4; c.fillStyle = '#c1261f'; c.fillRect(x - 13, 482, 30, 30); c.fillStyle = '#fff'; c.fillRect(x - 3, 488, 9, 18); const s = c.createLinearGradient(x - 14, 0, x + 18, 0); s.addColorStop(0, '#7c1511'); s.addColorStop(0.35, '#e8483e'); s.addColorStop(1, '#6d120e'); c.fillStyle = s; c.beginPath(); c.roundRect ? c.roundRect(x - 14, 536, 32, 98, 11) : c.rect(x - 14, 536, 32, 98); c.fill(); c.fillStyle = '#1a1c1f'; c.fillRect(x - 5, 522, 14, 15); c.fillStyle = '#eceff2'; c.fillRect(x - 12, 568, 28, 24); h.fillStyle = '#e8e8e8'; h.fillRect(x - 12, 536, 28, 98); }
+  B.foot(c, W, H, 0.2, 0.5); B.stains(c, W, H, 12, 60, 0.12, '70,60,48');
+  return [cv, reliefFrom(hv, 0.02)];
+}
+// the signs over the garages, one under another: worn enamel in the team's colour with the number
+function signArt(cols) {
+  const W = 2048, h = 112, n = cols.length, cv = makeCanvas(W, 1536), c = cv.getContext('2d'), R = rng(20261227), B = brush(R);
+  cols.forEach((hex, k) => {
+    const pale = [0xffffff, 0xf4c24a, 0xc0c4cc].includes(hex), ink = pale ? '#10161f' : '#ffffff', no = String(k + 1).padStart(2, '0'); c.save(); c.translate(0, k * h); c.beginPath(); c.rect(0, 0, W, h); c.clip();
+    c.fillStyle = '#' + hex.toString(16).padStart(6, '0'); c.fillRect(0, 0, W, h); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(0.2, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); c.fillStyle = g; c.fillRect(0, 0, W, h);
+    // a darker band with fine stripes at both ends, the number large in the middle and small at the ends
+    for (const s of [0, 1]) { c.save(); if (s) { c.translate(W, 0); c.scale(-1, 1); } c.fillStyle = 'rgba(8,11,16,.82)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(330, 0); c.lineTo(264, h); c.lineTo(0, h); c.fill(); for (const d of [0, 26]) { c.fillStyle = d ? 'rgba(255,255,255,.35)' : '#ffffff'; c.beginPath(); c.moveTo(346 + d, 0); c.lineTo(358 + d, 0); c.lineTo(292 + d, h); c.lineTo(280 + d, h); c.fill(); } c.restore(); }
+    c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = ink; c.font = artFont(104); c.fillText(no, W / 2, h / 2 + 6); c.font = artFont(44, 700); c.fillStyle = '#ffffff'; c.fillText('BOX ' + no, 138, h / 2 + 3); c.fillText('BOX ' + no, W - 138, h / 2 + 3);
+    c.fillStyle = ink; c.globalAlpha = 0.55; for (const d of [-1, 1]) c.fillRect(W / 2 + d * 180 - 60, h / 2 - 3, 120, 6); c.globalAlpha = 1;
+    for (let x = 0; x <= W; x += 341.3) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x - 1.5, 0, 3, h); c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(x + 1.5, 0, 1.5, h); for (const y of [12, h - 12]) for (const d of [-12, 12]) { c.fillStyle = 'rgba(12,14,18,.8)'; c.beginPath(); c.arc(x + d, y, 3.4, 0, 7); c.fill(); } }
+    B.grain(c, W, h, 900, 0.12); B.runs(c, W, 0, 30, 105, 0.3); B.stains(c, W, h, 7, 60, 0.18); B.scrapes(c, W, h, 16, 80, 0.3); c.fillStyle = 'rgba(30,24,18,.35)'; c.fillRect(0, h - 5, W, 5);
+    c.restore(); });
+  return { cv, row: h / 1536 };
+}
+// the pillars, four different ones side by side: painted concrete, a protected foot, rust and water marks. [colour, relief]
+function pillarArt() {
+  const w = 256, H = 1024, cv = makeCanvas(w * 4, H), c = cv.getContext('2d'), hv = makeCanvas(w * 2, H / 2), h = hv.getContext('2d'), R = rng(20261228), B = brush(R); h.scale(0.5, 0.5); h.fillStyle = '#808080'; h.fillRect(0, 0, w * 4, H);
+  for (let k = 0; k < 4; k++) { for (const q of [c, h]) { q.save(); q.translate(k * w, 0); q.beginPath(); q.rect(0, 0, w, H); q.clip(); }
+    c.fillStyle = '#c3c6c8'; c.fillRect(0, 0, w, H); B.grain(c, w, H, 5200, 0.13); B.stains(c, w, H, 14, 110, 0.13, '60,58,54'); B.runs(c, w, 0, 22, 520, 0.3); B.runs(c, w, 0, 5, 700, 0.35, '112,70,38');
+    for (const y of [330, 660]) { c.fillStyle = 'rgba(40,42,46,.5)'; c.fillRect(0, y, w, 3); h.fillStyle = '#404040'; h.fillRect(0, y - 1, w, 6); }
+    for (let q = 0; q < 26; q++) { const x = R() * w, y = R() * H, s = 2 + R() * 7; c.fillStyle = `rgba(70,70,70,${0.2 + R() * 0.35})`; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); h.fillStyle = '#5a5a5a'; h.beginPath(); h.arc(x, y, s, 0, 7); h.fill(); }
+    // chips where the paint is gone, and the guard at the foot: black rubber with yellow, rubbed by the tyres
+    for (let q = 0; q < 9; q++) { const x = R() < 0.5 ? R() * 26 : w - R() * 26, y = 380 + R() * 400; c.fillStyle = `rgba(118,112,104,${0.5 + R() * 0.4})`; c.beginPath(); c.ellipse(x, y, 5 + R() * 13, 8 + R() * 26, 0, 0, 7); c.fill(); h.fillStyle = '#585858'; h.beginPath(); h.ellipse(x, y, 5 + R() * 13, 8 + R() * 26, 0, 0, 7); h.fill(); }
+    c.fillStyle = '#1b1d20'; c.fillRect(0, 792, w, H - 792); h.fillStyle = '#c4c4c4'; h.fillRect(0, 792, w, H - 792); hazard(c, 0, 812, w, 76, 40); hazard(c, 0, 930, w, 46, 40); c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(0, 792, w, 4);
+    c.save(); c.translate(0, 780); B.scrapes(c, w, 230, 60, 120, 0.75, '16,16,18'); B.scrapes(c, w, 230, 24, 90, 0.4); c.restore(); B.foot(c, w, H, 0.3, 0.55);
+    for (const q of [c, h]) q.restore(); }
+  return [cv, reliefFrom(hv, 0.022)];
+}
+
+// the edge of the roof, 12 m of it: light sheet with its joints, rain marks from the top
+function edgeArt() {
+  const W = 2048, H = 128, cv = makeCanvas(W, H), c = cv.getContext('2d'), R = rng(20261230), B = brush(R); c.fillStyle = '#ccd0d4'; c.fillRect(0, 0, W, H);
+  B.grain(c, W, H, 1800, 0.08); B.runs(c, W, 8, 90, 130, 0.36); B.runs(c, W, 8, 12, 120, 0.4, '116,76,44'); B.stains(c, W, H, 16, 60, 0.12);
+  for (let x = 0; x < W; x += 512) { c.fillStyle = 'rgba(20,22,26,.55)'; c.fillRect(x, 0, 4, H); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x + 4, 0, 2, H); } c.fillStyle = 'rgba(30,28,26,.35)'; c.fillRect(0, H - 8, W, 8);
+  return cv;
+}
+// ---------- the gear's atlas ----------
+const GEAR_ART = {   // x, y, width, height in a drawing of 2048 x 2048
+  s: [0, 0, 512, 512], m: [512, 0, 512, 512], h: [1024, 0, 512, 512], gauge: [1536, 0, 256, 256], bolts: [1792, 0, 256, 256], clamp: [1536, 256, 256, 256], lamp: [1792, 256, 256, 256],
+  tread: [0, 512, 1024, 128], dark: [1024, 512, 1024, 128], sleeve: [0, 640, 1024, 128], post: [1024, 640, 1024, 256], bottle: [0, 768, 1024, 192],
+  front: [0, 1024, 1024, 640], side: [1024, 1024, 512, 512], chest: [1536, 1024, 512, 256], top: [1536, 1280, 512, 256], steel: [1024, 1536, 512, 128], black: [1536, 1536, 512, 128], braid: [1024, 1664, 512, 64], hose: [1536, 1664, 512, 64], cloth: [1024, 1728, 256, 256], crate: [1280, 1728, 512, 256],
+};
+function gearArt() {
+  const S = 2048, cv = makeCanvas(S, S), C = cv.getContext('2d'), hv = makeCanvas(S / 2, S / 2), HC = hv.getContext('2d'), ov = makeCanvas(S / 2, S / 2), OC = ov.getContext('2d'), R = rng(20261229), B = brush(R); HC.scale(0.5, 0.5); OC.scale(0.5, 0.5);
+  HC.fillStyle = '#808080'; HC.fillRect(0, 0, S, S); C.fillStyle = '#1a1c1f'; C.fillRect(0, 0, S, S);
+  const rm = (r, m) => `rgb(255,${Math.round(r * 255)},${Math.round(m * 255)})`;   // how rough, how metallic
+  // draws a piece in its place: c the colour, h the relief, o rough and metal
+  const piece = (name, rough, metal, fn) => { const [x, y, w, q] = GEAR_ART[name]; for (const g of [C, HC, OC]) { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, q); g.clip(); } OC.fillStyle = rm(rough, metal); OC.fillRect(0, 0, w, q); fn(C, HC, OC, w, q); for (const g of [C, HC, OC]) g.restore(); };
+  const ring = (g, r, w, st, a = 0, b = 7) => { g.strokeStyle = st; g.lineWidth = w; g.beginPath(); g.arc(256, 256, r, a, Math.min(b, a + Math.PI * 2)); g.stroke(); }, disc = (g, x, y, r, st) => { g.fillStyle = st; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  // ---- a wheel seen from its side, 0.34 m = 256: the rubber with its lettering and band, and the rim
+  for (const k of ['s', 'm', 'h']) piece(k, 0.86, 0, (c, h, o) => {
+    const col = TYRES[k].col, g = c.createRadialGradient(256, 256, 130, 256, 256, 256); g.addColorStop(0, '#202225'); g.addColorStop(0.35, '#191b1d'); g.addColorStop(0.8, '#151618'); g.addColorStop(1, '#232527'); c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+    for (let r = 142; r < 256; r += 3) ring(c, r, 1, `rgba(255,255,255,${0.012 + R() * 0.03})`); for (const r of [146, 158, 236, 246]) { ring(h, r, 5, '#a8a8a8'); ring(c, r, 2, 'rgba(255,255,255,.06)'); }
+    const arcText = (txt, mid, r, px, st, sp) => { c.font = artFont(px, 900); c.fillStyle = st; c.textAlign = 'center'; c.textBaseline = 'middle'; const ws = [...txt].map(t => c.measureText(t).width * sp), all = ws.reduce((a, b) => a + b, 0); let a = mid - all / r / 2; [...txt].forEach((t, i) => { a += ws[i] / r / 2; c.save(); c.translate(256 + Math.sin(a) * r, 256 - Math.cos(a) * r); c.rotate(a); c.fillText(t, 0, 0); c.restore(); a += ws[i] / r / 2; }); return all / r / 2; };
+    for (const m of [0, Math.PI]) { const w = arcText('PIRELLI', m, 203, 50, col, 1.12) + 0.1; ring(c, 203, 11, col, m - Math.PI / 2 + w, m + Math.PI / 2 - w); ring(h, 203, 13, '#b0b0b0', m - Math.PI / 2 + w, m + Math.PI / 2 - w); }
+    for (const m of [Math.PI / 2, -Math.PI / 2]) arcText('325/705-18  SLICK', m, 173, 15, 'rgba(225,228,232,.6)', 1.15);
+    // the rim: a bright lip, ten spokes over the dark, the hub and its nut
+    disc(c, 256, 256, 136, '#0a0b0d'); disc(h, 256, 256, 136, '#404040'); disc(o, 256, 256, 138, rm(0.38, 0.75)); ring(c, 133, 8, '#8f969e'); ring(c, 129, 2, '#dfe4ea'); ring(h, 133, 9, '#e0e0e0');
+    for (let q = 0; q < 10; q++) for (const gg of [c, h]) { gg.save(); gg.translate(256, 256); gg.rotate(q * Math.PI / 5); const s = c.createLinearGradient(-15, 0, 15, 0); s.addColorStop(0, '#30353b'); s.addColorStop(0.45, '#7c848d'); s.addColorStop(0.55, '#8d959e'); s.addColorStop(1, '#24282d'); gg.fillStyle = gg === c ? s : '#c8c8c8'; gg.beginPath(); gg.moveTo(-19, -34); gg.lineTo(-9, -96); gg.lineTo(-15, -130); gg.lineTo(15, -130); gg.lineTo(9, -96); gg.lineTo(19, -34); gg.fill(); gg.restore(); }
+    disc(c, 256, 256, 46, '#434a52'); ring(c, 45, 2, 'rgba(255,255,255,.25)'); disc(h, 256, 256, 46, '#d4d4d4'); disc(c, 256, 256, 25, '#17191c'); disc(c, 256, 256, 20, '#b52a22'); disc(h, 256, 256, 22, '#ffffff'); disc(c, 256, 256, 9, '#0c0d0f'); disc(h, 256, 256, 9, '#505050'); for (let q = 0; q < 10; q++) disc(c, 256 + Math.cos(q * 0.628 + 0.3) * 36, 256 + Math.sin(q * 0.628 + 0.3) * 36, 3, '#15171a');
+    B.grain(c, 512, 512, 3200, 0.1); B.stains(c, 512, 512, 12, 70, 0.14, '104,96,86'); });
+  // the tread of a slick: warm grain, a seam and pick-up stuck on it
+  piece('tread', 0.92, 0, (c, h, o, w, q) => { const g = c.createLinearGradient(0, 0, 0, q); g.addColorStop(0, '#2b2c2e'); g.addColorStop(0.2, '#1a1b1d'); g.addColorStop(0.8, '#1a1b1d'); g.addColorStop(1, '#2b2c2e'); c.fillStyle = g; c.fillRect(0, 0, w, q); B.grain(c, w, q, 5200, 0.16); for (let k = 0; k < 150; k++) { const x = R() * w, y = 18 + R() * (q - 36), l = 3 + R() * 9; c.fillStyle = `rgba(${R() < 0.6 ? '52,52,54' : '12,12,13'},${0.15 + R() * 0.3})`; c.fillRect(x, y, l, 1.6); h.fillStyle = R() < 0.6 ? '#8c8c8c' : '#747474'; h.fillRect(x, y, l, 3); } for (const y of [12, q - 14]) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, y, w, 2); h.fillStyle = '#505050'; h.fillRect(0, y, w, 4); } });
+  // dark enamel of the tubes, with their labels; the same in white for the team's sleeve
+  const label = (c, x, y, w, q, bg, fg, t, px) => { c.fillStyle = bg; c.fillRect(x, y, w, q); c.fillStyle = fg; c.font = artFont(px, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x + w / 2, y + q / 2 + 1); };
+  piece('dark', 0.42, 0.35, (c, h, o, w, q) => { c.fillStyle = '#1c222c'; c.fillRect(0, 0, w, q); B.grain(c, w, q, 2200, 0.1); for (const x of [250, 760]) { label(c, x, 0, 92, q, '#e9ecef', '#14171c', '', 1); for (let y = 16; y < q; y += 32) { c.fillStyle = '#14171c'; c.font = artFont(17, 700); c.textAlign = 'center'; c.fillText('AIRE 10 bar', x + 46, y + 2); } } hazard(c, 470, 0, 60, q, 16); B.scrapes(c, w, q, 60, 60, 0.5); B.stains(c, w, q, 12, 60, 0.16, '130,120,104'); for (const x of [8, w - 14]) { h.fillStyle = '#e0e0e0'; h.fillRect(x, 0, 8, q); } });
+  piece('sleeve', 0.35, 0.05, (c, h, o, w, q) => { c.fillStyle = '#f4f5f7'; c.fillRect(0, 0, w, q); for (const [x, l] of [[60, 18], [92, 8], [w - 78, 18], [w - 104, 8]]) { c.fillStyle = '#20242a'; c.fillRect(x, 0, l, q); } for (let y = -8; y < q; y += 64) { c.fillStyle = 'rgba(20,24,30,.85)'; c.font = artFont(40, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PIT CREW', w / 2, y + 40); } B.grain(c, w, q, 1800, 0.1); B.scrapes(c, w, q, 46, 60, 0.45, '60,62,66'); B.stains(c, w, q, 14, 60, 0.2, '70,62,52'); });
+  // a column, its height along x (foot at 0): enamel, warning tape at the foot, a socket box and screws
+  piece('post', 0.45, 0.3, (c, h, o, w, q) => { c.fillStyle = '#20262f'; c.fillRect(0, 0, w, q); c.save(); c.scale(1, 6.2); hazard(c, 30, 0, 190, q / 6.2, 30); c.restore(); B.grain(c, w, q, 4200, 0.12); for (const y of [0, 64, 128, 192]) { c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, y + 1, w, 2); } c.fillStyle = '#aab0b7'; c.fillRect(420, 70, 96, 116); c.fillStyle = '#7e858d'; c.fillRect(428, 78, 80, 100); h.fillStyle = '#dcdcdc'; h.fillRect(420, 70, 96, 116); for (const y of [104, 150]) { disc(c, 468, y, 15, '#1c4fa3'); disc(c, 468, y, 9, '#0d1c36'); } label(c, 560, 90, 88, 76, '#e8b51c', '#16181b', '16 A', 32); B.scrapes(c, w, q, 90, 70, 0.55); B.stains(c, 420, q, 14, 90, 0.4, '66,58,48'); for (let x = 260; x < w; x += 128) for (const y of [16, q - 16]) { disc(c, x, y, 5, '#0f1114'); disc(h, x, y, 6, '#e0e0e0'); } });
+  // a gas bottle, its height along x: grey body, black shoulder, labels and stencil
+  piece('bottle', 0.5, 0.25, (c, h, o, w, q) => { c.fillStyle = '#8b9198'; c.fillRect(0, 0, w, q); c.fillStyle = '#17191c'; c.fillRect(770, 0, 254, q); c.fillStyle = '#e9ecef'; c.fillRect(748, 0, 22, q); for (let y = 0; y < q; y += 96) { label(c, 560, y + 14, 120, 66, '#2f9e57', '#ffffff', '', 1); c.save(); c.translate(620, y + 47); c.rotate(-Math.PI / 2); c.fillStyle = '#fff'; c.font = artFont(24, 800); c.textAlign = 'center'; c.fillText('N2', 0, 0); c.restore(); c.save(); c.translate(400, y + 47); c.fillStyle = 'rgba(16,18,22,.8)'; c.font = artFont(38, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('NITRÓGENO', 0, 0); c.restore(); } B.grain(c, w, q, 3600, 0.14); B.scrapes(c, w, q, 110, 70, 0.55); B.stains(c, w, q, 14, 70, 0.3, '96,66,42'); });
+  // ---- the tool cabinet: five drawers with their handles, locks and labels
+  piece('front', 0.4, 0.3, (c, h, o, w, q) => { c.fillStyle = '#14171b'; c.fillRect(0, 0, w, q); const T = ['LLAVES', 'TUBOS 1/2', 'TORQUE', 'FRENOS', 'REPUESTOS'], n = 5, dh = (q - 24) / n; for (let k = 0; k < n; k++) { const y = 12 + k * dh, H = dh - 8, s = c.createLinearGradient(0, y, 0, y + H); s.addColorStop(0, '#4b525b'); s.addColorStop(0.12, '#343a42'); s.addColorStop(1, '#23282e'); c.fillStyle = s; c.fillRect(16, y, w - 32, H); h.fillStyle = '#c4c4c4'; h.fillRect(16, y, w - 32, H); const g = c.createLinearGradient(0, y + 10, 0, y + 36); g.addColorStop(0, '#f2f5f8'); g.addColorStop(0.5, '#a5acb4'); g.addColorStop(1, '#4c525a'); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(60, y + 30, w - 120, 14); c.fillStyle = g; c.fillRect(56, y + 10, w - 112, 24); h.fillStyle = '#ffffff'; h.fillRect(56, y + 10, w - 112, 22); h.fillStyle = '#303030'; h.fillRect(56, y + 34, w - 112, 8); o.fillStyle = rm(0.25, 0.9); o.fillRect(56, y + 10, w - 112, 24); label(c, 74, y + 58, 190, 34, '#e9ecef', '#171a1f', T[k], 24); disc(c, w - 84, y + 74, 12, '#9aa1a9'); disc(c, w - 84, y + 74, 4, '#101215'); disc(h, w - 84, y + 74, 12, '#e8e8e8'); } B.grain(c, w, q, 3600, 0.1); B.scrapes(c, w, q, 120, 70, 0.5); B.stains(c, w, q, 14, 90, 0.18, '110,98,80'); });
+  // its flanks, in white for the team's colour: a rounded plate, louvres and stickers
+  piece('side', 0.32, 0.05, (c, h, o, w, q) => { c.fillStyle = '#f2f3f5'; c.fillRect(0, 0, w, q); const g = c.createLinearGradient(0, 0, 0, q); g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(40,40,44,.3)'); c.fillStyle = g; c.fillRect(0, 0, w, q); c.strokeStyle = 'rgba(20,22,26,.5)'; c.lineWidth = 4; c.strokeRect(22, 22, w - 44, q - 44); h.strokeStyle = '#505050'; h.lineWidth = 8; h.strokeRect(22, 22, w - 44, q - 44); for (let k = 0; k < 7; k++) { c.fillStyle = 'rgba(18,20,24,.75)'; c.fillRect(300, 70 + k * 24, 150, 10); h.fillStyle = '#e8e8e8'; h.fillRect(300, 60 + k * 24, 150, 10); h.fillStyle = '#303030'; h.fillRect(300, 70 + k * 24, 150, 10); } label(c, 60, 70, 170, 62, '#16191e', '#ffffff', 'RACING', 40); c.fillStyle = '#16191e'; c.fillRect(60, 144, 170, 8); c.fillRect(60, 160, 110, 8); hazard(c, 22, q - 66, w - 44, 26, 18); B.grain(c, w, q, 2600, 0.1); B.scrapes(c, w, q, 70, 80, 0.5, '70,72,76'); B.foot(c, w, q, 0.5, 0.4); B.stains(c, w, q, 9, 90, 0.16, '80,70,56'); });
+  piece('chest', 0.4, 0.3, (c, h, o, w, q) => { c.fillStyle = '#14171b'; c.fillRect(0, 0, w, q); for (let k = 0; k < 3; k++) for (const x of [10, w / 2 + 5]) { const y = 10 + k * 80, W = w / 2 - 15, s = c.createLinearGradient(0, y, 0, y + 72); s.addColorStop(0, '#525963'); s.addColorStop(1, '#262b31'); c.fillStyle = s; c.fillRect(x, y, W, 72); h.fillStyle = '#c4c4c4'; h.fillRect(x, y, W, 72); c.fillStyle = '#c3c9d0'; c.fillRect(x + 40, y + 12, W - 80, 14); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x + 40, y + 26, W - 80, 7); h.fillStyle = '#ffffff'; h.fillRect(x + 40, y + 12, W - 80, 14); o.fillStyle = rm(0.25, 0.9); o.fillRect(x + 40, y + 12, W - 80, 14); } B.grain(c, w, q, 1400, 0.1); B.scrapes(c, w, q, 50, 50, 0.5); });
+  // the rubber mat on top, with spanners, sockets and a rag lying on it
+  piece('top', 0.9, 0, (c, h, o, w, q) => { c.fillStyle = '#202327'; c.fillRect(0, 0, w, q); for (let x = 0; x < w; x += 10) { c.fillStyle = 'rgba(255,255,255,.035)'; c.fillRect(x, 0, 3, q); h.fillStyle = '#989898'; h.fillRect(x, 0, 4, q); } const steel = '#b9c0c8'; for (let k = 0; k < 6; k++) { const y = 28 + k * 21, l = 96 + k * 13; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(37, y + 4, l, 9); for (const g of [c, h]) { g.fillStyle = g === c ? steel : '#ffffff'; g.fillRect(34, y, l, 8); disc(g, 32, y + 4, 10, g.fillStyle); disc(g, 36 + l, y + 4, 10, g.fillStyle); } disc(c, 32, y + 4, 4.5, '#1c1f23'); c.fillStyle = '#1c1f23'; c.fillRect(38 + l, y, 9, 8); o.fillStyle = rm(0.28, 0.9); o.fillRect(20, y - 6, l + 28, 20); } for (let k = 0; k < 8; k++) { const x = 270 + (k % 4) * 32, y = 50 + Math.floor(k / 4) * 36, r = 9 + (k % 4) * 1.4; disc(c, x + 2, y + 3, r, 'rgba(0,0,0,.5)'); disc(c, x, y, r, '#c5ccd3'); disc(c, x, y, r * 0.55, '#14171a'); disc(h, x, y, r, '#ffffff'); disc(o, x, y, r, rm(0.25, 0.9)); } B.stains(c, w, q, 10, 50, 0.4, '6,6,6'); B.grain(c, w, q, 1500, 0.1); });
+  // ---- odds and ends
+  piece('steel', 0.34, 0.85, (c, h, o, w, q) => { const g = c.createLinearGradient(0, 0, 0, q); g.addColorStop(0, '#9aa1a9'); g.addColorStop(0.5, '#b9c0c7'); g.addColorStop(1, '#858c95'); c.fillStyle = g; c.fillRect(0, 0, w, q); for (let y = 0; y < q; y++) { c.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${R() * 0.13})`; c.fillRect(0, y, w, 1); } B.stains(c, w, q, 8, 40, 0.25, '70,52,36'); B.scrapes(c, w, q, 26, 50, 0.5); });
+  piece('black', 0.7, 0.05, (c, h, o, w, q) => { c.fillStyle = '#1a1c1f'; c.fillRect(0, 0, w, q); B.grain(c, w, q, 1500, 0.12); B.scrapes(c, w, q, 26, 40, 0.35); B.stains(c, w, q, 6, 50, 0.3, '96,88,76'); });
+  for (const [n, a, b] of [['braid', '#e2601f', '#a83f10'], ['hose', '#25282c', '#101214']]) piece(n, 0.62, 0, (c, h, o, w, q) => { c.fillStyle = a; c.fillRect(0, 0, w, q); c.strokeStyle = b; h.strokeStyle = '#606060'; for (const g of [c, h]) { g.lineWidth = 3; for (let x = -q; x < w + q; x += 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + q, q); g.stroke(); g.beginPath(); g.moveTo(x + q, 0); g.lineTo(x, q); g.stroke(); } } for (let x = 60; x < w; x += 220) { c.fillStyle = '#d6dade'; c.fillRect(x, 0, 14, q); } B.stains(c, w, q, 7, 40, 0.35); });
+  piece('clamp', 0.36, 0.8, (c, h, o, w, q) => { c.fillStyle = '#8a9199'; c.fillRect(0, 0, w, q); B.grain(c, w, q, 1400, 0.16); c.fillStyle = '#4a5058'; c.fillRect(0, q / 2 - 5, w, 10); h.fillStyle = '#404040'; h.fillRect(0, q / 2 - 6, w, 12); for (const x of [48, w - 48]) for (const y of [52, q - 52]) { disc(c, x, y, 25, '#5d646c'); disc(c, x, y, 18, '#c6ccd3'); disc(h, x, y, 25, '#ffffff'); c.fillStyle = '#23272c'; c.save(); c.translate(x, y); c.beginPath(); for (let k = 0; k < 6; k++) c.lineTo(Math.cos(k * 1.047) * 9, Math.sin(k * 1.047) * 9); c.fill(); c.restore(); } B.stains(c, w, q, 5, 50, 0.3, '80,56,36'); });
+  piece('bolts', 0.42, 0.75, (c, h, o, w, q) => { c.fillStyle = '#767d86'; c.fillRect(0, 0, w, q); B.grain(c, w, q, 1600, 0.2); for (const x of [40, w - 40]) for (const y of [40, q - 40]) { disc(c, x + 3, y + 4, 24, 'rgba(0,0,0,.45)'); disc(c, x, y, 22, '#aeb5bd'); disc(c, x, y, 12, '#5a6169'); disc(h, x, y, 22, '#ffffff'); } B.stains(c, w, q, 9, 60, 0.4, '92,58,32'); });
+  piece('gauge', 0.4, 0.4, (c, h, o, w, q) => { c.fillStyle = '#2f353d'; c.fillRect(0, 0, w, q); label(c, 24, 16, w - 48, 34, '#e9ecef', '#15181d', 'AIRE COMPRIMIDO', 20); for (const [x, a] of [[70, -0.6], [186, 0.5]]) { disc(c, x, 128, 52, '#b8bfc7'); disc(h, x, 128, 52, '#f0f0f0'); disc(c, x, 128, 44, '#f6f7f8'); c.strokeStyle = '#c1261f'; c.lineWidth = 6; c.beginPath(); c.arc(x, 128, 36, 0.1, 0.75); c.stroke(); c.strokeStyle = '#14171b'; c.lineWidth = 3; for (let k = 0; k < 11; k++) { const t = 2.35 + k * 0.471; c.beginPath(); c.moveTo(x + Math.cos(t) * 40, 128 + Math.sin(t) * 40); c.lineTo(x + Math.cos(t) * 31, 128 + Math.sin(t) * 31); c.stroke(); } c.lineWidth = 5; c.strokeStyle = '#c1261f'; c.beginPath(); c.moveTo(x, 128); c.lineTo(x + Math.sin(a) * 34, 128 - Math.cos(a) * 34); c.stroke(); disc(c, x, 128, 6, '#14171b'); } for (const [x, s] of [[62, '#c1261f'], [128, '#e8b51c'], [194, '#2f9e57']]) { disc(c, x, 218, 17, '#14171b'); disc(c, x, 218, 12, s); disc(h, x, 218, 16, '#ffffff'); } B.scrapes(c, w, q, 24, 40, 0.4); });
+  piece('lamp', 0.3, 0, (c, h, o, w, q) => { c.fillStyle = '#c9d2dc'; c.fillRect(0, 0, w, q); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { disc(c, 16 + x * 32, 16 + y * 32, 13, '#ffffff'); disc(c, 16 + x * 32, 16 + y * 32, 5, '#fff3c4'); } });
+  piece('cloth', 1, 0, (c, h, o, w, q) => { c.fillStyle = '#b5372c'; c.fillRect(0, 0, w, q); for (let k = 0; k < 40; k++) { const x = R() * w, g = c.createLinearGradient(x, 0, x + 30, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, `rgba(0,0,0,${R() * 0.3})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x, 0, 30, q); } B.stains(c, w, q, 9, 50, 0.45); });
+  piece('crate', 0.65, 0, (c, h, o, w, q) => { c.fillStyle = '#2a2f36'; c.fillRect(0, 0, w, q); for (let x = 14; x < w; x += 42) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, 58, 20, q - 92); h.fillStyle = '#383838'; h.fillRect(x, 58, 20, q - 92); } c.fillStyle = '#4b525c'; c.fillRect(0, 0, w, 24); h.fillStyle = '#e0e0e0'; h.fillRect(0, 0, w, 24); label(c, w / 2 - 90, 78, 180, 66, '#e9ecef', '#16191e', 'TUERCAS', 36); B.scrapes(c, w, q, 50, 60, 0.45); B.stains(c, w, q, 9, 70, 0.3, '96,86,72'); });
+  const plain = t => { t.encoding = THREE.LinearEncoding; return t; }, map = texFrom(cv, 1, 1, 8), orm = plain(texFrom(ov, 1, 1, 4));
+  return { map, normalMap: plain(texFrom(reliefFrom(hv, 0.02), 1, 1, 4)), roughnessMap: orm, metalnessMap: orm };
+}
+// pieces of the gear: shapes whose texture coordinates are set on their place in the atlas
+const gearKit = {
+  at(g, name, turn) { const [x, y, w, h] = GEAR_ART[name], a = g.attributes.uv, e = 1.5; for (let k = 0; k < a.count; k++) { const u = turn ? a.getY(k) : a.getX(k), v = turn ? 1 - a.getX(k) : a.getY(k); a.setXY(k, (x + e + u * (w - 2 * e)) / 2048, 1 - (y + e + (1 - v) * (h - 2 * e)) / 2048); } return g; },
+  // a box, with one drawing or one for each face: [+x, -x, +y, -y, +z, -z]
+  box(w, h, d, x, y, z, art) { const g = boxAt(w, h, d, x, y, z); if (typeof art === 'string') return this.at(g, art); const a = g.attributes.uv; art.forEach((n, f) => { const [X, Y, W, H] = GEAR_ART[n]; for (let k = f * 4; k < f * 4 + 4; k++) a.setXY(k, (X + 1.5 + a.getX(k) * (W - 3)) / 2048, 1 - (Y + 1.5 + (1 - a.getY(k)) * (H - 3)) / 2048); }); return g; },
+  tube(a, b, r, art, n = 14, r2 = r, open = false) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r2, r, d.length(), n, 1, open); this.at(g, art, true); g.applyMatrix4(new THREE.Matrix4().compose(A.add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1))); return g; },
+  hose(pts, r, art, n, m = 7) { return this.at(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, m), art); },
+  // a wheel lying down, its axis upright: the side seen from above and the tread (rim: with its rim, or closed under the next one)
+  wheel(x, y, z, art, turn, rim) {
+    const N = 32, pos = [], uv = [], idx = [], side = GEAR_ART[art], band = GEAR_ART.tread;
+    const rows = (list, f) => list.forEach(([r, h], q) => { for (let k = 0; k <= N; k++) { const t = k / N * Math.PI * 2 + turn; pos.push(x + Math.cos(t) * r, y + h, z + Math.sin(t) * r); const [u, v] = f(r, h, k / N, t - turn); uv.push(u / 2048, 1 - v / 2048); if (q && k) { const c = pos.length / 3 - 1, d = c - N - 1; idx.push(d - 1, d, c, d - 1, c, c - 1); } } });
+    const flat = (r, h, q, t) => [side[0] + 256 + Math.cos(t) * r / 0.341 * 256, side[1] + 256 + Math.sin(t) * r / 0.341 * 256], roll = (r, h, q) => [band[0] + 2 + q * (band[2] - 4), band[1] + band[3] * (0.5 - h / 0.236)];
+    rows((rim ? [[0.004, 0.118], [0.03, 0.118], [0.033, 0.085], [0.062, 0.08], [0.15, 0.05], [0.172, 0.1], [0.18, 0.128]] : [[0.15, 0.11], [0.18, 0.124]]).concat([[0.2, 0.128], [0.255, 0.15], [0.3, 0.147], [0.328, 0.13], [0.34, 0.106]]), flat);
+    rows([[0.34, 0.106], [0.342, 0], [0.34, -0.106]], roll); rows([[0.34, -0.106], [0.328, -0.13], [0.3, -0.147], [0.24, -0.15]], flat);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; },
+  mat(art, o) { return new THREE.MeshStandardMaterial(Object.assign({ roughness: 1, metalness: 1, normalScale: new THREE.Vector2(0.9, 0.9), envMap: CAR_SHARED.env || null, envMapIntensity: 0.6 }, art, o)); },
+};
+
+// ---------- the teams' gear in the boxes ----------
+// Over the box a frame of tubes on two columns by the garage: one stops under it. Beside the garage, stacked tyres, gas bottles and a tool
+// cabinet; nothing on the lane's side. Only the drivers of the session have it: W.gear, a group per box they can get, shown by
+// boxesInUse (stint.js). GEAR: the frame, in metres from the middle of the box (h: height of the tubes, f: the two arms before and
+// after, r: the rails on both sides)
+const GEAR = { h: 3, f: 2.1, r: 1.75 };
+// where things of a box go: a frame of its own with z along the lane, y up and x to the left (so what is on the right has x < 0)
+function boxFrame(tr, b) {
+  const i = ((Math.round(b.s / tr.ds) % tr.n) + tr.n) % tr.n, o = new THREE.Object3D();
+  o.position.set(tr.P[i * 2] + tr.N[i * 2] * b.d, tr.heightAtS(b.s, b.d), tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * b.d); o.rotation.y = Math.atan2(tr.T[i * 2], tr.T[i * 2 + 1]); o.updateMatrix(); return o;
+}
+function addPitGear(scene, tr, W) {
+  const wall = -(tr.pit.at.face - tr.pit.at.box), H = GEAR.h, r = GEAR.r, own = [], team = [], K = gearKit;   // own: as drawn; team: drawn in white, tinted with the team's colour
+  // ---------- the frame ----------
+  for (const f of [-GEAR.f, GEAR.f]) {
+    const x = wall + 0.16, top = H + 0.95;
+    { const g = boxAt(0.16, top, 0.16, x, top / 2, f), a = g.attributes.uv; for (let k = 0; k < a.count; k++) { const u = a.getX(k), v = a.getY(k); a.setXY(k, v, 1 - u); } own.push(K.at(g, 'post')); }
+    own.push(K.box(0.42, 0.035, 0.42, wall + 0.23, 0.0175, f, 'bolts'), K.box(0.24, 0.26, 0.24, x, H, f, 'clamp'), K.box(0.2, 0.05, 0.2, x, top + 0.02, f, 'steel'));
+    own.push(K.tube([x, H, f], [0.55, H, f], 0.075, 'dark', 16, 0.075, true)); team.push(K.tube([0.55, H, f], [r + 0.3, H, f], 0.086, 'sleeve', 16)); own.push(K.tube([r + 0.3, H, f], [r + 0.37, H, f], 0.098, 'steel', 16), K.tube([0.5, H, f], [0.57, H, f], 0.098, 'steel', 16));
+    // stays, with their turnbuckles
+    for (const e of [0.3, -1.5]) { const a = [x, H + 0.88, f], b = [e, H + 0.07, f], m = t => a.map((v, k) => v + (b[k] - v) * t); own.push(K.tube(a, b, 0.009, 'steel', 6, 0.009, true), K.tube(m(0.72), m(0.8), 0.022, 'steel', 8), K.box(0.07, 0.05, 0.1, e, H + 0.09, f, 'steel')); }
+    // the air line and the cables hanging along the arm, tied to it
+    own.push(K.hose([[wall + 0.25, H + 0.35, f + 0.1], [wall + 0.7, H - 0.12, f + 0.1], [-r - 0.2, H - 0.1, f + 0.09], [-r, H - 0.02, f * 0.8]], 0.018, 'hose', 24), K.hose([[wall + 0.25, H + 0.3, f + 0.13], [wall + 0.8, H - 0.17, f + 0.12], [-r - 0.1, H - 0.13, f + 0.1], [-0.6, H - 0.16, f + 0.1], [0.4, H - 0.1, f + 0.09]], 0.011, 'hose', 24, 5), K.hose([[-r, H - 0.05, f + 0.1], [0, H - 0.27, f + 0.1], [r, H - 0.05, f + 0.1]], 0.018, 'braid', 24));
+    for (const e of [-2.3, -1.3, -0.4]) own.push(K.tube([e, H, f], [e + 0.035, H, f], 0.082, 'black', 12));
+    // the bracket on the wall
+    own.push(K.box(0.05, 0.5, 0.34, wall + 0.05, H + 0.6, f, 'bolts'));
+  }
+  // the regulator with its gauges, on the first column, and the air line that comes down from it
+  own.push(K.box(0.14, 0.36, 0.36, wall + 0.3, 1.45, -GEAR.f, ['gauge', 'black', 'steel', 'black', 'gauge', 'gauge']), K.hose([[wall + 0.3, 1.28, -GEAR.f + 0.1], [wall + 0.34, 0.7, -GEAR.f + 0.16], [wall + 0.3, 0.2, -GEAR.f - 0.3], [wall + 0.42, 0.05, -GEAR.f - 1.2], [wall + 0.45, 0.3, -4.3], [wall + 0.33, 1.52, -4.62]], 0.016, 'braid', 40), K.hose([[wall + 0.3, 1.6, -GEAR.f - 0.08], [wall + 0.27, 2.2, -GEAR.f - 0.12], [wall + 0.25, H - 0.1, -GEAR.f - 0.12]], 0.013, 'hose', 12, 6));
+  for (const x of [-r, r]) {
+    own.push(K.tube([x, H, -GEAR.f - 0.35], [x, H, GEAR.f + 0.35], 0.06, 'dark', 14)); for (const f of [-1, 1]) own.push(K.box(0.18, 0.22, 0.2, x, H, f * GEAR.f, 'clamp'), K.tube([x, H, f * (GEAR.f + 0.35)], [x, H, f * (GEAR.f + 0.39)], 0.068, 'black', 14));
+    // a lamp: finned housing, its arm and the panel of leds
+    own.push(K.box(0.24, 0.05, 0.52, x, H - 0.14, 0, 'black'), K.box(0.03, 0.1, 0.05, x, H - 0.09, 0, 'steel'), K.box(0.19, 0.012, 0.46, x, H - 0.171, 0, 'lamp')); for (let k = 0; k < 6; k++) own.push(K.box(0.2, 0.03, 0.012, x, H - 0.105, -0.2 + k * 0.08, 'black'));
+  }
+  // ---------- beside the garages ----------
+  const X = wall + 0.5;
+  // stacks on their dollies
+  for (const [z, art, n] of [[3.15, 's', 4], [3.92, 'm', 4], [-5.55, 'h', 3]]) {
+    own.push(K.box(0.5, 0.05, 0.5, X, 0.085, z, 'black')); for (const a of [-1, 1]) for (const b of [-1, 1]) own.push(K.tube([X + a * 0.2, 0.03, z + b * 0.2 - 0.015], [X + a * 0.2, 0.03, z + b * 0.2 + 0.015], 0.03, 'steel', 8));
+    for (let k = 0; k < n; k++) own.push(K.wheel(X + (k % 2 ? 0.015 : -0.01), 0.262 + k * 0.298, z + (k % 3 - 1) * 0.012, art, z + k * 1.9, k === n - 1));
+  }
+  // two bottles of nitrogen strapped to a rail
+  for (const z of [-4.52, -4.8]) { const x = wall + 0.33; own.push(K.tube([x, 0.02, z], [x, 1.32, z], 0.115, 'bottle', 18), K.tube([x, 1.32, z], [x, 1.42, z], 0.115, 'black', 18, 0.045), K.tube([x, 1.42, z], [x, 1.52, z], 0.028, 'steel', 8), K.tube([x, 1.5, z - 0.05], [x, 1.5, z + 0.05], 0.02, 'steel', 8), K.tube([x, 0.9, z], [x, 0.94, z], 0.119, 'black', 18)); }
+  own.push(K.box(0.05, 0.06, 0.8, wall + 0.19, 0.92, -4.66, 'steel'));
+  // the tool cabinet: drawers towards the lane, a chest and tools on top
+  const Z = 5.15, L = 1.3, h = 0.82; team.push(K.box(0.5, h, L, X, 0.14 + h / 2, Z, 'side')); own.push(K.box(0.03, h - 0.03, L - 0.04, X + 0.255, 0.14 + h / 2, Z, ['front', 'black', 'black', 'black', 'black', 'black']), K.box(0.55, 0.045, L + 0.05, X, 0.16 + h, Z, ['black', 'black', 'top', 'black', 'black', 'black']), K.box(0.46, 0.05, L - 0.06, X, 0.115, Z, 'black'));
+  for (let k = 0; k < 5; k++) { const y = 0.14 + h * (1 - (k * 123.2 + 34) / 640); own.push(K.tube([X + 0.292, y, Z - 0.56], [X + 0.292, y, Z + 0.56], 0.011, 'steel', 8)); }
+  for (const q of [-1, 1]) for (const x of [-0.18, 0.18]) own.push(K.tube([X + x - 0.02, 0.05, Z + q * (L / 2 - 0.12)], [X + x + 0.02, 0.05, Z + q * (L / 2 - 0.12)], 0.05, 'black', 14), K.box(0.05, 0.05, 0.07, X + x, 0.085, Z + q * (L / 2 - 0.12), 'steel'));
+  own.push(K.tube([X + 0.2, 0.86, Z - L / 2 - 0.05], [X - 0.2, 0.86, Z - L / 2 - 0.05], 0.014, 'steel', 8)); for (const x of [-0.19, 0.19]) own.push(K.tube([X + x, 0.86, Z - L / 2 - 0.05], [X + x, 0.86, Z - L / 2], 0.012, 'steel', 6));
+  team.push(K.box(0.36, 0.3, 0.62, X - 0.05, 0.335 + h, Z + 0.28, 'side')); own.push(K.box(0.02, 0.27, 0.58, X + 0.138, 0.335 + h, Z + 0.28, ['chest', 'black', 'black', 'black', 'black', 'black']), K.box(0.38, 0.02, 0.64, X - 0.05, 0.495 + h, Z + 0.28, 'black'));
+  own.push(K.box(0.26, 0.16, 0.36, X - 0.08, 0.585 + h, Z + 0.34, 'crate'), K.box(0.17, 0.012, 0.2, X + 0.14, 0.192 + h, Z - 0.28, 'cloth'), K.tube([X - 0.16, 0.205 + h, Z - 0.55], [X + 0.1, 0.205 + h, Z - 0.46], 0.014, 'steel', 8), K.tube([X - 0.17, 0.205 + h, Z - 0.55], [X - 0.11, 0.205 + h, Z - 0.53], 0.024, 'braid', 8), K.tube([X + 0.1, 0.188 + h, Z - 0.46], [X + 0.1, 0.24 + h, Z - 0.46], 0.026, 'steel', 10));
+  // the soft dark under what stands on the floor
+  const soft = []; for (const [x, z, w, l] of [[X, 3.15, 1, 1], [X, 3.92, 1, 1], [X, -5.55, 1, 1], [X, Z, 0.86, 1.7], [wall + 0.33, -4.66, 0.55, 0.85], [wall + 0.23, -GEAR.f, 0.7, 0.7], [wall + 0.23, GEAR.f, 0.7, 0.7]]) soft.push(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2).translate(x, 0.04, z));
+  const sc = makeCanvas(64, 64), sq = sc.getContext('2d'); { const im = sq.createImageData(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const e = v => { const t = Math.min(1, Math.min(v, 63 - v) / 17); return t * t * (3 - 2 * t); }; im.data[(y * 64 + x) * 4 + 3] = 200 * e(x) * e(y); } sq.putImageData(im, 0, 0); }
+  const mSoft = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), gSoft = mergeParts(soft);
+  // the same for every box, in its team's colour, each with its shadow flattened on the floor like the others (W.shadowMat)
+  const gOwn = mergeParts(own), gTeam = mergeParts(team), art = gearArt(), mOwn = gearKit.mat(art), S = W.sunDir, v = new THREE.Vector3();
+  W.gear = tr.pit.stops.map(k => { const g = boxFrame(tr, tr.pit.boxes[k]), sh = [], back = new THREE.Quaternion().copy(g.quaternion).invert(), sun = new THREE.Vector3(-S.x / S.y, 0, -S.z / S.y).applyQuaternion(back);
+    for (const q of [gOwn, gTeam]) { const P = q.attributes.position, I = q.index; for (let i = 0; i < I.count; i++) { v.fromBufferAttribute(P, I.getX(i)); sh.push(v.x + sun.x * v.y, 0.03, v.z + sun.z * v.y); } }
+    const gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.Float32BufferAttribute(sh, 3)); const shade = new THREE.Mesh(gs, W.shadowMat), low = new THREE.Mesh(gSoft, mSoft); shade.renderOrder = low.renderOrder = 1;
+    g.add(new THREE.Mesh(gOwn, mOwn), new THREE.Mesh(gTeam, gearKit.mat(art, { color: TEAM_COLS[k % TEAM_COLS.length] })), shade, low); g.visible = false; scene.add(g); return g; });
+}
+
+// the lit sign of the driver's box: a board of round leds (the picture is shown through this grille), its housing painted around it
+const SIGN = { w: 640, h: 256, x: 56, y: 44, iw: 528, ih: 176 };   // the housing's drawing and the screen in it
+function signCase(tint) {
+  const cv = makeCanvas(SIGN.w, SIGN.h), c = cv.getContext('2d'), R = rng(20261231), B = brush(R), { w, h, x, y, iw, ih } = SIGN;
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4a515a'); g.addColorStop(0.12, '#2c3138'); g.addColorStop(1, '#1a1d22'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = tint; c.fillRect(0, 0, w, 12); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(0, 12, w, 2);
+  hazard(c, 0, h - 14, w, 14, 16); B.grain(c, w, h, 1500, 0.12); B.scrapes(c, w, h, 36, 50, 0.5); B.runs(c, w, 14, 14, 90, 0.35);
+  for (const a of [26, w - 26]) for (const b of [32, h / 2, h - 34]) { c.fillStyle = '#0c0e11'; c.beginPath(); c.arc(a + 1, b + 2, 11, 0, 7); c.fill(); c.fillStyle = '#a4abb3'; c.beginPath(); c.arc(a, b, 9, 0, 7); c.fill(); c.strokeStyle = '#23272c'; c.lineWidth = 3; c.beginPath(); c.moveTo(a - 5, b - 4); c.lineTo(a + 5, b + 4); c.stroke(); }
+  c.fillStyle = '#050608'; c.fillRect(x - 8, y - 8, iw + 16, ih + 16); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.strokeRect(x - 8, y - 8, iw + 16, ih + 16);
+  return cv;
+}
+// the grille of the leds, drawn once over each picture of the sign: unlit dots faintly seen, the gaps between them black
+function ledGrille() {
+  const { iw, ih } = SIGN, n = 4, cv = makeCanvas(iw, ih), c = cv.getContext('2d'); c.fillStyle = '#040507'; c.fillRect(0, 0, iw, ih); c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.94)';
+  for (let y = n / 2; y < ih; y += n) for (let x = n / 2; x < iw; x += n) { c.beginPath(); c.arc(x, y, n * 0.46, 0, 7); c.fill(); }
+  return cv;
+}
+
 // ===================== The cars: 3D models (glTF) =====================
 // CAR_KINDS: the cars there are. Each is two models in assets/: the detailed one (~155-175k triangles) for my car, and the light
 // one (~53k, 256 px textures) for the rivals and the ghost.
@@ -5041,7 +5233,7 @@ GameAudio.prototype.updateOthers = function (list) {
 // ===================== The sounds of a pit stop: air jacks and wheel guns =====================
 // Worked out sample by sample once, the first time a car is at its box, and kept: 'up' and 'down', the car on its air jacks (the
 // valve, the rush of air and the knock at the end of the stroke; the air let go and the car dropping on its wheels), and 'work',
-// PIT.stop long: two mechanics, one each side, undoing the four nuts, swapping the wheels and tightening them.
+// for as long as the car is up: two mechanics, one each side, undoing the four nuts, swapping the wheels and tightening them.
 function pitSound(kind, sr, ms) {
   const N = Math.round(sr * (kind === 'work' ? ms / 1000 + 0.5 : 1.7)), L = new Float32Array(N), R = new Float32Array(N), TAU = Math.PI * 2;
   let seed = { up: 7, down: 19, work: 31 }[kind]; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2147483648 - 1; };   // -1 to 1
@@ -5067,10 +5259,10 @@ function pitSound(kind, sr, ms) {
       const hiss = (A(hp, 2700, 1.1) + B(hp, 5600, 1.2)) * (on ? 0.42 + 0.75 * puff : 0.6 * Math.exp(-(t - dur) / 0.05));
       put(i0 + i, vol * (whine * (free ? 0.24 : 0.12) + hiss * 0.34), pan); } };
 
-  if (kind === 'up') {
-    hit(0, 0.4, 0, [1850, 3050, 4600], 0.011, 1.5); thud(0.03, 0.55, 0, 92, 58, 0.1);
-    air(0.005, 0.72, 0.62, 0, (u, t) => Math.min(1, t / 0.014) * (t < 0.27 ? 1 - 0.25 * t / 0.27 : 0.75 * Math.exp(-(t - 0.27) / 0.075)), u => 1500 + 2600 * Math.min(1, u * 2.4), u => 4300 + 2200 * Math.min(1, u * 2.4));
-    hit(0.29, 0.5, 0, [205, 530, 1240, 2280], 0.036, 1.2); thud(0.29, 0.5, 0, 120, 70, 0.05); hit(0.37, 0.2, -0.3, [320, 870, 1650], 0.026, 0.7); hit(0.42, 0.16, 0.35, [345, 930, 1720], 0.024, 0.7);
+  if (kind === 'up') {   // the stroke lasts JACK.up
+    const T = JACK.up / 1000 - 0.02; hit(0, 0.4, 0, [1850, 3050, 4600], 0.011, 1.5); thud(0.03, 0.55, 0, 92, 58, 0.1);
+    air(0.005, T + 0.45, 0.62, 0, (u, t) => Math.min(1, t / 0.014) * (t < T ? 1 - 0.25 * t / T : 0.75 * Math.exp(-(t - T) / 0.075)), u => 1500 + 2600 * Math.min(1, u * 1.8), u => 4300 + 2200 * Math.min(1, u * 1.8));
+    hit(T, 0.5, 0, [205, 530, 1240, 2280], 0.036, 1.2); thud(T, 0.5, 0, 120, 70, 0.05); hit(T + 0.08, 0.2, -0.3, [320, 870, 1650], 0.026, 0.7); hit(T + 0.13, 0.16, 0.35, [345, 930, 1720], 0.024, 0.7);
   } else if (kind === 'down') {
     hit(0, 0.45, 0, [1700, 2900, 4400], 0.012, 1.6);
     air(0.004, 1.25, 0.85, 0, (u, t) => Math.min(1, t / 0.006) * (0.85 * Math.exp(-t / 0.17) + 0.22 * Math.exp(-t / 0.42)), u => 3900 * Math.exp(-u * 2.6) + 700, u => 6400 * Math.exp(-u * 1.7) + 1500);
@@ -5093,11 +5285,11 @@ GameAudio.prototype.pitLoad = function () {
 };
 GameAudio.prototype.pitBuf = function (kind) {
   const all = this.pitBufs || (this.pitBufs = {}), sr = this.ctx.sampleRate;
-  if (!all[kind] || all[kind].sampleRate !== sr) { const d = pitSound(kind, sr, PIT.stop), b = this.ctx.createBuffer(2, d[0].length, sr); d.forEach((c, k) => b.getChannelData(k).set(c)); all[kind] = b; }
+  if (!all[kind] || all[kind].sampleRate !== sr) { const d = pitSound(kind, sr, PIT.stop - JACK.up - JACK.down), b = this.ctx.createBuffer(2, d[0].length, sr); d.forEach((c, k) => b.getChannelData(k).set(c)); all[kind] = b; }
   return all[kind];
 };
-GameAudio.prototype.pit = function (kind) {
-  if (!this.ctx) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = this.pitBuf(kind); g.gain.value = PIT_VOL[kind]; s.connect(g); g.connect(this.master); s.start();
+GameAudio.prototype.pit = function (kind, wait = 0) {
+  if (!this.ctx) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = this.pitBuf(kind); g.gain.value = PIT_VOL[kind]; s.connect(g); g.connect(this.master); s.start(this.ctx.currentTime + wait / 1000);
   if (kind === 'work') this.pitWork = g; else if (kind === 'down' && this.pitWork) this.pitWork = null;
 };
 // leaving in the middle of the change: the guns go quiet at once
@@ -5643,8 +5835,10 @@ function setGrip(t, heat) {
   return Math.max(PIT.floor, TYRES[t.c].peak * (1 - PIT.cold * (1 - heat)) * (1 - PIT.fade * lapSize() * Math.max(0, t.w - lifeOf(t.c))));
 }
 
+// the car on its air jacks while the tyres are changed: ms that the stroke and the drop take (within PIT.stop), and metres
+const JACK = { up: 620, down: 420, h: 0.2 };
 // phase: 'pick' choosing the first set, 'drive', 'stop' choosing in the box, 'work' while they change them
-const ST = { phase: '', sid: null, sets: [], cur: -1, heat: 0, box: 0, sel: 0, rub: 0, seen: false, served: true, lift: 0, up: 0, view: 0, workEnd: 0, next: -1, flag: false, flagEnd: 0, saveAt: 0, sign: null, pad: 0 };
+const ST = { phase: '', sid: null, sets: [], cur: -1, heat: 0, box: 0, sel: 0, rub: 0, seen: false, served: true, lift: 0, down: false, view: 0, workEnd: 0, next: -1, flag: false, flagEnd: 0, saveAt: 0, sign: null, pad: 0 };
 
 // ---------- coming onto the track ----------
 // the same session again (Esc or a reload with others still on it): the sets as they were left. Alone there is nothing to come back
@@ -5680,7 +5874,7 @@ function stintView(dt) {
   const to = tyresBusy() ? 0.21 : 0; ST.view = Math.abs(to - ST.view) < 0.002 ? to : ST.view + (to - ST.view) * Math.min(1, dt * 5);
   if (ST.view) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * ST.view, innerWidth, innerHeight); else if (camera.view && camera.view.enabled && !G.intro) camera.clearViewOffset();
 }
-function stintLeave() { ST.phase = ''; ST.lift = ST.up = 0; ST.caught = false; audio.pitStop(); ST.flag = false; ST.flagEnd = 0; sim.tyre = 1; sim.vCap = 0; closeTyres(); $('pitTip').classList.add('hidden'); if (ST.sign) ST.sign.visible = false; }
+function stintLeave() { ST.phase = ''; ST.lift = 0; ST.caught = false; audio.pitStop(); ST.flag = false; ST.flagEnd = 0; sim.tyre = 1; sim.vCap = 0; closeTyres(); $('pitTip').classList.add('hidden'); if (ST.sign) ST.sign.visible = false; }
 
 // ---------- each physics step: the tyres wear and warm up ----------
 function stintStep(dt) {
@@ -5703,13 +5897,14 @@ function stintFrame(now) {
   sim.vCap = lane ? PIT.cap / GAUGE.MAX * PH.vTop : 0;
   if (!inPit) ST.served = false;
   boxesInUse();
-  // stopped in the box, the car goes up on the jack and stays there until a set is chosen
-  if (ST.caught) { ST.caught = false; openTyres('stop'); audio.pit('up'); }
-  const up = ST.phase === 'stop' || (ST.phase === 'work' && ST.workEnd - now > 420) ? 0.16 : 0; if (!up && ST.up) audio.pit('down'); ST.up = up; ST.lift += (up - ST.lift) * Math.min(1, Math.max(0, now - (ST.at || now)) / 1000 * (up ? 9 : 13)); ST.at = now;
+  if (ST.caught) { ST.caught = false; openTyres('stop'); }
+  // on the jack only while they change the set: up in one long stroke, held, and let go before the end (it drops and settles)
   if (ST.phase === 'work') {
+    const t = PIT.stop - (ST.workEnd - now), d = t - PIT.stop + JACK.down; if (d >= 0 && !ST.down) { ST.down = true; audio.pit('down'); }
+    const u = Math.min(1, t / JACK.up), f = d / 200; ST.lift = JACK.h * (d < 0 ? u * u * (3 - 2 * u) : f < 1 ? 1 - f * f : 0.09 * Math.max(0, Math.sin((f - 1) * Math.PI)) * (f < 2 ? 1 : 0));
     const left = ST.workEnd - now, k = 1 - left / PIT.stop;
     if (left <= 0) {
-      ST.cur = ST.next; ST.heat = ST.rub = 0; stintSave(); stintGo();
+      ST.lift = 0; ST.cur = ST.next; ST.heat = ST.rub = 0; stintSave(); stintGo();
     } else { setText('tyWork', (left / 1000).toFixed(1).replace('.', ',')); $('tyBar').style.transform = `scaleX(${k})`; }
   }
   if (ST.phase === 'pick' || ST.phase === 'stop') tyresPad();
@@ -5740,18 +5935,26 @@ function stintLapDone() { if (ST.flag && !ST.flagEnd) ST.flagEnd = performance.n
 const BOX_LIGHT = { come: '#ff9500', stop: '#ff2a1f', go: '#27e06a' };
 function boxSign() {
   if (ST.sign) { if (ST.sign.parent) ST.sign.parent.remove(ST.sign); disposeTree(ST.sign); }
-  const g = boxFrame(track, myBox()), H = GEAR.h - 0.1, lit = o => new THREE.MeshBasicMaterial(Object.assign({ toneMapped: false }, o)), led = lit();
-  const bars = [-GEAR.r, GEAR.r].map(x => boxAt(0.03, 0.08, 2 * GEAR.f - 0.24, x + (x > 0 ? 0.07 : -0.07), GEAR.h, 0)).concat([-GEAR.f, GEAR.f].map(f => boxAt(2 * GEAR.r - 0.24, 0.1, 0.03, 0, GEAR.h, f - 0.09)));
-  const cv = makeCanvas(512, 176), panel = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.653).rotateY(Math.PI), lit({ map: texFrom(cv, 1, 1, 8) })), back = new THREE.Mesh(boxAt(1.98, 0.73, 0.07, 0, 0, 0.04), new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.5 }));
-  panel.position.set(0, H - 0.44, GEAR.f - 0.12); back.position.copy(panel.position);
-  g.add(new THREE.Mesh(mergeParts(bars), led), back, panel); g.userData = { box: ST.box, cv, tex: panel.material.map, led, sig: '' }; g.visible = false; worldRoot.add(g); ST.sign = g;
+  const g = boxFrame(track, myBox()), H = GEAR.h, z = GEAR.f - 0.2, y = H - 0.58, lit = o => new THREE.MeshBasicMaterial(Object.assign({ toneMapped: false }, o)), led = lit(), W = 2.3, D = W * SIGN.h / SIGN.w;
+  // the strips of light, in aluminium channels along the tubes
+  const at = [-GEAR.r, GEAR.r].map(x => [0.03, 0.07, 2 * GEAR.f - 0.3, x + (x > 0 ? 0.075 : -0.075), H, 0]).concat([-GEAR.f, GEAR.f].map(f => [2 * GEAR.r - 0.3, 0.07, 0.03, 0, H, f - 0.092]));
+  const case_ = at.map(([w, h, d, ...p]) => boxAt(w > 0.1 ? w + 0.06 : w - 0.006, h + 0.045, d > 0.1 ? d + 0.06 : d - 0.006, ...p));
+  // the sign: a housing hung from the tube by two arms, with a visor and the fins of its back
+  case_.push(boxAt(W, D, 0.1, 0, y, z + 0.052), boxAt(W + 0.06, 0.03, 0.26, 0, y + D / 2 + 0.012, z - 0.03)); for (const x of [-0.8, 0.8]) case_.push(boxAt(0.06, 0.3, 0.05, x, H - 0.13, z + 0.1), boxAt(0.16, 0.05, 0.2, x, H, GEAR.f - 0.02)); for (let k = 0; k < 9; k++) case_.push(boxAt(0.02, D - 0.14, 0.05, -0.88 + k * 0.22, y, z + 0.12));
+  const cv = makeCanvas(SIGN.w, SIGN.h), k = track.pit.stops[ST.box], art = signCase('#' + TEAM_COLS[k % TEAM_COLS.length].toString(16).padStart(6, '0')), shown = makeCanvas(SIGN.iw, SIGN.ih);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateY(Math.PI).translate(0, y, z), lit({ map: texFrom(cv, 1, 1, 8) }));
+  g.add(new THREE.Mesh(mergeParts(at.map(a => boxAt(...a))), led), new THREE.Mesh(mergeParts(case_), new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.45, metalness: 0.4 })), panel);
+  g.userData = { box: ST.box, cv, art, shown, grille: ledGrille(), tex: panel.material.map, led, sig: '' }; g.visible = false; worldRoot.add(g); ST.sign = g;
 }
 function boxLight(state, n) {
   const U = ST.sign.userData, sig = state + n; if (U.sig === sig) return; U.sig = sig;
   U.led.color.set(BOX_LIGHT[state]).convertSRGBToLinear();
-  const q = U.cv.getContext('2d'); q.fillStyle = '#07090c'; q.fillRect(0, 0, 512, 176); q.textAlign = 'left'; q.textBaseline = 'middle';
-  q.fillStyle = '#ffffff'; q.font = '800 58px Saira, "Arial Narrow", Arial, sans-serif'; q.fillText('BOX', 26, 62); q.font = '800 132px Saira, "Arial Narrow", Arial, sans-serif'; q.textAlign = 'right'; q.fillText(String(track.pit.stops[ST.box] + 1), 486, 72);
-  for (let k = 0; k < 5; k++) { q.fillStyle = k < n ? BOX_LIGHT[state] : '#23272e'; q.fillRect(26 + k * 93.5, 142, 86, 18); }
+  const q = U.shown.getContext('2d'), { iw, ih, x, y } = SIGN; q.fillStyle = '#0c0e11'; q.fillRect(0, 0, iw, ih); q.textAlign = 'left'; q.textBaseline = 'middle';
+  q.fillStyle = '#ffffff'; q.font = '800 58px Saira, "Arial Narrow", Arial, sans-serif'; q.fillText('BOX', 26, 62); q.font = '800 132px Saira, "Arial Narrow", Arial, sans-serif'; q.textAlign = 'right'; q.fillText(String(track.pit.stops[ST.box] + 1), 502, 72);
+  for (let k = 0; k < 5; k++) { q.fillStyle = k < n ? BOX_LIGHT[state] : '#262b32'; q.fillRect(26 + k * 96.5, 140, 90, 22); }
+  // the housing, the picture on its leds and the glow they leave around
+  const c = U.cv.getContext('2d'); c.drawImage(U.art, 0, 0); c.drawImage(U.shown, x, y); c.drawImage(U.grille, x, y);
+  c.save(); c.beginPath(); c.rect(x, y, iw, ih); c.clip(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3; c.filter = 'blur(5px)'; c.drawImage(U.shown, x, y); c.restore();
   U.tex.needsUpdate = true;
 }
 
@@ -5781,7 +5984,7 @@ function chooseSet(k) {
     audio.pitLoad(); ST.cur = k; ST.heat = ST.rub = 0; stintSave(); const show = !ST.seen; ST.seen = true; if (show) startShot();
     restartRun(true); closeTyres(); ST.phase = 'drive'; ST.served = true; sim.tyre = setGrip(t, 0);
   } else if (k === ST.cur) stintGo();
-  else { ST.phase = 'work'; ST.next = k; ST.workEnd = performance.now() + PIT.stop; audio.pit('work'); $('tyList').classList.add('hidden'); $('tyGo').classList.add('hidden'); $('tyWorkRow').classList.remove('hidden'); setText('tyTtl', 'Cambiando neumáticos'); setText('tyHint', TYRES[t.c].name + (t.w < 0.05 ? ' nuevo' : ' usado')); }
+  else { ST.phase = 'work'; ST.next = k; ST.down = false; ST.workEnd = performance.now() + PIT.stop; audio.pit('up'); audio.pit('work', JACK.up); $('tyList').classList.add('hidden'); $('tyGo').classList.add('hidden'); $('tyWorkRow').classList.remove('hidden'); setText('tyTtl', 'Cambiando neumáticos'); setText('tyHint', TYRES[t.c].name + (t.w < 0.05 ? ' nuevo' : ' usado')); }
 }
 // keys while the panel is up: arrows or the set's number to mark one, Enter (or Space) to take it. True if the key was for it
 function tyresKey(e) {
