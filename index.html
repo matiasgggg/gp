@@ -61,29 +61,6 @@ button, input { font-family: inherit; }
 /* ---------- right column (all-time records) and the session ranking, F1 timing tower style ---------- */
 .side-r { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 310px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .side-r > * { pointer-events: auto; }
-/* all-time records, F1 broadcast style: purple "RÉCORD" tag with the holder and the time; 2nd and 3rd with their gap;
-   the circuit's best sector of each of the three (who holds it under the time) */
-.rec-top { width: 100%; color: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
-.rc-ban { display: flex; height: 48px; background: #0c111d; }
-.rc-tag { display: flex; align-items: center; padding: 0 12px; background: var(--f1-purple); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; }
-.rc-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 11px; }
-.rc-chip { flex: none; width: 4px; height: 24px; border-radius: 2px; background: #6b7282; }
-.rc-name { flex: 1; min-width: 0; font-size: 19px; font-weight: 800; font-stretch: 90%; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-time { font-size: 26px; font-weight: 700; line-height: 1; }
-.rec-top.none .rc-name { font-size: 15px; font-weight: 700; text-transform: none; color: #c3c9d6; }
-.rc-list { list-style: none; margin: 0; padding: 2px 12px 4px; background: rgba(14, 16, 24, 0.86); }
-.rc-list:empty { display: none; }
-.rc-list li { display: grid; grid-template-columns: 22px 4px minmax(0, 1fr) auto; align-items: center; gap: 9px; height: 25px; font-size: 15px; font-weight: 700; font-stretch: 90%; text-transform: uppercase; color: #dfe3ea; }
-.rc-list li > span:nth-child(3) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-list li .rc-chip { height: 16px; }
-.rc-list .rc-gap { font-weight: 600; color: #aab2c4; }
-.rc-secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #0c111d; }
-.rc-s { min-width: 0; padding: 4px 8px 5px; border-top: 3px solid var(--f1-purple); border-left: 1px solid rgba(255, 255, 255, 0.08); }
-.rc-s:first-child { border-left: 0; }
-.rc-s span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; color: #b14dff; }
-.rc-s b { display: block; font-size: 17px; font-weight: 700; line-height: 1.1; }
-.rc-s em { display: block; font-style: normal; font-size: 11px; font-weight: 700; font-stretch: 85%; text-transform: uppercase; color: #aab2c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-s.free { border-top-color: #4a5060; } .rc-s.free span, .rc-s.free b { color: #8a91a1; }
 .tower { width: max-content; min-width: 196px; border-radius: 12px; overflow: hidden; color: #fff; background: rgba(14, 16, 24, 0.86); box-shadow: 0 10px 30px -12px rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 body:not(.in-race) .tower { width: 100%; }
 body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; }
@@ -122,7 +99,7 @@ body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--ink); }
 
 /* ---------- HUD ---------- */
-#minimap { width: 280px; height: 196px; display: block; flex: none; background: var(--hud); border-radius: 14px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#minimap { width: 280px; height: 196px; display: block; }
 .hud-tc { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 .lights { display: flex; gap: 10px; padding: 10px 14px; background: rgba(5, 7, 10, 0.82); border-radius: 12px; }
 .lights i { width: 34px; height: 34px; border-radius: 50%; background: #2a0b0b; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.6); transition: background .05s; }
@@ -130,12 +107,8 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .banner { font-size: 22px; font-weight: 800; font-stretch: 72%; color: #fff; background: var(--red); padding: 6px 18px; border-radius: 10px; }
 /* bottom centre: the tyres. Top centre: the lap timer, F1 broadcast style, and under it the lights and the notices */
 .hud-bc { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); pointer-events: none; }
-.lt { width: 350px; border-radius: 7px; overflow: hidden; color: #fff; background: #131b2e; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); --car: #2b4db8; }
-.lt-top { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 8px; background: #070a12; border-bottom: 3px solid var(--car); }
-.lt-car { width: 4px; height: 18px; border-radius: 1px; background: var(--car); }
-.lt-name { flex: 1; font-size: 19px; font-weight: 800; font-stretch: 85%; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lt-tyre { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #ff2d2d; color: #ff2d2d; font-size: 12px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
-.lt-mid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 12px 0 14px; }
+.lt { width: 350px; border-radius: 7px; overflow: hidden; color: #fff; background: #131b2e; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
+.lt-mid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 2px 12px 0 14px; }
 .lt-cur { font-size: 40px; font-weight: 700; line-height: 1; }
 .lt-flash { position: absolute; left: 6px; top: 7px; bottom: 7px; max-width: calc(100% - 104px); display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 5px; color: #fff; }
 .lt-flash.hidden { display: none; }
@@ -149,18 +122,19 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
 .lt-s span { font-size: 11px; font-weight: 800; color: var(--sc); padding-left: 1px; line-height: 1; }
 .lt-s i { display: block; height: 4px; border-radius: 1px; background: var(--sc); }
 .lt-s.best { --sc: #b14dff; } .lt-s.pb { --sc: #19c35a; } .lt-s.slow { --sc: #ffe100; }
-/* the lap timer at the top (setting "Tiempo de vuelta: Arriba"): top centre, and the lights and notices go below it */
 .hud-br { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); right: 14px; }
 /* gauge: speed and gear inside a ring that fills with the engine's revs */
 .gauge { width: 185px; height: 185px; pointer-events: none; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.45)); }
 .gauge svg { display: block; width: 100%; height: 100%; overflow: visible; } .gauge text { font-family: var(--font); font-weight: 800; fill: #fff; text-anchor: middle; }
 .gauge .g-disc { fill: rgba(7, 9, 12, .9); stroke: rgba(255, 255, 255, .3); stroke-width: 2.5; }
 .gauge .g-spd { font-size: 76px; font-stretch: 74%; } .gauge .g-unit { font-size: 16px; font-weight: 700; letter-spacing: .06em; opacity: .88; } .gauge .g-lbl { font-size: 14px; } .gauge .g-gear { font-size: 52px; font-stretch: 80%; }
-.hud-map { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; }
-/* the cog: at the bottom right of the records box (310 px wide; 190 on narrow screens), above the lap timer if they meet */
-.hud-cog { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 332px; }
-/* while racing on a computer the records box sits in the bottom-left corner (the minimap has the top-right one) */
-body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); right: auto; left: 14px; }
+.hud-map { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; overflow: hidden; border-radius: 14px; border: 1px solid var(--hud-line); background: var(--hud); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+/* the circuit's history under the map, in small grey type: what counts while driving is the session */
+.rec { margin: 0 14px; padding: 7px 0 9px; border-top: 1px solid rgba(255, 255, 255, .13); color: rgba(255, 255, 255, .6); font-size: 12px; line-height: 1.25; } .rec em { font-style: normal; } .rec b { font-weight: 600; color: rgba(255, 255, 255, .82); }
+.rec p { display: flex; align-items: baseline; gap: 7px; margin: 0 0 5px; } .rec p em { flex: 1; min-width: 0; text-align: right; } .rec p b { font-size: 14px; }
+.rec-s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .rec-s span { margin-right: 5px; } .rec-s em { display: block; font-size: 10.5px; opacity: .8; } .rec em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the cog: bottom-left corner */
+.hud-cog { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 14px; }
 .hbtn { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hud-line); background: var(--hud); color: var(--hud-ink); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hbtn:hover { background: rgba(20, 32, 52, 0.8); }
 .hbtn.vol { cursor: default; }
@@ -206,7 +180,7 @@ body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset
 
 @media (max-width: 760px) {
   .tw-list li { height: 24px; } .tw-code, .tw-time { font-size: 13px; } .tw-head { height: 34px; } .tw-clock { font-size: 20px; } .tower { min-width: 160px; }
-  #minimap { display: none; } .side-r { width: 190px; } .hud-cog { left: 212px; } .gauge { width: 145px; height: 145px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
+  .hud-map { display: none; } .side-r { width: 190px; } .gauge { width: 145px; height: 145px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
   .lt { width: 280px; } .lt-cur { font-size: 32px; } .lt-mid { height: 48px; } .lt-flash b { font-size: 28px; }
 }
 @media (max-width: 560px) { .side-r { right: 8px; } }
@@ -397,8 +371,8 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 /* ---------- tyres and pit stops (stint.js) ---------- */
 .tyi { display: grid; place-items: center; flex: none; width: var(--ts, 34px); height: var(--ts, 34px); border-radius: 50%; border: calc(var(--ts, 34px) * .11) solid var(--c); background: #101319; color: var(--c); font: 800 calc(var(--ts, 34px) * .5)/1 var(--font); }
 .ty-hud { display: none; padding: 9px 18px 9px 12px; border-radius: 14px; color: #fff; background: rgba(14, 16, 24, .86); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); }
-body.tyres .ty-hud:not(.off) { display: flex; align-items: center; gap: 18px; } body.tyres #restartBtn { display: none; } body.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 212px); }
-.ty-top { --ts: 42px; display: flex; align-items: center; gap: 10px; min-width: 122px; } .ty-top b { font-size: 24px; font-weight: 800; font-stretch: 85%; } .ty-top span { display: flex; }
+body.tyres .ty-hud:not(.off) { display: flex; align-items: center; gap: 18px; } body.tyres #restartBtn { display: none; } body.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 176px); }
+.ty-top { --ts: 42px; display: flex; }
 .ty-rows { display: grid; gap: 6px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .16); } .ty-row { display: grid; grid-template-columns: 88px 128px 58px; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.15; } .ty-row span { color: #c3c9d6; } .ty-row b { font-weight: 700; }
 .ty-row em, .ty-work em, .tyl { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; } .ty-row em i, .tyl i { display: block; height: 100%; border-radius: 4px; background: #e9ecf1; }
 .pit-tip { display: flex; align-items: center; gap: 11px; padding: 7px 17px 7px 9px; border-radius: 999px; color: #fff; background: rgba(9, 16, 28, .86); font-size: 21px; } .pit-tip.here { background: #128a3e; } .pit-tip.past { background: #b3261e; } .pit-tip b { font-weight: 800; font-stretch: 85%; }
@@ -424,14 +398,14 @@ body.touchui #minimap { width: 240px; height: 168px; } body.touchui .hud-cog { b
 body.touchui .hbtn kbd { display: none; }
 body.touchui .tw-list li { height: 24px; } body.touchui .tw-code, body.touchui .tw-time { font-size: 13px; } body.touchui .tw-head { height: 34px; } body.touchui .tw-clock { font-size: 20px; } body.touchui .tower { min-width: 150px; }
 body.touchui .tw-list li:nth-child(n+6):not(.me) { display: none; }
-body.touchui .lt { width: 260px; } body.touchui .lt-top { height: 28px; } body.touchui .lt-name { font-size: 16px; } body.touchui .lt-cur { font-size: 30px; } body.touchui .lt-mid { height: 44px; } body.touchui .lt-flash b { font-size: 26px; } body.touchui .lt-rec b { font-size: 17px; }
-/* phones and tablets: only the lap timer, top right (no records box, no session tower, no speedometer) */
-body.touchui #gauge, body.touchui.in-race .rec-top, body.touchui.in-race #rank { display: none; }
+body.touchui .lt { width: 260px; } body.touchui .lt-cur { font-size: 30px; } body.touchui .lt-mid { height: 44px; } body.touchui .lt-flash b { font-size: 26px; } body.touchui .lt-rec b { font-size: 17px; }
+/* phones and tablets: only the lap timer, top right (no records, no session tower, no speedometer) */
+body.touchui #gauge, body.touchui .rec, body.touchui.in-race #rank { display: none; }
 body.touchui .hud-bc { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; left: calc((100vw + env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 272px) / 2); }   /* the tyres at the top too: the thumbs are at the bottom */
-@media (pointer: coarse) and (max-height: 520px), (max-width: 760px) { body.touchui #minimap { display: none; } body.touchui .hud-cog { left: 14px; } }
+@media (pointer: coarse) and (max-height: 520px), (max-width: 760px) { body.touchui .hud-map { display: none; } body.touchui .hud-cog { left: 14px; } }
 body.touchui .hud-tc { left: calc(env(safe-area-inset-left, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 284px); top: calc(env(safe-area-inset-top, 0px) + 66px); transform: none; }   /* under the tyres, in the room the lap timer leaves */
 body.touchui #lapBox { position: absolute; top: -56px; right: -272px; } body.touchui.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 148px); }
-body.touchui .ty-hud { padding: 6px 12px 6px 9px; } body.touchui.tyres .ty-hud:not(.off) { gap: 11px; } body.touchui .ty-top { --ts: 30px; gap: 7px; min-width: 0; } body.touchui .ty-top b { font-size: 17px; } body.touchui .ty-rows { gap: 4px; padding-left: 11px; } body.touchui .ty-row { grid-template-columns: auto minmax(34px, 72px) auto; gap: 7px; font-size: 12.5px; } body.touchui .ty-row span { width: 74px; } body.touchui .ty-row b { width: 47px; }
+body.touchui .ty-hud { padding: 6px 12px 6px 9px; } body.touchui.tyres .ty-hud:not(.off) { gap: 11px; } body.touchui .ty-top { --ts: 30px; } body.touchui .ty-rows { gap: 4px; padding-left: 11px; } body.touchui .ty-row { grid-template-columns: auto minmax(34px, 72px) auto; gap: 7px; font-size: 12.5px; } body.touchui .ty-row span { width: 74px; } body.touchui .ty-row b { width: 47px; }
 body.touchui .tyc kbd { display: none; }
 @media (max-height: 520px) { .ty-pick { bottom: 10px; padding: 12px 14px 10px; } .ty-pick header { margin-bottom: 8px; } .ty-pick h2 { font-size: 22px; } .tyc { --ts: 36px; padding: 8px 8px; gap: 3px; } .tyc b { font-size: 17px; } .ty-pick footer { margin-top: 8px; } .ty-pick p { font-size: 14.5px; } .ty-go { min-width: 120px; padding: 8px 20px; font-size: 18px; } .ty-work b { font-size: 44px; } }
 /* phones: notice to turn the phone while playing in portrait (body.play: on the track from a touch screen) */
@@ -526,15 +500,8 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
 <div class="layer" id="layer">
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
-  <!-- right column: the all-time records (top 3 and the best sectors) at the top; the session ranking (F1 timing tower)
-       sits under it in the lobby and moves to the top-left corner while racing. While racing on a computer the records box
-       goes to the bottom-left corner (the minimap takes the top-right one) -->
+  <!-- the session ranking (F1 timing tower): top right in the aerial view and on the podium, top left while racing -->
   <div class="side-r" id="sideR">
-    <div class="rec-top" aria-label="Récords históricos del circuito">
-      <div class="rc-ban"><span class="rc-tag">RÉCORD</span><span class="rc-who"><i class="rc-chip" id="recChip"></i><span class="rc-name" id="recName"></span><b class="rc-time num" id="recTime"></b></span></div>
-      <ol class="rc-list" id="recList"></ol>
-      <div class="rc-secs" id="recSecRow" aria-label="Mejores parciales históricos"></div>
-    </div>
     <aside class="tower" id="rank" aria-live="polite" aria-label="Ranking de la sesión">
       <div class="tw-head"><span class="tw-lbl" id="twLbl">SESIÓN</span><span class="tw-sep"></span><span class="tw-clock num" id="sclock">10:00</span></div>
       <div class="tw-sub" id="twSub">MEJOR VUELTA</div>
@@ -547,10 +514,9 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
   <div id="cine" class="cine-bars hidden" aria-hidden="true"><b id="cineName"></b></div>
   <div id="hud" class="hidden">
     <div class="hud-tc">
-      <!-- lap timer, F1 broadcast style: car colour, name and tyre; the running lap (or, for a few seconds, the
+      <!-- lap timer, F1 broadcast style: the running lap (or, for a few seconds, the
            difference of a sector or the lap just done); the all-time record with its driver; the three sectors -->
       <div class="lt" id="lapBox">
-        <div class="lt-top"><i class="lt-car"></i><b class="lt-name" id="ltName"></b><span class="lt-tyre" id="ltTyre" title="Neumáticos">S</span></div>
         <div class="lt-mid">
           <div class="lt-cur num" id="ltCur">0:00.0</div>
           <div class="lt-flash hidden" id="ltFlash"><b class="num" id="ltFBig"></b><span class="num" id="ltFSub"></span></div>
@@ -562,11 +528,12 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
       <div class="pit-tip hidden" id="pitTip"><span class="pit-cap" id="pitCap">80</span><b id="pitTxt"></b></div>
       <div class="banner hidden" id="banner"></div>
     </div>
-    <!-- minimap: top-right on a computer (while racing the records box goes to the bottom-left corner), bottom-left on touch
-         screens -->
-    <div class="hud-map"><canvas id="minimap" aria-label="Mapa de la pista"></canvas></div>
-    <!-- the settings (volume, ghost, restart, exit) behind the cog: on a computer at the bottom right of the
-         records box, on touch screens beside the minimap; the menu opens upwards -->
+    <!-- minimap with the circuit's records under it: top right on a computer; on tablets, the map alone at the bottom left -->
+    <div class="hud-map"><canvas id="minimap" aria-label="Mapa de la pista"></canvas>
+      <div class="rec" aria-label="Récords históricos del circuito"><p><span>Récord</span><em id="recName"></em><b class="num" id="recTime"></b></p><div class="rec-s" id="recSecRow"></div></div>
+    </div>
+    <!-- the settings (volume, ghost, restart, exit) behind the cog: in the bottom-left corner,
+         on tablets beside the minimap; the menu opens upwards -->
     <div class="hud-cog">
       <div class="cog-wrap">
         <div class="cog-menu hidden" id="cogMenu">
@@ -582,7 +549,7 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
     </div>
     <!-- the tyres (stint.js): the set on the car, how warm and how worn it is -->
     <div class="hud-bc ty-hud off" id="tyHud" aria-label="Neumáticos">
-      <div class="ty-top"><span id="tyIcon"></span><b id="tyName"></b></div>
+      <span class="ty-top" id="tyIcon"></span>
       <div class="ty-rows">
         <div class="ty-row"><span>Temperatura</span><em><i id="tyTempB"></i></em><b id="tyTemp"></b></div>
         <div class="ty-row"><span>Desgaste</span><em><i id="tyWearB"></i></em><b id="tyWear"></b></div>
@@ -5350,7 +5317,7 @@ function submitBest(key, doc) {
   set(ref(Net.db, `t/${TRACK_VERSION}/best/${key}`), Object.assign({}, doc, { nick: cleanNick(doc.nick), c: doc.c | 0, at: serverTimestamp() })).catch(() => { });   // somebody was faster meanwhile: theirs stays
 }
 // the all-time references: lap = the record (the best of the records or of the saved paths), sector k = best of that sector ever
-// the all-time record: the first place of the records box (saved records, this session's times, my best), or best/lap if faster
+// the all-time record: the first place of recordTop (saved records, this session's times, my best), or best/lap if faster
 function histLap() { const r = recordTop()[0], a = r ? r.pb : null, b = Net.best.lap && typeof Net.best.lap.t === 'number' ? Net.best.lap.t : null; return a == null ? b : b == null ? a : Math.min(a, b); }
 function histSec(k) { const v = Net.best['s' + k]; return v && typeof v.t === 'number' ? v.t : null; }
 function sendPresence(p) {
@@ -5569,7 +5536,7 @@ function aerialIntro() {
     addEventListener('keydown', key, true);
   });
 }
-// the picture smaller and moved so that the whole circuit fits above the panel, and to the left of the records box
+// the picture smaller and moved so that the whole circuit fits above the panel, and to the left of the session box
 const introP = new THREE.Vector3();
 function introView() {
   const w = innerWidth, h = innerHeight, top = G.introTop || h; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -5768,24 +5735,20 @@ function stintFlag(now) {
 }
 function stintLapDone() { if (ST.flag && !ST.flagEnd) ST.flagEnd = performance.now() + 2200; }
 
-// ---------- my box: its frame lights up (strips along the tubes, a panel with the number and five lights, the corners on the floor) ----------
+// ---------- my box: its frame lights up (strips along the tubes, a panel with the number and five lights) ----------
 // amber on the way there, with one more light every 8 m; red while it has to stand still; green to go
 const BOX_LIGHT = { come: '#ff9500', stop: '#ff2a1f', go: '#27e06a' };
 function boxSign() {
   if (ST.sign) { if (ST.sign.parent) ST.sign.parent.remove(ST.sign); disposeTree(ST.sign); }
-  const g = boxFrame(track, myBox()), H = GEAR.h - 0.1, lit = o => new THREE.MeshBasicMaterial(Object.assign({ toneMapped: false }, o)), led = lit(), W = 1.62;
+  const g = boxFrame(track, myBox()), H = GEAR.h - 0.1, lit = o => new THREE.MeshBasicMaterial(Object.assign({ toneMapped: false }, o)), led = lit();
   const bars = [-GEAR.r, GEAR.r].map(x => boxAt(0.03, 0.08, 2 * GEAR.f - 0.24, x + (x > 0 ? 0.07 : -0.07), GEAR.h, 0)).concat([-GEAR.f, GEAR.f].map(f => boxAt(2 * GEAR.r - 0.24, 0.1, 0.03, 0, GEAR.h, f - 0.09)));
-  // on the floor: the four corners of the place
-  const edge = [];
-  for (const x of [-1, 1]) for (const f of [-1, 1]) edge.push(boxAt(0.2, 0.002, 1.5, x * W, 0, f * 2.3), boxAt(0.9, 0.002, 0.2, x * (W - 0.35), 0, f * 2.95));
-  const marks = new THREE.Mesh(mergeParts(edge), lit({ transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); marks.position.y = 0.037; marks.renderOrder = 7;
   const cv = makeCanvas(512, 176), panel = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.653).rotateY(Math.PI), lit({ map: texFrom(cv, 1, 1, 8) })), back = new THREE.Mesh(boxAt(1.98, 0.73, 0.07, 0, 0, 0.04), new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.5 }));
   panel.position.set(0, H - 0.44, GEAR.f - 0.12); back.position.copy(panel.position);
-  g.add(new THREE.Mesh(mergeParts(bars), led), marks, back, panel); g.userData = { box: ST.box, cv, tex: panel.material.map, mats: [led, marks.material], sig: '' }; g.visible = false; worldRoot.add(g); ST.sign = g;
+  g.add(new THREE.Mesh(mergeParts(bars), led), back, panel); g.userData = { box: ST.box, cv, tex: panel.material.map, led, sig: '' }; g.visible = false; worldRoot.add(g); ST.sign = g;
 }
 function boxLight(state, n) {
   const U = ST.sign.userData, sig = state + n; if (U.sig === sig) return; U.sig = sig;
-  for (const m of U.mats) m.color.set(BOX_LIGHT[state]).convertSRGBToLinear();
+  U.led.color.set(BOX_LIGHT[state]).convertSRGBToLinear();
   const q = U.cv.getContext('2d'); q.fillStyle = '#07090c'; q.fillRect(0, 0, 512, 176); q.textAlign = 'left'; q.textBaseline = 'middle';
   q.fillStyle = '#ffffff'; q.font = '800 58px Saira, "Arial Narrow", Arial, sans-serif'; q.fillText('BOX', 26, 62); q.font = '800 132px Saira, "Arial Narrow", Arial, sans-serif'; q.textAlign = 'right'; q.fillText(String(track.pit.stops[ST.box] + 1), 486, 72);
   for (let k = 0; k < 5; k++) { q.fillStyle = k < n ? BOX_LIGHT[state] : '#23272e'; q.fillRect(26 + k * 93.5, 142, 86, 18); }
@@ -5840,12 +5803,11 @@ function tyresPad() {
 // ---------- on screen: the set on the car, its temperature and wear ----------
 function tyreHud() {
   const t = ST.sets[ST.cur]; $('tyHud').classList.toggle('off', !t); if (!t) return;
-  const T = TYRES[t.c], life = setLife(t), wear = Math.round(Math.max(0, Math.min(1, 1 - life)) * 100), hot = ST.heat >= 0.97;
+  const life = setLife(t), wear = Math.round(Math.max(0, Math.min(1, 1 - life)) * 100), hot = ST.heat >= 0.97;
   const sig = [ST.cur, Math.round(ST.heat * 50), hot, wear, life <= 0].join(); if (G.hudCache.tyres === sig) return; G.hudCache.tyres = sig;
-  $('tyIcon').innerHTML = tyreIcon(t.c); setText('tyName', T.name);
+  $('tyIcon').innerHTML = tyreIcon(t.c);
   setText('tyTemp', hot ? 'Óptima' : ST.heat > 0.5 ? 'Tibia' : 'Fría'); const a = $('tyTempB'); a.style.width = Math.max(4, ST.heat * 100) + '%'; a.style.background = hot ? '#19c35a' : ST.heat > 0.5 ? '#ffd21a' : '#4aa8ff';
   setText('tyWear', life <= 0 ? 'Gastado' : wear + ' %'); const w = $('tyWearB'); w.style.width = Math.max(4, wear) + '%'; w.style.background = life <= 0 ? '#ff2d2d' : wear > 66 ? '#ff9a2e' : '#e9ecf1';
-  const chip = $('ltTyre'); chip.textContent = T.letter; chip.style.color = chip.style.borderColor = T.col;
 }
 
 // ===================== Game =====================
@@ -6297,34 +6259,15 @@ function recordTop() {
   if (G.pb != null) addRec(Net.uid || 'me', G.pb, G.nick, G.colorIdx);
   return Object.values(best).sort((a, b) => a.pb - b.pb);
 }
+// under the minimap, small: the circuit's record and its best time ever in each sector (t/<version>/best s0..s2), with who did them
 function renderRecordsBox() {
-  // the track record in the banner, then 2nd and 3rd all-time with their gap to it (one entry per driver)
-  const top = recordTop().slice(0, 3);
-  const mine = r => r.id === Net.uid || r.id === 'me';
-  const recName = r => mine(r) ? myName() : displayName(r.id, r.nick);
-  const carCss = r => colorCss(mine(r) && G.mode !== 'lobby' ? G.colorIdx : r.c);
-  $('recList').parentElement.classList.toggle('none', !top.length);
-  $('recName').textContent = top.length ? recName(top[0]) : 'Todavía sin récord';
-  $('recTime').textContent = top.length ? fmt(top[0].pb) : '';
-  $('recChip').style.background = top.length ? carCss(top[0]) : '';
-  const list = $('recList'); list.textContent = '';
-  top.slice(1).forEach((r, i) => {
-    const li = document.createElement('li');
-    const p = document.createElement('span'); p.textContent = 'P' + (i + 2);
-    const ch = document.createElement('i'); ch.className = 'rc-chip'; ch.style.background = carCss(r);
-    const w = document.createElement('span'); w.textContent = recName(r);
-    const t = document.createElement('span'); t.className = 'rc-gap num'; t.textContent = '+' + (r.pb - top[0].pb).toFixed(3);
-    li.append(p, ch, w, t); list.appendChild(li);
-  });
-  // the circuit's all-time best sectors (t/<version>/best s0..s2), each with its driver; a sector nobody holds yet says so
+  const r = recordTop()[0];
+  $('recName').textContent = r ? (r.id === Net.uid || r.id === 'me' ? myName() : displayName(r.id, r.nick)) : 'Todavía sin tiempo'; $('recTime').textContent = r ? fmt(r.pb) : '';
   const row = $('recSecRow'); row.textContent = '';
   for (let k = 0; k < N_CP; k++) {
-    const b = Net.best && Net.best['s' + k], ok = b && typeof b.t === 'number';
-    const cell = document.createElement('div'); cell.className = 'rc-s' + (ok ? '' : ' free');
-    const hd = document.createElement('span'); hd.textContent = 'SECTOR ' + (k + 1);
-    const tm = document.createElement('b'); tm.className = 'num'; tm.textContent = ok ? fmt(b.t) : '–';
-    const nm = document.createElement('em'); nm.textContent = ok ? (cleanNick(b.nick) || 'Piloto') : 'Sin tiempo';
-    cell.append(hd, tm, nm); row.appendChild(cell);
+    const b = Net.best && Net.best['s' + k], ok = b && typeof b.t === 'number', cell = document.createElement('div');
+    [['span', 'S' + (k + 1)], ['b', ok ? fmt(b.t) : '–'], ['em', ok ? cleanNick(b.nick) || 'Piloto' : '']].forEach(([tag, txt]) => { const e = document.createElement(tag); e.textContent = txt; cell.append(e); });
+    row.appendChild(cell);
   }
 }
 function renderRank() {
@@ -6675,7 +6618,7 @@ function ltFlash(big, sub, cls, ms) {
 function ltClear() { G.secCls = [null, null, null]; G.secResetAt = 0; G.flashUntil = 0; $('ltFlash').className = 'lt-flash hidden'; $('ltCur').style.visibility = ''; G.hudCache.ltSec = ''; }
 // running time with tenths, as on TV (never ahead of the real time)
 function fmtRun(t) { const d = Math.floor(t * 10) / 10, m = Math.floor(d / 60); return m + ':' + (d - m * 60).toFixed(1).padStart(4, '0'); }
-// the all-time record and who has it: the same first place as the records box (or a faster lap kept in best/lap)
+// the all-time record and who has it: the same first place as the one under the minimap (or a faster lap kept in best/lap)
 function histLapWho() {
   const r = recordTop()[0], b = Net.best && Net.best.lap && typeof Net.best.lap.t === 'number' ? Net.best.lap : null;
   if (r && (!b || r.pb <= b.t)) return { t: r.pb, nick: r.nick };
@@ -7123,9 +7066,6 @@ function updateHud(now) {
   tickTowerClock();
   const lapT = G.mode === 'racing' && timer.state === 'lap' ? G.t - timer.lapStart : 0;
   setText('ltCur', fmtRun(lapT));
-  const car = CAR_COLORS[G.colorIdx % CAR_COLORS.length], nm = (cleanNick(G.nick) || 'Piloto').toUpperCase();
-  if (G.hudCache.ltCar !== G.colorIdx) { G.hudCache.ltCar = G.colorIdx; $('lapBox').style.setProperty('--car', '#' + car.hex.toString(16).padStart(6, '0')); }
-  setText('ltName', nm);
   const rec = histLapWho(); setText('ltRec', rec ? fmt(rec.t, true) : '–'); setText('ltRecWho', rec ? (cleanNick(rec.nick) || 'Piloto') : 'Sin récord');
   if (G.flashUntil && now > G.flashUntil) { $('ltFlash').className = 'lt-flash hidden'; $('ltCur').style.visibility = ''; G.flashUntil = 0; }
   if (G.secResetAt && now > G.secResetAt) { G.secCls = [null, null, null]; G.secResetAt = 0; }   // a new lap: the sectors start grey again
