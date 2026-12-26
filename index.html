@@ -1041,7 +1041,7 @@ function buildTrack(THREE) {
     track.pit = { mid, at: A, wall: [w0, w1], limit: [w0 + 2, w1 - 12],   // (limit: the two lines between which the speed limit counts)
       // the gear of the boxes in use (busy, set by stint.js) stands out from the garages: how far out a car can go there
       // stops: the boxes the drivers of a session get
-      busy: [], stops: Q.n > 10 ? [1, 4, 7, 10] : [1, 3, 6, 8], room: s => track.pit.busy.reduce((d, k) => Math.min(d, A.face - 0.95 + 0.65 * ease(Math.abs(loc(s) - track.pit.boxes[k].s), 5.9, 8.5)), Infinity),
+      busy: [], stops: Q.n > 10 ? [2, 5, 8, 11] : [2, 4, 6, 8], room: s => track.pit.busy.reduce((d, k) => Math.min(d, A.face - 0.95 + 0.65 * ease(Math.abs(loc(s) - track.pit.boxes[k].s), 5.9, 8.5)), Infinity),
       garages: [g0, g1], open: Q.open, close: Q.close, loc, inner, outer, floor,
       // the pit wall as a car finds it, a block with a tapered nose at each end (PIT_NOSE long): how deep the car at (s, d) is in it and
       // which way out, along the track (lon: -1 back, 1 forward) or across it (lat: -1 to the track, 1 to the lane); null if it is not
