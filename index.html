@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Gran Premio Argentina</title>
 <meta name="description" content="Juego de carreras multijugador en el navegador, gratis y sin instalar nada: marcá la vuelta más rápida en sesiones de 10 minutos contra tus amigos en 12 circuitos: Rosario, Córdoba, Mar del Plata, Ushuaia, Rafaela, San Luis, Bahía Blanca, San Juan, Salinas Grandes, Colón, Iguazú y Mendoza.">
+
 <meta name="application-name" content="Gran Premio Argentina">
 <meta name="apple-mobile-web-app-title" content="Gran Premio Argentina">
 <meta name="theme-color" content="#0b111c">
@@ -112,41 +113,17 @@ body.in-race .tower { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 .cog-menu .hbtn { justify-content: space-between; }
 .cog-menu.hidden { display: none; }
 
-/* ---------- lobby ---------- */
-.lobby { position: absolute; left: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(430px, calc(100vw - 28px)); max-height: calc(100% - 28px); overflow: auto; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 22px 22px 18px; backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--line); box-shadow: 0 24px 60px -24px rgba(9, 16, 28, 0.55); }
-.lobby .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); margin: 0 0 6px; }
-.lobby .brand i { width: 26px; height: 8px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--red) 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
-.lobby .circ { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.lobby .circ button { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.lobby .circ button.on { background: var(--red); border-color: var(--red); color: #fff; }
-.lobby { transition: width .2s; }
-.entry { display: block; }
-.lobby h1 { margin: 0; font-size: clamp(40px, 7vw, 58px); line-height: 0.9; font-weight: 800; font-stretch: 62%; letter-spacing: -0.01em; }
-.lobby h1 span { display: block; color: var(--red); }
-.lobby p.lead { margin: 12px 0 14px; font-size: 15px; line-height: 1.45; color: var(--ink-2); max-width: 36ch; }
-.status { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; line-height: 1.3; }
-.status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); flex: none; }
-.status.live .dot { background: #19b35a; box-shadow: 0 0 0 4px rgba(25, 179, 90, 0.2); }
-.status strong { font-weight: 700; }
-.status .clock { margin-left: auto; font-size: 22px; }
-label.f { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+/* ---------- text field, main button, keys ---------- */
 .field { width: 100%; height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 17px; padding: 0 12px; margin-bottom: 12px; }
 .go { width: 100%; height: 56px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font-size: 22px; font-weight: 800; font-stretch: 72%; cursor: pointer; transition: background .15s, transform .1s; }
 .go:hover { background: var(--red-hover); }
 .go:active { transform: translateY(1px); }
 .go:disabled { background: var(--ink-2); cursor: not-allowed; }
-.note { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.4; }
-.keys { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
-.keys span { display: inline-flex; align-items: center; gap: 6px; }
 kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--ink); }
 
 /* ---------- HUD ---------- */
 #minimap { width: 280px; height: 196px; display: block; flex: none; background: var(--hud); border-radius: 14px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hud-tc { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
-.pill { display: none; background: var(--hud); color: var(--hud-ink); border-radius: 999px; padding: 6px 16px; border: 1px solid var(--hud-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: baseline; gap: 10px; }
-.pill small { font-size: 12px; color: var(--hud-ink-2); }
-.sclock { font-size: 28px; line-height: 1; }
-.sclock.low { color: var(--worse); }
 .lights { display: flex; gap: 10px; padding: 10px 14px; background: rgba(5, 7, 10, 0.82); border-radius: 12px; }
 .lights i { width: 34px; height: 34px; border-radius: 50%; background: #2a0b0b; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.6); transition: background .05s; }
 .lights i.on { background: radial-gradient(circle at 40% 35%, #ff8a80, #ff1a1a 55%, #b00000); box-shadow: 0 0 18px 4px rgba(255, 30, 30, 0.55); }
@@ -238,9 +215,8 @@ body.in-race:not(.touchui) .side-r { top: auto; bottom: calc(env(safe-area-inset
   .tw-list li { height: 24px; } .tw-code, .tw-time { font-size: 13px; } .tw-head { height: 34px; } .tw-clock { font-size: 20px; } .tower { min-width: 160px; }
   #minimap { display: none; } .side-r { width: 190px; } .hud-cog { left: 212px; } .f1g { width: 160px; height: 160px; } .touch { bottom: calc(env(safe-area-inset-bottom, 0px) + 180px); }
   .lt { width: 280px; } .lt-cur { font-size: 32px; } .lt-mid { height: 48px; } .lt-flash b { font-size: 28px; }
-  .lobby { padding: 16px; } .lobby p.lead { font-size: 14px; }
 }
-@media (max-width: 560px) { .lobby { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 62%; } .side-r { right: 8px; } }
+@media (max-width: 560px) { .side-r { right: 8px; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .go { transition: none; } }
 
 /* "¿Salir del circuito?": asked before leaving the track (Esc or the Salir button) */
@@ -373,7 +349,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
   .sel-detail { overflow: visible; } .sd-map { height: 170px; flex: none; }
 }
 /* keyboard hints only make sense with a keyboard */
-@media (hover: none) and (pointer: coarse), (max-width: 820px) { .sel-keys, .lobby .keys { display: none; } }
+@media (hover: none) and (pointer: coarse), (max-width: 820px) { .sel-keys { display: none; } }
 @media (max-width: 820px) {
   .sel { overflow: auto; } .sel-body { grid-template-columns: 1fr; } .sel-grid { overflow: visible; grid-template-rows: none; grid-auto-rows: 210px; } .sd-map { height: 200px; flex: none; }
   .sel-top { grid-template-columns: 1fr; } .sel-me { grid-template-columns: 1fr; }
@@ -395,9 +371,6 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gar-stage::before { content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 1150px); height: 26%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 178, 220, .30), rgba(150, 178, 220, 0)); pointer-events: none; }
 .gar-word { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: min(25vw, 46vh); line-height: .8; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, .045); pointer-events: none; user-select: none; }
 #garImg { position: relative; max-width: min(100%, 1180px); max-height: 100%; width: 100%; height: 100%; object-fit: contain; animation: garIn .38s cubic-bezier(.2, .8, .3, 1); }
-@media (hover: hover) and (pointer: fine) { .gar-stage { cursor: grab; } }
-.gar-3d { position: absolute; pointer-events: none; }
-.gar-hint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); margin: 0; font-size: 13.5px; color: rgba(242, 245, 250, .55); white-space: nowrap; pointer-events: none; }
 @keyframes garIn { from { opacity: 0; transform: translateX(46px); } }
 .gar-word.long { font-size: min(14vw, 40vh); }
 .gar-name { position: absolute; left: 0; bottom: 4px; display: grid; gap: 2px; text-shadow: 0 2px 14px rgba(8, 12, 20, .8); }
@@ -406,15 +379,15 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gar-cta { position: absolute; right: 0; bottom: 4px; width: clamp(240px, 21vw, 330px); display: grid; gap: 9px; }
 .gar-cta .go { height: 62px; font-size: 25px; }
 .gar-cta p { margin: 0; text-wrap: balance; font-size: 14px; line-height: 1.35; text-align: center; color: rgba(242, 245, 250, .72); }
-.gar-list { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
-.gc { position: relative; display: grid; gap: 2px; min-width: 0; padding: 8px 14px 12px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .045); color: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.gar-list { flex: none; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 10px; }
+.gc { position: relative; display: grid; gap: 3px; min-width: 0; padding: 6px 10px 8px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .045); color: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
 .gc:hover { background: rgba(255, 255, 255, .09); transform: translateY(-2px); }
 .gc.on { background: rgba(255, 255, 255, .12); border-color: #d7262e; box-shadow: inset 0 0 0 1px #d7262e; }
-.gc img { width: 100%; height: clamp(74px, 13vh, 132px); object-fit: contain; }
-.gc-txt { display: grid; min-width: 0; align-content: start; min-height: 2.9em; }
-.gc-txt small { white-space: nowrap; font-size: 13px; line-height: 1.2; font-weight: 600; color: rgba(242, 245, 250, .6); }
-.gc-txt b { font-size: clamp(14.5px, 1.08vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; text-wrap: balance; }
-.gc-tag { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 4px 9px; border-radius: 7px; background: #38e27a; color: #062312; font-size: 12.5px; line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc img { width: 100%; height: clamp(44px, 8vh, 92px); object-fit: contain; }
+.gc-txt { display: grid; min-width: 0; }
+.gc-txt small { white-space: nowrap; font-size: clamp(11.5px, 1vw, 13px); line-height: 1.2; font-weight: 600; color: rgba(242, 245, 250, .6); }
+.gc-txt b { font-size: clamp(14.5px, 1.08vw, 22px); line-height: 1.1; font-weight: 800; font-stretch: 74%; }
+.gc-tag { position: absolute; top: 6px; left: 6px; max-width: calc(100% - 12px); padding: 4px 9px; border-radius: 7px; background: #38e27a; color: #062312; font-size: 12.5px; line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gc-tag:empty { display: none; }
 .gc.taken { cursor: not-allowed; transform: none; background: rgba(255, 255, 255, .02); }
 .gc.taken img { filter: grayscale(1) brightness(.62); opacity: .5; } .gc.taken .gc-txt { opacity: .4; }
@@ -422,8 +395,7 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 .gar button:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
 @media (max-width: 820px), (max-height: 520px) {
   .gar { gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
-  .gc-txt { min-height: 0; }
-  .gar-list { grid-auto-columns: minmax(132px, 1fr); overflow-x: auto; padding: 3px; } .gc { padding: 6px 10px 8px; } .gc img { height: 58px; }
+  .gar-list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr); overflow-x: auto; padding: 3px; } .gc img { height: 58px; }
   .gar-cta { width: 210px; } .gar-cta .go { height: 50px; font-size: 20px; } .gar-cta p { font-size: 12.5px; }
 }
 @media (max-width: 820px) and (orientation: portrait) { .gar-stage { flex-direction: column; } #garImg { flex: 1 1 auto; min-height: 0; height: auto; } .gar-name, .gar-cta { position: relative; bottom: auto; width: 100%; } }
@@ -524,7 +496,6 @@ body.touchui .intro-skip { display: none; }
 <section class="gar hidden" id="gar" aria-labelledby="garTtl">
   <header class="gar-top"><button type="button" class="gar-back" id="garBack">‹ Circuitos</button><div><h2 id="garTtl">Elegí tu auto</h2><p id="garWhere"></p></div></header>
   <div class="gar-stage" id="garStage"><span class="gar-word" id="garWord" aria-hidden="true"></span><img id="garImg" alt="" draggable="false">
-    <p class="gar-hint hidden" id="garHint">Cargando el modelo…</p>
     <div class="gar-name" aria-live="polite"><small id="garBrand"></small><b id="garModel"></b></div>
     <div class="gar-cta"><button type="button" class="go" id="garGo">Salir a pista</button><p id="garNote"></p></div>
   </div>
@@ -550,21 +521,6 @@ body.touchui .intro-skip { display: none; }
       <p class="tw-empty hidden" id="rankEmpty"></p>
     </aside>
   </div>
-
-  <section class="lobby" id="lobby" aria-labelledby="ttl">
-    <p class="brand"><i aria-hidden="true"></i><span id="brandTxt">8 curvas</span></p>
-    <div class="circ hidden" id="circPick" role="group" aria-label="Circuito"></div>
-    <h1 id="ttl">Gran Premio<span id="ttlSub">Argentina</span></h1>
-    <p class="lead" id="leadTxt">Tenés 10 minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.</p>
-    <div class="status" id="status"><span class="dot"></span><span id="statusText">Conectando con la pista…</span><span class="clock num" id="statusClock"></span></div>
-    <div class="entry">
-      <div class="entry-name"><label class="f" for="nick">Tu nombre de piloto</label>
-      <input class="field" id="nick" maxlength="18" autocomplete="nickname" spellcheck="false"></div>
-      <button class="go" id="goBtn">Salir a pista</button>
-    </div>
-    <p class="note hidden" id="lobbyNote"></p>
-    <div class="keys"><span><kbd>↑</kbd> acelerar</span><span><kbd>↓</kbd> frenar</span><span><kbd>←</kbd><kbd>→</kbd> doblar</span><span><kbd>Espacio</kbd> freno de mano</span><span><kbd>Enter</kbd> reiniciar la vuelta</span></div>
-  </section>
 
   <!-- the opening shot round the car (startShot, main.js) -->
   <div id="cine" class="cine-bars hidden" aria-hidden="true"><b id="cineName"></b></div>
@@ -640,11 +596,11 @@ body.touchui .intro-skip { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>window.CAR_GLB = { po: { hi: ['porsche_detalle.1.bin?v=02a2c64cb3', 'porsche_detalle.2.bin?v=02a2c64cb3'], lo: ['porsche_liviano.1.bin?v=a9c25793ce'] }, mu: { hi: ['mustang_detalle.1.bin?v=7666e66918', 'mustang_detalle.2.bin?v=7666e66918'], lo: ['mustang_liviano.1.bin?v=eaf6f8957f'] }, bm: { hi: ['bmw_detalle.1.bin?v=2ab212a271', 'bmw_detalle.2.bin?v=2ab212a271'], lo: ['bmw_liviano.1.bin?v=54f82c30c7'] }, au: { hi: ['audi_detalle.1.bin?v=396e82244a'], lo: ['audi_liviano.1.bin?v=9b705d7b91'] }, am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, su: { hi: ['supra_detalle.1.bin?v=27b39a4160', 'supra_detalle.2.bin?v=27b39a4160'], lo: ['supra_liviano.1.bin?v=4a6b1e64d9'] }, me: { hi: ['amg_detalle.1.bin?v=79907ff2ab', 'amg_detalle.2.bin?v=79907ff2ab'], lo: ['amg_liviano.1.bin?v=14bb829df5'] }, fe: { hi: ['f488_detalle.1.bin?v=a1b6a78201'], lo: ['f488_liviano.1.bin?v=69c23cf9e1'] }, ni: { hi: ['gtr_detalle.1.bin?v=67a649655c', 'gtr_detalle.2.bin?v=67a649655c'], lo: ['gtr_liviano.1.bin?v=4faac2f3be'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=4c788ad91a'];</script><script>window.CAR_IMG = { po: 'porsche.webp?v=29577903d8', mu: 'mustang.webp?v=8bc3b4a7bb', bm: 'bmw.webp?v=9fbe5cc335', au: 'audi.webp?v=4fcd42198a', am: 'vantage.webp?v=24a013cb8d', su: 'supra.webp?v=8d3ac38bea', me: 'amg.webp?v=c21fafd0c0', fe: 'f488.webp?v=fd6abd6dc7', ni: 'gtr.webp?v=d5a8c842d1' };</script>
+<script>window.CAR_GLB = { am: { hi: ['vantage_detalle.1.bin?v=60839ca049', 'vantage_detalle.2.bin?v=60839ca049'], lo: ['vantage_liviano.1.bin?v=49a7d155a3'] }, fe: { hi: ['f488_detalle.1.bin?v=a1b6a78201'], lo: ['f488_liviano.1.bin?v=69c23cf9e1'] }, co: { hi: ['c8r_detalle.1.bin?v=8e901dcf38'], lo: ['c8r_liviano.1.bin?v=3cf2fad0ab'] }, ni: { hi: ['gtr_detalle.1.bin?v=67a649655c', 'gtr_detalle.2.bin?v=67a649655c'], lo: ['gtr_liviano.1.bin?v=4faac2f3be'] }, ma: { hi: ['mc20_detalle.1.bin?v=57de89c64d', 'mc20_detalle.2.bin?v=57de89c64d', 'mc20_detalle.3.bin?v=57de89c64d'], lo: ['mc20_liviano.1.bin?v=71c7d047e4'] }, f2: { hi: ['f296_detalle.1.bin?v=870e724c0f', 'f296_detalle.2.bin?v=870e724c0f'], lo: ['f296_liviano.1.bin?v=6b92d316f9'] }, gt: { hi: ['mgt3_detalle.1.bin?v=c24b47b046', 'mgt3_detalle.2.bin?v=c24b47b046'], lo: ['mgt3_liviano.1.bin?v=2fc1ccee7f'] }, rb: { hi: ['amgrb_detalle.1.bin?v=5075b9cecf', 'amgrb_detalle.2.bin?v=5075b9cecf', 'amgrb_detalle.3.bin?v=5075b9cecf'], lo: ['amgrb_liviano.1.bin?v=c256ee2701', 'amgrb_liviano.2.bin?v=c256ee2701'] }, mk: { hi: ['m720_detalle.1.bin?v=2f1bdf2d88', 'm720_detalle.2.bin?v=2f1bdf2d88', 'm720_detalle.3.bin?v=2f1bdf2d88'], lo: ['m720_liviano.1.bin?v=c46e466154'] }, p9: { hi: ['p992_detalle.1.bin?v=54822a5ac8', 'p992_detalle.2.bin?v=54822a5ac8'], lo: ['p992_liviano.1.bin?v=f61d7e8f96'] }, m4: { hi: ['m4gt3_detalle.1.bin?v=6bcad37112', 'm4gt3_detalle.2.bin?v=6bcad37112', 'm4gt3_detalle.3.bin?v=6bcad37112'], lo: ['m4gt3_liviano.1.bin?v=66c8f0a14d', 'm4gt3_liviano.2.bin?v=66c8f0a14d'] }, ev: { hi: ['r8evo_detalle.1.bin?v=ed42a34dbf', 'r8evo_detalle.2.bin?v=ed42a34dbf'], lo: ['r8evo_liviano.1.bin?v=6c5f25a137'] } };</script><script>window.CAR_GLB.driver = ['piloto.1.bin?v=0429008195'];</script><script>window.CAR_IMG = { am: 'vantage.webp?v=24a013cb8d', fe: 'f488.webp?v=fd6abd6dc7', co: 'c8r.webp?v=dc468884a6', ni: 'gtr.webp?v=d5a8c842d1', ma: 'mc20.webp?v=81222b2f68', f2: 'f296.webp?v=ce0bc5f83a', gt: 'mgt3.webp?v=1c79250d01', rb: 'amgrb.webp?v=6b965ac3e5', mk: 'm720.webp?v=fb12680980', p9: 'p992.webp?v=0c305e99d9', m4: 'm4gt3.webp?v=2671e91fe3', ev: 'r8evo.webp?v=624b240992' };</script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
-const GP_LAB = false, GP_LAB_START = '';
+const GP_LAB = false;
 // ===================== Circuits =====================
 // To add a circuit: add an entry to CIRCUITS with its own `version` (its lap times and records live in
 // Firebase under t/<version>/...; never reuse a version), put its id at the END of CIRCUIT_ROTATION and its date in CIRCUIT_ADDED.
@@ -715,20 +671,6 @@ const CIRCUITS = {
     town: true,   // casitas de Ushuaia en las laderas
     line: [-2.44,-2.49,-2.54,-2.58,-2.62,-2.65,-2.69,-2.73,-2.79,-2.85,-2.92,-2.99,-3.06,-3.12,-3.18,-3.22,-3.26,-3.3,-3.34,-3.38,-3.43,-3.48,-3.53,-3.57,-3.6,-3.63,-3.65,-3.67,-3.69,-3.72,-3.76,-3.79,-3.84,-3.88,-3.92,-3.97,-4.01,-4.06,-4.1,-4.14,-4.18,-4.21,-4.25,-4.28,-4.31,-4.34,-4.37,-4.4,-4.44,-4.47,-4.5,-4.53,-4.56,-4.59,-4.62,-4.65,-4.68,-4.71,-4.74,-4.76,-4.78,-4.8,-4.81,-4.82,-4.84,-4.85,-4.87,-4.88,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.88,-4.87,-4.85,-4.84,-4.82,-4.81,-4.8,-4.78,-4.77,-4.76,-4.76,-4.75,-4.75,-4.74,-4.73,-4.72,-4.7,-4.69,-4.68,-4.66,-4.65,-4.63,-4.62,-4.6,-4.58,-4.55,-4.53,-4.5,-4.48,-4.45,-4.43,-4.4,-4.38,-4.35,-4.32,-4.28,-4.24,-4.21,-4.17,-4.13,-4.1,-4.07,-4.04,-4.01,-3.98,-3.95,-3.92,-3.9,-3.87,-3.84,-3.8,-3.77,-3.73,-3.69,-3.65,-3.61,-3.58,-3.55,-3.52,-3.49,-3.46,-3.43,-3.4,-3.36,-3.32,-3.27,-3.24,-3.2,-3.17,-3.14,-3.11,-3.09,-3.06,-3.02,-2.99,-2.96,-2.93,-2.9,-2.86,-2.83,-2.81,-2.78,-2.76,-2.74,-2.72,-2.7,-2.67,-2.65,-2.62,-2.59,-2.56,-2.52,-2.49,-2.45,-2.41,-2.37,-2.32,-2.28,-2.22,-2.16,-2.08,-1.99,-1.87,-1.73,-1.56,-1.37,-1.15,-0.9,-0.63,-0.32,0.01,0.36,0.72,1.09,1.46,1.81,2.13,2.44,2.73,3,3.25,3.48,3.69,3.89,4.06,4.22,4.36,4.48,4.58,4.67,4.74,4.8,4.84,4.86,4.87,4.86,4.84,4.81,4.75,4.68,4.6,4.5,4.39,4.26,4.11,3.95,3.76,3.57,3.35,3.12,2.88,2.62,2.34,2.04,1.73,1.4,1.08,0.78,0.5,0.25,0.03,-0.16,-0.33,-0.46,-0.57,-0.65,-0.71,-0.75,-0.76,-0.75,-0.71,-0.66,-0.6,-0.51,-0.41,-0.3,-0.18,-0.04,0.1,0.25,0.41,0.57,0.74,0.92,1.11,1.31,1.51,1.74,1.99,2.25,2.53,2.81,3.07,3.32,3.54,3.74,3.91,4.05,4.18,4.28,4.35,4.4,4.42,4.43,4.41,4.36,4.29,4.2,4.08,3.94,3.78,3.58,3.36,3.12,2.86,2.6,2.33,2.08,1.86,1.66,1.49,1.33,1.19,1.07,0.97,0.89,0.82,0.75,0.7,0.64,0.58,0.52,0.46,0.4,0.35,0.28,0.22,0.15,0.07,0,-0.08,-0.17,-0.26,-0.33,-0.4,-0.46,-0.52,-0.56,-0.6,-0.63,-0.66,-0.7,-0.74,-0.78,-0.83,-0.88,-0.95,-1.01,-1.08,-1.13,-1.19,-1.24,-1.29,-1.32,-1.34,-1.36,-1.39,-1.42,-1.45,-1.49,-1.54,-1.6,-1.66,-1.71,-1.75,-1.79,-1.84,-1.88,-1.91,-1.95,-1.98,-2.01,-2.04,-2.07,-2.1,-2.14,-2.17,-2.21,-2.23,-2.25,-2.27,-2.29,-2.3,-2.32,-2.34,-2.36,-2.4,-2.43,-2.46,-2.49,-2.5,-2.51,-2.51,-2.5,-2.48,-2.47,-2.48,-2.49,-2.52,-2.56,-2.61,-2.67,-2.73,-2.78,-2.8,-2.81,-2.8,-2.78,-2.74,-2.71,-2.69,-2.69,-2.7,-2.73,-2.75,-2.75,-2.75,-2.76,-2.79,-2.82,-2.87,-2.91,-2.94,-2.93,-2.88,-2.77,-2.62,-2.41,-2.15,-1.82,-1.43,-0.95,-0.41,0.21,0.87,1.57,2.28,2.97,3.58,4.08,4.47,4.72,4.85,4.89,4.86,4.78,4.71,4.66,4.66,4.69,4.73,4.76,4.73,4.65,4.51,4.3,4,3.59,3.06,2.39,1.62,0.77,-0.07,-0.81,-1.42,-1.87,-2.19,-2.4,-2.51,-2.54,-2.51,-2.43,-2.31,-2.17,-2.02,-1.87,-1.73,-1.59,-1.44,-1.28,-1.14,-1.01,-0.9,-0.82,-0.75,-0.7,-0.65,-0.6,-0.55,-0.48,-0.38,-0.24,-0.06,0.16,0.39,0.58,0.74,0.86,0.94,1.01,1.08,1.14,1.22,1.31,1.41,1.53,1.67,1.84,2.03,2.23,2.41,2.58,2.72,2.85,2.96,3.07,3.18,3.28,3.4,3.53,3.66,3.81,3.96,4.13,4.3,4.46,4.6,4.72,4.82,4.87,4.9,4.9,4.88,4.82,4.72,4.58,4.39,4.16,3.89,3.56,3.17,2.72,2.21,1.64,1.01,0.34,-0.34,-0.99,-1.59,-2.14,-2.63,-3.06,-3.45,-3.78,-4.05,-4.28,-4.46,-4.58,-4.64,-4.65,-4.6,-4.5,-4.32,-4.06,-3.71,-3.28,-2.77,-2.17,-1.5,-0.79,-0.06,0.65,1.32,1.92,2.46,2.94,3.36,3.72,4.01,4.24,4.42,4.56,4.65,4.71,4.72,4.71,4.68,4.66,4.63,4.61,4.59,4.57,4.55,4.54,4.52,4.52,4.51,4.5,4.5,4.49,4.48,4.47,4.46,4.44,4.44,4.43,4.42,4.42,4.42,4.41,4.4,4.4,4.39,4.37,4.36,4.35,4.34,4.33,4.32,4.3,4.27,4.24,4.2,4.17,4.13,4.1,4.07,4.04,4.01,3.98,3.95,3.92,3.9,3.87,3.84,3.8,3.77,3.73,3.69,3.65,3.61,3.58,3.54,3.49,3.43,3.37,3.3,3.22,3.16,3.1,3.05,3.02,2.99,2.96,2.91,2.85,2.79,2.71,2.64,2.56,2.49,2.42,2.37,2.32,2.27,2.24,2.22,2.19,2.16,2.11,2.06,1.99,1.92,1.84,1.75,1.68,1.62,1.57,1.52,1.47,1.42,1.37,1.3,1.22,1.12,1.03,0.94,0.87,0.79,0.73,0.67,0.62,0.57,0.51,0.44,0.37,0.3,0.22,0.14,0.06,-0.01,-0.07,-0.13,-0.2,-0.28,-0.37,-0.47,-0.56,-0.65,-0.73,-0.78,-0.83,-0.88,-0.95,-1.03,-1.12,-1.21,-1.31,-1.41,-1.51,-1.62,-1.72,-1.82,-1.93,-2.04,-2.13,-2.21,-2.29,-2.38,-2.46,-2.55,-2.63,-2.72,-2.82,-2.92,-3.01,-3.09,-3.16,-3.23,-3.3,-3.37,-3.46,-3.57,-3.7,-3.84,-3.98,-4.09,-4.2,-4.29,-4.37,-4.44,-4.5,-4.56,-4.63,-4.7,-4.77,-4.83,-4.87,-4.89,-4.89,-4.85,-4.78,-4.67,-4.53,-4.36,-4.16,-3.92,-3.64,-3.32,-2.96,-2.57,-2.13,-1.65,-1.13,-0.58,-0.01,0.59,1.19,1.78,2.35,2.89,3.36,3.79,4.15,4.45,4.67,4.82,4.88,4.9,4.9,4.87,4.78,4.64,4.44,4.21,3.97,3.72,3.48,3.26,3.05,2.85,2.65,2.47,2.29,2.12,1.94,1.76,1.57,1.38,1.19,1.01,0.81,0.63,0.45,0.28,0.11,-0.05,-0.2,-0.35,-0.5,-0.65,-0.81,-0.97,-1.13,-1.3,-1.48,-1.67,-1.87,-2.06,-2.26,-2.45,-2.63,-2.79,-2.92,-3.03,-3.13,-3.2,-3.24,-3.25,-3.24,-3.2,-3.14,-3.06,-2.94,-2.8,-2.64,-2.46,-2.25,-2.02,-1.76,-1.47,-1.15,-0.81,-0.43,-0.03,0.38,0.78,1.18,1.55,1.89,2.21,2.51,2.78,3.04,3.28,3.49,3.69,3.87,4.03,4.18,4.31,4.42,4.52,4.61,4.69,4.75,4.79,4.83,4.85,4.86,4.86,4.85,4.82,4.78,4.73,4.67,4.59,4.5,4.39,4.27,4.14,3.99,3.83,3.66,3.46,3.25,3.03,2.81,2.6,2.41,2.26,2.14,2.05,2,1.99,2,2.06,2.15,2.27,2.42,2.58,2.75,2.93,3.09,3.25,3.41,3.55,3.69,3.82,3.94,4.05,4.15,4.25,4.33,4.41,4.48,4.55,4.61,4.66,4.71,4.75,4.79,4.82,4.84,4.86,4.87,4.88,4.88,4.87,4.85,4.83,4.79,4.76,4.71,4.66,4.6,4.54,4.47,4.4,4.32,4.23,4.13,4.03,3.92,3.8,3.68,3.55,3.41,3.26,3.11,2.95,2.78,2.61,2.43,2.26,2.1,1.96,1.86,1.78,1.74,1.73,1.76,1.82,1.92,2.05,2.22,2.42,2.63,2.85,3.07,3.28,3.47,3.65,3.82,3.98,4.12,4.26,4.38,4.48,4.58,4.66,4.73,4.79,4.83,4.86,4.88,4.89,4.88,4.86,4.81,4.76,4.68,4.59,4.49,4.37,4.24,4.1,3.94,3.76,3.57,3.37,3.14,2.91,2.66,2.39,2.1,1.8,1.47,1.15,0.82,0.5,0.2,-0.06,-0.28,-0.47,-0.63,-0.76,-0.87,-0.96,-1.04,-1.12,-1.19,-1.26,-1.32,-1.38,-1.44,-1.49,-1.54,-1.6,-1.67,-1.74,-1.83,-1.93,-2.03,-2.13,-2.22,-2.3,-2.37],
     segs: [["S",440],["R",55,90],["S",70],["R",35,80],["S",265.614],["R",180,15],["S",170],["L",90,30],["S",373.786],["L",28,70],["S",10],["R",28,70],["S",120],["R",60,80],["S",25],["R",60,105],["S",25],["R",60,80],["S",60]],
-  },
-  salta: {
-    // Quebrada colorada: recta principal de 420 m, curva 1 a la derecha, "La Garganta" (eses rápidas entre paredes de roca roja,
-    // con el río al costado), curva 5, "La serpentina" (Cuesta del Obispo: tres horquillas seguidas, der.-izq.-der., que suben
-    // ~12 m con pendiente suave), recta del fondo, curva doble rápida con un arco de piedra natural encima y recta a la última curva.
-    name: 'Gran Premio de Salta', place: 'Salta', corners: 13, version: 430, sLine: 150, pits: pitLane(20),
-    desert: true, terrainSmooth: true, mountains: 300,
-    hills: [[0, 0], [990, 0], [1500, 12], [1700, 12], [2120, 0]],
-    gravel: [[420, 520, 10], [845, 930, 10], [2135, 2220, 10]],
-    chevrons: [[1100, 1172, -1], [1220, 1292, 1], [1340, 1412, -1]],   // las tres horquillas de la serpentina, del lado de afuera
-    gorge: { s0: 520, s1: 840, river: -1 },   // paredes de roca a los dos lados; el río va del lado izquierdo (afuera)
-    arch: { s: 1722 },                        // arco de piedra natural sobre la pista
-    line: [-1.86,-1.91,-1.96,-2,-2.05,-2.1,-2.15,-2.2,-2.26,-2.32,-2.39,-2.47,-2.53,-2.6,-2.64,-2.68,-2.7,-2.71,-2.73,-2.77,-2.81,-2.86,-2.91,-2.97,-3.02,-3.06,-3.1,-3.13,-3.16,-3.19,-3.22,-3.26,-3.31,-3.36,-3.41,-3.46,-3.5,-3.54,-3.56,-3.58,-3.59,-3.6,-3.61,-3.61,-3.62,-3.64,-3.65,-3.68,-3.71,-3.76,-3.8,-3.85,-3.89,-3.94,-3.97,-4.01,-4.04,-4.06,-4.09,-4.12,-4.16,-4.19,-4.22,-4.24,-4.27,-4.28,-4.29,-4.3,-4.31,-4.32,-4.34,-4.37,-4.39,-4.42,-4.45,-4.48,-4.51,-4.54,-4.56,-4.58,-4.59,-4.6,-4.61,-4.63,-4.65,-4.67,-4.69,-4.72,-4.75,-4.78,-4.81,-4.83,-4.85,-4.87,-4.89,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.89,-4.87,-4.85,-4.83,-4.81,-4.78,-4.75,-4.72,-4.69,-4.67,-4.65,-4.63,-4.61,-4.6,-4.6,-4.59,-4.59,-4.58,-4.58,-4.57,-4.56,-4.54,-4.53,-4.5,-4.48,-4.45,-4.42,-4.38,-4.35,-4.32,-4.28,-4.25,-4.23,-4.21,-4.2,-4.18,-4.17,-4.15,-4.14,-4.12,-4.09,-4.07,-4.04,-4.01,-3.97,-3.93,-3.88,-3.84,-3.8,-3.75,-3.7,-3.66,-3.61,-3.58,-3.54,-3.51,-3.49,-3.47,-3.47,-3.47,-3.47,-3.47,-3.48,-3.49,-3.5,-3.49,-3.48,-3.46,-3.44,-3.41,-3.38,-3.34,-3.31,-3.27,-3.23,-3.2,-3.16,-3.12,-3.08,-3.04,-2.98,-2.92,-2.84,-2.75,-2.64,-2.5,-2.33,-2.12,-1.89,-1.62,-1.31,-0.97,-0.59,-0.18,0.25,0.68,1.11,1.5,1.86,2.19,2.49,2.76,3.01,3.23,3.44,3.63,3.8,3.96,4.11,4.24,4.37,4.48,4.58,4.67,4.74,4.8,4.85,4.87,4.89,4.88,4.85,4.79,4.72,4.62,4.5,4.37,4.21,4.03,3.83,3.61,3.36,3.08,2.79,2.46,2.11,1.74,1.33,0.91,0.48,0.07,-0.33,-0.71,-1.07,-1.42,-1.76,-2.09,-2.42,-2.74,-3.05,-3.34,-3.62,-3.86,-4.09,-4.28,-4.46,-4.62,-4.75,-4.83,-4.86,-4.88,-4.88,-4.89,-4.89,-4.9,-4.9,-4.9,-4.89,-4.87,-4.84,-4.81,-4.74,-4.62,-4.44,-4.2,-3.93,-3.63,-3.31,-2.98,-2.63,-2.28,-1.92,-1.57,-1.22,-0.88,-0.54,-0.2,0.14,0.5,0.86,1.24,1.61,1.99,2.37,2.73,3.09,3.42,3.73,4.02,4.27,4.49,4.67,4.81,4.88,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.89,4.86,4.79,4.68,4.54,4.36,4.14,3.9,3.62,3.32,2.99,2.63,2.26,1.89,1.52,1.15,0.78,0.42,0.05,-0.32,-0.69,-1.07,-1.44,-1.81,-2.19,-2.56,-2.93,-3.27,-3.59,-3.88,-4.13,-4.34,-4.52,-4.67,-4.78,-4.86,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.86,-4.8,-4.69,-4.51,-4.29,-4.03,-3.73,-3.38,-3.01,-2.59,-2.14,-1.65,-1.11,-0.55,0.04,0.62,1.18,1.7,2.17,2.59,2.96,3.29,3.58,3.83,4.05,4.23,4.39,4.51,4.62,4.7,4.76,4.81,4.85,4.88,4.89,4.9,4.88,4.85,4.8,4.72,4.62,4.5,4.36,4.2,4,3.78,3.52,3.22,2.89,2.54,2.19,1.86,1.57,1.33,1.14,1.02,0.96,0.96,1,1.07,1.17,1.28,1.39,1.51,1.64,1.79,1.95,2.13,2.32,2.52,2.72,2.91,3.08,3.24,3.35,3.43,3.46,3.44,3.37,3.26,3.1,2.89,2.62,2.3,1.92,1.48,0.98,0.4,-0.24,-0.92,-1.61,-2.27,-2.86,-3.37,-3.79,-4.12,-4.39,-4.59,-4.74,-4.84,-4.87,-4.86,-4.78,-4.65,-4.45,-4.18,-3.83,-3.4,-2.9,-2.35,-1.77,-1.2,-0.67,-0.19,0.22,0.58,0.88,1.12,1.3,1.41,1.45,1.43,1.33,1.19,1.01,0.83,0.66,0.51,0.38,0.3,0.26,0.26,0.31,0.4,0.54,0.72,0.94,1.18,1.46,1.76,2.1,2.47,2.89,3.33,3.76,4.15,4.46,4.68,4.81,4.86,4.87,4.87,4.86,4.85,4.84,4.83,4.83,4.82,4.82,4.82,4.81,4.78,4.69,4.53,4.27,3.92,3.46,2.89,2.24,1.51,0.75,0.01,-0.66,-1.25,-1.75,-2.18,-2.52,-2.77,-2.94,-3.01,-2.98,-2.86,-2.65,-2.36,-2.04,-1.7,-1.37,-1.07,-0.81,-0.61,-0.48,-0.42,-0.42,-0.49,-0.63,-0.83,-1.07,-1.35,-1.65,-1.96,-2.3,-2.68,-3.1,-3.53,-3.94,-4.29,-4.57,-4.76,-4.85,-4.89,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.89,-4.85,-4.75,-4.57,-4.32,-3.96,-3.51,-2.95,-2.31,-1.61,-0.89,-0.19,0.44,0.99,1.47,1.88,2.2,2.44,2.59,2.66,2.62,2.5,2.29,2.01,1.7,1.37,1.05,0.76,0.52,0.33,0.21,0.15,0.16,0.25,0.4,0.62,0.89,1.19,1.51,1.87,2.26,2.69,3.15,3.6,4.02,4.36,4.62,4.79,4.86,4.88,4.88,4.88,4.87,4.87,4.87,4.88,4.88,4.88,4.88,4.87,4.84,4.75,4.6,4.37,4.06,3.64,3.12,2.49,1.79,1.08,0.43,-0.11,-0.51,-0.79,-0.96,-1.01,-0.97,-0.84,-0.64,-0.36,-0.02,0.38,0.81,1.25,1.69,2.13,2.53,2.87,3.15,3.36,3.49,3.56,3.56,3.48,3.33,3.12,2.86,2.56,2.24,1.88,1.49,1.03,0.51,-0.07,-0.67,-1.27,-1.83,-2.35,-2.81,-3.21,-3.54,-3.81,-4.01,-4.16,-4.23,-4.23,-4.17,-4.03,-3.81,-3.51,-3.12,-2.64,-2.08,-1.47,-0.84,-0.21,0.4,0.98,1.53,2.02,2.46,2.82,3.12,3.35,3.52,3.63,3.69,3.71,3.72,3.72,3.7,3.66,3.62,3.58,3.54,3.51,3.49,3.47,3.47,3.48,3.5,3.53,3.56,3.59,3.62,3.65,3.66,3.66,3.63,3.58,3.53,3.47,3.42,3.39,3.38,3.38,3.38,3.39,3.39,3.39,3.39,3.38,3.38,3.36,3.34,3.3,3.27,3.23,3.19,3.16,3.13,3.11,3.1,3.1,3.1,3.11,3.12,3.14,3.16,3.17,3.19,3.2,3.21,3.2,3.19,3.18,3.17,3.15,3.14,3.14,3.14,3.14,3.14,3.15,3.16,3.18,3.22,3.28,3.35,3.46,3.59,3.73,3.88,4.03,4.16,4.29,4.4,4.5,4.59,4.66,4.73,4.78,4.83,4.86,4.88,4.89,4.89,4.88,4.85,4.81,4.76,4.7,4.63,4.54,4.44,4.33,4.21,4.08,3.93,3.77,3.59,3.41,3.21,3,2.77,2.53,2.29,2.05,1.82,1.62,1.44,1.29,1.16,1.05,0.96,0.88,0.82,0.78,0.74,0.72,0.71,0.71,0.72,0.74,0.77,0.81,0.87,0.94,1.02,1.12,1.25,1.39,1.56,1.74,1.96,2.2,2.45,2.7,2.95,3.19,3.41,3.61,3.8,3.97,4.13,4.28,4.41,4.52,4.62,4.7,4.76,4.82,4.85,4.87,4.87,4.86,4.84,4.8,4.74,4.67,4.58,4.48,4.36,4.22,4.07,3.91,3.73,3.53,3.31,3.07,2.81,2.55,2.28,2.02,1.78,1.57,1.39,1.24,1.1,0.99,0.9,0.82,0.74,0.67,0.61,0.56,0.51,0.45,0.39,0.34,0.27,0.21,0.14,0.06,-0.01,-0.08,-0.15,-0.22,-0.28,-0.34,-0.4,-0.45,-0.51,-0.58,-0.64,-0.69,-0.74,-0.79,-0.85,-0.91,-0.98,-1.04,-1.1,-1.17,-1.23,-1.28,-1.32,-1.37,-1.41,-1.45,-1.48,-1.51,-1.54,-1.57,-1.6,-1.63,-1.66,-1.71,-1.77,-1.82,-1.88,-1.93,-1.97,-2.01,-2.04,-2.06,-2.06,-2.07,-2.08,-2.1,-2.11,-2.12,-2.15,-2.18,-2.2,-2.22,-2.24,-2.25,-2.26,-2.27,-2.27,-2.28,-2.29,-2.31,-2.32,-2.33,-2.33,-2.33,-2.33,-2.33,-2.31,-2.3,-2.3,-2.3,-2.3,-2.31,-2.3,-2.3,-2.3,-2.3,-2.29,-2.27,-2.25,-2.22,-2.19,-2.15,-2.12,-2.1,-2.09,-2.09,-2.09,-2.09,-2.09,-2.08,-2.07,-2.03,-1.97,-1.89,-1.79,-1.65,-1.48,-1.27,-1.03,-0.75,-0.43,-0.07,0.34,0.78,1.24,1.69,2.13,2.53,2.88,3.2,3.47,3.71,3.92,4.11,4.27,4.4,4.52,4.62,4.7,4.76,4.81,4.85,4.87,4.87,4.86,4.83,4.77,4.7,4.6,4.48,4.33,4.15,3.94,3.71,3.43,3.13,2.8,2.42,2.02,1.59,1.16,0.75,0.39,0.08,-0.18,-0.39,-0.55,-0.67,-0.75,-0.81,-0.85,-0.88,-0.92,-0.96,-1,-1.03,-1.05,-1.08,-1.1,-1.13,-1.18,-1.23,-1.31,-1.39,-1.48,-1.56,-1.65,-1.72,-1.79],
-    segs: [["S",420],["R",90,55],["S",20],["L",25,140],["S",30],["R",50,140],["S",30],["L",25,140],["S",20],["R",90,45],["S",80],["L",90,25],["S",70],["R",180,16],["S",70],["L",180,16],["S",70],["R",180,16],["S",70],["L",90,25],["S",176.574],["R",45,90],["S",60],["R",45,90],["S",253.618],["R",90,45],["S",60]],
   },
   rafaela: {
     // "El Óvalo": un óvalo peraltado (20°) como el del viejo Rafaela 500, con una zona mixta en el infield: recta principal de 450 m,
@@ -883,16 +825,14 @@ const CIRCUIT_DEFAULT = 'rosario';
 // the indices after it do not move: 'baires' (Buenos Aires) and 'mendoza', both removed 2026-12-13; their times stay in
 // Firebase (t/100 and t/60). 'interlagos', removed 2026-12-18 (real F1 circuits are not what the game is about); its
 // times (t/270) were deleted at the user's request. 'bariloche' and 'pinamar', removed 2026-12-24, their times (t/110 and
-// t/120) deleted too, at the user's request.
+// t/120) deleted too, at the user's request. 'salta', removed 2026-12-26 (out of the selector since 2026-12-12).
 const CIRCUIT_ROTATION = ['rosario', 'cordoba', 'mardelplata', 'mendoza', 'ushuaia', 'salta', 'rafaela', 'baires', 'bariloche', 'pinamar', 'potrero', 'bahia', 'sanjuan', 'salar', 'palmar', 'iguazu', 'interlagos', 'laberinto'];
-// Order the circuits are SHOWN in (selector). Only for display: it can be rearranged freely, unlike CIRCUIT_ROTATION. A circuit of
-// the rotation left out of this list is retired from the selector but keeps its entry, its place in the rotation (the session
-// anchor stores its index, so it must not shift) and its times: Salta, since 2026-12-12.
+// Order the circuits are SHOWN in (selector). Only for display: it can be rearranged freely, unlike CIRCUIT_ROTATION.
 // the game's name (page title, welcome screen, selector); each circuit keeps its own 'Gran Premio de …' name
 const GAME_NAME = 'Gran Premio Argentina';
 const CIRCUIT_ORDER = ['rosario', 'cordoba', 'mardelplata', 'ushuaia', 'rafaela', 'potrero', 'bahia', 'sanjuan', 'salar', 'palmar', 'iguazu', 'laberinto'];
 // day each circuit went public: the selector shows a NUEVO badge for its first 2 days
-const CIRCUIT_ADDED = { ushuaia: '2026-12-03', salta: '2026-12-03', rafaela: '2026-12-04', potrero: '2026-12-05', bahia: '2026-12-05', sanjuan: '2026-12-12', salar: '2026-12-13', palmar: '2026-12-13', iguazu: '2026-12-17', laberinto: '2026-12-19' };
+const CIRCUIT_ADDED = { ushuaia: '2026-12-03', rafaela: '2026-12-04', potrero: '2026-12-05', bahia: '2026-12-05', sanjuan: '2026-12-12', salar: '2026-12-13', palmar: '2026-12-13', iguazu: '2026-12-17', laberinto: '2026-12-19' };
 
 
 // ===================== Core: track geometry, physics, timing =====================
@@ -2315,7 +2255,7 @@ function buildWorld(scene, tr, renderer) {
           gl_FragColor = vec4(c, 1.0); }` });
     W.fog = new THREE.Fog(0x0e0a17, 520, 2600);   // far enough that the lit track still reads from the aerial (lobby) camera
   }
-  const DESERT = typeof CIRCUIT !== 'undefined' && !!CIRCUIT.desert;   // Salta: red earth, cacti instead of trees, coloured mountains
+  const DESERT = typeof CIRCUIT !== 'undefined' && !!CIRCUIT.desert;   // red earth, cacti instead of trees, coloured mountains
   const SALT = typeof CIRCUIT !== 'undefined' && !!CIRCUIT.salt;       // Salinas Grandes: white salt flat with hexagons, no trees, the Puna
   const PALMS = typeof CIRCUIT !== 'undefined' && CIRCUIT.palms;       // El Palmar (Colón): yatay palms in the grassland instead of trees
   const JUNGLE = typeof CIRCUIT !== 'undefined' && !!CIRCUIT.jungle;  // Iguazú: Misiones forest, red earth behind the barriers, yerba mate plots
@@ -2622,7 +2562,7 @@ function buildWorld(scene, tr, renderer) {
   const blocked = [];
   const isBlocked = (x, z, pad) => blocked.some(b => x > b[0] - pad && x < b[1] + pad && z > b[2] - pad && z < b[3] + pad);
   // ---------- contact shadows (2026-12-19) ----------
-  // Only the track's own structures (barriers, the gantry, the arch, the posts...) get a sun shadow (painted on the ground, see
+  // Only the track's own structures (barriers, the gantry, the posts...) get a sun shadow (painted on the ground, see
   // the end of buildWorld). Everything else around the circuit (trees, houses, rocks, palms...) gets a soft dark blot on the
   // ground right under it instead, all of them in one instanced mesh.
   const blots = [];   // x, z, radius along x, radius along z
@@ -3516,75 +3456,6 @@ function buildWorld(scene, tr, renderer) {
     };
   }
 
-  // ---------- gorge (CIRCUIT.gorge: { s0, s1, river }): red rock walls on both sides, a muddy river on one side ----------
-  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.gorge) {
-    const GZ = CIRCUIT.gorge, RG2 = rng(20261230), i0 = Math.round(GZ.s0 / tr.ds), i1 = Math.round(GZ.s1 / tr.ds), rs = GZ.river || 0, nzG = valueNoise2(17);
-    const strata = [0x8c3a22, 0xa94a2a, 0xc4683a, 0x9a3f2c, 0xd08a4e, 0x7e3a36, 0xb85a34, 0xcf9a5c].map(h => new THREE.Color(h));
-    const pos = [], col = [], idx = [], c = new THREE.Color();
-    const prof = [[0, 0], [1.2, 0.3], [3.5, 0.62], [6.5, 0.85], [10, 1.0], [14, 0.96], [20, 0.75]];
-    for (const side of [-1, 1]) {
-      const dIn = (tr.wall ? 0 : 0) + (side === rs ? WALL + 15 : WALL + 4.5), rows = [];
-      for (let i = i0; i <= i1; i += 2) {
-        const k = i % tr.n, sv = i * tr.ds, ramp = Math.min(1, (sv - GZ.s0) / 50, (GZ.s1 - sv) / 50), H = (15 + 10 * nzG(sv / 60, side * 3)) * Math.max(0.05, ramp * ramp * (3 - 2 * ramp));
-        const row = [];
-        prof.forEach(([dd, hf], q) => {
-          const d = dIn + dd + (nzG(sv / 9, q * 1.7 + side) - 0.5) * 3, x = tr.P[k * 2] + tr.N[k * 2] * side * d, z = tr.P[k * 2 + 1] + tr.N[k * 2 + 1] * side * d;
-          const y0 = W.groundH ? W.groundH(x, z) : 0, y = y0 - 0.5 + H * hf * (0.85 + 0.3 * nzG(sv / 7 + q, side * 5));
-          pos.push(x, y, z); const band = Math.floor((y + 40 + 3 * Math.sin(sv * 0.02)) / 2.6) % strata.length; c.copy(strata[band]).multiplyScalar(0.85 + RG2() * 0.25).convertSRGBToLinear(); col.push(c.r, c.g, c.b);
-          row.push(pos.length / 3 - 1);
-        });
-        rows.push(row);
-        blocked.push([tr.P[k * 2] + tr.N[k * 2] * side * (dIn + 10) - 12, tr.P[k * 2] + tr.N[k * 2] * side * (dIn + 10) + 12, tr.P[k * 2 + 1] + tr.N[k * 2 + 1] * side * (dIn + 10) - 12, tr.P[k * 2 + 1] + tr.N[k * 2 + 1] * side * (dIn + 10) + 12]);
-      }
-      for (let r = 0; r + 1 < rows.length; r++) for (let q = 0; q + 1 < prof.length; q++) { const a = rows[r][q], b = rows[r][q + 1], cc = rows[r + 1][q], d = rows[r + 1][q + 1];
-        if (side > 0) idx.push(a, cc, b, b, cc, d); else idx.push(a, b, cc, b, d, cc); }
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-    const gTri = g.toNonIndexed(); gTri.computeVertexNormals();
-    const walls = new THREE.Mesh(gTri, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, side: THREE.DoubleSide }));
-    scene.add(walls);
-    // the river: a ribbon of muddy water along the gorge that leaves it at both ends, away from the track
-    if (rs) {
-      const pts = [], dR = WALL + 9.5;
-      const a0 = Math.round((GZ.s0 + 10) / tr.ds), a1 = Math.round((GZ.s1 + 20) / tr.ds);
-      for (let i = a0; i <= a1; i += 3) { const k = i % tr.n; pts.push([tr.P[k * 2] + tr.N[k * 2] * rs * dR, tr.P[k * 2 + 1] + tr.N[k * 2 + 1] * rs * dR]); }
-      const ext = (pA, pB, sgn) => { const dx = pA[0] - pB[0], dz = pA[1] - pB[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, out = []; let x = pA[0], z = pA[1], ang = 0;
-        for (let q = 1; q <= 60; q++) { ang += 0.012 * sgn; const cx = ux * Math.cos(ang) - uz * Math.sin(ang), cz = ux * Math.sin(ang) + uz * Math.cos(ang); x += cx * 8; z += cz * 8; if (W.distToTrack(x, z) < 22) break; out.push([x, z]); } return out; };
-      const head = ext(pts[0], pts[1], rs).reverse(), tail = ext(pts[pts.length - 1], pts[pts.length - 2], -rs);
-      const path = head.concat(pts, tail), rp = [], ruv = [], ri = []; let along = 0;
-      path.forEach((p0, k) => { const pA = path[Math.max(0, k - 1)], pB = path[Math.min(path.length - 1, k + 1)], tx = pB[0] - pA[0], tz = pB[1] - pA[1], l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l;
-        if (k) along += Math.hypot(p0[0] - path[k - 1][0], p0[1] - path[k - 1][1]);
-        for (const sd of [-1, 1]) { const x = p0[0] + nx * sd * 4.5, z = p0[1] + nz * sd * 4.5; rp.push(x, (W.groundH ? W.groundH(x, z) : 0) + 0.12, z); ruv.push(sd * 0.5 + 0.5, along / 12); }
-        if (k) { const b = k * 2; ri.push(b - 2, b - 1, b, b - 1, b + 1, b); } });
-      const rc = makeCanvas(64, 256), rg = rc.getContext('2d'); rg.fillStyle = '#7a4a32'; rg.fillRect(0, 0, 64, 256);
-      for (let k = 0; k < 220; k++) { rg.fillStyle = `rgba(${RG2() < 0.5 ? '170,120,90' : '80,45,30'},${0.15 + RG2() * 0.25})`; rg.fillRect(RG2() * 64, RG2() * 256, 1 + RG2() * 2, 8 + RG2() * 30); }
-      const rt = new THREE.CanvasTexture(rc); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.anisotropy = aniso;
-      const rgeo = new THREE.BufferGeometry(); rgeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rgeo.setAttribute('uv', new THREE.Float32BufferAttribute(ruv, 2)); rgeo.setIndex(ri); rgeo.computeVertexNormals();
-      const river = new THREE.Mesh(rgeo, new THREE.MeshStandardMaterial({ map: rt, roughness: 0.25, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-      river.onBeforeRender = () => { rt.offset.y = -performance.now() / 1000 * 0.25; }; scene.add(river);
-      for (const p0 of path) blocked.push([p0[0] - 7, p0[0] + 7, p0[1] - 7, p0[1] + 7]);
-    }
-  }
-
-  // ---------- natural rock arch over the track (CIRCUIT.arch: { s }) ----------
-  if (typeof CIRCUIT !== 'undefined' && CIRCUIT.arch) {
-    const i = Math.round(CIRCUIT.arch.s / tr.ds) % tr.n, RA2 = rng(20261231), R0 = 15.5;
-    // from the right foot (below ground) up over the track and down to the left foot (the feet must stay on their own side)
-    const pts = [new THREE.Vector3(R0 * 1.03, -4, 0)]; for (let q = 0; q <= 16; q++) { const th = Math.PI * q / 16; pts.push(new THREE.Vector3(Math.cos(th) * R0, Math.sin(th) * R0 * 0.92, 0)); } pts.push(new THREE.Vector3(-R0 * 1.03, -4, 0));
-    const ag = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 70, 3.1, 10, false);
-    { const pA = ag.attributes.position, seen = new Map(); for (let k = 0; k < pA.count; k++) { const key = pA.getX(k).toFixed(2) + ',' + pA.getY(k).toFixed(2) + ',' + pA.getZ(k).toFixed(2); let o = seen.get(key); if (!o) { o = [(RA2() - 0.5) * 1.6, (RA2() - 0.5) * 1.2, (RA2() - 0.5) * 1.6]; seen.set(key, o); }
-        const foot = Math.max(0, 1 - (pA.getY(k) + 4) / 8);   // wider at the feet
-        pA.setXYZ(k, pA.getX(k) * (1 + foot * 0.08) + o[0], pA.getY(k) + o[1], pA.getZ(k) * (1.8 + foot * 0.8) + o[2]); } }
-    const ac = new Float32Array(ag.attributes.position.count * 3), cA = new THREE.Color();
-    for (let k = 0; k < ag.attributes.position.count; k++) { const y = ag.attributes.position.getY(k); cA.set([0xa94a2a, 0xc4683a, 0x8c3a22, 0xd08a4e][Math.floor((y + 8) / 2.2) % 4]).multiplyScalar(0.9 + RA2() * 0.2).convertSRGBToLinear(); ac.set([cA.r, cA.g, cA.b], k * 3); }
-    ag.setAttribute('color', new THREE.BufferAttribute(ac, 3));
-    const tx = tr.T[i * 2], tz = tr.T[i * 2 + 1];
-    ag.rotateY(Math.atan2(tx, tz)); ag.translate(tr.P[i * 2], tr.height(i, 0), tr.P[i * 2 + 1]);
-    const geo = ag.toNonIndexed(); geo.computeVertexNormals();
-    const arch = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); scene.add(arch); casters.push([arch]);
-    for (const sd of [-1, 1]) { const x = tr.P[i * 2] + tr.N[i * 2] * sd * R0, z = tr.P[i * 2 + 1] + tr.N[i * 2 + 1] * sd * R0; blocked.push([x - 8, x + 8, z - 8, z + 8]); }
-  }
-
   // ---------- snow on the ground (CIRCUIT.snow): patches away from the track, more of it up the slopes ----------
   // a per-vertex amount mixed in the ground shader after the grass texture; the grass itself is a duller olive
   if (typeof CIRCUIT !== 'undefined' && CIRCUIT.snow && groundGeo.userData.world) {
@@ -4446,7 +4317,7 @@ function buildWorld(scene, tr, renderer) {
     const sky = new THREE.Color(0xb3cbe2), tmp = new THREE.Color(), lo = new THREE.Color(), hi = new THREE.Color(), rock = new THREE.Color(0x9a9c96);
     // snow on the tops (CIRCUIT.snow, or CIRCUIT.snowCaps: only on the mountains, none on the ground)
     const SNOW = typeof CIRCUIT !== 'undefined' && (CIRCUIT.snow || CIRCUIT.snowCaps), snowC = new THREE.Color(0xf4f7fa);
-    const QB = [0xa8442c, 0xc8703c, 0x8a4a6a, 0xd9a35a, 0x6f7a4a, 0xb85a3a, 0x9c6a8a, 0xc98a52];   // Salta: coloured strata (Cerro de los Siete Colores)
+    const QB = [0xa8442c, 0xc8703c, 0x8a4a6a, 0xd9a35a, 0x6f7a4a, 0xb85a3a, 0x9c6a8a, 0xc98a52];   // coloured strata
     const ring = (R0r, depth, peak, haze, base, top, rocky, dirF) => { const R0 = R0r;
       const NA = 360, NR = 7, ph = []; for (let k = 0; k < 10; k++) ph.push([2 + Math.floor(RM() * 16), RM() * 6.28, 0.4 + RM() * 0.6]);
       const ph2 = []; if (SNOW) { const RJ = rng(20261221 + Math.round(R0)); for (let k = 0; k < 14; k++) ph2.push([19 + Math.floor(RJ() * 70), RJ() * 6.28, 0.3 + RJ() * 0.7]); }
@@ -4480,7 +4351,7 @@ function buildWorld(scene, tr, renderer) {
     if (SALT) {   // the Puna: brown and rust ranges with snow on the high peaks far back, low ochre hills around the flat
       ring(R0 + 500, 650, MH, 0.2, 0x5a4638, 0x8c7462, true);
       ring(R0 + 60, 380, MH * 0.14, 0.12, 0x8a6446, 0xa8845c, false);
-    } else if (DESERT) {   // Salta: coloured layered ridges, red sandstone closer in
+    } else if (DESERT) {   // coloured layered ridges, red sandstone closer in
       ring(R0 + 300, 600, MH, 0.35, 0x8a5a5a, 0xb07a6a, true);
       ring(R0, 380, MH * 0.5, 0.15, 0x7a3a2a, 0xa85a3a, false);
     } else if (SNOW) {   // Ushuaia: the Andes by day, a high range far back (Tronador), dark forest below, grey rock and snow on top
@@ -4501,7 +4372,7 @@ function buildWorld(scene, tr, renderer) {
   }
   // ---------- sun shadows, painted on the ground (2026-12-19: there is no shadow map) ----------
   // The barriers' shadow is a strip on the ground beside them, on the side away from the sun, as wide as their 1.05 m height
-  // throws it. The other casters (gantry, posts, chevrons, the arch, an overpass's deck, the pier's railings and lamps) are
+  // throws it. The other casters (gantry, posts, chevrons, an overpass's deck, the pier's railings and lamps) are
   // flattened along the sun's direction onto the ground under them. All of it goes into one see-through dark mesh, made once;
   // the stencil buffer keeps overlapping pieces from darkening the same spot twice.
   {
@@ -4565,17 +4436,20 @@ function buildWorld(scene, tr, renderer) {
 // wheel's axle is found from them).
 // exhausts: the tips' centres [x, y, z] in the car frame, measured on each model: the flames come out of there,
 // backwards or, with a fourth number, to that side (the Aston's come out under the doors). brand: when it is more than the name's first word. The place in
-// this list travels between players: never reorder it, add at the end; last: true shows a car at the end of the picker
+// this list travels between players: never reorder it, add at the end
 const CAR_KINDS = [
-  { id: 'po', name: 'Porsche 911 GT3 RS', exhausts: [[-0.08, 0.245, -2.33], [0.08, 0.245, -2.33]] },
-  { id: 'mu', name: 'Ford Mustang GTD', exhausts: [[-0.36, 0.28, -2.5], [0.36, 0.28, -2.5]] },
-  { id: 'bm', name: 'BMW M4 G82 ADRO', exhausts: [[-0.39, 0.273, -2.62], [-0.27, 0.273, -2.62], [0.27, 0.273, -2.62], [0.39, 0.273, -2.62]] },
-  { id: 'au', name: 'Audi R8 LMS', exhausts: [[-0.514, 0.261, -2.16], [0.514, 0.261, -2.16]] },
-  { id: 'ni', name: 'Nissan GT-R Nismo GT3', last: true, exhausts: [[-1.0, 0.15, -0.55, -1], [1.0, 0.15, -0.55, 1]] },   // model: "gtr_gt3" by MattDoesBlender (sketchfab.com/MattDoesBlender), CC BY-NC-SA 4.0, adapted
   { id: 'am', name: 'Aston Martin Vantage GTE', brand: 'Aston Martin', exhausts: [[-0.89, 0.18, 0.62, -1], [0.89, 0.18, 0.62, 1]] },
-  { id: 'su', name: 'Toyota GR Supra ADRO', exhausts: [[-0.522, 0.28, -2.22], [0.522, 0.28, -2.22]] },
-  { id: 'me', name: 'Mercedes-AMG GT3', exhausts: [[-0.98, 0.19, -0.34, -1], [0.98, 0.19, -0.34, 1]] },
   { id: 'fe', name: 'Ferrari 488 GT3', exhausts: [[-0.361, 0.373, -2.2], [0.361, 0.373, -2.2]] },
+  { id: 'co', name: 'Chevrolet Corvette C8.R', exhausts: [[-0.298, 0.301, -2.28], [0.298, 0.301, -2.28]] },
+  { id: 'ni', name: 'Nissan GT-R Nismo GT3', exhausts: [[-1.0, 0.15, -0.55, -1], [1.0, 0.15, -0.55, 1]] },   // model: "gtr_gt3" by MattDoesBlender (sketchfab.com/MattDoesBlender), CC BY-NC-SA 4.0, adapted
+  { id: 'ma', name: 'Maserati GT3', exhausts: [[-0.209, 0.59, -2.15], [0.209, 0.59, -2.15]] },   // model: "Maserati GT3" by VTX (sketchfab.com/VTX_car), CC BY-NC-SA 4.0, adapted
+  { id: 'f2', name: 'Ferrari 296 GT3', exhausts: [[-0.258, 0.588, -2.23], [0.258, 0.588, -2.23]] },   // model: "2025 Ferrari 296 GT3 Verstappen Racing" by Dave Bored (sketchfab.com/Tyler_Dave), CC BY 4.0, adapted
+  { id: 'gt', name: 'Ford Mustang GT3', exhausts: [[-0.98, 0.15, -0.64, -1], [0.98, 0.15, -0.64, 1]] },   // model: "Ford Mustang GT3" by VTX (sketchfab.com/VTX_car), CC BY-NC-SA 4.0, adapted
+  { id: 'rb', name: 'Mercedes-AMG GT3 Red Bull', exhausts: [[-1.0, 0.18, -0.35, -1], [1.0, 0.18, -0.35, 1]] },   // model: "Mercedes Benz AMG GT3 Red Bull" by toddeppe (sketchfab.com/toddeppe), CC BY 4.0, adapted
+  { id: 'mk', name: 'McLaren 720S GT3', exhausts: [[-0.31, 0.64, -2.14], [0.31, 0.64, -2.14]] },   // model: "2020 McLaren 720S GT3" by Dave Love (sketchfab.com/Tyler_Dave), CC BY 4.0, adapted
+  { id: 'p9', name: 'Porsche 992 GT3 R', exhausts: [[-0.059, 0.32, -2.41], [0.059, 0.32, -2.41]] },   // model: "2024 Porsche 992 GT3 R" by Dave Love (sketchfab.com/Tyler_Dave), CC BY 4.0, adapted
+  { id: 'm4', name: 'BMW M4 GT3 EVO', exhausts: [[-0.97, 0.21, 0.72, -1]] },   // model: "2026 BMW M4 GT3 EVO" by VTDAT23 (sketchfab.com/VTDAT23), CC BY 4.0, adapted
+  { id: 'ev', name: 'Audi R8 LMS Evo', exhausts: [[-0.27, 0.51, -2.16], [0.27, 0.51, -2.16]] },   // model: "2020 Audi R8 LMS Evo" by Dave Love (sketchfab.com/Tyler_Dave), CC BY 4.0, adapted
 ];
 const CAR_SHARED = {};   // env: the reflection cube map (set by boot)
 const CAR_MODELS = {};   // id -> { hi, lo, shadow } as they arrive
@@ -5105,18 +4979,16 @@ const PODIUM_MS = 20000, CYCLE_MS = SESSION_MS + PODIUM_MS;
 const ROT_PATH = 't/rotacion/records';
 const Net = {
   uid: null, me: null, canWrite: null, online: false, roomOn: false, session: null, times: [], peers: [], names: {},
-  myDoc: null, loading: true, dbError: '', localSession: false, presenceMs: 100, record: null, records: [], best: {},
+  myDoc: null, loading: true, localSession: false, presenceMs: 100, record: null, records: [], best: {},
   offset: 0, fb: null, db: null, presRef: null, sessUnsub: null, myPb: undefined, prevBest: {}, peerCache: {},
   anchor: { start: 0, first: 0 }, sidCircuit: {},
 };
 function serverNow() { return Date.now() + Net.offset; }
-function clockCycleAt(t) { const n = Math.floor(t / CYCLE_MS); return { id: String(n), startAt: n * CYCLE_MS, endAt: n * CYCLE_MS + SESSION_MS }; }
 // The session at time t (its podium included). Since 2026-12-04 there is no rotation: a session exists only after
 // somebody picks a circuit in the selector (the "anchor" in t/rotacion: time + circuit). It lasts SESSION_MS plus the
-// podium; after that there is no session ('idle') until the next pick. The lab keeps the old clock sessions.
+// podium; after that there is no session ('idle') until the next pick.
 function cycleAt(t) {
   const A = Net.anchor, R = rotationList();
-  if (GP_LAB) { const c = clockCycleAt(t), L = liveList(); c.circuit = L[((Number(c.id) % L.length) + L.length) % L.length]; return c; }
   if (!A.start || t >= A.start + CYCLE_MS) return { id: 'idle', idle: true, startAt: 0, endAt: 0, circuit: CIRCUIT_ID };
   const id = 'a' + Math.round(A.start / 1000) + 'k0', circuit = R[Math.min(R.length - 1, A.first)];
   if (!CIRCUITS[circuit]) return { id: 'idle', idle: true, startAt: 0, endAt: 0, circuit: CIRCUIT_ID };   // a retired circuit (an old open tab picked it)
@@ -5125,13 +4997,12 @@ function cycleAt(t) {
 }
 // CIRCUIT_ROTATION as it is: the anchor stores an index into it, so a retired circuit (no entry in CIRCUITS) keeps its place
 function rotationList() { return CIRCUIT_ROTATION; }
-function liveList() { return CIRCUIT_ROTATION.filter(id => CIRCUITS[id]); }   // the circuits that exist (the lab's clock sessions)
+function liveList() { return CIRCUIT_ROTATION.filter(id => CIRCUITS[id]); }   // the circuits that exist
 // display order (selector): CIRCUIT_ORDER; a circuit of the rotation that is not in it is retired from the selector
 function displayList() { const R = liveList(), O = (typeof CIRCUIT_ORDER !== 'undefined' ? CIRCUIT_ORDER : []).filter(id => R.includes(id)); return O.length ? O : R; }
-function circuitOfSession(n) { if (Net.sidCircuit[n]) return Net.sidCircuit[n]; if (n === 'idle' || isNaN(Number(n))) return CIRCUIT_ID; const R = liveList(); return R[((Number(n) % R.length) + R.length) % R.length]; }
+function circuitOfSession(n) { return Net.sidCircuit[n] || CIRCUIT_ID; }
 // the circuit shown: the session's one (the podium still belongs to the session that ended)
 function circuitAt(t) { return cycleAt(t).circuit; }
-function upcomingCircuit() { if (GP_LAB) return null; const c = cycleAt(serverNow()); return c.idle ? null : c.circuit; }   // somebody already picked the next one
 // somebody picked a circuit: a new anchor (the server stamps the time) starts a session there for everybody.
 // Resolves once the server's time is known here, so the session id is the same for all.
 async function startCircuitNow(id) {
@@ -5171,8 +5042,7 @@ function fbConfig() { if (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG
 function configured() { const c = fbConfig(); return !!(c && typeof c.apiKey === 'string' && c.apiKey && !/PEG/i.test(c.apiKey) && c.databaseURL); }
 
 function netRefresh() {
-  // the lab build lets you pick the circuit by hand; production follows the rotation (or the circuit being picked with ?reset)
-  if (!GP_LAB && Net.H && Net.H.onCircuit) { const want = circuitAt(serverNow()); if (want !== CIRCUIT_ID) Net.H.onCircuit(want); }
+  if (Net.H && Net.H.onCircuit) { const want = circuitAt(serverNow()); if (want !== CIRCUIT_ID) Net.H.onCircuit(want); }
   if (Net.online && Net.recVersion !== TRACK_VERSION) subscribeRecords();
   const c = cycleAt(serverNow());
   if (!Net.session || c.id !== Net.session.id) {
@@ -5210,7 +5080,7 @@ function netConnect() {
 async function netInit(H) {
   Net.H = H; Net.session = cycleAt(serverNow());
   setInterval(netRefresh, 500);
-  if (!configured()) { Net.loading = false; Net.dbError = 'config'; H.onStatus(); return; }
+  if (!configured()) { Net.loading = false; H.onStatus(); return; }
   try {
     if (!(await netConnect())) throw Net.connectErr || new Error('sin conexión');
     const dbM = Net.fb, db = Net.db;
@@ -5222,9 +5092,9 @@ async function netInit(H) {
     onValue(ref(db, 'presence'), snap => { buildPeers(snap.val() || {}); H.onPeers(); }, () => { Net.peers = []; H.onPeers(); });
     subscribeRecords(); watchAnchor();
     Net.session = null; netRefresh();
-    Net.loading = false; Net.dbError = '';
+    Net.loading = false;
   } catch (e) {
-    console.warn('Firebase', e); Net.loading = false; Net.online = false; Net.dbError = 'firebase';
+    console.warn('Firebase', e); Net.loading = false; Net.online = false;
   }
   H.onStatus();
 }
@@ -5254,7 +5124,7 @@ function updateMyDoc() {
 function subscribeSession() {
   if (Net.sessUnsub) { Net.sessUnsub(); Net.sessUnsub = null; }
   const sid = Net.session.id, { ref, onValue } = Net.fb;
-  Net.sessUnsub = onValue(ref(Net.db, `t/${GP_LAB ? TRACK_VERSION : circuitVersion(circuitOfSession(sid))}/sessions/${sid}`), snap => {
+  Net.sessUnsub = onValue(ref(Net.db, `t/${circuitVersion(circuitOfSession(sid))}/sessions/${sid}`), snap => {
     if (!Net.session || Net.session.id !== sid) return;
     const val = snap.val() || {}, rows = [], changes = [];
     for (const id of Object.keys(val)) {
@@ -5293,7 +5163,7 @@ function submitTime(rec) {
   if (!Net.online || !Net.uid) return;
   const { ref, set, serverTimestamp } = Net.fb, nick = cleanNick(rec.nick);
   // a session's times go with the circuit that session was raced on (it may already have changed during the podium)
-  const ver = GP_LAB ? TRACK_VERSION : circuitVersion(circuitOfSession(rec.sid));
+  const ver = circuitVersion(circuitOfSession(rec.sid));
   const doc = { best: rec.best, nick, c: rec.c | 0, at: serverTimestamp() };
   if (rec.sec) { const s = {}; rec.sec.forEach((v, k) => { if (typeof v === 'number') s[k] = Math.round(v * 1000) / 1000; }); if (Object.keys(s).length) doc.s = s; }
   if (typeof rec.g === 'string') doc.g = rec.g;   // the path of that lap, for the session ghost
@@ -5393,7 +5263,7 @@ function buildSelector() {
     grid.appendChild(b);
   }
   const nick = $('selNick');
-  nick.addEventListener('input', () => { G.nick = nick.value.trim().slice(0, 18); store.set('gp-nick', G.nick); $('nick').value = G.nick; if (G.nick) nickAsk(false); });
+  nick.addEventListener('input', () => { G.nick = nick.value.trim().slice(0, 18); store.set('gp-nick', G.nick); if (G.nick) nickAsk(false); });
   nick.addEventListener('keydown', e => { if (e.key === 'Enter') { nick.blur(); selGo(); } });
   $('sdGo').addEventListener('click', () => { $('sdGo').blur(); selGo(); });
   setInterval(() => { if (SEL.open) renderSelector(); }, 1000);
@@ -5402,14 +5272,13 @@ function buildSelector() {
 
 function openSelector() {
   drawNextCar();   // my car, loading in the background while choosing
-  if (GP_LAB) { $('lobby').classList.remove('hidden'); return; }
   landscapeOff(); buildSelector();
   SEL.open = true; G.selOpen = true; SEL.sig = '';
   if (!SEL.id || !CIRCUITS[SEL.id]) SEL.id = CIRCUITS[store.get('gp-sel')] ? store.get('gp-sel') : CIRCUIT_ID;
   $('selNick').value = G.nick || '';
   if (GAR.open) closeGarage();
   setTimeout(() => { for (const id in window.CAR_IMG) new Image().src = window.CAR_IMG[id]; }, 1500);   // the picker's pictures, ahead of time
-  $('lobby').classList.add('hidden'); $('sel').classList.remove('hidden'); document.body.classList.add('in-sel');
+  $('sel').classList.remove('hidden'); document.body.classList.add('in-sel');
   for (const id of displayList()) selFetchTop(id);
   renderSelector(); fitNames();
 }
@@ -5526,14 +5395,14 @@ function aerialIntro(sec) {
 // ===================== Car picker: between choosing a circuit and going out on track =====================
 // A big picture of the car being looked at and, under it, all of them. The ones already on track (or just taken by somebody
 // about to go out: claimCar) are grey and cannot be picked, unless every car is taken: then any of them can (carFree, main.js).
-// The pictures are assets/<car>.webp (window.CAR_IMG, build.py), taken in a studio from the game's own models. Dragging on the
-// stage turns the car round in 3D, like the camera on track (GV, below); on release it eases back and the picture returns.
+// The pictures are assets/<car>.webp (window.CAR_IMG, build.py), taken in a studio from the game's own models.
 const GAR = { built: false, open: false, k: 0, sig: '' };
-const GAR_ORDER = CAR_KINDS.map((c, k) => k).sort((a, b) => !!CAR_KINDS[a].last - !!CAR_KINDS[b].last);   // left to right
+const GAR_ORDER = CAR_KINDS.map((c, k) => k);   // left to right
 const carBrand = k => CAR_KINDS[k].brand || CAR_KINDS[k].name.split(' ')[0], carModel = k => CAR_KINDS[k].name.slice(carBrand(k).length + 1);
 
 function buildGarage() {
   if (GAR.built) return; GAR.built = true;
+  $('garList').style.setProperty('--cols', GAR_ORDER.length > 6 ? Math.ceil(GAR_ORDER.length / 2) : GAR_ORDER.length);   // one row, or two from seven cars on
   GAR_ORDER.forEach(k => {
     const c = CAR_KINDS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'gc'; b.dataset.k = k; b.setAttribute('role', 'radio');
     b.innerHTML = '<img alt="" draggable="false"><span class="gc-txt"><small></small><b></b></span><span class="gc-tag"></span>';
@@ -5545,14 +5414,13 @@ function buildGarage() {
   $('garGo').addEventListener('click', () => { $('garGo').blur(); garageGo(); });
   addEventListener('keydown', e => {
     if (!GAR.open || SEL.busy) return;
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (step) { const n = GAR_ORDER.length; let i = GAR_ORDER.indexOf(GAR.k); do i = (i + step + n) % n; while (!carFree(GAR_ORDER[i])); garageLook(GAR_ORDER[i]); }
+    const n = GAR_ORDER.length, cols = getComputedStyle($('garList')).gridTemplateColumns.split(' ').length, step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];   // (up and down: the other row)
+    if (step) { let i = GAR_ORDER.indexOf(GAR.k); for (let q = 0; q < n; q++) { i = (i + step + n) % n; if (carFree(GAR_ORDER[i])) break; } garageLook(GAR_ORDER[i]); }
     else if (e.key === 'Escape') closeGarage();
     else if (e.key === 'Enter' && !e.repeat && document.activeElement !== $('garBack')) garageGo();
     else return;
     e.preventDefault(); e.stopPropagation();
   }, true);
-  garageDrag();
 }
 // the car to show first: the last one used, if it is free
 function openGarage() {
@@ -5561,18 +5429,17 @@ function openGarage() {
   const last = CAR_KINDS.findIndex(c => c.id === store.get('gp-car'));
   garageLook(last >= 0 && carFree(last) ? last : GAR_ORDER.find(carFree));
 }
-function closeGarage() { GAR.open = false; viewFree(); $('gar').classList.add('hidden'); $('sel').inert = false; }
-// look at a car: its picture on the stage; if it stays there, its model starts loading, so neither turning it round nor going out
-// has to wait for it
+function closeGarage() { GAR.open = false; $('gar').classList.add('hidden'); $('sel').inert = false; }
+// look at a car: its picture on the stage; if it stays there, its model starts loading, so going out does not have to wait for it
 function garageLook(k) {
   if (!carFree(k) || SEL.busy) return;
-  GAR.k = k; viewStop(); renderGarage(); clearTimeout(GAR.loadT);
+  GAR.k = k; renderGarage(); clearTimeout(GAR.loadT);
   $('garList').querySelector(`[data-k="${k}"]`).scrollIntoView({ block: 'nearest', inline: 'center' });   // (on a phone the row scrolls sideways)
-  GAR.loadT = setTimeout(() => { if (GAR.open) carModelLoad(k).then(() => viewWarm(k)).catch(e => console.error('car model', e)); }, 500);
+  GAR.loadT = setTimeout(() => { if (GAR.open) carModelLoad(k).catch(e => console.error('car model', e)); }, 500);
 }
 function renderGarage() {
   const used = carsInUse(), lap = liveLapSession(), s = Net.session, full = lap && racersOnTrack() >= MAX_RACERS;
-  if (!carFree(GAR.k) && !SEL.busy) { const w = used[GAR.k]; toast(`<b>${esc(w)}</b> salió con el ${esc(CAR_KINDS[GAR.k].name)}. Elegí otro.`, 4000); GAR.k = GAR_ORDER.find(carFree); viewStop(); }
+  if (!carFree(GAR.k) && !SEL.busy) { const w = used[GAR.k]; toast(`<b>${esc(w)}</b> salió con el ${esc(CAR_KINDS[GAR.k].name)}. Elegí otro.`, 4000); GAR.k = GAR_ORDER.find(carFree); }
   const circ = CIRCUITS[lap ? s.circuit : SEL.id], where = 'Corrés en ' + (circ.place || circ.name) + (lap ? ' · sesión en curso, quedan ' + fmtClock(s.endAt - serverNow()) : '');
   const sig = [GAR.k, used.join('|'), where, full, SEL.busy].join('/'); if (sig === GAR.sig) return; GAR.sig = sig;
   const k = GAR.k, img = $('garImg'), src = window.CAR_IMG[CAR_KINDS[k].id];
@@ -5589,100 +5456,6 @@ function garageGo() {
   if (SEL.busy || !carFree(GAR.k)) { renderGarage(); return; }
   G.nextKind = GAR.k; store.set('gp-car', CAR_KINDS[GAR.k].id); clearTimeout(GAR.loadT);
   selEnter();
-}
-
-// ---------- the car in 3D on the stage: hold the left button and drag (with a mouse; not on phones) ----------
-// The same studio as the pictures (camera, lights and shadow of the tool that takes them), so the change from the picture to the
-// model and back does not show. It has a canvas and a renderer of its own, made when the first car is ready and thrown away on
-// leaving the picker: nothing of it is left in the graphics card while racing. It only draws while the car is being turned.
-const GV_MOUSE = matchMedia('(hover: hover) and (pointer: fine)');
-const GV = { r: null, kind: -1, on: false, drag: null, yaw: 0, pitch: 0 };
-function viewRenderer() {
-  if (GV.r) return;
-  const cv = document.createElement('canvas'); cv.className = 'gar-3d hidden'; $('garImg').after(cv);
-  const r = GV.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
-  // a dark room with long soft lights, so the bodywork gets clean streaks
-  const room = new THREE.Scene(), junk = []; room.background = new THREE.Color(0x15181d);
-  const add = (geo, col, i) => { const mt = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(i), side: THREE.DoubleSide }), m = new THREE.Mesh(geo, mt); junk.push(geo, mt); room.add(m); return m; };
-  for (const [w, h, x, y, z, i, col] of [[9, 2.6, 0, 7, 0, 7, 0xffffff], [8, 1.4, 7, 3.2, 3, 5, 0xffffff], [8, 1.2, -7, 3, 2, 4, 0xdfe9ff], [5, 2, 1, 2.4, 9, 3.2, 0xffffff], [6, 1.6, -2, 3, -8, 3.5, 0xffe6cc]]) {
-    const m = add(new THREE.PlaneGeometry(w, h), col, i); m.position.set(x, y, z); m.lookAt(0, 0.5, 0); }
-  { const f = add(new THREE.CircleGeometry(12, 40), 0x24272c, 1); f.rotation.x = -Math.PI / 2; f.position.y = -0.02; }
-  const s = GV.scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); GV.env = pm.fromScene(room, 0.02); s.environment = GV.env.texture; pm.dispose(); junk.forEach(o => o.dispose());
-  const d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(3, 6, 5); s.add(d, new THREE.HemisphereLight(0xffffff, 0x30343a, 0.35));
-  GV.cam = new THREE.PerspectiveCamera(19, 2, 0.1, 100);
-}
-// the detailed model of car k on the stage. Its materials, textures and geometries are light copies (the data is shared): this
-// renderer's and the game's never mix, and they go with it
-function viewCar(k) {
-  if (GV.kind === k) return; viewRenderer(); viewDrop();
-  const CM = CAR_MODELS[CAR_KINDS[k].id], M = CM.hi, grp = new THREE.Group(), made = GV.made = [], mm = new Map(), tt = new Map(); GV.meshes = [];
-  const tex = t => { if (!tt.has(t)) { const c = t.clone(); c.needsUpdate = true; tt.set(t, c); made.push(c); } return tt.get(t); };
-  const mat = m => { if (!mm.has(m)) { const c = m.clone(); made.push(c); mm.set(m, c); c.envMap = null; c.envMapIntensity = /rim|chrome/i.test(m.name) ? 1.2 : 0.95;
-    for (const q of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) if (c[q]) c[q] = tex(c[q]);
-    // (on a see-through canvas an opaque part must not take the alpha of its texture)
-    if (!c.transparent) c.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a = 1.0;'); }; } return mm.get(m); };
-  const put = (p, to) => { const g = new THREE.BufferGeometry(); g.setIndex(p.g.index); for (const a in p.g.attributes) g.setAttribute(a, p.g.attributes[a]); made.push(g); const o = new THREE.Mesh(g, mat(p.m)); to.add(o); GV.meshes.push(o); };
-  for (const p of M.body) put(p, grp);
-  for (const w of Object.values(M.wheels)) { const o = new THREE.Group(); o.position.copy(w.c); o.quaternion.copy(w.q); grp.add(o); for (const p of w.parts) put(p, o); }
-  const b = new THREE.Box3().setFromObject(grp); grp.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
-  // its shadow: the outline from above (shadowTex), blurred wide and, right under it, sharper
-  const SH = CM.shadow, pad = 1, px = 50, cv = document.createElement('canvas'); cv.width = (SH.w + 2 * pad) * px; cv.height = (SH.l + 2 * pad) * px; const q = cv.getContext('2d');
-  q.fillStyle = '#000'; q.fillRect(0, 0, cv.width, cv.height); q.globalCompositeOperation = 'lighter';
-  for (const [blur, a] of [[9, 0.6], [2.5, 0.35]]) { q.filter = `blur(${blur}px)`; q.globalAlpha = a; q.drawImage(SH.contact.image, pad * px, pad * px); }
-  const st = new THREE.CanvasTexture(cv), sg = new THREE.PlaneGeometry(SH.w + 2 * pad, SH.l + 2 * pad), sm = new THREE.MeshBasicMaterial({ color: 0, alphaMap: st, transparent: true, depthWrite: false, toneMapped: false }), sh = new THREE.Mesh(sg, sm);
-  sh.rotation.x = -Math.PI / 2; sh.position.set(SH.cx, -grp.position.y + 0.004, SH.cz); sh.renderOrder = -1; grp.add(sh); made.push(st, sg, sm);
-  GV.scene.add(grp); GV.car = grp; GV.kind = k;
-}
-function viewDrop() { if (GV.car) { GV.scene.remove(GV.car); GV.made.forEach(o => o.dispose()); } GV.car = GV.made = GV.meshes = null; GV.kind = -1; }
-// ahead of time, one piece per frame: the first drag then turns the car at once
-async function viewWarm(k) {
-  if (!GV_MOUSE.matches || !GAR.open || GAR.k !== k || GV.kind === k || SEL.busy) return;
-  try { viewCar(k); } catch (e) { console.error('car view', e); viewFree(); return; }
-  if (GV.drag) { viewStart(); return; }   // somebody is already dragging, waiting for it
-  const all = GV.meshes; GV.r.setSize(16, 8, false); GV.cam.position.set(0, 3, 14); GV.cam.lookAt(0, 0.5, 0); GV.cam.clearViewOffset();
-  for (const o of all) o.visible = false;
-  for (const o of all) { await new Promise(r => requestAnimationFrame(r)); if (GV.on || GV.meshes !== all) break; o.visible = true; GV.r.render(GV.scene, GV.cam); o.visible = false; }
-  for (const o of all) o.visible = true;
-}
-function viewStart() {
-  if (GV.on || GV.kind !== GAR.k) return;
-  for (const o of GV.meshes) o.visible = true;
-  GV.on = true; GV.t = performance.now(); viewFrame(GV.t);
-}
-// the picture is a window of 1690 x 800 at (590, 360) in the studio's frame of 3000 x 1500; the canvas is that whole frame, laid
-// out so that the window falls right on the picture: seen from the side or from above, the car is longer than the picture
-function viewFrame(now) {
-  if (!GV.on) return;
-  const dt = Math.min(0.1, (now - GV.t) / 1000), cv = GV.r.domElement, img = $('garImg'); GV.t = now;
-  if (!GV.drag) { const k = Math.exp(-dt * 5); GV.yaw = Math.atan2(Math.sin(GV.yaw), Math.cos(GV.yaw)) * k; GV.pitch *= k; if (Math.abs(GV.yaw) + Math.abs(GV.pitch) < 0.002) { viewStop(); return; } }
-  const s = Math.min(img.offsetWidth / 1690, img.offsetHeight / 800), w = 3000 * s, h = 1500 * s, sz = w + '/' + devicePixelRatio;
-  if (GV.size !== sz || cv.width < 100) { GV.size = sz; GV.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2, 3000 / w)); GV.r.setSize(w, h); }
-  cv.style.left = img.offsetLeft + (img.offsetWidth - 1690 * s) / 2 - 590 * s + 'px'; cv.style.top = img.offsetTop + (img.offsetHeight - 800 * s) / 2 - 360 * s + 'px';
-  const yaw = Math.atan2(5.6, 8.2) + GV.yaw, el = 0.2037 + GV.pitch, D = 14.2 * (1 + 0.3 * Math.max(0, GV.pitch));   // (a little farther off from above: the car takes more height)
-  GV.cam.position.set(D * Math.sin(yaw) * Math.cos(el), D * Math.sin(el), D * Math.cos(yaw) * Math.cos(el)); GV.cam.lookAt(0, 0.47, 0);
-  GV.r.render(GV.scene, GV.cam);
-  cv.classList.remove('hidden'); img.style.visibility = 'hidden';
-  requestAnimationFrame(viewFrame);
-}
-function viewStop() {
-  GV.on = false; GV.drag = null; GV.yaw = GV.pitch = 0; $('garHint').classList.add('hidden'); document.body.style.cursor = '';
-  if (GV.r) GV.r.domElement.classList.add('hidden'); $('garImg').style.visibility = '';
-}
-function viewFree() {
-  viewStop(); if (!GV.r) return;
-  viewDrop(); if (GV.env) GV.env.dispose(); GV.r.domElement.remove(); GV.r.dispose(); GV.r.forceContextLoss(); GV.r = GV.scene = GV.env = null; GV.size = '';
-}
-// like the camera on track (setupInput, main.js): sideways turns round the car, up and down raises or lowers the view
-function garageDrag() {
-  const st = $('garStage'), end = () => { if (!GV.drag) return; GV.drag = null; document.body.style.cursor = ''; $('garHint').classList.add('hidden'); };
-  st.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !GV_MOUSE.matches || e.button !== 0 || e.target.closest('button') || GV.drag || SEL.busy) return;
-    e.preventDefault(); GV.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; st.setPointerCapture(e.pointerId); document.body.style.cursor = 'grabbing';
-    if (GV.kind === GAR.k) viewStart(); else { const k = GAR.k; $('garHint').classList.remove('hidden'); clearTimeout(GAR.loadT); carModelLoad(k).then(() => viewWarm(k)).catch(e => { end(); console.error('car model', e); }); } });
-  st.addEventListener('pointermove', e => { const d = GV.drag; if (!d || e.pointerId !== d.id) return;
-    if (GV.on) $('garHint').classList.add('hidden');
-    GV.yaw -= (e.clientX - d.x) * 0.008; GV.pitch = Math.max(-0.17, Math.min(0.85, GV.pitch + (e.clientY - d.y) * 0.005)); d.x = e.clientX; d.y = e.clientY; });
-  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); addEventListener('blur', end);
 }
 
 // ===================== Game =====================
@@ -5820,22 +5593,19 @@ function updateGhost(dt) {
 function colorCss(i) { return '#' + new THREE.Color(CAR_COLORS[i % CAR_COLORS.length].hex).getHexString(); }
 
 // ---------- boot ----------
+// on entering: a welcome loading screen while we ask the server which session (and circuit) is on right now, so the first
+// circuit built is the right one; with no answer in 9 s the computer's clock decides
+async function firstCircuit() {
+  loaderShow(null);
+  await Promise.all([Promise.race([netConnect(), new Promise(r => setTimeout(r, 9000))]), new Promise(r => setTimeout(r, 1200))]);   // at least 1.2 s, so it reads
+  // the circuit to build: a live session's; with nothing going on, the last one this person looked at (the selector opens on it)
+  const c = cycleAt(serverNow()), left = c.endAt - serverNow();
+  selectCircuit(!c.idle ? c.circuit : CIRCUITS[store.get('gp-sel')] ? store.get('gp-sel') : CIRCUIT_DEFAULT);
+  if (!c.idle && left > 0) loaderShow(CIRCUIT_ID, 'Sesión en curso', 'Quedan ' + fmtClock(left) + ' de sesión');
+  else $('ldPlace').textContent = 'Preparando los circuitos…';
+}
 async function boot() {
-  // circuit: production always runs the default one; the lab build lets you pick (#id in the address)
-  if (GP_LAB) selectCircuit(CIRCUITS[location.hash.slice(1)] ? location.hash.slice(1) : (GP_LAB_START || CIRCUIT_DEFAULT));
-  else {
-    // on entering: a welcome loading screen while we ask the server which session (and circuit) is on right now,
-    // so the first circuit built is the right one; with no answer in 9 s the computer's clock decides
-    loaderShow(null);
-    await Promise.all([Promise.race([netConnect(), new Promise(r => setTimeout(r, 9000))]), new Promise(r => setTimeout(r, 1200))]);   // at least 1.2 s, so it reads
-    // the circuit to build: a live session's; with nothing going on, the last one this person looked at (the selector opens on it)
-    const c = cycleAt(serverNow());
-    selectCircuit(!c.idle ? c.circuit : CIRCUITS[store.get('gp-sel')] ? store.get('gp-sel') : CIRCUIT_DEFAULT);
-  }
-  if (GP_LAB) loaderShow(CIRCUIT_ID, 'Cargando circuito');
-  else { const c = cycleAt(serverNow()), left = c.endAt - serverNow();
-    if (!c.idle && left > 0) loaderShow(CIRCUIT_ID, 'Sesión en curso', 'Quedan ' + fmtClock(left) + ' de sesión');
-    else { loaderShow(null); $('ldPlace').textContent = 'Preparando los circuitos…'; } }
+  await firstCircuit();
   try { await Promise.race([Promise.all([document.fonts.load('800 60px Saira'), document.fonts.load('700 60px Saira')]), new Promise(r => setTimeout(r, 2000))]); } catch (e) { }
   // (the cars are not loaded here: the selector loads them in the background, drawNextCar, and going out waits for them)
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
@@ -5869,12 +5639,12 @@ async function boot() {
   sim = new CarSim(); placeCar();
   timer = new LapTimer(track);
   audio = new GameAudio();
-  setupUI(); setupInput(); setupCircuitUI();
+  setupUI(); setupInput();
   addEventListener('resize', onResize);
-  netInit({ onSession, onTimes, onPeers, onCircuit: switchCircuit, onStatus: () => { renderLobbyStatus(); renderRank(); } });
-  if (!GP_LAB) openSelector(); else drawNextCar();
+  netInit({ onSession, onTimes, onPeers, onCircuit: switchCircuit, onStatus: renderRank });
+  openSelector();
   let last = performance.now(), firstFrame = true;
-  const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); if (firstFrame) { firstFrame = false; loaderHide(GP_LAB ? 650 : 1800); } requestAnimationFrame(loop); };
+  const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; frame(dt, now); if (firstFrame) { firstFrame = false; loaderHide(1800); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 // ---------- circuits: the 3D world of the loaded one lives in its own group, so it can be swapped live ----------
@@ -5934,7 +5704,7 @@ function disposeTree(root) {
 // The rebuild takes a moment and freezes the page: the loading screen goes up first (two frames so it is painted),
 // then the world is swapped, then the screen fades out after the first frame of the new circuit.
 function switchCircuit(id, picked, then) {
-  if (GP_LAB || !CIRCUITS[id]) { if (then) then(); return; }
+  if (!CIRCUITS[id]) { if (then) then(); return; }
   if (then) (G.switchThen = G.switchThen || []).push(then);
   if (G.switchTo) { G.switchTo = [id, picked]; return; }          // a change already on its way: it takes the latest
   const done = () => { const t = G.switchThen || []; G.switchThen = []; t.forEach(f => f()); };
@@ -5950,7 +5720,7 @@ function switchCircuit(id, picked, then) {
   }, 0)));
 }
 function switchCircuitNow(id, picked) {
-  if (GP_LAB || !CIRCUITS[id] || id === CIRCUIT_ID) return;
+  if (!CIRCUITS[id] || id === CIRCUIT_ID) return;
   // already on the grid of the new session (it started a moment ago): keep going on the new circuit
   const keep = (G.mode === 'racing' || G.mode === 'countdown') && G.sessionId != null && circuitOfSession(G.sessionId) === id;
   if (!keep && (G.mode === 'racing' || G.mode === 'countdown')) endSession();
@@ -5963,7 +5733,7 @@ function switchCircuitNow(id, picked) {
   for (const rc of G.remote.values()) { scene.remove(rc.car.group); rc.tag.remove(); }
   G.remote.clear();
   G.pb = parseFloat(store.get('gp-pb-' + TRACK_VERSION)) || null; G.lastRankSig = ''; G.wheelSplit = null;
-  setupCircuitUI(); sizeMinimap(); renderLobbyStatus(); renderRank();
+  sizeMinimap(); renderRank();
   if (keep) restartRun(true);
   if (SEL.open) { SEL.sig = ''; renderSelector(); }
 }
@@ -5971,14 +5741,10 @@ function onResize() { renderer.setSize(innerWidth, innerHeight); camera.aspect =
 
 // ---------- UI ----------
 function setupUI() {
-  $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.';
   $('sclock').textContent = fmtClock(SESSION_MS);
-  const nick = $('nick'); nick.value = G.nick;
-  nick.addEventListener('input', () => { G.nick = nick.value.trim().slice(0, 18); store.set('gp-nick', G.nick); });
   const vol = $('vol'); const v0 = parseInt(store.get('gp-vol') || '40', 10); vol.value = isNaN(v0) ? 40 : v0; audio.setVolume(vol.value / 100);
   vol.addEventListener('input', () => { audio.setMuted(false); audio.setVolume(vol.value / 100); store.set('gp-vol', String(vol.value)); });
   vol.addEventListener('change', () => vol.blur());
-  $('goBtn').addEventListener('click', enterRace);
   // settings behind the cog (next to the minimap): volume, lap timer position, ghost, restart, exit
   const blurBtn = e => { if (e && e.currentTarget) e.currentTarget.blur(); window.focus(); };
   $('ghostBtn').addEventListener('click', e => { blurBtn(e); toggleGhost(); }); $('ghostBtn').classList.toggle('on', GHOST.on);
@@ -6014,9 +5780,9 @@ function setupUI() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.resume(); });
   addEventListener('pointerdown', () => audio.resume()); addEventListener('keydown', () => audio.resume());
   setInterval(() => {
-    checkColorClash(); renderLobbyStatus(); renderRank(); loadTrackCars(); if (G.mode === 'ended') renderNextBox();
+    checkColorClash(); renderRank(); loadTrackCars(); if (G.mode === 'ended') renderNextBox();
   }, 1000);
-  renderRank(); renderLobbyStatus();
+  renderRank();
 }
 function setupInput() {
   const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -6032,12 +5798,12 @@ function setupInput() {
     const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
     if (dirOf(e) && !typing) { e.preventDefault(); G.keys[dirOf(e)] = 1; }
     if (isHand(e) && !typing) { e.preventDefault(); G.keys.hand = 1; }
-    if (typing) { if (e.key === 'Enter' && G.mode === 'lobby') enterRace(); return; }
+    if (typing) return;
     if ((e.key === 'Enter' || e.key === 'Backspace' || e.key === 'r' || e.key === 'R') && (G.mode === 'racing' || G.mode === 'countdown')) { e.preventDefault(); if (!e.repeat) restartRun(); }
-    if (e.key === 'Enter' && G.mode === 'lobby' && !e.repeat && document.activeElement === document.body) { if (!SEL.open) enterRace(); else if (!GAR.open) selGo(); }
+    if (e.key === 'Enter' && SEL.open && !GAR.open && !e.repeat && document.activeElement === document.body) selGo();
     if (e.key === 'Escape' && !e.repeat && (G.mode === 'racing' || G.mode === 'countdown' || G.mode === 'waiting')) askExit();
     if ((e.key === 'z' || e.key === 'Z') && !e.repeat) toggleGhost();
-    if (GP_LAB && (e.key === 'k' || e.key === 'K') && !e.repeat) setMyCar((G.carKind + 1) % CAR_KINDS.length);   // the lab: try every car
+    if (GP_LAB && (e.key === 'k' || e.key === 'K') && !e.repeat && G.mode !== 'lobby') setMyCar((G.carKind + 1) % CAR_KINDS.length);   // the lab's only difference: K changes car on track
     if ((e.key === 'm' || e.key === 'M') && G.mode !== 'lobby') { audio.setMuted(!audio.muted); toast(audio.muted ? 'Sonido apagado (M para activarlo)' : 'Sonido activado', 1500); }
   });
   addEventListener('keyup', e => { if (dirOf(e)) G.keys[dirOf(e)] = 0; if (e.code === 'Space') { G.keys.hand = 0; if (isHand(e)) e.preventDefault(); } });
@@ -6088,62 +5854,17 @@ function toast(html, ms) {
 function onTrackPeer(p) { return !!p.presence && p.presence.r === 1; }
 function racersOnTrack() { return Net.peers.filter(p => !p.sameTab && onTrackPeer(p)).length; }
 
-function setupCircuitUI() {
-  $('ttlSub').textContent = 'de ' + (CIRCUIT.place || CIRCUIT.name);
-  $('brandTxt').textContent = CIRCUIT.corners + ' curvas';
-  $('leadTxt').textContent = 'Tenés ' + SESSION_MIN + ' minutos para marcar la vuelta más rápida. Todos corren a la vez: gana el que mejor maneje.';
-  const box = $('circPick');
-  if (!GP_LAB) return;
-  if (box.childElementCount) return; box.classList.remove('hidden');
-  for (const id of Object.keys(CIRCUITS)) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = CIRCUITS[id].name;
-    if (id === CIRCUIT_ID) { b.className = 'on'; b.setAttribute('aria-pressed', 'true'); } else b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => { if (id === CIRCUIT_ID) return; location.hash = id; location.reload(); });
-    box.appendChild(b);
-  }
-}
 // the 20 s podium between two sessions: nobody can join, everybody waits for the next circuit
 function betweenSessions() { const s = Net.session; return !!s && !s.idle && !(Net.loading && Net.online) && serverNow() >= s.endAt && serverNow() < s.endAt + PODIUM_MS; }
 function nextSessionIn() { const s = Net.session; return s && !s.idle ? Math.max(0, s.startAt + CYCLE_MS - serverNow()) : 0; }
-function nextCircuitName() { if (GP_LAB) return CIRCUIT.name; const n = upcomingCircuit(); return n ? CIRCUITS[n].name : null; }
 function renderNextBox() {
   if (!Net.session) return;
-  if (GP_LAB) { $('resNextLbl').textContent = 'Próxima sesión'; setText('resNextName', CIRCUIT.name); setText('resNextClock', fmtClock(sessionActive() ? 0 : nextSessionIn())); return; }
   // after the podium everybody goes back to the circuit selector (unless somebody already picked the next one)
   const s = Net.session, picked = s && !s.idle && s.id !== G.sessionId;
   $('resNextLbl').textContent = picked ? 'Próxima sesión' : 'Después';
   setText('resNextName', picked ? CIRCUITS[s.circuit].name : 'Elegís el próximo circuito');
   setText('resNextHint', picked ? 'Entrás a la grilla automáticamente.' : 'Volvés al selector de circuitos.');
   setText('resNextClock', fmtClock(picked ? Math.max(0, s.startAt - serverNow()) : Math.max(0, (G.sessionEnd || 0) + PODIUM_MS - serverNow())));
-}
-function renderLobbyStatus() {
-  const st = $('status'), txt = $('statusText'), clk = $('statusClock');
-  const n = racersOnTrack();
-  if (Net.loading && Net.online) { txt.textContent = 'Conectando con la pista…'; clk.textContent = ''; st.classList.remove('live'); }
-  else if (sessionActive()) {
-    st.classList.add('live'); clk.textContent = fmtClock(Net.session.endAt - serverNow());
-    txt.innerHTML = '<strong>Sesión en curso.</strong> ' + (n === 0 ? 'No hay nadie en pista ahora.' : n === 1 ? '1 piloto en pista.' : n + ' pilotos en pista.');
-  } else if (betweenSessions()) {
-    st.classList.remove('live'); clk.textContent = fmtClock(nextSessionIn());
-    txt.innerHTML = '<strong>Aguardá unos segundos.</strong> ' + (GP_LAB ? 'La próxima sesión' : 'El ' + esc(nextCircuitName() || CIRCUIT.name)) + ' arranca enseguida; vas a poder salir a pista cuando empiece.';
-  } else {
-    st.classList.remove('live'); clk.textContent = fmtClock(SESSION_MS);
-    txt.innerHTML = '<strong>Sin sesión activa.</strong> Al salir a pista arrancan ' + SESSION_MIN + ' minutos para todos.';
-  }
-  const full = n >= MAX_RACERS && G.mode === 'lobby', wait = betweenSessions();
-  $('goBtn').disabled = full || wait;
-  $('goBtn').textContent = full ? `Pista completa (${MAX_RACERS} de ${MAX_RACERS})` : wait ? 'Arranca en ' + fmtClock(nextSessionIn()) : 'Salir a pista';
-  const note = $('lobbyNote'); let msg = '';
-  if (full) msg = `Hay ${MAX_RACERS} pilotos corriendo. Mirá la carrera y entrá cuando se libere un lugar.`;
-  else if (GP_LAB) msg = 'Versión de prueba de circuitos: se corre solo, sin ranking compartido. Los tiempos quedan en esta pantalla. Con la tecla K cambiás de auto.';
-  else if (Net.dbError === 'config') msg = 'Falta conectar Firebase (archivo firebase-config.js). Mientras tanto el juego funciona solo para vos.';
-  else if (Net.dbError === 'firebase') msg = 'No se pudo conectar con Firebase. Revisá firebase-config.js y las reglas de la base; mientras tanto jugás solo.';
-  else if (!Net.online) msg = 'Estás jugando sin conexión al ranking compartido: tus tiempos quedan solo en esta pantalla.';
-  else if (Net.canWrite === false) msg = 'Tu acceso es de solo lectura, así que tus tiempos no entran al ranking. Pedí acceso de colaborador a quien compartió el juego.';
-  else if (Net.dbError === 'slow') msg = 'El ranking compartido tarda en responder. Podés correr igual; tus tiempos se guardan cuando vuelva la conexión.';
-  note.textContent = msg; note.classList.toggle('hidden', !msg);
-  if (!$('nick').placeholder && Net.me && Net.me.name) $('nick').placeholder = Net.me.name;
-  if (!$('nick').placeholder) $('nick').placeholder = 'Ej: Checo';
 }
 
 function currentRows() {
@@ -6239,7 +5960,7 @@ function renderRank() {
       li.append(p, ch, cd, t); ol.appendChild(li);
     });
     $('rankEmpty').classList.toggle('hidden', rows.length > 0);
-    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión.' : (!GP_LAB && !Net.session) ? 'Sin sesión: elegí el circuito y salí a pista.' : 'La próxima sesión arranca enseguida.';
+    $('rankEmpty').textContent = sessionActive() ? 'Todavía no hay tiempos en esta sesión.' : !Net.session ? 'Sin sesión: elegí el circuito y salí a pista.' : 'La próxima sesión arranca enseguida.';
     renderRecordsBox();
   }
 }
@@ -6247,7 +5968,6 @@ function renderRank() {
 // ---------- multiplayer handlers ----------
 function onSession() {
   const s = Net.session;
-  setupCircuitUI();
   if (Net.anchorChanged) {
     Net.anchorChanged = false;
     if (s && !s.idle) toast('<b>' + esc(cleanNick(Net.anchor.nick) || 'Un piloto') + '</b> eligió el <b>' + esc(CIRCUITS[s.circuit].name) + '</b>: arrancan ' + SESSION_MIN + ' minutos', 5000);
@@ -6259,7 +5979,7 @@ function onSession() {
     if (G.sessionId && (G.mode === 'ended' || G.mode === 'lobby')) toast('Empezó una sesión nueva de ' + SESSION_MIN + ' minutos');
   }
   if (s && G.mode !== 'racing' && G.mode !== 'countdown' && sessionActive(s) && s.id !== G.sessionId && G.sessionId) { /* will adopt when entering */ }
-  renderLobbyStatus(); renderRank();
+  renderRank();
 }
 function onTimes(changes) {
   if (Net.myDoc && G.pb == null) G.pb = Net.myDoc.pb;
@@ -6268,7 +5988,7 @@ function onTimes(changes) {
   // rivals' laps are not announced on screen (only the ranking updates)
   renderRank();
 }
-function onPeers() { checkColorClash(); checkCarClash(); checkFull(); renderLobbyStatus(); renderRank(); }
+function onPeers() { checkColorClash(); checkCarClash(); checkFull(); renderRank(); }
 // at most MAX_RACERS on track: two entering at the same moment could make one too many; whoever came in last goes back out
 function checkFull() {
   if (G.mode !== 'racing' && G.mode !== 'countdown' && G.mode !== 'waiting') return;
@@ -6370,31 +6090,29 @@ function checkColorClash() {
 // ---------- flow ----------
 async function enterRace() {
   audio.init(); landscapeOn();
-  if (G.mode === 'lobby' && betweenSessions()) { renderLobbyStatus(); return; }   // wait for the next circuit
-  if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); fullToast(); renderLobbyStatus(); return; }
-  $('goBtn').disabled = true; G.entering = true;
+  if (G.mode === 'lobby' && betweenSessions()) return;   // wait for the next circuit
+  if (racersOnTrack() >= MAX_RACERS) { if (G.mode === 'ended') toLobby(); fullToast(); return; }
+  G.entering = true;
   const s = await ensureSession();
   {   // the car chosen in the picker
     const k = carToGo();
     if (!carModelsReady(k)) { const ok = await waitCars(k, CIRCUIT_ID); if (ok) loaderHide(); }
     if (k !== G.carKind && carModelsReady(k)) await setMyCar(k);
   }
-  if (mine.placeholder) { G.entering = false; $('goBtn').disabled = false; toLobby(); return; }   // no car could be loaded
-  if (racersOnTrack() >= MAX_RACERS) { G.entering = false; $('goBtn').disabled = false; if (G.mode === 'ended') toLobby(); fullToast(); renderLobbyStatus(); return; }   // filled up while the cars loaded
+  if (mine.placeholder) { G.entering = false; toLobby(); return; }   // no car could be loaded
+  if (racersOnTrack() >= MAX_RACERS) { G.entering = false; if (G.mode === 'ended') toLobby(); fullToast(); return; }   // filled up while the cars loaded
   G.entering = false;
-  $('goBtn').disabled = false;
   if (!s || s.idle) { toLobby(); return; }
-  if (!GP_LAB) closeSelector();
+  closeSelector();
   G.sessionEnd = s.endAt;
   if (s.id !== G.sessionId) { G.sessionId = s.id; G.sessionBest = null; G.bestSplits = null; G.lastLap = null; G.bestSec = []; G.secDirty = false; G.ghostMine = null; }
   if (Net.myDoc && Net.myDoc.sid === s.id && (G.sessionBest == null || Net.myDoc.best < G.sessionBest)) G.sessionBest = Net.myDoc.best;
   const myRow = Net.times.find(t => t.id === Net.uid && t.sid === s.id);   // back in the same session (e.g. after reloading)
   if (myRow) myRow.sec.forEach((v, k) => { if (v != null && (G.bestSec[k] == null || v < G.bestSec[k])) G.bestSec[k] = v; });
-  if (!G.nick && !(Net.me && Net.me.name)) { G.nick = 'Piloto ' + (10 + Math.floor(Math.random() * 90)); $('nick').value = G.nick; store.set('gp-nick', G.nick); }
   if (G.mode === 'lobby' || G.mode === 'ended' || !G.joinAt) G.joinAt = Math.round(serverNow());   // when I came onto the track (this time)
   G.colorIdx = pickColor();
   startShot();
-  $('lobby').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden');
+  $('results').classList.add('hidden'); $('hud').classList.remove('hidden');
   if (document.activeElement) document.activeElement.blur(); window.focus();
   mine.group.visible = true;
   if (s.startAt > serverNow() + 150) {
@@ -6474,9 +6192,9 @@ function toLobby() {
   closeExitAsk(); landscapeOff();
   G.mode = 'lobby'; sim.locked = true; mine.group.visible = false;
   $('hud').classList.add('hidden'); $('results').classList.add('hidden');
-  if (GP_LAB) $('lobby').classList.remove('hidden'); else openSelector();
+  openSelector();
   sendPresence({ n: G.nick, c: G.colorIdx, r: 0, s: null }); G.presenceRacing = false;
-  renderLobbyStatus(); renderRank();
+  renderRank();
 }
 function endSession() {
   G.mode = 'ended'; sim.locked = true;
@@ -6847,7 +6565,7 @@ function frame(dt, now) {
   // the selector covers the screen: no 3D at all while it is open (keeps the game light)
   if (G.selOpen && G.mode === 'lobby') return;
   // end of the podium with nobody having picked the next circuit: back to the selector
-  if (!GP_LAB && G.mode === 'ended' && !G.entering && G.sessionEnd && serverNow() >= G.sessionEnd + PODIUM_MS && !(Net.session && !Net.session.idle && Net.session.id !== G.sessionId)) toLobby();
+  if (G.mode === 'ended' && !G.entering && G.sessionEnd && serverNow() >= G.sessionEnd + PODIUM_MS && !(Net.session && !Net.session.idle && Net.session.id !== G.sessionId)) toLobby();
   // session end / countdown
   if ((G.mode === 'racing' || G.mode === 'countdown') && G.sessionEnd && serverNow() >= G.sessionEnd) endSession();
   if (G.mode === 'waiting') {
