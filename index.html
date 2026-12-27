@@ -644,6 +644,7 @@ const CIRCUITS = {
     paint: true,
     // bosque ralo pegado a la pista (forest.js), con más piedras; density: cuánto se planta (1: tupido)
     forest: { depth: 60, density: 0.34, rocks: 2 },
+    shot: { from: [-262, -3, 10], to: [-222, -1, 17], look: [-70, 6, 2], fov: 50 },   // la toma previa (main.js): desde los boxes, con el puente adelante
     segs: [["S",420],["R",80,16],["S",4],["L",80,16],["S",40],["R",180,95],["S",50],["R",40,85],["S",25],["L",40,85],["S",35],["R",90,62],["S",338.757],["L",180,72],["S",100],["R",65,60],["S",146.284],["L",155,10.5],["S",90]],
     elev: [{"at":1234.2,"h":6.5,"flat":14,"ramp":130}],
     lake: [{"cx":45,"cz":84,"rx":150,"rz":92,"rot":-0.08,"shore":14}],
@@ -6005,11 +6006,13 @@ function updateCamera(dt) {
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
     shotCamera(tx, ty, tz);
   } else {
-    // before the race: the main straight from beside the track, low, with the camera drifting slowly along it; its middle is above the panel
+    // before the race: the main straight from above, with the camera rising slowly along it; its middle is above the panel
     G.orbit += dt * 0.1;
     const h = innerHeight, k = Math.sin(G.orbit) * 0.5 + 0.5, at = (s, d, y) => [s, y, d];   // (the main straight runs along x, from the origin)
-    camera.position.set(...at(CIRCUIT.sLine - 62 + 26 * k, -7.6 + 1.4 * k, 1.5 + 0.9 * k)); camera.lookAt(...at(CIRCUIT.sLine + 90, 4, 5));
-    if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); }
+    // from: where it starts, to: where it ends, look: the point it looks at; each [metres from the start line, metres to the right, height] (CIRCUIT.shot: a circuit's own)
+    const { from, to, look, fov } = CIRCUIT.shot || { from: [-100, -3, 10], to: [-66, -1, 17], look: [70, 6, 1], fov: 50 }, p = from.map((v, q) => v + (to[q] - v) * k);
+    camera.position.set(...at(CIRCUIT.sLine + p[0], p[1], p[2])); camera.lookAt(...at(CIRCUIT.sLine + look[0], look[1], look[2]));
+    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     if (G.intro && G.introTop) camera.setViewOffset(innerWidth, h, 0, (h - G.introTop) / 2, innerWidth, h);
   }
 }
