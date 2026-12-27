@@ -184,7 +184,7 @@ kbd { font-family: var(--font); font-size: 12px; font-weight: 700; min-width: 24
   .lt { width: 280px; } .lt-cur { font-size: 32px; } .lt-mid { height: 48px; } .lt-flash b { font-size: 28px; }
 }
 @media (max-width: 560px) { .side-r { right: 8px; } }
-@media (prefers-reduced-motion: reduce) { .toast { animation: none; } .go { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .toast, .radio, .ra-w i { animation: none; } .go { transition: none; } }
 
 /* "¿Salir del circuito?": asked before leaving the track (Esc or the Salir button) */
 .ask { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4, 8, 14, 0.45); }
@@ -369,15 +369,22 @@ body.in-sel .layer, body.in-sel #gl { visibility: hidden; }
 /* ---------- tyres and pit stops (stint.js) ---------- */
 .tyi { display: grid; place-items: center; flex: none; width: var(--ts, 34px); height: var(--ts, 34px); border-radius: 50%; border: calc(var(--ts, 34px) * .11) solid var(--c); background: #101319; color: var(--c); font: 800 calc(var(--ts, 34px) * .5)/1 var(--font); }
 .ty-hud { display: none; padding: 9px 18px 9px 12px; border-radius: 14px; color: #fff; background: rgba(14, 16, 24, .86); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); }
+.radio { position: fixed; z-index: 45; right: calc(env(safe-area-inset-right, 0px) + 14px); top: max(50%, 370px); width: 236px; padding: 12px 13px 26px; background: linear-gradient(#0a0f1d, #10131c); color: #fff; font-stretch: 125%; text-transform: uppercase; pointer-events: none; transform: translateY(-50%); animation: raIn .35s ease-out; }
+.radio b, .radio strong { display: block; text-align: right; line-height: 1.08; white-space: nowrap; } .radio b { color: #3b82e0; font-size: calc(27px * var(--fit, 1)); font-weight: 700; } .radio strong { font-size: 25px; font-weight: 900; }
+.radio p { margin: 14px 0 0; font-size: 20px; line-height: 1.15; font-weight: 600; }
+.ra-w { display: flex; align-items: center; gap: 2px; height: 26px; margin: 10px -13px 0; background: linear-gradient(#2a5da8, #2a5da8) center / 100% 2px no-repeat; } .ra-w i { flex: 1; height: 100%; background: #3b82e0; transform: scaleY(.08); animation: raW .5s infinite alternate ease-in-out; }
+.ra-w i:nth-child(3n) { animation-duration: .37s; --a: .75; } .ra-w i:nth-child(4n + 1) { animation-duration: .61s; --a: .3; } .ra-w i:nth-child(5n + 2) { animation-duration: .43s; --a: .95; } .ra-w i:nth-child(-n + 4), .ra-w i:nth-child(n + 21) { --a: .12; }
+@keyframes raIn { from { opacity: 0; transform: translate(40px, -50%); } } @keyframes raW { to { transform: scaleY(var(--a, .5)); } }
 body.tyres .ty-hud:not(.off) { display: flex; align-items: center; gap: 18px; } body.tyres #restartBtn { display: none; } body.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 176px); }
 .ty-top { --ts: 42px; display: flex; }
 .ty-rows { display: grid; gap: 6px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .16); } .ty-row { display: grid; grid-template-columns: 88px 128px 58px; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.15; } .ty-row span { color: #c3c9d6; } .ty-row b { font-weight: 700; }
-.ty-row em, .tyl { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; } .ty-row em i, .tyl i { display: block; height: 100%; border-radius: 4px; background: #e9ecf1; }
+.ty-row em { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; } .ty-row em i { display: block; height: 100%; background: #e9ecf1; }
+.ty-hud.hurt { box-shadow: 0 0 0 2px #ff2d2d; } .ty-hud.hurt #tyWear { color: #ff7a6e; }   /* off the track: they are wearing fast */
 .ty-pick { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); z-index: 12; width: min(640px, calc(100vw - 28px)); padding: 18px 20px 14px; border-radius: 18px; color: #f2f5fa; background: rgba(12, 18, 29, .95); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
 .ty-pick header { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 13px; } .ty-pick h2 { margin: 0; font-size: 28px; line-height: 1; font-weight: 800; font-stretch: 74%; } .ty-pick header span { flex: none; font-size: 17px; font-weight: 700; color: #37d67a; }
 .ty-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .tyc { --ts: 50px; position: relative; display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 14px 10px 12px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .05); color: inherit; cursor: pointer; } .tyc:hover { background: rgba(255, 255, 255, .1); } .tyc.sel { border-color: #fff; background: rgba(255, 255, 255, .13); }
-.tyc b { font-size: 20px; font-weight: 800; font-stretch: 85%; line-height: 1.1; } .tyc span { font-size: 14px; color: #c3c9d6; } .tyc.on span { color: #37d67a; font-weight: 700; } .tyc small { font-size: 14px; font-weight: 600; } .tyc .tyl { width: 100%; } .tyc kbd { position: absolute; top: 8px; left: 8px; color: #c3c9d6; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); }
+.tyc b { font-size: 20px; font-weight: 800; font-stretch: 85%; line-height: 1.1; } .tyc span { font-size: 14px; color: #c3c9d6; } .tyc.on span { color: #37d67a; font-weight: 700; } .tyc small { font-size: 14px; font-weight: 600; } .tyc kbd { position: absolute; top: 8px; left: 8px; color: #c3c9d6; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); }
 .ty-pick footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 12px; } .ty-pick p { margin: 0; font-size: 16.5px; line-height: 1.3; color: #c3c9d6; }
 .ty-go { flex: none; min-width: 150px; padding: 11px 26px; border: 0; border-radius: 12px; background: #e10600; color: #fff; font: 800 21px/1.1 var(--font); font-stretch: 85%; cursor: pointer; } .ty-go:hover { background: #ff1a10; } .ty-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .ty-go.hidden { display: none; }
 body:has(#tyPick:not(.hidden)) :is(#tyHud, #lapBox) { visibility: hidden; }
@@ -402,6 +409,7 @@ body.touchui .hud-tc { left: calc(env(safe-area-inset-left, 0px) + 12px); right:
 body.touchui #lapBox { position: absolute; top: -56px; right: -272px; } body.touchui.in-race .toasts { top: calc(env(safe-area-inset-top, 0px) + 148px); }
 body.touchui .ty-hud { padding: 6px 12px 6px 9px; } body.touchui.tyres .ty-hud:not(.off) { gap: 11px; } body.touchui .ty-top { --ts: 30px; } body.touchui .ty-rows { gap: 4px; padding-left: 11px; } body.touchui .ty-row { grid-template-columns: auto minmax(34px, 72px) auto; gap: 7px; font-size: 12.5px; } body.touchui .ty-row span { width: 74px; } body.touchui .ty-row b { width: 47px; }
 body.touchui .tyc kbd { display: none; }
+@media (max-height: 520px) { .radio { top: 50%; width: 176px; padding: 8px 10px 14px; } .radio b { font-size: calc(20px * var(--fit, 1)); } .radio strong { font-size: 18px; } .radio p { margin-top: 8px; font-size: 15px; } .ra-w { height: 18px; margin: 6px -10px 0; } }
 @media (max-height: 520px) { .ty-pick { bottom: 10px; padding: 12px 14px 10px; } .ty-pick header { margin-bottom: 8px; } .ty-pick h2 { font-size: 22px; } .tyc { --ts: 36px; padding: 8px 8px; gap: 3px; } .tyc b { font-size: 17px; } .ty-pick footer { margin-top: 8px; } .ty-pick p { font-size: 14.5px; } .ty-go { min-width: 120px; padding: 8px 20px; font-size: 18px; } }
 /* phones: notice to turn the phone while playing in portrait (body.play: on the track from a touch screen) */
 .turn { display: none; }
@@ -412,21 +420,26 @@ body.touchui .tyc kbd { display: none; }
 .turn p { margin: 0; max-width: 300px; font-size: 16px; line-height: 1.35; color: rgba(242, 245, 250, .72); }
 @media (prefers-reduced-motion: reduce) { .turn-ph { animation: none; transform: rotate(-90deg); } }
 
-/* over the aerial view of the circuit, before getting in the car: how to play, in four pictures, and the button to start */
+/* over the aerial view of the circuit, before getting in the car: how to play and the button to start */
 .intro { position: fixed; inset: 0; z-index: 40; background: linear-gradient(to top, rgba(6, 12, 24, .6), rgba(6, 12, 24, 0) 55%); } .intro.hidden { display: none; }
 .in-p { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: min(1130px, calc(100vw - 32px)); padding: 18px 22px 20px; border-radius: 20px; color: #f2f5fa; background: rgba(12, 18, 29, .95); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 80px -20px #000; }
 .in-p h2 { margin: 0 0 13px; font-size: 34px; line-height: 1; font-weight: 800; font-stretch: 74%; }
-.in-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 210px; gap: 13px; }
-.in-t { display: grid; gap: 4px; align-content: start; padding: 12px 14px 13px; border-radius: 15px; background: rgba(255, 255, 255, .055); } .in-t svg { width: 100%; height: clamp(96px, 17.5vh, 150px); margin-bottom: 5px; } .in-t svg text { font-family: var(--font); }
-.in-t b { display: flex; align-items: center; gap: 9px; font-size: 23px; line-height: 1.1; font-weight: 800; font-stretch: 80%; } .in-t i { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 50%; background: #fff; color: #0c121d; font-size: 17px; font-style: normal; font-stretch: 100%; } .in-t span { font-size: 16.5px; line-height: 1.25; color: #c3c9d6; }
+.in-g { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 13px; }
+.in-c { display: grid; align-content: center; gap: 16px; padding: 20px 24px; border-radius: 15px; background: rgba(255, 255, 255, .055); }
+.in-c ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; } .in-c li { --ts: 44px; display: grid; grid-template-columns: auto 92px minmax(0, 1fr); align-items: center; gap: 16px; font-size: 24px; } .in-c li b { font-weight: 700; }
+.in-c li div { --lw: 112px; display: flex; align-items: center; } .in-c .tyb { --bh: 30px; gap: 5px; width: calc((100% - var(--lw)) * var(--k)); } .in-c li span { margin-left: 14px; font-weight: 700; white-space: nowrap; }
+.in-k { display: flex; align-items: center; margin: 0; font-size: 20px; color: #c3c9d6; } .in-k i { width: 22px; height: 16px; margin-right: 8px; border-radius: 3px; } .in-k .f { margin-left: 22px; } .in-k .w, .tyb .w { background: #4aa8ff; } .in-k .f, .tyb .f { background: #19c35a; }
+/* a set's laps, one block each: used, to warm it up, fast */
+.tyb { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; width: 100%; } .tyc .tyb { display: flex; justify-content: center; margin: 2px 0; } .tyc .tyb i { flex: 0 1 calc(100% / 9 - 3px); } .tyb i { height: var(--bh, 9px); border-radius: 3px; background: rgba(255, 255, 255, .14); }
 .in-b { display: grid; grid-template-rows: 1fr auto; gap: 9px; } .in-b button { border: 0; cursor: pointer; color: #fff; font-family: var(--font); }
 .in-go { border-radius: 15px; background: #e10600; font-size: 31px; font-weight: 800; font-stretch: 85%; } .in-go:hover { background: #ff1a10; } .in-go:disabled { background: #4a505c; cursor: default; font-size: 22px; }
 .in-back { padding: 5px; border-radius: 8px; background: none; font-size: 16px; font-weight: 600; } .in-b .in-back { color: #c3c9d6; } .in-b .in-back:hover { color: #fff; }
 .in-b button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-@media (max-width: 1180px) { .in-g { grid-template-columns: repeat(3, minmax(0, 1fr)) 170px; gap: 10px; } .in-go { font-size: 25px; } }
+@media (max-width: 1180px) { .in-g { grid-template-columns: minmax(0, 1fr) 170px; gap: 10px; } .in-go { font-size: 25px; } }
 body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
 @media (max-height: 520px) { .in-p { bottom: 8px; width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); padding: 10px 12px 11px; border-radius: 14px; } .in-p h2 { margin-bottom: 7px; font-size: 21px; }
-  .in-g { grid-template-columns: repeat(3, minmax(0, 1fr)) 124px; gap: 7px; } .in-t { padding: 6px 8px 7px; border-radius: 10px; gap: 2px; } .in-t svg { height: 88px; margin-bottom: 2px; } .in-t b { gap: 6px; font-size: 16px; } .in-t i { width: 18px; height: 18px; font-size: 12px; } .in-t span { font-size: 12.5px; } .in-go { font-size: 19px; border-radius: 10px; } .in-go:disabled { font-size: 15px; } .in-back { padding: 4px; font-size: 14px; } }
+  .in-g { grid-template-columns: minmax(0, 1fr) 124px; gap: 7px; } .in-c { gap: 9px; padding: 10px 14px; border-radius: 10px; } .in-c ul { gap: 8px; } .in-c li { --ts: 30px; grid-template-columns: auto 62px minmax(0, 1fr); gap: 10px; font-size: 17px; } .in-c li div { --lw: 82px; } .in-c .tyb { --bh: 20px; gap: 3px; } .in-c li span { margin-left: 10px; } .in-k { font-size: 14px; }
+  .in-go { font-size: 19px; border-radius: 10px; } .in-go:disabled { font-size: 15px; } .in-back { padding: 4px; font-size: 14px; } }
 
 /* ghost car toggle (Z): lit when on */
 .hbtn.ghost.on { background: rgba(120, 190, 255, 0.28); border-color: rgba(150, 205, 255, 0.7); }
@@ -493,6 +506,8 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
   <div class="gar-list" id="garList" role="radiogroup" aria-label="Autos"></div>
 </section>
 <div class="toasts" id="toasts"></div>
+<!-- a call from the pit wall (stint.js) -->
+<div class="radio hidden" id="radio" role="status"><b id="radioName"></b><strong>Radio</strong><div class="ra-w"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="radioMsg"></p></div>
 <div class="layer" id="layer">
   <div id="tags" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
@@ -591,8 +606,13 @@ body.touchui:has(#intro:not(.hidden)) .side-r { display: none; }
   </section>
 </div>
 <div class="intro hidden" id="intro" role="dialog" aria-label="Cómo se juega"><div class="in-p" id="introP">
-  <h2>Gana la vuelta más rápida</h2>
-  <div class="in-g"><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><circle cx="54" cy="72" r="38" fill="#101319" stroke="#23272f" stroke-width="15.959999999999999"/><circle cx="54" cy="72" r="32.68" fill="none" stroke="#ff2d2d" stroke-width="4.94"/><text x="54" y="82.26" text-anchor="middle" font-size="29.64" font-weight="800" fill="#ff2d2d">S</text><text x="54" y="150" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" class="inL">3</text><text x="54" y="173" text-anchor="middle" font-size="20" fill="#c3c9d6">vueltas</text><circle cx="150" cy="72" r="38" fill="#101319" stroke="#23272f" stroke-width="15.959999999999999"/><circle cx="150" cy="72" r="32.68" fill="none" stroke="#ffd21a" stroke-width="4.94"/><text x="150" y="82.26" text-anchor="middle" font-size="29.64" font-weight="800" fill="#ffd21a">M</text><text x="150" y="150" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" class="inL">5</text><text x="150" y="173" text-anchor="middle" font-size="20" fill="#c3c9d6">vueltas</text><circle cx="246" cy="72" r="38" fill="#101319" stroke="#23272f" stroke-width="15.959999999999999"/><circle cx="246" cy="72" r="32.68" fill="none" stroke="#ffffff" stroke-width="4.94"/><text x="246" y="82.26" text-anchor="middle" font-size="29.64" font-weight="800" fill="#ffffff">H</text><text x="246" y="150" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" class="inL">8</text><text x="246" y="173" text-anchor="middle" font-size="20" fill="#c3c9d6">vueltas</text></svg><b><i>1</i>Elegí la goma</b><span>La roja es la más rápida.</span></div><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><path d="M42.0 150.0A108 108 0 0 1 92.8 58.4" fill="none" stroke="#4aa8ff" stroke-width="24"/><path d="M97.6 55.5A108 108 0 0 1 202.4 55.5" fill="none" stroke="#ffd21a" stroke-width="24"/><path d="M207.2 58.4A108 108 0 0 1 258.0 150.0" fill="none" stroke="#19c35a" stroke-width="24"/><path d="M144 146L222 92L156 156Z" fill="#fff"/><circle cx="150" cy="150" r="11" fill="#fff"/><text x="44" y="181" text-anchor="middle" font-size="22" fill="#8cc6ff" font-weight="700">Fría</text><text x="252" y="181" text-anchor="middle" font-size="22" fill="#37d67a" font-weight="700">Óptima</text></svg><b><i>2</i>Calentala</b><span>Fría agarra menos.</span></div><div class="in-t"><svg viewBox="0 0 300 190" aria-hidden="true"><path d="M20 58H118C168 58 188 82 280 146" fill="none" stroke="#ff9a2e" stroke-width="9" stroke-linecap="round"/><path d="M20 58H118" stroke="#b14cff" stroke-width="9" stroke-linecap="round"/><path d="M20 58H118C168 58 188 82 280 146V168H20Z" fill="#ffffff0d"/><path d="M118 40V168" stroke="#fff" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="22" y="38" font-size="23" font-weight="800" fill="#cf91ff">Rápida</text><text x="170" y="58" font-size="23" font-weight="800" fill="#ffb566">Gastada</text><text x="69" y="112" text-anchor="middle" font-size="23" fill="#fff" font-weight="700">Atacá</text><text x="196" y="150" text-anchor="middle" font-size="22" fill="#fff" font-weight="700">Resbala</text></svg><b><i>3</i>Volá</b><span>Antes de que se gaste.</span></div><div class="in-b"><button type="button" class="in-go" id="introGo">Comenzar</button><button type="button" class="in-back" id="introBack">Volver</button></div></div>
+  <h2>Duración de los neumáticos</h2>
+  <div class="in-g">
+    <div class="in-c">
+      <ul id="introTy"></ul>
+      <p class="in-k"><i class="w"></i>Calienta<i class="f"></i>A fondo</p>
+    </div>
+    <div class="in-b"><button type="button" class="in-go" id="introGo">Comenzar</button><button type="button" class="in-back" id="introBack">Volver</button></div></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -612,7 +632,6 @@ const GP_LAB = false;
 //          Regenerate it whenever segs or banks change.
 //   banks: banked corners (peralte), corner = index in segs ({ seg, deg })
 //   sLine: start/finish line distance from the start of segs
-//   tyres: the laps a set lasts at its best, [soft, medium, hard], the warm-up lap included (stint.js; the user's own numbers).
 //     lastLap: seconds after 0:00 to finish the last lap (60)
 //   pits: a pit lane on the right of the main straight (it must be flat): { open: where its entry leaves the track, wall: [s0, s1] the
 //     pit wall between track and lane, garages: [s0, s1] the pit building, close: where the exit has joined the track, n: boxes }.
@@ -627,7 +646,7 @@ const GP_LAB = false;
 const pitLane = (open, n = 12) => { const w0 = open + 43, g0 = w0 + 23, w1 = w0 + 4.2 * Math.round((13 * n + 79.2) / 4.2); return { open, wall: [w0, w1], garages: [g0, g0 + 13 * n], close: w1 + 65.8, n }; };
 const CIRCUITS = {
   rosario: {
-    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 400, flatVersion: 6, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
+    name: 'Gran Premio de Rosario', place: 'Rosario', corners: 8, version: 400, flatVersion: 6, sLine: 150, pits: pitLane(20),
     // solo bosque pegado a la pista (forest.js); depth: metros de bosque detrás de las barreras
     forest: { depth: 48 },
     segs: [["S",520],["R",90,70],["S",332.758],["R",90,65],["S",67.381],["R",35,95],["S",10],["L",50,95],["S",10],["R",50,95],["S",10],["L",35,95],["S",90],["R",90,45],["S",90],["L",60,95],["S",90],["R",150,72],["S",60]],
@@ -639,7 +658,7 @@ const CIRCUITS = {
     // Ocho (v4) de los dibujos del usuario: recta principal larga que pasa bajo el puente, meta pasando el puente,
     // chicana tipo Monza, una sola curva grande y rápida de 180°, S suave, diagonal sobre el puente, lazo de arriba,
     // bajada, curva a la derecha, recta en diagonal y la horquilla muy cerrada como última curva. Lago chico abajo a la izquierda.
-    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 410, sLine: 262, tyres: [4, 6, 10], pits: pitLane(-66, 10),
+    name: 'Gran Premio de Córdoba', place: 'Córdoba', corners: 9, version: 410, sLine: 262, pits: pitLane(-66, 10),
     // todo pintado de celeste hasta los carteles (como Abu Dabi), con escapes muy amplios (ver gravel)
     paint: true,
     // bosque ralo pegado a la pista (forest.js), con más piedras; density: cuánto se planta (1: tupido)
@@ -655,7 +674,7 @@ const CIRCUITS = {
     // Junto al canal Beagle: recta principal de 440 m, curva 1 y 2 rápidas hacia el puerto, recta que baja y entra al mar
     // por un muelle (unos 190 m sobre el agua, los dos carriles a 30 m), horquilla en la punta del muelle, vuelta por el otro carril,
     // izquierda de 90° en la costa, costanera con una chicana rápida y "La Bahía": curva de 180° con tres vértices pegada al mar.
-    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 420, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
+    name: 'Gran Premio de Ushuaia', place: 'Ushuaia', corners: 9, version: 420, sLine: 150, pits: pitLane(20),
     snow: true, mountains: 260,
     hills: [[0, 0], [1000, 0]],   // pista plana; activa el terreno (lo necesita el mar)
     // mar: nivel del agua y contorno (polígono cerrado, del lado del mar); el muelle es la pista entre pier.s0 y pier.s1
@@ -672,7 +691,7 @@ const CIRCUITS = {
     // "El Óvalo": un óvalo peraltado (20°) como el del viejo Rafaela 500, con una zona mixta en el infield: recta principal de 450 m,
     // curvón 1 (der. 180°, r 115, peralte 20°), recta de atrás, se mete al infield con una derecha (r 28), lengua con horquilla
     // izquierda (180°, r 15) y vuelta, derecha (r 28), chicana rápida (r 32) y curvón final peraltado (der. 180°, r 115).
-    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 440, sLine: 150, tyres: [4, 6, 10], pits: pitLane(20),
+    name: 'Gran Premio de Rafaela', place: 'Rafaela', corners: 7, version: 440, sLine: 150, pits: pitLane(20),
     // paisaje: src/forest.js
     // la pampa: pastizal alto y abierto, algún árbol suelto y cortinas de eucaliptos y de álamos en hilera
     dry: [1.08, 1.0, 0.72], forest: { depth: 95, density: 0.16, rocks: 0.15, grass: 2.6, reach: 34, trees: 0.42, size: 0.6, mix: ['a1', 'a4', 'a1'], low: ['g10', 'g12', 'g10'],
@@ -686,7 +705,7 @@ const CIRCUITS = {
     // a fondo → recta → chicana "El Hexágono" con frenada fuerte (izq. 60°, der. 120°, izq. 60°, r 14: una "V" hacia afuera) →
     // recta de abajo → dos derechas de 90° (r 28) hacia el infield
     // → "La Apacheta": horquilla a la izquierda (180°, r 15, los dos carriles a 30 m) → recta de vuelta → dos derechas a la recta.
-    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 480, sLine: 150, tyres: [4, 6, 10], pits: pitLane(-16),
+    name: 'Gran Premio de Jujuy', place: 'Salinas Grandes', corners: 8, version: 480, sLine: 150, pits: pitLane(-16),
     // la Puna: salar blanco con hexágonos de sal hasta el horizonte, piletones de agua turquesa, montículos de sal y cerros con nieve
     salt: true, flatland: true, hills: [[0, 0], [1000, 0]], mountains: 360,
     gravel: [[332, 615, 26], [922, 978, 18], [1118, 1178, 20], [1405, 1490, 16]],   // escapes amplios (pintados)
@@ -702,7 +721,7 @@ const CIRCUITS = {
     // "El Palmar" (Colón, Entre Ríos): recta principal de 440 m → curva 1 (der. 90°, r 35) → bajada → "El Carrusel": derecha de
     // 270° (r 50) larga y constante, que deja saliendo en paralelo (a 34 m) al carril de entrada → izquierda (r 16) e izquierda
     // (r 30) → recta de vuelta → "ese" entre palmeras (izq.-der. 35°, r 90) → dos derechas (r 35 y r 40) a la recta.
-    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 490, sLine: 150, tyres: [4, 6, 10], pits: pitLane(8),
+    name: 'Gran Premio de Entre Ríos', place: 'Colón', corners: 8, version: 490, sLine: 150, pits: pitLane(8),
     dry: [1.14, 0.96, 0.64],
     gravel: [[372, 442, 22], [640, 790, 20], [1338, 1402, 16], [1420, 1492, 16]],   // escapes amplios (pintados)
     paint: true,                                                                      // celeste hasta los carteles
@@ -718,7 +737,7 @@ const CIRCUITS = {
     // trazados): recta principal de 386 m → curva 1 rápida (der. 42°, r 126) → derecha (119°, r 61) → vuelta enlazada: derecha
     // (28°, r 75), izquierda (39°, r 82), derecha (46°, r 46), izquierda (34°, r 79) y derecha (52°, r 93) → recta de 202 m →
     // horquilla (der. 145°, r 60) a la recta principal.
-    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 500, sLine: 150, tyres: [4, 7, 11], pits: pitLane(20),
+    name: 'Gran Premio de Mendoza', place: 'Mendoza', corners: 8, version: 500, sLine: 150, pits: pitLane(20),
     mountains: 300, dry: [1.08, 1.0, 0.74],
     gravel: [[573, 700, 18], [1306, 1450, 16]],   // escapes amplios (pintados) en la segunda curva y la horquilla final
     paint: true,                                                                                  // celeste hasta los carteles
@@ -735,7 +754,7 @@ const CIRCUITS = {
     // r 15) → recta paralela larga, con un quiebre (30°) que la separa de los boxes → "La Lengua": horquilla muy lenta (izq. 180°,
     // r 15) y vuelta por otra recta paralela → derecha amplia y rápida (110°, r 65) → diagonal → "La Punta" (der. 150°, r 20) y
     // enseguida una izquierda (80°, r 30) que deja en una recta paralela a la principal → curvón final a fondo (der. 180°, r 150).
-    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 510, sLine: 150, tyres: [4, 6, 10], pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
+    name: 'Gran Premio de San Juan', place: 'San Juan', corners: 8, version: 510, sLine: 150, pits: pitLane(-22),   // boxes corridos hacia atrás: el quiebre de la recta paralela pasa cerca de la punta de la principal
     // valle sanjuanino: tierra roja, cardones y cerros de franjas de colores (como el Valle de la Luna),
     desert: true, hills: [[0, 0], [1000, 0]],   // (el desierto necesita el suelo de terreno: pista plana)
     gravel: [[328, 402, 28], [762, 833, 22], [1288, 1362, 30]],                      // escapes muy amplios afuera de las tres curvas lentas
@@ -757,7 +776,7 @@ const CIRCUITS = {
     // (der.-izq. 41°, r 101) → recta corta → curva 8, horquilla cerrada con la frenada más fuerte (der. 180°, r 31) → recta de vuelta
     // que pasa por el puente (7 m, rampas largas y suaves) → curvas 9 y 10.
     // La versión 250 (el primer trazado de Iguazú, 1,79 km) guarda sus tiempos en t/250.
-    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 520, sLine: 150, tyres: [4, 6, 10], lastLap: 120, pits: pitLane(20),
+    name: 'Gran Premio de Misiones', place: 'Iguazú', corners: 14, version: 520, sLine: 150, lastLap: 120, pits: pitLane(20),
     // selva misionera (CIRCUIT.jungle, world.js): monte con araucarias, palmeras pindó y algún lapacho rosado, una franja de tierra
     // colorada detrás de los muros, claros de tierra y yerbales; leca de tierra colorada; sierras bajas
     jungle: true, hills: [[0, 0], [1000, 0]],   // (la tierra colorada necesita el suelo de terreno: pista plana)
@@ -2872,7 +2891,7 @@ function buildWorld(scene, tr, renderer) {
     W.shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
     const m = new THREE.Mesh(g, W.shadowMat); m.renderOrder = 1; scene.add(m);
-    if (CIRCUIT.tyres) addPitGear(scene, tr, W);
+    addPitGear(scene, tr, W);
   }
   chunkInstances(scene, 150);
   chunkMeshes(scene, 320, 40000, 260);
@@ -4494,7 +4513,7 @@ function joinable() {   // a session with somebody on track, or started a moment
 function raceIntro() {
   return new Promise(done => {
     const el = $('intro'), go = $('introGo'); let shown = false, busy = false;
-    G.intro = true; G.orbit = 0;
+    G.intro = true; G.orbit = 0; introTyres();
     const finish = ok => { G.intro = false; clearInterval(t); el.classList.add('hidden'); removeEventListener('keydown', key, true); camera.clearViewOffset(); done(ok); };
     const start = async () => {
       if (busy || !shown || go.disabled) return;
@@ -4511,7 +4530,6 @@ function raceIntro() {
       const ld = $('loader'); if (!shown && !(ld.classList.contains('ld-fade') || ld.classList.contains('ld-off') || performance.now() - t0 > 9000)) return;
       const full = joinable() && racersOnTrack() >= PIT.racers;
       go.disabled = full; go.textContent = full ? 'Pista completa' : 'Comenzar';
-      el.querySelectorAll('.inL').forEach((e, k) => { e.textContent = CIRCUIT.tyres[k]; });
       if (!shown) { shown = true; el.classList.remove('hidden'); }
       G.introTop = $('introP').offsetTop;
     }, t = setInterval(tick, 100);
@@ -4587,37 +4605,45 @@ function garageGo() {
 }
 
 // ===================== Tyres and pit stops (every circuit; not the test track of the editor) =====================
-// Every session each driver has the same few sets. A set gives its best once warm and for a few laps; then it fades. The soft one
-// at its best is exactly the grip of the other circuits, and everything else takes some away, so the records stay comparable.
+// Every session each driver has the same few sets. Warm, all three compounds give the same: the full grip, that of the records.
+// They differ in the laps it takes them to warm up and in how many fast ones they have after that; then they are worn out, and
+// that costs a lot. So the hard ones are for learning the track at the start and the soft ones for the last runs.
 // One starts in one's own box choosing a set and can stop there for another one; no restarting the lap. At 0:00 whoever is on a
 // lap may finish it.
-const TYRES = {   // peak: share of the full grip; n: sets per session. How many laps each lasts depends on the circuit (CIRCUIT.tyres)
-  s: { letter: 'S', name: 'Blando', tip: 'El más rápido, pero el que menos dura.', col: '#ff2d2d', peak: 1, n: 2 },
-  m: { letter: 'M', name: 'Medio', tip: 'Equilibrado: buen ritmo y más vueltas que el blando.', col: '#ffd21a', peak: 0.985, n: 1 },
-  h: { letter: 'H', name: 'Duro', tip: 'El más lento, pero el que más dura.', col: '#ffffff', peak: 0.97, n: 1 },
+const TYRES = {   // warm: laps to get to temperature, as the screens show it; early: how much of the last of them is already at its best; fast: whole laps at its best after that; n: sets per session (the user's own numbers)
+  s: { letter: 'S', name: 'Blando', tip: 'Listo en 1 vuelta. Guardalo para el final.', col: '#ff2d2d', warm: 1, early: 0.25, fast: 3, n: 2 },
+  m: { letter: 'M', name: 'Medio', tip: 'Listo en 2 vueltas y dura más que el blando.', col: '#ffd21a', warm: 2, early: 0.25, fast: 4, n: 1 },
+  h: { letter: 'H', name: 'Duro', tip: 'Listo en 3 vueltas: ideal para practicar al principio.', col: '#ffffff', warm: 3, early: 0.5, fast: 6, n: 1 },
 };
 const PIT = {
   racers: 4,                         // drivers on track at once in a session (the rest wait in the selector); their boxes: track.pit.stops
   cap: 80,                           // km/h in the lane (between its two chequered lines)
   grace: 2, side: 1.4,               // metres before or after the middle of the box, and to its sides, that still count (past it, one can back up)
   free: 0.25,                        // wear by sliding and the like that a lap may have at no cost
-  cold: 0.04, fade: 0.015, floor: 0.88,   // grip lost when cold, per lap once worn out, and what is always left
+  cold: 0.1,                         // grip lost when cold (little by little less as they warm up)
+  worn: 0.12, fade: 0.08, floor: 0.65,   // grip lost as soon as it is worn out (over a fifth of a lap), per lap from then on, and what is always left
+  off: 0.1, offAfter: 1, gravel: 0.35,   // laps of tyre per second off the track, once it has been off for so many seconds, and in the gravel, from the first moment
 };
-const tyresOn = () => !!CIRCUIT.tyres;
+const tyresOn = () => !!CIRCUIT.pits;
 const lastLapMs = id => 1000 * ((id ? CIRCUITS[id] : CIRCUIT).lastLap || 60);   // after 0:00, to finish the lap one was on
-const lifeOf = c => CIRCUIT.tyres['smh'.indexOf(c)];   // laps a set lasts, the first of them to get to temperature
+const lifeOf = c => TYRES[c].warm + TYRES[c].fast;   // laps a set lasts, the ones to get to temperature included
 const lapSize = () => track.L / 1457;   // how much longer a lap is than the shortest circuit's: what counts by the second or by the lap goes with it
-const setLife = t => 1 - t.w / lifeOf(t.c);   // 1 new, 0 at the end of its best laps, below 0 fading
+const setLife = t => 1 - t.w / lifeOf(t.c);   // the first lap out, in laps: from the exit of the pits to the line; where the line comes right after the exit, a whole one more
+const outLap = () => { const f = ((track.sLine - track.pit.limit[1]) % track.L + track.L) % track.L / track.L; return f < 0.5 ? f + 1 : f; };
+// 1 new, 0 worn out
 const setDone = t => lifeOf(t.c) - t.w < 0.3;   // nothing worth fitting again
+// laps to warm it up again (it cools down when it is taken off) and fast ones it still has after that
+const lapsLeft = (t, heat = 0) => { const T = TYRES[t.c], warm = Math.ceil(T.warm * (1 - heat) - 0.05), left = lifeOf(t.c) - t.w; return { warm, fast: Math.max(0, Math.min(T.fast, Math.floor(left - warm + 0.2))) }; };
 function setGrip(t, heat) {
-  return Math.max(PIT.floor, TYRES[t.c].peak * (1 - PIT.cold * (1 - heat)) * (1 - PIT.fade * lapSize() * Math.max(0, t.w - lifeOf(t.c))));
+  const over = Math.max(0, t.w - lifeOf(t.c));
+  return Math.max(PIT.floor, (1 - PIT.cold * (1 - heat)) * (1 - PIT.worn * Math.min(1, over / 0.2) - PIT.fade * over));
 }
 
 // the car on its air jacks while the tyres are changed: when it starts to go up and to come down (ms into the scene, pitcrew.js), how
 // long it takes to go up, and metres
 const JACK = { at: 80, up: 430, drop: 5300, h: 0.2 };
 // phase: 'pick' choosing the first set, 'drive', 'stop' choosing in the box, 'work' while they change them
-const ST = { phase: '', sid: null, sets: [], cur: -1, heat: 0, box: 0, sel: 0, rub: 0, seen: false, served: true, lift: 0, down: false, workAt: 0, t: 0, scene: false, next: -1, flag: false, flagEnd: 0, saveAt: 0, sign: null, pad: 0 };
+const ST = { phase: '', sid: null, sets: [], cur: -1, heat: 0, box: 0, sel: 0, rub: 0, off: 0, hurt: 0, told: false, seen: false, served: true, lift: 0, down: false, workAt: 0, t: 0, scene: false, next: -1, flag: false, flagEnd: 0, saveAt: 0, sign: null, pad: 0 };
 
 // ---------- coming onto the track ----------
 // the same session again (Esc or a reload with others still on it): the sets as they were left. Alone there is nothing to come back
@@ -4648,20 +4674,32 @@ function checkBoxClash() {
 function boxesInUse() { const on = [ST.box, ...otherRacers().map(boxOf)]; track.pit.busy = track.pit.stops.filter((b, k) => on.includes(k)); world.gear.forEach((g, k) => { g.visible = on.includes(k); }); }
 const myBox = () => track.pit.boxes[track.pit.stops[ST.box]];
 const tyresBusy = () => ST.phase === 'pick' || ST.phase === 'stop' || ST.phase === 'work';   // choosing or changing: the car and the camera stay put
-function stintLeave() { ST.phase = ''; ST.lift = 0; ST.workAt = 0; ST.scene = false; if (typeof crewEnd === 'function') crewEnd(); $('pitCut').style.opacity = 0; document.body.classList.remove('cine'); ST.caught = false; audio.pitStop(); ST.flag = false; ST.flagEnd = 0; sim.tyre = 1; sim.vCap = 0; closeTyres(); if (ST.sign) ST.sign.visible = false; }
+// a call from the pit wall, as on television: the driver's name, the voice and what it says
+function teamRadio(msg) {
+  const el = $('radio'), n = myName(); $('radioName').textContent = n; $('radioName').style.setProperty('--fit', Math.min(1, 10 / n.length)); $('radioMsg').textContent = '“' + msg + '”';
+  el.classList.remove('hidden'); clearTimeout(teamRadio.off); teamRadio.off = setTimeout(radioOff, 7000);
+}
+function radioOff() { $('radio').classList.add('hidden'); }
+function stintLeave() { radioOff(); ST.phase = ''; ST.lift = 0; ST.workAt = 0; ST.scene = false; if (typeof crewEnd === 'function') crewEnd(); $('pitCut').style.opacity = 0; document.body.classList.remove('cine'); ST.caught = false; audio.pitStop(); ST.flag = false; ST.flagEnd = 0; sim.tyre = 1; sim.vCap = 0; closeTyres(); if (ST.sign) ST.sign.visible = false; }
 
 // ---------- each physics step: the tyres wear and warm up ----------
 function stintStep(dt) {
   const t = ST.sets[ST.cur]; if (!t || ST.phase !== 'drive') return;
   // (nearly) stopped in my box, coming forwards or backing into it after overshooting: held there (stintFrame opens the panel)
   if (sim.vCap && !ST.served && Math.abs(sim.vl) < 1.2) { const b = myBox(); if (Math.abs(b.s - track.pit.loc(sim.s)) <= PIT.grace && Math.abs(sim.d - b.d) < PIT.side) { sim.locked = true; sim.vx = sim.vz = sim.vl = 0; ST.caught = true; } }
-  const v = Math.abs(sim.vl), laps = v * dt / track.L;
-  // a lap costs one lap. Sliding, the handbrake, running wide and hitting the wall add to it only past what a fast lap has of them
+  const v = Math.abs(sim.vl), laps = sim.vCap ? 0 : v * dt / track.L;   // (the pit lane neither wears nor warms them: a run is counted from its exit)
+  // a lap costs one lap. Sliding, the handbrake and hitting the wall add to it only past what a fast lap has of them
   // (PIT.free, in laps of tyre per lap), so that a set lasts the laps it says
-  const extra = laps * (sim.surface > 1 ? 1.5 : 0) + ((Math.max(0, sim.slip - 2) * 0.02 + (sim.hand && v > 3 ? 0.12 : 0)) * dt + (sim.impact > 2 ? 0.02 : 0)) / lapSize();
-  ST.rub = Math.max(0, ST.rub + extra - laps * PIT.free); const over = Math.max(0, ST.rub - PIT.free); ST.rub -= over; t.w += laps + over;
-  // (0.88: from the box to the line there is a little less than a lap, and the lane is slow)
-  ST.heat = Math.max(0, Math.min(1, ST.heat + laps / 0.88 * Math.min(1, v / 30) - (v < 8 ? dt / 45 : 0)));
+  const extra = ((Math.max(0, sim.slip - 2) * 0.02 + (sim.hand && v > 3 ? 0.12 : 0)) * dt + (sim.impact > 2 ? 0.02 : 0)) / lapSize();
+  ST.rub = Math.max(0, ST.rub + extra - laps * PIT.free); const over = Math.max(0, ST.rub - PIT.free); ST.rub -= over;
+  // off the track: running wide for a moment costs nothing, staying out does, and the gravel tears them
+  const was = t.w, out = sim.surface > 1 && v > 1; ST.off = out ? ST.off + dt : 0;
+  const hurt = !out ? 0 : sim.surface === 3 ? PIT.gravel : ST.off > PIT.offAfter ? PIT.off : 0; if (hurt) ST.hurt = 0.5; else ST.hurt = Math.max(0, ST.hurt - dt);
+  t.w += laps * Math.min(1, (lifeOf(t.c) - 0.02) / (lifeOf(t.c) - 1 + outLap())) + over + hurt * dt;   // (where that first lap is longer than one, the set still gives all its laps)
+  if (was < lifeOf(t.c) && t.w >= lifeOf(t.c)) teamRadio('Entra a boxes');
+  // at their best in the last warm-up lap, `early` before its end (the first one, from the exit of the pits: outLap)
+  ST.heat = Math.max(0, Math.min(1, ST.heat + laps / (TYRES[t.c].warm - TYRES[t.c].early - 1 + outLap()) - (v < 8 ? dt / 45 : 0)));
+  if (ST.heat < 0.5) ST.told = false; else if (ST.heat >= 1 && !ST.told) { ST.told = true; if (!setDone(t)) teamRadio('Dale a fondo!'); }   // (once each time they are warmed up)
   sim.tyre = setGrip(t, ST.heat);
 }
 // ---------- each frame: the lane, the limiter and the stop ----------
@@ -4677,7 +4715,7 @@ function stintFrame(now) {
   if (ST.phase === 'work') {
     const t = ST.t = now - ST.workAt - CREW.cut; if (t >= 0 && !ST.scene) { ST.scene = true; crewStart(); audio.pit('up', JACK.at - t); audio.pit('work', -t); }
     if (t >= CREW.len) {
-      ST.lift = 0; crewEnd(); ST.scene = false; ST.cur = ST.next; ST.heat = ST.rub = 0; stintSave(); stintGo();
+      ST.lift = 0; crewEnd(); ST.scene = false; ST.cur = ST.next; ST.heat = ST.rub = ST.off = ST.hurt = 0; stintSave(); stintGo();
     } else {
       const u = clamp01((t - JACK.at) / JACK.up), d = t - JACK.drop, f = d / 200; if (d >= 0 && !ST.down) { ST.down = true; audio.pit('down'); }
       ST.lift = JACK.h * (d < 0 ? u * u * (3 - 2 * u) : f < 1 ? 1 - f * f : 0.09 * Math.max(0, Math.sin((f - 1) * Math.PI)) * (f < 2 ? 1 : 0)); crewFrame(t);
@@ -4729,19 +4767,22 @@ function boxLight(state, n) {
 
 // ---------- choosing a set: at the start and in the box ----------
 const tyreIcon = c => `<i class="tyi" style="--c:${TYRES[c].col}">${TYRES[c].letter}</i>`;
-const lapsTxt = v => (v >= 9.95 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',').replace(',0', ''));
-function openTyres(phase) {
+// a set's laps as a row of blocks: used, to warm it up, fast
+const lapBlocks = (c, warm, fast, w = 0) => { const n = lifeOf(c), k = w < 0.05 ? 0 : n - warm - fast; return `<em class="tyb" style="--n:${n}">` + Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'u' : i < k + warm ? 'w' : 'f'}"></i>`).join('') + '</em>'; };
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+function introTyres() { $('introTy').innerHTML = Object.keys(TYRES).map(c => { const T = TYRES[c], n = lifeOf(c); return `<li>${tyreIcon(c)}<b>${T.name}</b><div style="--k:${n / 9}">${lapBlocks(c, T.warm, T.fast)}<span>${n} vueltas</span></div></li>`; }).join(''); }
+function openTyres(phase) { radioOff();
   G.look = null; $('gl').style.cursor = ''; audio.pitLoad();
   ST.phase = phase; G.keys = { up: 0, down: 0, left: 0, right: 0, hand: 0 };
-  // the first one marked: a new soft set at the start, in the box another one that is not worn out
-  const best = ST.sets.map((t, k) => [k === ST.cur ? -9 : setLife(t), k]).sort((a, b) => b[0] - a[0] || a[1] - b[1]); ST.sel = best[0][1];
+  // the first one marked: the least worn, and of those alike the one that lasts longest (the hard ones first, the soft ones for the end)
+  const best = ST.sets.map((t, k) => [k === ST.cur ? -9 : setLife(t), k]).sort((a, b) => b[0] - a[0] || b[1] - a[1]); ST.sel = best[0][1];
   $('tyPick').classList.remove('hidden'); paintTyres();
 }
 function closeTyres() { $('tyPick').classList.add('hidden'); }
 function paintTyres() {
   const first = ST.phase === 'pick'; setText('tyTtl', first ? 'Elegí con qué neumáticos salís' : 'Elegí los neumáticos'); setText('tyBox', 'Box ' + (track.pit.stops[ST.box] + 1));
-  $('tyList').innerHTML = ST.sets.map((t, k) => { const T = TYRES[t.c], life = setLife(t), left = Math.max(0, lifeOf(t.c) - t.w), on = k === ST.cur;
-    return `<button type="button" class="tyc${k === ST.sel ? ' sel' : ''}${on ? ' on' : ''}" data-k="${k}">${tyreIcon(t.c)}<b>${T.name}</b><span>${on ? 'Puesto' : t.w < 0.05 ? 'Nuevo' : 'Usado'}</span><em class="tyl"><i style="width:${Math.round(Math.max(0, life) * 100)}%"></i></em><small>${setDone(t) ? 'Gastado' : 'Rinde ' + lapsTxt(left) + (lapsTxt(left) === '1' ? ' vuelta' : ' vueltas')}</small><kbd>${k + 1}</kbd></button>`; }).join('');
+  $('tyList').innerHTML = ST.sets.map((t, k) => { const T = TYRES[t.c], on = k === ST.cur, q = lapsLeft(t, on ? ST.heat : 0), done = setDone(t);
+    return `<button type="button" class="tyc${k === ST.sel ? ' sel' : ''}${on ? ' on' : ''}" data-k="${k}">${tyreIcon(t.c)}<b>${T.name}</b><span>${on ? 'Puesto' : t.w < 0.05 ? 'Nuevo' : 'Usado'}</span>${lapBlocks(t.c, done ? 0 : Math.min(q.warm, lifeOf(t.c) - Math.floor(t.w)), done ? 0 : q.fast, t.w)}<small>${done ? 'Gastado' : q.fast ? plural(q.fast, 'vuelta rápida', 'vueltas rápidas') : 'Sin vueltas rápidas'}</small><kbd>${k + 1}</kbd></button>`; }).join('');
   // what the marked set is like, and the button: out to drive, or change to it (in the box, the one on the car: out without changing)
   const same = ST.sel === ST.cur; setText('tyHint', !first && same ? 'Los que tenés puestos: salís sin cambiar.' : TYRES[ST.sets[ST.sel].c].tip); setText('tyGo', first || same ? 'Conducir' : 'Cambiar');
 }
@@ -4750,7 +4791,7 @@ function chooseSet(k) {
   const t = ST.sets[k]; if (!t || (ST.phase !== 'pick' && ST.phase !== 'stop')) return;
   audio.init(); ST.sel = k;
   if (ST.phase === 'pick') {
-    audio.pitLoad(); const show = !ST.seen; ST.seen = true; ST.cur = k; ST.heat = ST.rub = 0; stintSave(); if (show) startShot();
+    audio.pitLoad(); const show = !ST.seen; ST.seen = true; ST.cur = k; ST.heat = ST.rub = ST.off = ST.hurt = 0; stintSave(); if (show) startShot();
     restartRun(true); closeTyres(); ST.phase = 'drive'; ST.served = true; sim.tyre = setGrip(t, 0);
   } else if (k === ST.cur) stintGo();
   else { ST.phase = 'work'; ST.next = k; ST.down = false; ST.workAt = performance.now(); closeTyres(); document.body.classList.add('cine'); }
@@ -4775,7 +4816,8 @@ function tyresPad() {
 // ---------- on screen: the set on the car, its temperature and wear ----------
 function tyreHud() {
   const t = ST.sets[ST.cur]; $('tyHud').classList.toggle('off', !t); if (!t) return;
-  const life = setLife(t), wear = Math.round(Math.max(0, Math.min(1, 1 - life)) * 100), hot = ST.heat >= 0.97;
+  const life = setLife(t), wear = Math.round(Math.max(0, Math.min(1, 1 - life)) * 100), hot = ST.heat >= 0.99;
+  $('tyHud').classList.toggle('hurt', ST.hurt > 0);
   const sig = [ST.cur, Math.round(ST.heat * 50), hot, wear, life <= 0].join(); if (G.hudCache.tyres === sig) return; G.hudCache.tyres = sig;
   $('tyIcon').innerHTML = tyreIcon(t.c);
   setText('tyTemp', hot ? 'Óptima' : ST.heat > 0.5 ? 'Tibia' : 'Fría'); const a = $('tyTempB'); a.style.width = Math.max(4, ST.heat * 100) + '%'; a.style.background = hot ? '#19c35a' : ST.heat > 0.5 ? '#ffd21a' : '#4aa8ff';
